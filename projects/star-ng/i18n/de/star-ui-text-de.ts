@@ -174,6 +174,7 @@ export const STAR_UI_TEXT_DE: StarUiText = {
   commandPlaceholder: 'Befehl eingeben oder suchen',
   recentCommands: 'Zuletzt verwendet',
   mainNavigation: 'Hauptnavigation',
+  onThisPage: 'Auf dieser Seite',
   minimize: 'Minimieren',
   windowHint:
     'Alt und die Pfeiltasten verschieben das Fenster. Umschalt und die Pfeiltasten ändern seine Größe.',

@@ -160,6 +160,7 @@
     "StarSplitButton",
     "keepMenuInsideDialog"
   ],
+  "page-outline": ["StarPageOutline", "StarPageOutlineItem"],
   "popover": ["StarPopover", "StarPopoverPosition"],
   "spinner": ["StarSpinner"],
   "theme": [

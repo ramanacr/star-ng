@@ -2182,6 +2182,33 @@ const STATES: readonly State[] = [
       await expect(nav.getByRole('link', { name: 'Table export' })).toBeVisible();
     },
   },
+  // Page outline: the outline of the shell with an active section and the focus on its heading,
+  // and the examples of the control page with an active section each.
+  {
+    name: 'page outline with an active section',
+    path: 'guides/right-to-left',
+    open: async (page) => {
+      await page.setViewportSize({ width: 1536, height: 864 });
+      const nav = page.getByRole('navigation', { name: 'On this page' });
+      const link = nav.getByRole('link', { name: 'Keyboard', exact: true });
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      await expect(page.getByRole('heading', { name: 'Keyboard', exact: true })).toBeFocused();
+    },
+  },
+  {
+    name: 'page outline examples with active sections',
+    path: 'controls/page-outline',
+    open: async (page) => {
+      await page.setViewportSize({ width: 1536, height: 864 });
+      const live = example(page, 'Unstyled with pass-through classes');
+      const link = live
+        .getByRole('navigation', { name: 'Notes outline' })
+        .getByRole('link', { name: 'Decisions' });
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'location');
+    },
+  },
   // Select button.
   {
     name: 'select button pills with a count on the selected pill',
