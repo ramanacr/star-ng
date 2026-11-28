@@ -1564,7 +1564,7 @@ test.describe('table: pages', () => {
   test('the navigation has a Table group with every page', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Pages' });
-    await expect(nav.getByRole('heading', { name: 'Table', exact: true })).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'Table', exact: true })).toBeVisible();
     await nav.getByRole('searchbox', { name: 'Search pages' }).fill('xlsx');
     await expect(nav.getByRole('link')).toHaveText(['Table export']);
   });

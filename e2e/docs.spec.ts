@@ -5,7 +5,14 @@ test.describe('docs application', () => {
   test('opens the home page with the grouped navigation', async ({ page }) => {
     await openPage(page, '/', 'StarNG');
     const nav = page.getByRole('navigation', { name: 'Pages' });
-    await expect(nav.getByRole('heading', { name: 'Guides' })).toBeVisible();
+    // Every group is one expandable button; on the home page all of them are closed.
+    await expect(nav.getByRole('button', { name: 'Guides' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect(nav.locator('button[aria-expanded]')).toHaveCount(15);
+    await expect(nav.getByRole('link', { name: 'Button', exact: true })).toBeHidden();
+    await nav.getByRole('button', { name: 'Buttons' }).click();
     await expect(nav.getByRole('link', { name: 'Button', exact: true })).toBeVisible();
   });
 
@@ -30,18 +37,29 @@ test.describe('docs application', () => {
     test.slow();
     const errors = collectErrors(page);
     await openPage(page, '/', 'StarNG');
-    const links = page.getByRole('navigation', { name: 'Pages' }).getByRole('link');
-    const count = await links.count();
-    expect(count).toBeGreaterThan(10);
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    const groups = nav.locator('button[aria-expanded]');
+    const groupCount = await groups.count();
+    expect(groupCount).toBe(15);
 
-    for (let index = 0; index < count; index++) {
-      const link = links.nth(index);
-      const label = (await link.innerText()).trim();
-      await link.click();
-      await expect(link).toHaveAttribute('aria-current', 'page');
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page).toHaveTitle(`${label} · StarNG`);
+    let opened = 0;
+    for (let group = 0; group < groupCount; group++) {
+      const button = groups.nth(group);
+      if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+      const links = nav.locator('.docs-nav__group').nth(group).locator('a.star-app-sidebar__link');
+      const count = await links.count();
+      expect(count).toBeGreaterThan(0);
+      for (let index = 0; index < count; index++) {
+        const link = links.nth(index);
+        const label = ((await link.textContent()) ?? '').trim();
+        await link.click();
+        await expect(link).toHaveAttribute('aria-current', 'page');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page).toHaveTitle(`${label} · StarNG`);
+        opened++;
+      }
     }
+    expect(opened).toBeGreaterThan(100);
     expect(errors).toEqual([]);
   });
 
@@ -82,39 +100,89 @@ test.describe('docs application', () => {
     await expect(example(page, 'Sizes').getByRole('button', { name: 'Small' })).toBeVisible();
   });
 
-  test('navigation opens from the menu button on a small screen', async ({ page }) => {
+  test('navigation opens from the menu button on a small screen and closes on navigation', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 480, height: 800 });
     await openPage(page, '/', 'StarNG');
     const nav = page.getByRole('navigation', { name: 'Pages' });
     await expect(nav).toBeHidden();
-    await page.getByRole('button', { name: 'Navigation' }).click();
+    await page.locator('.docs-header__menu').click();
+    await expect(nav).toBeVisible();
+    await nav.getByRole('button', { name: 'Forms' }).click();
     await nav.getByRole('link', { name: 'Checkbox' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Checkbox' })).toBeVisible();
     await expect(nav).toBeHidden();
+    await expect(page.locator('.docs-header__menu')).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('the navigation drawer keeps the focus and closes with Escape', async ({ page }) => {
     await page.setViewportSize({ width: 480, height: 800 });
     await openPage(page, '/controls/table', 'Table');
     const nav = page.getByRole('navigation', { name: 'Pages' });
-    const menu = page.getByRole('button', { name: 'Navigation' });
+    const drawer = page.getByRole('dialog', { name: 'Pages' });
+    const menu = page.locator('.docs-header__menu');
+    await expect(drawer).toBeHidden();
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    // The search field takes the focus, and the page behind the drawer is inert.
+    await expect(drawer).toBeVisible();
+    // The search field takes the focus; the group of the current page is open.
     await expect(nav.getByRole('searchbox', { name: 'Search pages' })).toBeFocused();
-    await expect(page.locator('#main')).toHaveAttribute('inert', '');
-    // The drawer fills the height under the header, also when its list is long.
-    const box = await nav.boundingBox();
-    expect(box?.y).toBe(56);
-    expect(box?.height).toBe(800 - 56);
-    await page.keyboard.press('Escape');
-    await expect(nav).toBeHidden();
-    await expect(menu).toBeFocused();
+    await expect(nav.getByRole('button', { name: 'Table', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText('Table');
+    // The drawer is a modal dialog (top layer): the browser makes the page behind it inert, so
+    // the shell sets no `inert` of its own.
+    expect(await drawer.evaluate((element) => element.matches(':modal'))).toBe(true);
     await expect(page.locator('#main')).not.toHaveAttribute('inert');
+    // The drawer fills the height of the window.
+    const box = await drawer.boundingBox();
+    expect(box?.y).toBe(0);
+    expect(box?.height).toBe(800);
+    // Tab stays in the drawer: the page behind it (header, main) never takes the focus.
+    for (let press = 0; press < 8; press++) {
+      await page.keyboard.press('Tab');
+      expect(
+        await page.evaluate(
+          () => !!document.activeElement?.closest('.docs-header, #main, .docs-footer'),
+        ),
+      ).toBe(false);
+    }
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
     // A click on the dimmed page closes the drawer too.
     await menu.click();
-    await page.locator('.docs-backdrop').click({ position: { x: 460, y: 400 } });
-    await expect(nav).toBeHidden();
+    await expect(drawer).toBeVisible();
+    await page.mouse.click(460, 400);
+    await expect(drawer).toBeHidden();
+  });
+
+  test('slash opens the drawer on a small screen and focuses the search', async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 800 });
+    await openPage(page, '/controls/button', 'Button');
+    await page.locator('#main').focus();
+    await page.keyboard.press('/');
+    await expect(page.getByRole('dialog', { name: 'Pages' })).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: 'Search pages' })).toBeFocused();
+  });
+
+  test('widening the window closes the drawer and shows the navigation in the layout', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 480, height: 800 });
+    await openPage(page, '/controls/button', 'Button');
+    await page.locator('.docs-header__menu').click();
+    await expect(page.getByRole('dialog', { name: 'Pages' })).toBeVisible();
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await expect(page.getByRole('dialog', { name: 'Pages' })).toBeHidden();
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    await expect(nav).toBeVisible();
+    await expect(page.locator('#main')).not.toHaveAttribute('inert');
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText('Button');
   });
 
   test('slash moves the focus to the search, and Enter opens the first match', async ({ page }) => {
@@ -131,6 +199,157 @@ test.describe('docs application', () => {
     );
     await search.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Tree table' })).toBeVisible();
+  });
+
+  test('a deep link shows the group of the page open and the page marked', async ({ page }) => {
+    await openPage(page, '/controls/table', 'Table');
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    await expect(nav.getByRole('button', { name: 'Table', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(nav.locator('button[aria-expanded="true"]')).toHaveCount(1);
+    const current = nav.getByRole('link', { name: 'Table', exact: true });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await expect(current).toBeInViewport();
+    await expect(nav.getByRole('link', { name: 'Table export' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Button', exact: true })).toBeHidden();
+  });
+
+  test('a group opens and closes, and a group that the visitor opened stays open', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/button', 'Button');
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    const forms = nav.getByRole('button', { name: 'Forms' });
+    const checkbox = nav.getByRole('link', { name: 'Checkbox', exact: true });
+    await expect(forms).toHaveAttribute('aria-expanded', 'false');
+    await expect(checkbox).toBeHidden();
+    await forms.click();
+    await expect(forms).toHaveAttribute('aria-expanded', 'true');
+    await expect(checkbox).toBeVisible();
+
+    // A page of another group: the group of the page opens, the group of the visitor stays,
+    // and the group that only the page had opened (Buttons) closes.
+    await checkbox.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Checkbox' })).toBeVisible();
+    await expect(nav.locator('button[aria-expanded="true"]')).toHaveCount(1);
+    await expect(forms).toHaveAttribute('aria-expanded', 'true');
+    await nav.getByRole('button', { name: 'Menus' }).click();
+    await page.locator('.docs-header__brand').click();
+    await expect(page.getByRole('heading', { level: 1, name: 'StarNG' })).toBeVisible();
+    await expect(forms).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav.getByRole('button', { name: 'Menus' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    await forms.click();
+    await expect(forms).toHaveAttribute('aria-expanded', 'false');
+    await expect(checkbox).toBeHidden();
+  });
+
+  test('a search shows the matches with their groups open, and clearing restores the groups', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/table', 'Table');
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    const open = nav.locator('button[aria-expanded="true"]');
+    await nav.getByRole('button', { name: 'Forms' }).click();
+    await expect(open).toHaveCount(2);
+
+    const search = nav.getByRole('searchbox', { name: 'Search pages' });
+    await search.fill('switch');
+    await expect(nav.getByRole('link')).toHaveText(['Toggle switch', 'Theme switch']);
+    await expect(nav.locator('button[aria-expanded]')).toHaveText(['Forms', 'Utilities']);
+    await expect(open).toHaveCount(2);
+
+    await search.fill('');
+    await expect(nav.locator('button[aria-expanded]')).toHaveCount(15);
+    await expect(open).toHaveText(['Forms', 'Table']);
+    await expect(nav.getByRole('link', { name: 'Table export' })).toBeVisible();
+  });
+
+  test('the keyboard walks the navigation with one tab stop and the arrow keys', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/table', 'Table');
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    const current = nav.locator('a[aria-current="page"]');
+    // One tab stop: the current page. Every other row is out of the tab order.
+    await expect(current).toHaveAttribute('tabindex', '0');
+    await expect(nav.locator('.star-app-sidebar__link[tabindex="0"]')).toHaveCount(1);
+    await nav.getByRole('searchbox', { name: 'Search pages' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(current).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(nav.getByRole('link', { name: 'Table sorting and filtering' })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(current).toBeFocused();
+    // Arrow left goes to the group row, then closes the group.
+    const group = nav.getByRole('button', { name: 'Table', exact: true });
+    await page.keyboard.press('ArrowLeft');
+    await expect(group).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await expect(current).toBeHidden();
+    // Arrow right opens it, and once more it moves to the first page.
+    await page.keyboard.press('ArrowRight');
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+    await expect(current).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(current).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(nav.getByRole('button', { name: 'Utilities' })).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(nav.getByRole('button', { name: 'Guides' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(nav.getByRole('button', { name: 'Guides' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  test('right-to-left: the guide line and the arrow keys follow the writing direction', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await openPage(page, '/controls/table', 'Table');
+    const nav = page.getByRole('navigation', { name: 'Pages' });
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    // The guide line of an open group is on the start side, which is the right side.
+    const lines = await nav
+      .locator('.docs-nav__group--active > .star-app-sidebar__group')
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { left: style.borderLeftWidth, right: style.borderRightWidth };
+      });
+    expect(lines).toEqual({ left: '0px', right: '1px' });
+    // The group icon is at the right edge of its row, the chevron at the left.
+    const group = nav.getByRole('button', { name: 'Table', exact: true });
+    const row = (await group.boundingBox())!;
+    const icon = (await group.locator('.star-app-sidebar__icon').boundingBox())!;
+    const chevron = (await group.locator('.star-app-sidebar__chevron').boundingBox())!;
+    expect(icon.x).toBeGreaterThan(chevron.x);
+    expect(icon.x + icon.width).toBeLessThanOrEqual(row.x + row.width);
+
+    // Arrow right is the inline-end key: from a page it goes to the group, then closes it.
+    await nav.locator('a[aria-current="page"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(group).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('ArrowLeft');
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('the navigation keeps its landmark name, id and aria-current', async ({ page }) => {
+    await openPage(page, '/controls/button', 'Button');
+    await expect(page.locator('#docs-nav')).toHaveCount(1);
+    await expect(page.locator('.docs-header__menu')).toHaveAttribute('aria-controls', 'docs-nav');
+    await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(1);
+    await expect(page.locator('#docs-nav a[aria-current="page"]')).toHaveText(['Button']);
   });
 
   test('the hero star beats and its lights drift; both stop with reduced motion and in a hidden tab', async ({

@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { example, openPage, skipWithoutActiveViewTransition } from './support';
+import { example, openFromNav, openPage, skipWithoutActiveViewTransition } from './support';
 
 /**
  * Page changes of the docs with motion on: the router cross-fades the pages with a view
@@ -118,7 +118,7 @@ function expectFinal(record: TransitionRecord, url: string): Moment {
 
 /** Opens the Scheduler page with the link of the navigation. */
 async function openSchedulerFromNav(page: Page): Promise<void> {
-  await page.locator('#docs-nav').getByRole('link', { name: 'Scheduler', exact: true }).click();
+  await openFromNav(page, 'Scheduler');
   await expect(page.getByRole('heading', { level: 1, name: 'Scheduler' })).toBeVisible();
 }
 

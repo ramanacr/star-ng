@@ -5,6 +5,8 @@
 // 2. The docs layout again: in styles.scss it comes after the library.
 @use '../../../../star-ng/styles/controls/bottom-sheet';
 @use '../../../../star-ng/styles/controls/popover';
+@use '../../../../star-ng/styles/controls/tooltip';
 @use '../../../../star-ng/styles/controls/toast';
 @use '../../../../star-ng/styles/controls/utility';
+@use '../../../../star-ng/styles/controls/app-sidebar';
 @use '../../docs-layout';

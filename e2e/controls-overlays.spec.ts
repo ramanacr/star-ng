@@ -2,6 +2,7 @@ import { expect, Locator, Page, test } from '@playwright/test';
 import {
   collectErrors,
   example,
+  openFromNav,
   openPage,
   pageTransitionDone,
   skipWithoutActiveViewTransition,
@@ -1399,7 +1400,7 @@ test.describe('service overlays close when the page goes', () => {
       await openPage(page, '/controls/button', 'Button');
       // The page is prerendered: wait for hydration, then move to the page in the client.
       await expect(page.locator('[ngh]')).toHaveCount(0, { timeout: 15_000 });
-      await page.locator('#docs-nav').getByRole('link', { name: label, exact: true }).click();
+      await openFromNav(page, label);
       await expect(page.getByRole('heading', { level: 1, name: label })).toBeVisible();
       await example(page, heading).getByRole('button', { name: trigger }).click();
       const overlay = page.getByRole('dialog', { name });
@@ -1415,7 +1416,7 @@ test.describe('service overlays close when the page goes', () => {
   test('confirm: Back closes the open question of the page', async ({ page }) => {
     await openPage(page, '/controls/button', 'Button');
     await expect(page.locator('[ngh]')).toHaveCount(0, { timeout: 15_000 });
-    await page.locator('#docs-nav').getByRole('link', { name: 'Confirm', exact: true }).click();
+    await openFromNav(page, 'Confirm');
     await expect(page.getByRole('heading', { level: 1, name: 'Confirm' })).toBeVisible();
     await example(page, 'Confirm dialog').getByRole('button', { name: 'Delete order' }).click();
     const question = page.getByRole('alertdialog');
@@ -1432,7 +1433,7 @@ test.describe('service overlays close when the page goes', () => {
   }) => {
     await openPage(page, '/controls/button', 'Button');
     await expect(page.locator('[ngh]')).toHaveCount(0, { timeout: 15_000 });
-    await page.locator('#docs-nav').getByRole('link', { name: 'Scheduler', exact: true }).click();
+    await openFromNav(page, 'Scheduler');
     await expect(page.getByRole('heading', { level: 1, name: 'Scheduler' })).toBeVisible();
     // A held press with `page.mouse` reaches the page only after the cross-fade of the page
     // change (the scroll and the layout are final before the new page shows).

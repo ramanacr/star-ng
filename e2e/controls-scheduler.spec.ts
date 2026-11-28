@@ -1,5 +1,12 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, example, lowContrast, openPage, pageTransitionDone } from './support';
+import {
+  collectErrors,
+  example,
+  lowContrast,
+  openFromNav,
+  openPage,
+  pageTransitionDone,
+} from './support';
 
 /** Drags with the mouse from the centre of `from` by small steps to a point. */
 async function dragTo(page: Page, from: Locator, x: number, y: number): Promise<void> {
@@ -198,7 +205,7 @@ test.describe('scheduler', () => {
       if (message.text().includes('NG0953')) errors.push(message.text());
     });
     await openPage(page, '/controls/button', 'Button');
-    await page.locator('#docs-nav').getByRole('link', { name: 'Scheduler', exact: true }).click();
+    await openFromNav(page, 'Scheduler');
     await expect(page.getByRole('heading', { level: 1, name: 'Scheduler' })).toBeVisible();
     // A held press with `page.mouse` reaches the page only after the cross-fade of the page
     // change (the scroll and the layout are final before the new page shows).

@@ -38,6 +38,17 @@ export async function openPage(page: Page, path: string, heading: string | RegEx
 }
 
 /**
+ * Opens a page of the docs with the side navigation, as a visitor does: the search field filters
+ * the list to the page (which opens its group), then the link is clicked. The page must be
+ * hydrated (see `openPage`).
+ */
+export async function openFromNav(page: Page, label: string): Promise<void> {
+  const nav = page.locator('#docs-nav');
+  await nav.getByRole('searchbox', { name: 'Search pages' }).fill(label);
+  await nav.getByRole('link', { name: label, exact: true }).click();
+}
+
+/**
  * Waits until the cross-fade of a page change (a view transition of the router) has ended.
  * While it runs, the browser sends every pointer event to the document element, not to the
  * page, so a `page.mouse` press on the new page does nothing. A `click()` does not need this:

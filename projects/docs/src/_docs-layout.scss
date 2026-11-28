@@ -208,40 +208,77 @@ kbd {
 
 .docs-body {
   display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
   min-height: calc(100vh - var(--docs-header-height));
 }
 
-// The navigation scrolls on its own and stays in place while the page scrolls.
+// ---------- Side navigation ----------
+// The library's own `star-app-sidebar` (`mode="overlay"`, class `docs-nav`). The library sets the
+// structure and the keyboard behavior; this block sets the look of the docs. On a wide screen the
+// sidebar sticks under the header and its list scrolls on its own. On a small screen the sidebar
+// is in its drawer: `.star-app-sidebar--drawer` makes the host `display: contents`.
+// The component element only wraps the sidebar: the sidebar is the grid item of `.docs-body`.
+docs-nav {
+  display: contents;
+}
 .docs-nav {
+  --docs-nav-fill: var(--docs-chrome);
+  --docs-nav-row: 2.125rem;
   position: sticky;
   top: var(--docs-header-height);
   align-self: start;
-  height: calc(100vh - var(--docs-header-height));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--star-space-4) var(--star-space-3);
-  border-inline-end: 1px solid var(--star-border);
-  background: var(--docs-chrome);
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  inline-size: 100%;
+  block-size: calc(100vh - var(--docs-header-height));
+  background: var(--docs-nav-fill);
+  transition: none;
+}
+// A small screen: before the sidebar moves into its drawer (the prerendered page, the first paint)
+// it is hidden, so the page never shows a full-width list.
+@media (max-width: 800px) {
+  .docs-nav:not(.star-app-sidebar--drawer) {
+    display: none;
   }
+}
+
+// The search field stays at the top of the list. Its start edge and bottom edge show a divider and
+// a soft shadow once the list scrolls under it (the `docs-nav--scrolled` class).
+.docs-nav .star-app-sidebar__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: block;
+  min-block-size: 0;
+  padding: var(--star-space-4) var(--star-space-3) var(--star-space-3);
+  overflow: visible;
+  border-block-end: 1px solid transparent;
+  background: var(--docs-nav-fill);
+  font: inherit;
+  transition:
+    border-color var(--star-duration-base),
+    box-shadow var(--star-duration-base);
+}
+.docs-nav--scrolled .star-app-sidebar__header {
+  border-block-end-color: var(--star-border);
+  box-shadow: 0 8px 10px -8px color-mix(in srgb, var(--star-text-strong) 28%, transparent);
 }
 .docs-nav__search {
   display: flex;
   align-items: center;
   gap: var(--star-space-2);
   min-height: 2.5rem;
-  margin-bottom: var(--star-space-5);
   padding: 0 var(--star-space-3);
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-md);
+  border: 1px solid var(--star-border-strong);
+  border-radius: var(--star-radius-pill);
   background: var(--star-surface);
-  color: var(--star-text-muted);
+  color: var(--docs-text-muted);
+  cursor: text;
+  transition:
+    border-color var(--star-duration-fast),
+    box-shadow var(--star-duration-fast);
 
+  &:hover {
+    border-color: color-mix(in srgb, var(--star-primary) 40%, var(--star-border-strong));
+  }
   &:focus-within {
     border-color: var(--star-accent);
     box-shadow: var(--star-focus-ring);
@@ -259,73 +296,198 @@ kbd {
 
     // The browser default placeholder color is under 4.5:1: use the muted text token.
     &::placeholder {
-      color: var(--star-text-muted);
+      color: var(--docs-text-muted);
     }
   }
 }
 // The shortcut hint hides while the field has the focus or text: then it is not needed.
 .docs-nav__key {
   flex: none;
+  color: var(--docs-text-muted);
 }
 .docs-nav__search:focus-within .docs-nav__key,
 .docs-nav__search:has(input:not(:placeholder-shown)) .docs-nav__key {
   visibility: hidden;
 }
 .docs-nav__status {
-  margin: calc(-1 * var(--star-space-3)) 0 var(--star-space-5);
-  padding: 0 var(--star-space-3);
+  margin: 0;
+  padding: var(--star-space-2) var(--star-space-3);
   color: var(--docs-text-muted);
   font: var(--star-type-body-sm);
 }
-.docs-nav__group {
-  margin-bottom: var(--star-space-6);
+
+// The list: thin scroll bar that shows on hover or focus only.
+.docs-nav .star-app-sidebar__body {
+  gap: 0;
+  padding: var(--star-space-2) var(--star-space-3) var(--star-space-8);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in srgb, var(--star-text-muted) 45%, transparent) transparent;
+  }
 }
-.docs-nav__heading {
-  margin: 0 0 var(--star-space-1);
-  padding: 0 var(--star-space-3);
-  font: var(--star-type-label);
-  font-weight: 700;
-  color: var(--star-text-strong);
+.docs-nav .star-app-sidebar__items,
+.docs-nav .star-app-sidebar__group {
+  gap: 2px;
 }
-// Links keep a fixed start padding, so the text does not move when the star of the current page
-// shows.
-.docs-nav__link {
-  position: relative;
-  display: block;
-  padding: 0.375rem var(--star-space-3);
-  padding-inline-start: calc(var(--star-space-3) + 0.75rem);
+
+// A row: a group button or a page link. The icon, the label and the chevron are muted until the
+// row is hovered, focused or current.
+.docs-nav .star-app-sidebar__link {
+  min-block-size: var(--docs-nav-row);
+  gap: 0.625rem;
+  padding: 0.25rem 0.625rem;
   border-radius: var(--star-radius-md);
-  color: var(--star-text);
-  text-decoration: none;
+  color: var(--docs-text-muted);
+  font: var(--star-type-body-lg);
+  transition:
+    background-color var(--star-duration-fast),
+    color var(--star-duration-fast);
 
   &:hover {
     background: var(--docs-tint);
     color: var(--star-text-strong);
   }
+  // Hover tints the row; the focus ring is a different cue, so a focused row that is also hovered
+  // still shows where the keyboard is.
+  &:focus-visible {
+    outline: 2px solid var(--star-accent);
+    outline-offset: -2px;
+  }
 }
-// The current page: tinted fill, bold text and the star of the logo on the start side (not
-// color alone).
-.docs-nav__link--active,
-.docs-nav__link--active:hover {
+.docs-nav .star-app-sidebar__icon {
+  color: var(--docs-text-muted);
+  font-size: 1.125rem;
+  transition: color var(--star-duration-fast);
+}
+.docs-nav .star-app-sidebar__link:hover .star-app-sidebar__icon {
+  color: var(--star-text-strong);
+}
+.docs-nav .star-app-sidebar__chevron {
+  font-size: 0.75rem;
+  transition: rotate var(--star-duration-base) cubic-bezier(0.2, 0, 0, 1);
+}
+
+// A group (a parent row): bold label, strong text. The group of the current page takes the
+// primary color on its icon, and its label stays strong.
+.docs-nav__group > .star-app-sidebar__link {
+  color: var(--star-text-strong);
+  font-weight: 600;
+}
+.docs-nav__group--active > .star-app-sidebar__link .star-app-sidebar__icon {
+  color: var(--star-primary);
+}
+.docs-nav__group + .docs-nav__group {
+  margin-block-start: 2px;
+}
+
+// The pages of an open group hang on a guide line at the center of the group icon. The text of a
+// page starts where the label of the group starts.
+.docs-nav .star-app-sidebar__group {
+  margin-inline-start: 1.25rem;
+  padding: 2px 0;
+  border-inline-start: 1px solid var(--star-border);
+
+  .star-app-sidebar__link {
+    padding-inline-start: 1.1875rem;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+}
+// A page title may be long: it wraps instead of being cut off.
+.docs-nav .star-app-sidebar__group .star-app-sidebar__label {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+// The current page: a soft primary pill and a bold label, and a slim accent bar over the guide
+// line (the library draws the bar; it also marks the page in forced colors). Beside the bar, the
+// text must not move, so the padding is the same for every page.
+.docs-nav .star-app-sidebar__link--active,
+.docs-nav .star-app-sidebar__link--active:hover {
   background: var(--star-primary-soft);
   color: var(--star-text-strong);
   font-weight: 600;
 
   &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    inset-inline-start: var(--star-space-2);
-    width: 0.75rem;
-    height: 0.75rem;
-    translate: 0 -50%;
-    background: var(--docs-logo-star);
-    mask: var(--docs-star-mask) center / contain no-repeat;
+    inset-block: 0.3125rem;
+    inset-inline-start: -1px;
+    inline-size: 2px;
   }
 }
-.docs-nav__empty {
-  padding: 0 var(--star-space-3);
-  color: var(--docs-text-muted);
+
+// Open and close: the pages of a group grow from the group row (height and opacity). Only a
+// browser that can animate `height: auto` and the hidden state does this; the others show and
+// hide at once, as the library does. With reduced motion the durations are 0.
+@supports (interpolate-size: allow-keywords) and (content-visibility: hidden) {
+  .docs-nav .star-app-sidebar__group {
+    interpolate-size: allow-keywords;
+    overflow-x: visible;
+    overflow-y: clip;
+    block-size: auto;
+    opacity: 1;
+    transition:
+      block-size var(--star-duration-base) cubic-bezier(0.2, 0, 0, 1),
+      opacity var(--star-duration-base) ease-out,
+      padding-block var(--star-duration-base) cubic-bezier(0.2, 0, 0, 1),
+      content-visibility var(--star-duration-base) allow-discrete;
+
+    &[hidden] {
+      display: flex;
+      block-size: 0;
+      padding-block: 0;
+      opacity: 0;
+      content-visibility: hidden;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-nav *,
+  .docs-nav *::before,
+  .docs-nav .star-app-sidebar__group {
+    transition: none !important;
+  }
+}
+:root[data-star-motion='reduced'] .docs-nav *,
+:root[data-star-motion='reduced'] .docs-nav *::before,
+:root[data-star-motion='reduced'] .docs-nav .star-app-sidebar__group {
+  transition: none !important;
+}
+
+// The drawer of a small screen: the dialog of the library, in the colors of the navigation.
+.docs-nav .star-drawer {
+  background: var(--docs-nav-fill);
+
+  .star-dialog__surface {
+    background: transparent;
+  }
+  // The title row only holds the close button: keep it light.
+  .star-dialog__header {
+    min-height: 0;
+    padding: var(--star-space-2) var(--star-space-3) 0;
+    border: 0;
+    background: transparent;
+    justify-content: flex-end;
+  }
+  .star-dialog__body {
+    padding: 0;
+  }
+  .star-app-sidebar__header {
+    padding-block-start: var(--star-space-2);
+  }
+}
+@media (forced-colors: active) {
+  .docs-nav .star-app-sidebar__header {
+    border-block-end-color: CanvasText;
+    box-shadow: none;
+  }
+  .docs-nav__search:focus-within {
+    outline: 2px solid Highlight;
+  }
 }
 
 .docs-main {
@@ -348,71 +510,12 @@ kbd {
   }
 }
 
-@keyframes docs-drawer-in {
-  from {
-    translate: -1.5rem 0;
-    opacity: 0;
-  }
-}
-@keyframes docs-drawer-in-rtl {
-  from {
-    translate: 1.5rem 0;
-    opacity: 0;
-  }
-}
-@keyframes docs-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-// The backdrop exists only while the drawer is open, and only a small screen shows it.
-.docs-backdrop {
-  display: none;
-}
-
 @media (max-width: 800px) {
   .docs-header__menu {
     display: inline-grid;
   }
   .docs-body {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .docs-nav {
-    display: none;
-    position: fixed;
-    inset: var(--docs-header-height) auto 0 0;
-    z-index: 20;
-    width: min(20rem, 88vw);
-    height: auto;
-    // Box alignment applies to a fixed box too: `start` (from the sticky layout above) would
-    // size the drawer to its content and ignore `bottom: 0`. Stretch fills the screen height.
-    align-self: stretch;
-    box-shadow: var(--star-shadow-xl);
-  }
-  [dir='rtl'] .docs-nav {
-    inset: var(--docs-header-height) 0 0 auto;
-  }
-  .docs-nav--open {
-    display: block;
-  }
-  // The page behind the open drawer is dimmed; a click on it closes the drawer.
-  .docs-backdrop {
-    display: block;
-    position: fixed;
-    inset: var(--docs-header-height) 0 0 0;
-    z-index: 19;
-    background: color-mix(in srgb, #000 40%, transparent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .docs-nav--open {
-      animation: docs-drawer-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    [dir='rtl'] .docs-nav--open {
-      animation-name: docs-drawer-in-rtl;
-    }
-    .docs-backdrop {
-      animation: docs-fade-in 220ms ease-out;
-    }
   }
   .docs-main {
     padding: var(--star-space-5) var(--star-space-4) var(--star-space-10);
@@ -1217,8 +1320,7 @@ kbd {
 @media (prefers-reduced-motion: no-preference) {
   .docs-card,
   .docs-card i,
-  .docs-cta,
-  .docs-nav__link {
+  .docs-cta {
     transition:
       background-color var(--star-duration-fast),
       border-color var(--star-duration-fast),

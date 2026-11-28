@@ -333,7 +333,7 @@ const STATES: readonly State[] = [
     path: 'controls/date-picker',
     open: async (page) => {
       await example(page, 'Date and time').getByRole('button', { name: 'Choose date' }).click();
-      await expect(page.getByRole('group', { name: 'Time' })).toBeVisible();
+      await expect(page.getByRole('group', { name: 'Time', exact: true })).toBeVisible();
       await page.getByRole('listbox', { name: 'Hour' }).getByRole('option').first().focus();
     },
   },
@@ -2161,6 +2161,25 @@ const STATES: readonly State[] = [
       await page.keyboard.up('Space');
       await expect(node).toHaveAttribute('aria-selected', 'true');
       await expect(live.locator('.star-diagram__handle').first()).toBeVisible();
+    },
+  },
+  // Side navigation: the drawer of a small screen and a search result.
+  {
+    name: 'navigation drawer on a small screen',
+    path: 'controls/table',
+    open: async (page) => {
+      await page.setViewportSize({ width: 480, height: 800 });
+      await page.locator('.docs-header__menu').click();
+      await expect(page.getByRole('dialog', { name: 'Pages' })).toBeVisible();
+    },
+  },
+  {
+    name: 'navigation search result with open groups',
+    path: 'controls/button',
+    open: async (page) => {
+      const nav = page.getByRole('navigation', { name: 'Pages' });
+      await nav.getByRole('searchbox', { name: 'Search pages' }).fill('table');
+      await expect(nav.getByRole('link', { name: 'Table export' })).toBeVisible();
     },
   },
   // Select button.
