@@ -15601,6 +15601,129 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "root"
     ]
   },
+  "StarPageOutline": {
+    "kind": "component",
+    "selector": "star-page-outline",
+    "entry": "@star-ng/ui/page-outline",
+    "description": "\"On this page\" outline (table of contents) with scroll-spy: a list of links to the sections of a page that marks the section in view. Material, PrimeNG: none.",
+    "inputs": [
+      {
+        "name": "items",
+        "type": "readonly StarPageOutlineItem[] | null",
+        "default": "null",
+        "required": false,
+        "description": "The sections, in reading order. `null` (default): automatic mode, the outline reads the headings of `container`."
+      },
+      {
+        "name": "container",
+        "type": "HTMLElement | string | null",
+        "default": "null",
+        "required": false,
+        "description": "Automatic mode: the element whose headings make the outline, or a CSS selector of it. Default: the document body."
+      },
+      {
+        "name": "selector",
+        "type": "string",
+        "default": "'h2, h3'",
+        "required": false,
+        "description": "Automatic mode: the headings to list. Each one is nested under the nearest earlier heading of a lower level."
+      },
+      {
+        "name": "exclude",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Automatic mode: headings that match this CSS selector, or are inside an element that matches it, are left out."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Name of the `<nav>` landmark. Default: the visible `heading`, else the `onThisPage` text (\"On this page\")."
+      },
+      {
+        "name": "heading",
+        "type": "string",
+        "default": "''",
+        "required": false,
+        "description": "Visible heading above the links, for example \"On this page\". It names the landmark when `ariaLabel` is not set."
+      },
+      {
+        "name": "scrollOffset",
+        "type": "number",
+        "default": "0",
+        "required": false,
+        "description": "Distance in pixels from the top of the viewport (or of `scrollContainer`) to the line that a heading must pass to become active. A click scrolls the heading to this line. Set it to the height of a sticky header."
+      },
+      {
+        "name": "scrollContainer",
+        "type": "HTMLElement | string | null",
+        "default": "null",
+        "required": false,
+        "description": "The element that scrolls the content, or a CSS selector of it. Default: the viewport."
+      },
+      {
+        "name": "updateHash",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "A click replaces the hash of the address with the id of the section (`history.replaceState`)."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [
+      {
+        "name": "activeId",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Id of the active section. The scroll-spy sets it; a click sets it to the clicked section. A value set from outside shows until the next scroll."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "navigate",
+        "type": "StarPageOutlineItem",
+        "default": null,
+        "required": false,
+        "description": "Emits the item of a link that the user activates, before the scroll."
+      },
+      {
+        "name": "collected",
+        "type": "readonly StarPageOutlineItem[]",
+        "default": null,
+        "required": false,
+        "description": "Automatic mode: emits the items each time the headings change, and once after the first reading (an empty list when no heading matches). Use it, for example, to hide an outline with fewer than two sections."
+      }
+    ],
+    "parts": [
+      "root",
+      "navigation",
+      "headingText",
+      "body",
+      "track",
+      "thumb",
+      "list",
+      "item",
+      "linkLabel"
+    ]
+  },
   "StarPaginator": {
     "kind": "component",
     "selector": "star-paginator",
@@ -24910,6 +25033,10 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "org-chart/template": "<star-org-chart ariaLabel=\"Company, custom nodes\" [value]=\"company\">\n  <ng-template starOrgNode let-node let-level=\"level\">\n    <strong>{{ node.label }}</strong>\n    <small>Level {{ level }}</small>\n  </ng-template>\n</star-org-chart>",
   "overlay-badge/count": "<div class=\"docs-row\">\n  <star-overlay-badge [value]=\"orders()\" severity=\"danger\" ariaLabel=\"new orders\">\n    <star-button\n      variant=\"secondary\"\n      iconOnly\n      leadingIcon=\"ph-bold ph-shopping-cart\"\n      ariaLabel=\"Orders\"\n      (pressed)=\"orders.set(orders() + 1)\"\n    />\n  </star-overlay-badge>\n  <star-overlay-badge [value]=\"128\" ariaLabel=\"unread invoices\">\n    <star-button\n      variant=\"secondary\"\n      iconOnly\n      leadingIcon=\"ph-bold ph-receipt\"\n      ariaLabel=\"Invoices\"\n    />\n  </star-overlay-badge>\n</div>",
   "overlay-badge/positions": "<div class=\"docs-row\">\n  <star-overlay-badge dot severity=\"success\" position=\"bottom-end\" ariaLabel=\"online\">\n    <star-avatar name=\"Jane Doe\" />\n  </star-overlay-badge>\n  <star-overlay-badge [value]=\"2\" position=\"top-start\" ariaLabel=\"new comments\">\n    <star-avatar name=\"Sam Lee\" shape=\"square\" />\n  </star-overlay-badge>\n  <star-overlay-badge [value]=\"5\" severity=\"warn\" position=\"bottom-start\" size=\"md\">\n    <star-avatar icon=\"ph-bold ph-folder\" />\n  </star-overlay-badge>\n</div>",
+  "page-outline/auto": "<div class=\"docs-outline-demo\">\n  <div\n    #article\n    class=\"docs-outline-demo__article\"\n    tabindex=\"0\"\n    role=\"region\"\n    aria-label=\"Shipping guide\"\n  >\n    <h3>Overview</h3>\n    <p>\n      An order ships when every item is packed and labelled. The warehouse team picks the\n      items in the morning and the carrier collects the parcels in the afternoon.\n    </p>\n    <p>Orders placed after noon ship on the next working day.</p>\n    <h3>Packing</h3>\n    <p>Pack heavy items at the bottom and fill the gaps, so nothing moves in transit.</p>\n    <h4>Boxes</h4>\n    <p>\n      Choose the smallest box that fits. A box that is too large costs more to ship and\n      needs more filling.\n    </p>\n    <h4>Labels</h4>\n    <p>\n      Print the shipping label from the order page and stick it on the largest side of the\n      box. Cover old labels completely.\n    </p>\n    <h3>Carriers</h3>\n    <p>\n      The carrier depends on the weight and the destination. Parcels up to 2 kg go by post;\n      heavier parcels go with the courier.\n    </p>\n    <p>Every parcel gets a tracking number that the customer receives by email.</p>\n    <h3>Returns</h3>\n    <p>\n      Customers can return an item within 30 days. The return label is in the parcel; the\n      refund follows when the item arrives.\n    </p>\n    <h3>Questions</h3>\n    <p>Ask the shipping desk for anything that this guide does not cover.</p>\n    <p>The desk answers on working days from 8:00 to 17:00.</p>\n  </div>\n  <star-page-outline\n    [container]=\"article\"\n    [scrollContainer]=\"article\"\n    selector=\"h3, h4\"\n    heading=\"Contents\"\n    [updateHash]=\"false\"\n  />\n</div>",
+  "page-outline/items": "<div class=\"docs-stack\">\n  <div class=\"docs-outline-demo\">\n    <div\n      #trip\n      class=\"docs-outline-demo__article\"\n      tabindex=\"0\"\n      role=\"region\"\n      aria-label=\"Trip plan\"\n    >\n      <h3 id=\"trip-planning\">Planning</h3>\n      <p>Pick the dates first: everything else depends on them.</p>\n      <h4 id=\"trip-budget\">Budget</h4>\n      <p>\n        Add up travel, rooms and meals, then keep a tenth on top for the things that always\n        come up.\n      </p>\n      <h4 id=\"trip-route\">Route</h4>\n      <p>\n        Mark the stops on a map and check the travel time between them. Two long days in a\n        row are tiring.\n      </p>\n      <h3 id=\"trip-packing\">Packing</h3>\n      <p>\n        Lay out everything you want to take, then put half of it back. Pack a change of\n        clothes in the hand luggage.\n      </p>\n      <p>Keep the documents in one pocket that closes.</p>\n      <h3 id=\"trip-travel-day\">Travel day</h3>\n      <p>\n        Leave early, eat before you go and keep the tickets at hand. Send the plan to\n        someone at home.\n      </p>\n      <p>Enjoy the trip.</p>\n    </div>\n    <star-page-outline\n      [items]=\"tripItems\"\n      [scrollContainer]=\"trip\"\n      [(activeId)]=\"tripSection\"\n      (navigate)=\"lastClicked.set($event.label)\"\n      ariaLabel=\"Trip outline\"\n      [updateHash]=\"false\"\n    />\n  </div>\n  <p class=\"docs-output\">\n    Active section: {{ tripSection() ?? 'none' }}. Last clicked: {{ lastClicked() }}.\n  </p>\n</div>",
+  "page-outline/offset": "<div class=\"docs-outline-demo\">\n  <div\n    #report\n    class=\"docs-outline-demo__article\"\n    tabindex=\"0\"\n    role=\"region\"\n    aria-label=\"Quarterly report\"\n  >\n    <div class=\"docs-outline-demo__bar\">Quarterly report</div>\n    <h3>Summary</h3>\n    <p>Sales grew in every region; the new stores opened on time.</p>\n    <p>The team grew by four people.</p>\n    <h3>Revenue</h3>\n    <p>\n      Revenue rose by a tenth over the last quarter. The online shop brought in a third of\n      it.\n    </p>\n    <p>Returns stayed at the level of last year.</p>\n    <h3>Costs</h3>\n    <p>\n      Shipping costs rose with the volume. Rent and salaries stayed within the plan for the\n      year.\n    </p>\n    <h3>Outlook</h3>\n    <p>The next quarter adds two stores and a faster delivery option.</p>\n    <p>The plan for the year stays as it is.</p>\n  </div>\n  <star-page-outline\n    [container]=\"report\"\n    [scrollContainer]=\"report\"\n    selector=\"h3\"\n    [scrollOffset]=\"48\"\n    ariaLabel=\"Report outline\"\n    [updateHash]=\"false\"\n  />\n</div>",
+  "page-outline/unstyled": "<div class=\"docs-outline-demo\">\n  <div\n    #notes\n    class=\"docs-outline-demo__article\"\n    tabindex=\"0\"\n    role=\"region\"\n    aria-label=\"Meeting notes\"\n  >\n    <h3>Agenda</h3>\n    <p>Review the open points, plan the next release and choose a date for the review.</p>\n    <p>Each point gets ten minutes.</p>\n    <h3>Decisions</h3>\n    <p>The release moves by one week, so the tests can finish.</p>\n    <p>The review is on the first Monday of the month.</p>\n    <h3>Next steps</h3>\n    <p>Everyone updates their open points before Friday.</p>\n    <p>The notes go to the whole team.</p>\n  </div>\n  <star-page-outline\n    [container]=\"notes\"\n    [scrollContainer]=\"notes\"\n    selector=\"h3\"\n    ariaLabel=\"Notes outline\"\n    [updateHash]=\"false\"\n    unstyled\n    [pt]=\"plainPt\"\n  />\n</div>",
   "paginator/basic": "<div class=\"docs-stack\">\n  <star-paginator\n    ariaLabel=\"Pagination of the list\"\n    [totalRecords]=\"95\"\n    [(first)]=\"first\"\n    [(rows)]=\"rows\"\n    (pageChange)=\"last.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Showing {{ shown() }}. Last event: page {{ last() ? last()!.page + 1 : '-' }}.\n  </p>\n</div>",
   "paginator/compact": "<star-paginator\n  ariaLabel=\"Pagination of the compact list\"\n  [totalRecords]=\"60\"\n  [rowsPerPageOptions]=\"[]\"\n  [showCurrentPageReport]=\"false\"\n  [showFirstLast]=\"false\"\n  [pageLinkSize]=\"3\"\n/>",
   "paginator/jump": "<star-paginator\n  [totalRecords]=\"12000\"\n  [(first)]=\"jumpFirst\"\n  [rows]=\"20\"\n  [rowsPerPageOptions]=\"[]\"\n  [showPageLinks]=\"false\"\n  showJumpToPageInput\n  currentPageReportTemplate=\"Page {currentPage} of {totalPages} ({totalRecords} orders)\"\n  ariaLabel=\"Order pages\"\n>\n  <ng-template starPaginatorTemplate=\"end\" let-state>\n    <span class=\"docs-output\">Orders {{ state.first + 1 }} and on</span>\n  </ng-template>\n</star-paginator>",

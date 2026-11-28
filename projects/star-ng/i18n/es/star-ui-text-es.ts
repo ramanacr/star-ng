@@ -175,6 +175,7 @@ export const STAR_UI_TEXT_ES: StarUiText = {
   commandPlaceholder: 'Escribir un comando o buscar',
   recentCommands: 'Recientes',
   mainNavigation: 'Navegación principal',
+  onThisPage: 'En esta página',
   minimize: 'Minimizar',
   windowHint:
     'Alt y las teclas de flecha mueven la ventana. Mayús y las teclas de flecha cambian su tamaño.',

@@ -510,6 +510,37 @@ docs-nav {
   }
 }
 
+// ---------- Page outline ----------
+// The library's own `star-page-outline` in a third column of a wide screen: the "On this page"
+// links of the routed page, sticky under the header. It sits outside `main` (the visual tests
+// capture `main` only). The shell leaves the column out on the home page and on a page with
+// fewer than two sections (`docs-body--outline`), and below 1440px: from there the page keeps
+// 56rem, enough for every API table without a sideways scroll (at 1366px three pages need one).
+// So at 1280px, the viewport of the visual tests, the layout is the same as without the outline.
+.docs-outline {
+  display: none;
+}
+@media (min-width: 1440px) {
+  .docs-body--outline {
+    grid-template-columns: 17rem minmax(0, 1fr) 13rem;
+  }
+  .docs-body--outline .docs-outline {
+    position: sticky;
+    top: var(--docs-header-height);
+    display: block;
+    align-self: start;
+    max-block-size: calc(100vh - var(--docs-header-height));
+    padding: var(--star-space-8) var(--star-space-5) var(--star-space-6) 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+.docs-outline .star-page-outline {
+  // The canvas of the docs is tinted: the docs text tones keep the contrast of the links.
+  --star-page-outline-text-color: var(--docs-text-muted);
+}
+
 @media (max-width: 800px) {
   .docs-header__menu {
     display: inline-grid;

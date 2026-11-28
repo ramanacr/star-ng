@@ -472,6 +472,13 @@ export const DOCS_NAV: readonly DocsNavGroup[] = [
         load: () => import('./controls/bottom-nav.page').then((m) => m.BottomNavPage),
       },
       {
+        label: 'Page outline',
+        path: 'controls/page-outline',
+        keywords:
+          'on this page table of contents toc scroll spy scrollspy anchor headings sections sticky',
+        load: () => import('./controls/page-outline.page').then((m) => m.PageOutlinePage),
+      },
+      {
         label: 'Paginator',
         path: 'controls/paginator',
         keywords: 'pages rows per page first last report',

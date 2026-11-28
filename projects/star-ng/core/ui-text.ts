@@ -218,6 +218,8 @@ export interface StarUiText {
   readonly recentCommands: string;
   /** Default name of the `<nav>` landmark of `star-app-sidebar`. */
   readonly mainNavigation: string;
+  /** Default name of the `<nav>` landmark of `star-page-outline`. */
+  readonly onThisPage: string;
   // Window
   readonly minimize: string;
   /** Keyboard hint of the title bar of `star-window`. */
@@ -1115,6 +1117,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   commandPlaceholder: 'Type a command or search',
   recentCommands: 'Recent',
   mainNavigation: 'Main navigation',
+  onThisPage: 'On this page',
   minimize: 'Minimize',
   windowHint: 'Alt and the arrow keys move the window. Shift and the arrow keys resize it.',
 
