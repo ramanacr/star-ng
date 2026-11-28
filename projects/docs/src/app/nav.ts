@@ -984,6 +984,29 @@ export const DOCS_NAV: readonly DocsNavGroup[] = [
   },
 ];
 
+/**
+ * Phosphor icon of each navigation group (the side navigation shows it before the group label).
+ * The full class string is spelled out so that `docs:icons` finds the icon for the subset
+ * stylesheet. `nav.spec.ts` checks that every group has one.
+ */
+export const DOCS_GROUP_ICONS: Readonly<Record<string, string>> = {
+  Guides: 'ph-bold ph-book-open',
+  Buttons: 'ph-bold ph-cursor-click',
+  Forms: 'ph-bold ph-textbox',
+  Selection: 'ph-bold ph-check-square',
+  'Date and time': 'ph-bold ph-calendar-dots',
+  Menus: 'ph-bold ph-list',
+  Panels: 'ph-bold ph-squares-four',
+  Navigation: 'ph-bold ph-compass',
+  Overlays: 'ph-bold ph-stack',
+  'Data display': 'ph-bold ph-rows',
+  Table: 'ph-bold ph-table',
+  Feedback: 'ph-bold ph-bell',
+  Charts: 'ph-bold ph-chart-line-up',
+  Media: 'ph-bold ph-image-square',
+  Utilities: 'ph-bold ph-wrench',
+};
+
 export const DOCS_ROUTES: Routes = DOCS_NAV.flatMap((group) =>
   group.items.map((item) => ({
     path: item.path,

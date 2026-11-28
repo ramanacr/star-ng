@@ -4,7 +4,7 @@
  * Rules and fonts: @phosphor-icons/web (MIT licence, see THIRD_PARTY_NOTICES.md).
  */
 
-/* bold: 213 of 1530 icons */
+/* bold: 219 of 1530 icons */
 @font-face {
   font-family: "Phosphor-Bold";
   src: url("../../../../node_modules/@phosphor-icons/web/src/bold/Phosphor-Bold.woff2") format("woff2");
@@ -158,6 +158,9 @@
 .ph-bold.ph-calendar-blank:before {
   content: "\e10a";
 }
+.ph-bold.ph-calendar-dots:before {
+  content: "\e7b4";
+}
 .ph-bold.ph-caret-double-down:before {
   content: "\e126";
 }
@@ -187,6 +190,9 @@
 }
 .ph-bold.ph-chart-line:before {
   content: "\e154";
+}
+.ph-bold.ph-chart-line-up:before {
+  content: "\e156";
 }
 .ph-bold.ph-chat-circle:before {
   content: "\e168";
@@ -233,6 +239,9 @@
 .ph-bold.ph-columns:before {
   content: "\e546";
 }
+.ph-bold.ph-compass:before {
+  content: "\e1c8";
+}
 .ph-bold.ph-copy:before {
   content: "\e1ca";
 }
@@ -253,6 +262,9 @@
 }
 .ph-bold.ph-cube:before {
   content: "\e1da";
+}
+.ph-bold.ph-cursor-click:before {
+  content: "\e7c8";
 }
 .ph-bold.ph-dot-outline:before {
   content: "\ece0";
@@ -370,6 +382,9 @@
 }
 .ph-bold.ph-image:before {
   content: "\e2ca";
+}
+.ph-bold.ph-image-square:before {
+  content: "\e2cc";
 }
 .ph-bold.ph-info:before {
   content: "\e2ce";
@@ -571,6 +586,9 @@
 }
 .ph-bold.ph-squares-four:before {
   content: "\e464";
+}
+.ph-bold.ph-stack:before {
+  content: "\e466";
 }
 .ph-bold.ph-star:before {
   content: "\e46a";

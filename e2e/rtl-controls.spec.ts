@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openFromNav, openPage } from './support';
 
 /**
  * Right-to-left behavior of the controls in a real browser: key direction, which side a popup
@@ -902,10 +902,7 @@ test.describe('right-to-left controls', () => {
 
       // A menu opened after the switch uses the new direction for its arrow keys. The page changes
       // with the router, not with a reload.
-      await page
-        .getByRole('navigation', { name: 'Pages' })
-        .getByRole('link', { name: 'Menu', exact: true })
-        .click();
+      await openFromNav(page, 'Menu');
       await expect(page.getByRole('heading', { level: 1, name: 'Menu' })).toBeVisible();
       const trigger = example(page, 'Nested submenu').getByRole('button', { name: 'View' });
       await trigger.focus();

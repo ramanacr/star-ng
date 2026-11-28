@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   StarAppSidebar,
   StarAppSidebarFooter,
@@ -229,16 +229,14 @@ readonly shopPage = signal('Products');`;
 }
 
 /**
- * Route component of the page. It loads the route styles (`app-sidebar.page.scss`): the library
- * partials of the page and the docs layout. The page content is a child, so its own component
- * styles come after them, as they came after the global styles.
+ * Route component of the page. The page has no route stylesheet of its own: the docs shell renders
+ * `star-app-sidebar` (and its drawer) on every page, so the shell stylesheet already holds the
+ * partials. The page content is a child component with its own styles.
  */
 @Component({
   selector: 'docs-app-sidebar-page',
   imports: [AppSidebarPageContent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
-  styleUrl: './app-sidebar.page.scss',
   template: '<docs-app-sidebar-page-content />',
 })
 export class AppSidebarPage {}

@@ -107,7 +107,8 @@ test.describe('docs header', () => {
 
     // The navigation scrolls: the page does not move.
     const pageY = await page.evaluate(() => window.scrollY);
-    const navScroll = await nav.evaluate((element) => {
+    const list = nav.locator('.star-app-sidebar__body');
+    const navScroll = await list.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
       return { top: element.scrollTop, room: element.scrollHeight - element.clientHeight };
     });

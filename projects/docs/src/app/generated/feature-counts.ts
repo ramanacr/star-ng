@@ -153,8 +153,8 @@ export const FEATURE_COUNTS = {
       "files": 2
     },
     "model": {
-      "uses": 0,
-      "files": 0
+      "uses": 1,
+      "files": 1
     },
     "modelRequired": {
       "uses": 0,
@@ -166,7 +166,7 @@ export const FEATURE_COUNTS = {
     },
     "viewChild": {
       "uses": 10,
-      "files": 6
+      "files": 7
     },
     "viewChildren": {
       "uses": 0,
@@ -181,11 +181,11 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1001,
-      "files": 126
+      "uses": 1005,
+      "files": 127
     },
     "computed": {
-      "uses": 43,
+      "uses": 45,
       "files": 17
     },
     "linkedSignal": {
@@ -213,7 +213,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "afterNextRender": {
-      "uses": 5,
+      "uses": 6,
       "files": 3
     },
     "afterEveryRender": {
@@ -222,11 +222,11 @@ export const FEATURE_COUNTS = {
     },
     "inject": {
       "uses": 89,
-      "files": 30
+      "files": 31
     },
     "takeUntilDestroyed": {
-      "uses": 1,
-      "files": 1
+      "uses": 2,
+      "files": 2
     },
     "isPlatformBrowser": {
       "uses": 1,
@@ -249,7 +249,7 @@ export const FEATURE_COUNTS = {
       "files": 18
     },
     "if": {
-      "uses": 42,
+      "uses": 41,
       "files": 26
     },
     "for": {
@@ -269,8 +269,8 @@ export const FEATURE_COUNTS = {
       "files": 3
     },
     "onPush": {
-      "uses": 189,
-      "files": 155
+      "uses": 190,
+      "files": 156
     },
     "destroyRef": {
       "uses": 26,
