@@ -428,7 +428,12 @@ describe('star-field label linking (#55)', () => {
       const field = el.querySelector(`#${id}`)!;
       const hint = field.querySelector('.star-field__hint')!;
       const input = field.querySelector('input:not([type=hidden])')!;
-      expect(input.getAttribute('aria-describedby'), id).toBe(hint.id);
+      // The hint comes first. The date picker adds the text of its keyboard shortcuts after it.
+      const ids = (input.getAttribute('aria-describedby') ?? '').split(' ');
+      expect(ids[0], id).toBe(hint.id);
+      expect(ids.length, id).toBe(id === 'f-date' ? 2 : 1);
+      if (id === 'f-date')
+        expect(document.getElementById(ids[1])!.textContent).toContain('T today');
     }
   });
 
