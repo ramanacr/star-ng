@@ -9,6 +9,7 @@ import {
   StarDatePicker,
   StarDateRange,
   StarDateRangePicker,
+  StarDateShortcuts,
   StarDateTemplate,
   StarMultiDatePicker,
   StarPartialDate,
@@ -514,6 +515,33 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Keyboard shortcuts in the partial date picker"
+        source="date-picker/partial-shortcuts"
+        [script]="partialShortcutsScript"
+        note="star-partial-date-picker has the same keys and rules. It is one text field, so the keys work when that field is empty: the value is the full date, with the day, the month and the year (14-Nov-2026), as a pick of a day in the calendar sets it. In a field that has text, the letter is typed. The picker does nothing, and announces it, when the day is outside minDate and maxDate or is disabled, or when precisions has no 'day'. The second field here takes a month and year or a year only, so a key does nothing in it except the announcement."
+      >
+        <div class="docs-stack">
+          <star-partial-date-picker
+            [(value)]="shortcutPartial"
+            locale="en-US"
+            datePattern="dd-MMM-yyyy"
+            showClear
+            ariaLabel="Partial date with shortcuts"
+          />
+          <star-partial-date-picker
+            [(value)]="shortcutPartialMonth"
+            locale="en-GB"
+            [precisions]="['month', 'year']"
+            ariaLabel="Partial month or year with shortcuts"
+          />
+          <p class="docs-output" role="status">
+            Full date: {{ json(shortcutPartial()) }}. Month or year:
+            {{ json(shortcutPartialMonth()) }}.
+          </p>
+        </div>
+      </docs-example>
+
+      <docs-example
         heading="Sizes and states"
         source="date-picker/states"
         note="size='sm' makes the control smaller. A disabled picker takes no focus. A read-only picker keeps its value and does not open. showClear adds a clear button while there is a value."
@@ -575,6 +603,92 @@ import { DOCS, DocsRow } from '../shared/docs';
           <p class="docs-output" role="status">Valid: {{ order().valid() }}</p>
         </div>
       </docs-example>
+
+      <docs-example
+        heading="Keyboard shortcuts"
+        source="date-picker/shortcuts"
+        [script]="shortcutsScript"
+        note="In the empty text field of star-date-picker, P sets yesterday, T sets today and N sets tomorrow. Both letter cases work, and Shift alone counts as the capital letter. The day is always relative to today. The key is not typed, the popup does not open, and the value changes as a click on the day in the calendar changes it (with showTime, the day takes the time of a click). The keys work only while the field is empty and the popup is closed: in a field with text the letter is typed, and a key with Ctrl, Alt or Meta is left alone. A day that is not allowed (minDate, maxDate, disabledDays, dateDisabled) is not set: the field stays empty and a screen reader announces, for example, Tomorrow is not available. Try the keys in the fields below; the last field allows weekdays only."
+      >
+        <div class="docs-stack">
+          <star-date-picker
+            [(value)]="shortcutDate"
+            locale="en-GB"
+            ariaLabel="Shortcut date"
+            showClear
+          />
+          <star-date-picker
+            [(value)]="shortcutTime"
+            locale="en-GB"
+            showTime
+            ariaLabel="Shortcut date and time"
+            showClear
+          />
+          <star-date-picker
+            [(value)]="shortcutCustom"
+            locale="en-GB"
+            [shortcuts]="customShortcuts"
+            ariaLabel="Shortcut with custom keys"
+            showClear
+          />
+          <star-date-picker
+            [(value)]="shortcutOff"
+            locale="en-GB"
+            [shortcuts]="false"
+            ariaLabel="Shortcuts off"
+          />
+          <star-date-picker
+            [(value)]="shortcutWeekday"
+            locale="en-GB"
+            [disabledDays]="weekend"
+            ariaLabel="Shortcut weekday"
+            showClear
+          />
+          <p class="docs-output" role="status">
+            Date: {{ iso(shortcutDate()) }}. Date and time: {{ iso(shortcutTime()) }}
+            {{ clock(shortcutTime()) }}. Custom keys: {{ iso(shortcutCustom()) }}. Weekday:
+            {{ iso(shortcutWeekday()) }}.
+          </p>
+        </div>
+      </docs-example>
+
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <caption>
+            Date shortcut keys (default)
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Key</th>
+              <th scope="col">Sets</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of shortcutKeys; track row.name) {
+              <tr>
+                <th scope="row">
+                  <kbd>{{ row.name }}</kbd>
+                </th>
+                <td>{{ row.description }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3>Change the keys or turn the shortcuts off</h3>
+      <p>
+        The input <code>shortcuts</code> of <code>star-date-picker</code> and
+        <code>star-partial-date-picker</code> takes a map from a key to <code>'yesterday'</code>,
+        <code>'today'</code> or <code>'tomorrow'</code>, or <code>false</code> to turn the shortcuts
+        off. A key is one character, and it matches without regard to case. The map replaces the
+        default keys: spread <code>STAR_DATE_SHORTCUTS</code> to keep them. Set the keys for the
+        whole app with <code>provideStarDatePickerDefaults</code> and its
+        <code>shortcuts</code> entry; the input in the template wins. With shortcuts on, the
+        description of the field (<code>aria-describedby</code>) lists the keys in the language of
+        the UI texts, for example P yesterday, T today, N tomorrow. The range picker, the
+        multiple-date picker and the month and year views have no shortcuts.
+      </p>
+      <docs-code [code]="shortcutsSettingCode" label="Shortcut keys code" />
 
       <h2>Inline mode</h2>
       <p>
@@ -772,11 +886,57 @@ export class DatePickerPageContent {
     });
   });
 
+  protected readonly shortcutDate = signal<Date | null>(null);
+  protected readonly shortcutTime = signal<Date | null>(null);
+  protected readonly shortcutCustom = signal<Date | null>(null);
+  protected readonly shortcutOff = signal<Date | null>(null);
+  protected readonly shortcutWeekday = signal<Date | null>(null);
+  protected readonly shortcutPartial = signal<StarPartialDate | null>(null);
+  protected readonly shortcutPartialMonth = signal<StarPartialDate | null>(null);
+  protected readonly customShortcuts: StarDateShortcuts = {
+    y: 'yesterday',
+    '.': 'today',
+    '+': 'tomorrow',
+  };
+  protected readonly shortcutKeys: readonly DocsRow[] = [
+    { name: 'P', description: 'Yesterday.' },
+    { name: 'T', description: 'Today.' },
+    { name: 'N', description: 'Tomorrow.' },
+  ];
+
   protected readonly orderModel = signal<{ deliveryDate: Date | null }>({ deliveryDate: null });
   protected readonly order = form(this.orderModel, (path) => {
     required(path.deliveryDate, { message: 'Choose a delivery date.' });
   });
 
+  protected readonly shortcutsScript = `readonly shortcutDate = signal<Date | null>(null);
+readonly shortcutTime = signal<Date | null>(null);
+readonly shortcutCustom = signal<Date | null>(null);
+readonly shortcutOff = signal<Date | null>(null);
+readonly shortcutWeekday = signal<Date | null>(null);
+readonly weekend: readonly number[] = [0, 6];
+// Y yesterday, . today, + tomorrow. The default keys no longer work.
+readonly customShortcuts: StarDateShortcuts = { y: 'yesterday', '.': 'today', '+': 'tomorrow' };
+readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');`;
+  protected readonly shortcutsSettingCode = `import {
+  provideStarDatePickerDefaults,
+  STAR_DATE_SHORTCUTS,
+  StarDateShortcuts,
+} from '@star-ng/ui/date-picker';
+
+// The default keys: { p: 'yesterday', t: 'today', n: 'tomorrow' }
+const keys: StarDateShortcuts = { ...STAR_DATE_SHORTCUTS, y: 'yesterday' };
+
+// In the template: other keys, or off.
+// <star-date-picker [shortcuts]="keys" />
+// <star-date-picker [shortcuts]="false" />
+
+// For the whole app, in app.config.ts:
+// providers: [provideStarDatePickerDefaults({ shortcuts: keys })]
+// providers: [provideStarDatePickerDefaults({ shortcuts: false })]`;
+  protected readonly partialShortcutsScript = `readonly shortcutPartial = signal<StarPartialDate | null>(null);
+readonly shortcutPartialMonth = signal<StarPartialDate | null>(null);
+readonly json = (value: StarPartialDate | null) => (value ? JSON.stringify(value) : 'none');`;
   protected readonly basicScript = `readonly delivery = signal<Date | null>(new Date(2026, 10, 17));
 // isoDay comes from '@star-ng/ui/date-picker'.
 readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');`;
@@ -973,6 +1133,11 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
       description: 'In a time column: the column on that side (hour, minute, am / pm).',
     },
     { name: 'Enter / Space', description: 'In a time column: chooses the focused hour or minute.' },
+    {
+      name: 'P / T / N (any case)',
+      description:
+        'In the empty text field of star-date-picker and star-partial-date-picker, with the popup closed: sets yesterday, today or tomorrow. A key with Ctrl, Alt or Meta is left alone. Change the keys, or turn them off, with shortcuts.',
+    },
     {
       name: 'Arrow keys',
       description:
