@@ -39,6 +39,17 @@ test.describe('gantt', () => {
     const area = example(page, 'Product launch plan');
     const bar = area.locator('g[data-task-id="design"] .star-gantt__bar-track');
     await bar.scrollIntoViewIfNeeded();
+    // The task grid sticks to the start edge and covers the left of the chart: in a narrow
+    // example the chart pane is a few hundred pixels wide, and scrollIntoViewIfNeeded centres
+    // the bar in the whole scroll area, behind the grid. Scroll the chart until the bar sits
+    // just right of the grid, so the pointer reaches it at any width.
+    await area.locator('.star-gantt__scroll').evaluate((scroller) => {
+      const grid = scroller.querySelector('.star-gantt__grid')!.getBoundingClientRect();
+      const track = scroller
+        .querySelector('g[data-task-id="design"] .star-gantt__bar-track')!
+        .getBoundingClientRect();
+      scroller.scrollLeft += track.left - grid.right - 8;
+    });
     // A touch drags the bar instead of scrolling.
     expect(await bar.evaluate((element) => getComputedStyle(element).touchAction)).toBe('none');
     const box = (await bar.boundingBox())!;
