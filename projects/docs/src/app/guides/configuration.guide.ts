@@ -509,7 +509,8 @@ readonly files = [
     },
     {
       name: 'STAR_DATE_PICKER_DEFAULTS, provideStarDatePickerDefaults',
-      description: 'locale, size, firstDayOfWeek, hourFormat, showButtonBar, showWeek.',
+      description:
+        'locale, size, firstDayOfWeek, hourFormat, showButtonBar, showWeek, datePattern, shortcuts (the keys of the date shortcuts, or false).',
     },
     {
       name: 'STAR_TABLE_DEFAULTS, provideStarTableDefaults',

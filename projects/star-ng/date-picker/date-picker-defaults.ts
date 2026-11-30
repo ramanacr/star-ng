@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import type { StarDateShortcuts } from './date-shortcuts';
 
 /**
  * App-wide defaults of `star-date-picker`, `star-date-range-picker` and `star-multi-date-picker`
@@ -12,6 +13,8 @@ import { InjectionToken, Provider } from '@angular/core';
  * - `showButtonBar`: the Today and Clear bar.
  * - `showWeek`: ISO 8601 week numbers.
  * - `datePattern`: one fixed pattern of the text, for example `'dd-MMM-yyyy'` (see the input).
+ * - `shortcuts`: the keys of the date shortcuts of `star-date-picker` and `star-partial-date-picker`
+ *   (`{ p: 'yesterday', t: 'today', n: 'tomorrow' }`), or `false` to turn them off.
  *
  * Precedence: input in the template, then this token, then `provideStarNg`, then the built-in default.
  */
@@ -23,6 +26,7 @@ export interface StarDatePickerDefaults {
   readonly showButtonBar?: boolean;
   readonly showWeek?: boolean;
   readonly datePattern?: string | null;
+  readonly shortcuts?: StarDateShortcuts | false;
 }
 
 /** Defaults of the date pickers. Set it with `provideStarDatePickerDefaults`. */

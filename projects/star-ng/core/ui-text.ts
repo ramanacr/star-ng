@@ -277,6 +277,19 @@ export interface StarUiText {
   readonly precisionDay: string;
   readonly precisionMonth: string;
   readonly precisionYear: string;
+  /**
+   * Description of an empty date field for screen readers, when the keyboard shortcuts of
+   * `star-date-picker` and `star-partial-date-picker` are on. `keys` is the list of the keys, for
+   * example `P yesterday, T today, N tomorrow` (the day names are the next three texts).
+   */
+  readonly dateShortcutsHint: (keys: string) => string;
+  readonly dateShortcutYesterday: string;
+  readonly dateShortcutToday: string;
+  readonly dateShortcutTomorrow: string;
+  /** Live message when the day of a date shortcut is not allowed (limits, disabled days). */
+  readonly dateYesterdayUnavailable: string;
+  readonly dateTodayUnavailable: string;
+  readonly dateTomorrowUnavailable: string;
   // Inputs
   readonly increase: string;
   readonly decrease: string;
@@ -1168,6 +1181,13 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   precisionDay: 'Full date',
   precisionMonth: 'Month and year',
   precisionYear: 'Year only',
+  dateShortcutsHint: (keys) => `Shortcuts in an empty field: ${keys}`,
+  dateShortcutYesterday: 'yesterday',
+  dateShortcutToday: 'today',
+  dateShortcutTomorrow: 'tomorrow',
+  dateYesterdayUnavailable: 'Yesterday is not available',
+  dateTodayUnavailable: 'Today is not available',
+  dateTomorrowUnavailable: 'Tomorrow is not available',
 
   increase: 'Increase',
   decrease: 'Decrease',
@@ -1768,6 +1788,7 @@ export const STAR_UI_TEXT_PARAMS: { readonly [K in keyof StarUiText]?: readonly 
   pastedCells: ['count'],
   itemPosition: ['label', 'position', 'total'],
   itemsMoved: ['count', 'list'],
+  dateShortcutsHint: ['keys'],
   paginationTop: ['label'],
   paginationBottom: ['label'],
   treeMovedBefore: ['label', 'target'],

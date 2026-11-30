@@ -228,6 +228,13 @@ export const STAR_UI_TEXT_ES: StarUiText = {
   precisionDay: 'Fecha completa',
   precisionMonth: 'Mes y año',
   precisionYear: 'Solo el año',
+  dateShortcutsHint: (keys) => `Atajos en un campo vacío: ${keys}`,
+  dateShortcutYesterday: 'ayer',
+  dateShortcutToday: 'hoy',
+  dateShortcutTomorrow: 'mañana',
+  dateYesterdayUnavailable: 'Ayer no está disponible',
+  dateTodayUnavailable: 'Hoy no está disponible',
+  dateTomorrowUnavailable: 'Mañana no está disponible',
 
   increase: 'Aumentar',
   decrease: 'Disminuir',

@@ -48,6 +48,10 @@ export const STAR_DATE_TEMPLATE = `
     </button>
   </div>
 
+  @if (shortcutDescription(); as description) {
+    <p class="star-sr-only" [id]="shortcutHintId">{{ description }}</p>
+  }
+
   <ng-template
     cdkConnectedOverlay
     cdkConnectedOverlayUsePopover="inline"

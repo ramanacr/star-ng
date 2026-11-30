@@ -25,6 +25,7 @@ import {
   injectStarControlDefaults,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
+  StarAnnouncer,
   StarDirectionService,
   StarPart,
   StarSlot,
@@ -65,6 +66,14 @@ import {
 import { STAR_DATE_PICKER_DEFAULTS } from './date-picker-defaults';
 import { STAR_DATE_HOST, STAR_DATE_TEMPLATE } from './date-picker.template';
 import { StarDateSheet } from './date-sheet';
+import {
+  STAR_DATE_SHORTCUT_OFFSETS,
+  STAR_DATE_SHORTCUTS,
+  StarDateShortcut,
+  StarDateShortcuts,
+  starShortcutDate,
+  starShortcutKeys,
+} from './date-shortcuts';
 import type {
   StarButtonBarContext,
   StarDateContext,
@@ -109,6 +118,7 @@ export abstract class StarDateInputBase<TValue> {
   private readonly directionSync = inject(StarDirectionService);
   protected readonly text = inject(STAR_UI_TEXT);
   private readonly ids = inject(_IdGenerator);
+  private readonly announcer = inject(StarAnnouncer);
   /** Defaults from `provideStarDatePickerDefaults`, then `provideStarNg`. */
   protected readonly defaults = injectStarControlDefaults(
     ['sm', 'md'],
@@ -298,7 +308,9 @@ export abstract class StarDateInputBase<TValue> {
   private readonly textFormat = computed(
     () => (this.editing() ? this.inputFormat() : this.displayFormat()) ?? this.dateFormat(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  protected readonly fieldDescribedBy = computed(() =>
+    starJoinIds(this.field?.describedBy(), this.shortcutDescription() ? this.shortcutHintId : null),
+  );
   protected readonly interactive = computed(() => !this.disabled() && !this.readonly());
   protected readonly hint = computed(
     () => this.placeholder() ?? this.patternHint() ?? formatHint(this.locale()),
@@ -321,6 +333,35 @@ export abstract class StarDateInputBase<TValue> {
   protected readonly inputMode = computed(() =>
     /M{3}|a/.test(this.textPattern()?.replace(/'[^']*'/g, '') ?? '') ? 'text' : 'numeric',
   );
+
+  /**
+   * The `shortcuts` setting. Only `star-date-picker` (day view) and `star-partial-date-picker`
+   * have the input; the range and the multiple-date picker have no shortcuts.
+   */
+  protected readonly shortcutSetting: () => StarDateShortcuts | false | null | undefined = () =>
+    false;
+  /** The keys of the shortcuts (lower case), or `null` when they are off. */
+  private readonly shortcutKeys = computed(() => starShortcutKeys(this.shortcutSetting()));
+  protected readonly shortcutHintId = this.ids.getId('star-date-shortcuts-');
+  /** Screen-reader description of the keys, for example `P yesterday, T today, N tomorrow`. */
+  protected readonly shortcutDescription = computed<string | null>(() => {
+    const keys = this.shortcutKeys();
+    if (!keys) return null;
+    const labels: Record<StarDateShortcut, string> = {
+      yesterday: this.text.dateShortcutYesterday,
+      today: this.text.dateShortcutToday,
+      tomorrow: this.text.dateShortcutTomorrow,
+    };
+    const entries = (Object.keys(STAR_DATE_SHORTCUT_OFFSETS) as StarDateShortcut[])
+      .map((day) => {
+        const names = [...keys].filter(([, target]) => target === day).map(([key]) => key);
+        return names.length
+          ? `${names.map((key) => key.toUpperCase()).join('/')} ${labels[day]}`
+          : '';
+      })
+      .filter(Boolean);
+    return this.text.dateShortcutsHint(entries.join(', '));
+  });
 
   /** Time fields in the popup (`showTime` on the single and the range picker). */
   protected readonly timeEnabled: () => boolean = () => false;
@@ -379,6 +420,14 @@ export abstract class StarDateInputBase<TValue> {
   protected abstract parseText(text: string): TValue | undefined;
   protected abstract emptyValue(): TValue;
   protected abstract pickToday(today: Date): void;
+  /**
+   * Sets the value to `date` as a pick in the calendar does, for a keyboard shortcut. `false`
+   * when `date` is not allowed: nothing changes.
+   */
+  protected pickShortcut(date: Date): boolean {
+    void date;
+    return false;
+  }
 
   protected format(date: Date | null): string {
     const pattern = this.textPattern();
@@ -521,7 +570,33 @@ export abstract class StarDateInputBase<TValue> {
     } else if (event.key === 'Escape' && this.open()) {
       event.preventDefault();
       this.closePanel();
+    } else {
+      this.onShortcutKey(event);
     }
+  }
+
+  /**
+   * A shortcut key (`shortcuts`) in the empty text input sets yesterday, today or tomorrow. The
+   * text must be empty, the popup closed, and no Ctrl, Alt or Meta key held (Shift alone is the
+   * capital letter). Otherwise the key works as before. A day that is not allowed leaves the field
+   * empty and is announced.
+   */
+  private onShortcutKey(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    // Browser autofill sends a keydown without a `key`.
+    const key = (event.key as string | undefined)?.toLowerCase();
+    const day = key ? this.shortcutKeys()?.get(key) : undefined;
+    if (!day || this.open() || !this.interactive() || this.readonlyInput()) return;
+    if (this.input().nativeElement.value !== '') return;
+    event.preventDefault();
+    if (this.pickShortcut(starShortcutDate(day))) return;
+    const text = this.text;
+    const message = {
+      yesterday: text.dateYesterdayUnavailable,
+      today: text.dateTodayUnavailable,
+      tomorrow: text.dateTomorrowUnavailable,
+    }[day];
+    void this.announcer.announce(message);
   }
 
   protected onPanelKeydown(event: KeyboardEvent): void {
@@ -720,12 +795,29 @@ export class StarDatePicker<T extends Date | string = Date>
   readonly stepMinute = input(1);
   /** Unit to choose: a day (default), a month or a year. */
   readonly view = input<StarCalendarView>('day');
+  /**
+   * Keyboard shortcuts of the empty text input: a map from a key to `'yesterday'`, `'today'` or
+   * `'tomorrow'`, or `false` to turn them off. Default: `{ p: 'yesterday', t: 'today', n:
+   * 'tomorrow' }` (`STAR_DATE_SHORTCUTS`), or `shortcuts` of `provideStarDatePickerDefaults`.
+   * Keys are one character and match without regard to case; `Shift` alone gives the capital
+   * letter. The key sets the day as a click in the calendar does (with `showTime`, the time of a
+   * click). It works only in the day view, with the popup closed, when the text of the field is
+   * empty and no Ctrl, Alt or Meta key is held; otherwise the key types its letter. A day outside
+   * `minDate` / `maxDate` or disabled leaves the field empty and is announced to screen readers.
+   * With shortcuts on, the description of the field lists the keys.
+   */
+  readonly shortcuts = input<StarDateShortcuts | false>(
+    this.defaults.shortcuts ?? STAR_DATE_SHORTCUTS,
+  );
   readonly dateSelect = output<Date>();
 
   protected readonly mode = 'single' as const;
   protected override readonly timeEnabled = () => this.showTime() && this.view() === 'day';
   protected override readonly timeStep = () => Math.max(1, this.stepMinute()) * 60;
   protected override readonly granularity = this.view;
+  protected override readonly shortcutSetting = computed(() =>
+    this.view() === 'day' ? (this.shortcuts() ?? STAR_DATE_SHORTCUTS) : false,
+  );
   protected override readonly hint = computed(() => {
     if (this.placeholder()) return this.placeholder()!;
     if (this.view() === 'month') return 'mm/yyyy';
@@ -772,6 +864,12 @@ export class StarDatePicker<T extends Date | string = Date>
     if (!this.allowed(today)) return;
     if (!this.timeEnabled()) return this.onDateSelect(today);
     this.setValue(this.atCurrentTime(today, this.stepMinute()));
+  }
+
+  protected override pickShortcut(date: Date): boolean {
+    if (!this.allowed(date)) return false;
+    this.onDateSelect(date);
+    return true;
   }
 
   protected onDateSelect(date: Date): void {

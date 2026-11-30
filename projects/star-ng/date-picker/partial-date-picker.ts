@@ -16,6 +16,7 @@ import { STAR_SLOT_HOST, StarPart, StarStyled, ɵSTAR_PART_HOST } from '@star-ng
 import { StarCalendar } from './calendar';
 import { StarDateInputBase } from './date-picker';
 import { STAR_DATE_HOST, STAR_DATE_TEMPLATE } from './date-picker.template';
+import { STAR_DATE_SHORTCUTS, StarDateShortcuts } from './date-shortcuts';
 import { StarDateRange } from './date-utils';
 import {
   starComparePartialDates,
@@ -89,6 +90,20 @@ export class StarPartialDatePicker
    * taken.
    */
   readonly precisions = input<readonly StarDatePrecision[]>(PRECISIONS);
+  /**
+   * Keyboard shortcuts of the empty text input: a map from a key to `'yesterday'`, `'today'` or
+   * `'tomorrow'`, or `false` to turn them off. Default: `{ p: 'yesterday', t: 'today', n:
+   * 'tomorrow' }` (`STAR_DATE_SHORTCUTS`), or `shortcuts` of `provideStarDatePickerDefaults`.
+   * Keys are one character and match without regard to case; `Shift` alone gives the capital
+   * letter. The field is one text input: when it is empty, the key fills the full date (day,
+   * month and year). It does nothing, and announces it, when `precisions` has no `'day'` or the
+   * day is outside `minDate` / `maxDate` or disabled. The other rules are those of
+   * `star-date-picker`: the popup is closed, no Ctrl, Alt or Meta key is held, and a field with
+   * text types the letter. With shortcuts on, the description of the field lists the keys.
+   */
+  readonly shortcuts = input<StarDateShortcuts | false>(
+    this.defaults.shortcuts ?? STAR_DATE_SHORTCUTS,
+  );
   /** The user chose a date in the calendar or with Today; the event is the new value. */
   readonly dateSelect = output<StarPartialDate>();
 
@@ -120,6 +135,9 @@ export class StarPartialDatePicker
     () => this.valuePrecision() ?? this.allowedPrecisions()[0],
   );
   protected override readonly granularity = this.precision;
+  protected override readonly shortcutSetting = computed(
+    () => this.shortcuts() ?? STAR_DATE_SHORTCUTS,
+  );
   private readonly options = computed(() => {
     const labels: Record<StarDatePrecision, string> = {
       day: this.text.precisionDay,
@@ -203,6 +221,14 @@ export class StarPartialDatePicker
   protected pickToday(today: Date): void {
     const value = starPartialDateFromDate(today, this.precision());
     if (this.allowedPartial(value)) this.setValue(value);
+  }
+
+  protected override pickShortcut(date: Date): boolean {
+    if (!this.allowedPrecisions().includes('day')) return false;
+    const value = starPartialDateFromDate(date, 'day');
+    if (!this.allowedPartial(value)) return false;
+    this.setValue(value);
+    return true;
   }
 
   protected onDateSelect(date: Date): void {
