@@ -17,7 +17,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Fixed
 
 - Editor: a command from the "More actions" panel of a narrow toolbar left the panel open, so the panel that the command opens (text color, highlight color, link, image, embed, table, find) was covered by the floating overflow panel and could not be clicked. Every command now closes the "More actions" panel first; a focus inside it goes back to the More button, and the opened panel takes the focus as before.
-- Time picker: the native time input was 2px taller than a text input with the same padding and line height (Chromium and Safari give the fields of the time input 1px of block padding), so `star-time-picker` was 2px higher than `star-date-picker` next to it at every size. The padding is taken off (`::-webkit-datetime-edit-fields-wrapper`), so the time picker is as high as the date picker: 40px at `size="sm"` (was 42px) and 2px lower at the medium size ([#187](https://github.com/ramanacr/star-ng/issues/187)).
+- Time picker: the native time input was taller than a text input with the same padding and line height, because the browsers' own styles give its fields block padding: 2px taller in Chromium (`::-webkit-datetime-edit-fields-wrapper`) and 4px in Safari (`::-webkit-datetime-edit` and each field). So `star-time-picker` was higher than `star-date-picker` next to it at every size. The block padding is taken off (the inline padding of a field stays), so the time picker is as high as the date picker: 40px at `size="sm"` (was 42px in Chromium, 44px in Safari) and as high as the date picker at the medium size too ([#187](https://github.com/ramanacr/star-ng/issues/187)).
 
 ## [0.10.0] - 2026-11-30
 
