@@ -62,7 +62,7 @@ function countItems(items: readonly StarPageOutlineItem[]): number {
         aria-controls="docs-nav"
         aria-haspopup="dialog"
         [attr.aria-expanded]="navOpen()"
-        aria-label="Navigation"
+        aria-label="Pages menu"
         (click)="navOpen.set(true)"
       >
         <i class="ph-bold ph-list" aria-hidden="true"></i>
