@@ -1,6 +1,45 @@
 // Sass values shared by the control partials. This file emits no CSS.
 $ease: cubic-bezier(0.2, 0, 0, 1);
 
+// Compact `sm` size of the form controls (`input starInput`, select, multi-select, cascade select,
+// autocomplete, date, time and partial date picker, number field, icon field). One set of custom
+// properties that a theme or a wrapper sets once; each `sm` rule reads them with the fallback
+// below, so a page without them keeps the look of `sm` as it was. `sm` always sets a line height
+// through its own token (the fallback is the inherited one, or the native `normal` of a control
+// that never inherited it), so a theme that wants a fixed height sets all of them.
+//
+//   --star-control-sm-padding-block   top and bottom padding of the text box (0.5rem)
+//   --star-control-sm-padding-inline  gutter at the start of the text (0.75rem)
+//   --star-control-sm-font-size       font size of the text (0.8125rem)
+//   --star-control-sm-line-height     line height of the text (inherited)
+//   --star-control-sm-toggle-size     square trailing buttons: date toggle (2.25rem), number step
+//                                     buttons (2rem), clear button (1.5rem)
+//   --star-control-sm-icon-size       leading icon of `star-icon-field` (1rem)
+//
+// Total height = 2 x border (1px) + 2 x padding block + line height. A line of 20px with a block
+// padding of 5px gives 32px.
+$sm-padding-block: var(--star-control-sm-padding-block, 0.5rem);
+$sm-padding-inline: var(--star-control-sm-padding-inline, 0.75rem);
+$sm-font-size: var(--star-control-sm-font-size, 0.8125rem);
+$sm-icon-size: var(--star-control-sm-icon-size, 1rem);
+
+// The line height of `sm`: `$fallback` is what the element used before the token existed
+// (`inherit` for an element that takes the line height of the page, `normal` for a native button).
+@function sm-line-height($fallback: inherit) {
+  @return var(--star-control-sm-line-height, #{$fallback});
+}
+
+// Square size of a trailing button at `sm`; `$fallback` is the size it had before.
+@function sm-toggle($fallback) {
+  @return var(--star-control-sm-toggle-size, #{$fallback});
+}
+
+// One text row of the autocomplete at `sm`, without the border: two block paddings and a line.
+// The fallback line (1.375rem) is the 22px line of the body of the docs, as before.
+$sm-row: calc(
+  2 * var(--star-control-sm-padding-block, 0.5rem) + var(--star-control-sm-line-height, 1.375rem)
+);
+
 // Reduced motion: the rules inside apply when the system asks for it (`prefers-reduced-motion`)
 // and when `provideStarNg({ reducedMotion: 'always' })` sets `data-star-motion="reduced"` on <html>.
 // Both forms put `:root` in front of the selectors, so a rule here is one class stronger than the

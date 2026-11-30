@@ -242,4 +242,60 @@ describe('StarEditor toolbar overflow', () => {
       window.ResizeObserver = original;
     }
   });
+
+  it('closes the More actions panel when a command opens a panel of its own', async () => {
+    let callback: (() => void) | null = null;
+    const original = window.ResizeObserver;
+    window.ResizeObserver = class {
+      constructor(cb: () => void) {
+        callback = cb;
+      }
+      observe() {
+        // The test calls the callback itself.
+      }
+      disconnect() {
+        // Nothing to stop.
+      }
+    } as unknown as typeof ResizeObserver;
+    try {
+      const { el, area, fixture, host } = await setup();
+      const toolbar = el.querySelector<HTMLElement>('[role=toolbar]')!;
+      for (const group of toolbar.querySelectorAll<HTMLElement>('[data-editor-group]'))
+        Object.defineProperty(group, 'offsetWidth', { value: 100 });
+      Object.defineProperty(toolbar, 'clientWidth', { value: 300, configurable: true });
+      callback!();
+      await fixture.whenStable();
+      const more = toolbar.querySelector<HTMLButtonElement>('[aria-label="More actions"]')!;
+      const overflowTool = async (name: string) => {
+        if (!toolbar.querySelector('.star-editor__overflow')) {
+          more.click();
+          await fixture.whenStable();
+        }
+        return toolbar.querySelector<HTMLButtonElement>(
+          `.star-editor__overflow [aria-label="${name}"]`,
+        )!;
+      };
+      select(area.querySelector('p')!, 4, 11);
+
+      // The color panel opens under the toolbar, with no floating panel left over it.
+      (await overflowTool('Text color')).click();
+      await fixture.whenStable();
+      expect(toolbar.querySelector('.star-editor__overflow')).toBeNull();
+      expect(more.getAttribute('aria-expanded')).toBe('false');
+      const panel = el.querySelector('[role=group][aria-label="Text color"]')!;
+      expect(panel).toBeTruthy();
+      panel.querySelector<HTMLButtonElement>('[aria-label="Red"]')!.click();
+      await fixture.whenStable();
+      expect(host.html()).toContain('color: var(--star-danger)');
+
+      // The link popover too.
+      select(area.querySelector('p')!, 0, 3);
+      (await overflowTool('Link')).click();
+      await fixture.whenStable();
+      expect(toolbar.querySelector('.star-editor__overflow')).toBeNull();
+      expect(el.querySelector('star-editor-link')).toBeTruthy();
+    } finally {
+      window.ResizeObserver = original;
+    }
+  });
 });

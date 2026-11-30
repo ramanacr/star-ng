@@ -68,3 +68,27 @@ describe('StarInputNumber', () => {
     expect(fixture.componentInstance.quantity()).toBe(100);
   });
 });
+
+@Component({
+  imports: [StarInputNumber],
+  template: `
+    <star-input-number id="plain" ariaLabel="Plain" />
+    <star-input-number id="small" size="sm" ariaLabel="Small" showButtons />
+    <star-input-number id="medium" size="md" ariaLabel="Medium" />
+  `,
+})
+class NumberSizeHost {}
+
+describe('StarInputNumber size', () => {
+  it('sm adds star-number--sm to the host; the default and md keep the medium field', async () => {
+    const fixture = TestBed.createComponent(NumberSizeHost);
+    await fixture.whenStable();
+    const host = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`#${id}`)!;
+    expect(host('small').classList.contains('star-number--sm')).toBe(true);
+    // The step buttons stay inside the control: the sm rules reach them through the host class.
+    expect(host('small').querySelectorAll('.star-number__btn')).toHaveLength(2);
+    expect(host('plain').classList.contains('star-number--sm')).toBe(false);
+    expect(host('medium').classList.contains('star-number--sm')).toBe(false);
+  });
+});

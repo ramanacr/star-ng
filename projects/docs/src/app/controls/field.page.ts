@@ -6,10 +6,16 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { email, form, FormField, required, validateAsync } from '@angular/forms/signals';
+import { StarAutoComplete } from '@star-ng/ui/autocomplete';
 import { StarButton } from '@star-ng/ui/button';
 import { StarCheckbox } from '@star-ng/ui/checkbox';
+import type { StarPartialDate } from '@star-ng/ui/date-picker';
+import { StarDatePicker, StarPartialDatePicker, StarTimePicker } from '@star-ng/ui/date-picker';
 import { StarField, StarFieldLabelEnd, StarFieldLabelSuffix, StarInput } from '@star-ng/ui/field';
+import { StarIconField } from '@star-ng/ui/input-group';
+import { StarInputNumber } from '@star-ng/ui/input-number';
 import { StarRadio, StarRadioGroup } from '@star-ng/ui/radio';
+import { StarCascadeSelect, StarMultiSelect, StarSelect } from '@star-ng/ui/select';
 import { DOCS, DocsRow } from '../shared/docs';
 
 @Component({
@@ -18,14 +24,23 @@ import { DOCS, DocsRow } from '../shared/docs';
   selector: 'docs-field-page',
   imports: [
     DOCS,
+    StarAutoComplete,
     StarButton,
+    StarCascadeSelect,
     StarCheckbox,
+    StarDatePicker,
     StarField,
     StarFieldLabelEnd,
     StarFieldLabelSuffix,
+    StarIconField,
     StarInput,
+    StarInputNumber,
+    StarMultiSelect,
+    StarPartialDatePicker,
     StarRadio,
     StarRadioGroup,
+    StarSelect,
+    StarTimePicker,
     FormField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -167,6 +182,87 @@ import { DOCS, DocsRow } from '../shared/docs';
         </div>
       </docs-example>
 
+      <docs-example
+        heading="Compact fields"
+        source="field/compact"
+        note="A dense form needs fields of 32px, not the 40px of size sm. Set the --star-control-sm-* custom properties once, on :root, in the theme or on a wrapper as here, and every control with size sm follows: 5px of block padding, a 20px line, a 10px gutter and 13px text give 30px plus the two 1px borders. The date toggle, the clear button and the number step buttons shrink to 28px, the chips of a multi select fit inside, and the icon of star-icon-field and the gutter before the text follow. Set a line height: without it the field takes the line height of the page, and its height depends on the theme. Without the properties, size sm looks as before. The first row is a typical form row; the second one shows the other controls."
+      >
+        <div
+          class="docs-form-grid docs-form-grid--wide"
+          style="
+            --star-control-sm-padding-block: 5px;
+            --star-control-sm-padding-inline: 10px;
+            --star-control-sm-font-size: 13px;
+            --star-control-sm-line-height: 20px;
+            --star-control-sm-toggle-size: 28px;
+            --star-control-sm-icon-size: 14px;
+            --star-control-sm-min-height: 32px;
+          "
+        >
+          <div class="docs-form-row docs-form-row--dense">
+            <star-partial-date-picker
+              size="sm"
+              locale="en-US"
+              datePattern="dd-MMM-yyyy"
+              [(value)]="birthDate"
+              showClear
+              ariaLabel="Date of birth"
+            />
+            <star-input-number size="sm" [(value)]="age" locale="en-US" ariaLabel="Age" />
+            <star-select size="sm" [options]="regions" placeholder="Region" ariaLabel="Region" />
+            <star-input-number
+              size="sm"
+              [(value)]="weight"
+              suffix=" kg"
+              showButtons
+              locale="en-US"
+              ariaLabel="Weight"
+            />
+            <star-autocomplete
+              size="sm"
+              [options]="countries"
+              placeholder="Country"
+              ariaLabel="Country"
+              showClear
+              dropdown
+            />
+            <star-time-picker size="sm" ariaLabel="Received time" />
+          </div>
+          <div class="docs-form-row docs-form-row--dense">
+            <input starInput size="sm" placeholder="Reference" aria-label="Reference" />
+            <textarea
+              starInput
+              size="sm"
+              rows="1"
+              placeholder="Notes"
+              aria-label="Notes"
+            ></textarea>
+            <star-multi-select
+              size="sm"
+              [options]="departments"
+              optionLabel="name"
+              optionValue="id"
+              display="chip"
+              [(value)]="chosenDepartments"
+              placeholder="Departments"
+              ariaLabel="Departments"
+            />
+            <star-cascade-select
+              size="sm"
+              [options]="places"
+              optionLabel="name"
+              optionValue="code"
+              placeholder="City"
+              ariaLabel="City"
+            />
+            <star-date-picker size="sm" locale="en-GB" ariaLabel="Date" />
+            <star-icon-field icon="ph-bold ph-magnifying-glass">
+              <input starInput size="sm" placeholder="Search" aria-label="Search" />
+            </star-icon-field>
+          </div>
+        </div>
+      </docs-example>
+
       <docs-api
         [of]="['StarField', 'StarFieldLabelEnd', 'StarFieldLabelSuffix', 'StarInput']"
         [slots]="slots"
@@ -176,6 +272,29 @@ import { DOCS, DocsRow } from '../shared/docs';
   `,
 })
 export class FieldPage {
+  protected readonly birthDate = signal<StarPartialDate | null>({
+    year: 1981,
+    month: 4,
+    day: null,
+  });
+  protected readonly age = signal<number | null>(44);
+  protected readonly weight = signal<number | null>(72);
+  protected readonly regions = ['EMEA', 'APAC', 'Americas'];
+  protected readonly countries = ['France', 'Germany', 'India', 'Japan', 'Spain'];
+  protected readonly departments = [
+    { id: 'fin', name: 'Finance' },
+    { id: 'hr', name: 'People' },
+    { id: 'eng', name: 'Engineering' },
+  ];
+  protected readonly chosenDepartments = signal<readonly string[]>(['fin']);
+  protected readonly places = [
+    {
+      name: 'Germany',
+      children: [{ name: 'Bavaria', children: [{ name: 'Munich', code: 'DE-MUC' }] }],
+    },
+    { name: 'Remote', code: 'REMOTE' },
+  ];
+
   protected readonly groupError = signal<string | null>(null);
   protected toggleGroupError(): void {
     this.groupError.update((error) => (error ? null : 'Make a choice to continue.'));
@@ -254,6 +373,40 @@ readonly account = form(this.model, (path) => {
       name: '--star-field-label-suffix-color',
       description:
         'Color of the marker after the label text (labelSuffix). Default: --star-warning mixed with --star-text-strong (4.5:1 in both themes).',
+    },
+    {
+      name: '--star-control-sm-padding-block',
+      description:
+        'Block padding of a control with size sm (input starInput, select, multi select, cascade select, autocomplete, date, time and partial date picker, number field). Default: 0.5rem.',
+    },
+    {
+      name: '--star-control-sm-padding-inline',
+      description:
+        'Gutter before the text of a control with size sm (and after it, where the control has no button). Default: 0.75rem.',
+    },
+    {
+      name: '--star-control-sm-font-size',
+      description: 'Font size of the text of a control with size sm. Default: 0.8125rem.',
+    },
+    {
+      name: '--star-control-sm-line-height',
+      description:
+        'Line height of the text of a control with size sm, as a length (20px). Default: the line height of the page (a native input, button or textarea keeps its own normal or 1.5), so the height depends on the theme until you set it.',
+    },
+    {
+      name: '--star-control-sm-toggle-size',
+      description:
+        'Width and height of the square buttons at the end of a control with size sm: the date toggle (default 2.25rem), the number step buttons (2rem; stacked, each takes half) and the clear button (1.5rem).',
+    },
+    {
+      name: '--star-control-sm-icon-size',
+      description:
+        'Size of the icon of star-icon-field around a control with size sm. The text starts after the gutter, the icon and 0.5rem. Default: 1rem.',
+    },
+    {
+      name: '--star-control-sm-min-height',
+      description:
+        'Minimum height of a select control and of a textarea with size sm, including the borders. Set it to the target height (32px) so that a multi select with chips, which is lower than one line of text, and a one-line textarea (rows="1") are as high as the other controls. Default: none for a select control, 5.5rem for a textarea.',
     },
     {
       name: '--star-field-pending-color',

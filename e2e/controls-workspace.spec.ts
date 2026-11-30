@@ -186,6 +186,11 @@ test.describe('window', () => {
     await live.getByRole('button', { name: 'Open notes' }).click();
     const notes = page.getByRole('dialog', { name: 'Notes' });
     await expect(notes).toBeVisible();
+    // The window scales in (0.98 to 1): a box read during the entry transition is up to 4.5px
+    // narrower and shifted, so the keyboard steps are measured from the settled box.
+    await expect
+      .poll(() => notes.evaluate((element) => element.getAnimations({ subtree: false }).length))
+      .toBe(0);
     const titlebar = notes.locator('.star-window__titlebar');
     await titlebar.focus();
     const before = (await notes.boundingBox())!;
