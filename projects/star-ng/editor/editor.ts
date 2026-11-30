@@ -927,6 +927,9 @@ export class StarEditor implements FormValueControl<string> {
    */
   exec(command: StarEditorCommand, value?: string): void {
     if (this.locked()) return;
+    // A command that comes from the "More actions" panel closes it. Without this, a panel that the
+    // command opens (colors, link, image, table, find) sits under the floating overflow panel.
+    this.collapseMore();
     const area = this.area().nativeElement;
     if (command === 'link') {
       if (value === undefined) this.openLink();
@@ -1834,6 +1837,17 @@ export class StarEditor implements FormValueControl<string> {
     this.toolbarElement()
       ?.nativeElement.querySelector<HTMLElement>('[data-editor-key=more]')
       ?.focus();
+  }
+
+  /** Closes the "More actions" panel; a focus inside it goes to the More button first. */
+  private collapseMore(): void {
+    if (!this.moreOpen()) return;
+    const toolbar = this.toolbarElement()?.nativeElement;
+    const inside = toolbar
+      ?.querySelector('.star-editor__overflow')
+      ?.contains(toolbar.ownerDocument.activeElement);
+    this.moreOpen.set(false);
+    if (inside) toolbar?.querySelector<HTMLElement>('[data-editor-key=more]')?.focus();
   }
 
   /** Puts the groups that do not fit into the "More actions" panel. */
