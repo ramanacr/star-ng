@@ -1,5 +1,7 @@
 // Date picker field and panel, and the calendar grid.
 @use 'select';
+@use '../shared' as *;
+
 .star-date {
   display: block;
   min-width: 11rem;
@@ -57,12 +59,20 @@
     font-weight: 600;
   }
 }
+// Small: the `--star-control-sm-*` tokens (see `_shared.scss`). The toggle button below has its own
+// size rule after its base rule.
 .star-date--sm .star-date__control {
   border-radius: var(--star-radius-md);
+  padding-inline-start: $sm-padding-inline;
 }
 .star-date--sm .star-date__input {
-  padding-block: 0.5rem;
-  font-size: 0.8125rem;
+  padding-block: $sm-padding-block;
+  font-size: $sm-font-size;
+  line-height: sm-line-height(inherit);
+}
+.star-date--sm .star-select__icon-btn {
+  width: sm-toggle(1.5rem);
+  height: sm-toggle(1.5rem);
 }
 // Calendar button: a calendar icon, not a chevron, so the field does not read as a dropdown.
 .star-date__toggle {
@@ -73,6 +83,10 @@
   color: var(--star-text-muted);
   font-size: 1.125rem;
 
+  .star-date--sm & {
+    width: sm-toggle(2.25rem);
+    height: sm-toggle(2.25rem);
+  }
   .star-date--open & {
     background: var(--star-primary-soft);
     color: var(--star-primary-text);
@@ -477,6 +491,14 @@
 }
 .star-time__input {
   min-height: 1.25em;
+
+  // Chromium and Safari give the fields of the native time input 1px of block padding
+  // (`::-webkit-datetime-edit-fields-wrapper`), which makes it 2px taller than a text input with
+  // the same padding and line height. Taken off at every size, so the time picker is as high as
+  // the date picker next to it.
+  &::-webkit-datetime-edit-fields-wrapper {
+    padding-block: 0;
+  }
 
   &::-webkit-calendar-picker-indicator {
     display: none;

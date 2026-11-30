@@ -57,6 +57,7 @@ import { injectStarFieldLink } from '@star-ng/ui/field';
     '[class.star-number--invalid]': 'showInvalid()',
     '[class.star-number--buttons]': 'showButtons()',
     '[class.star-number--filled]': "variant() === 'filled'",
+    '[class.star-number--sm]': "size() === 'sm'",
   },
   template: `
     <div data-star-part="controlPanel" class="star-number__control">
@@ -193,6 +194,13 @@ export class StarInputNumber implements FormValueControl<number | null> {
   readonly locale = input<string | undefined>(this.defaults.locale ?? undefined);
   /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
   readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
+  /**
+   * Size. `sm` is the compact field: the same padding, font size and line height as
+   * `input starInput size="sm"` and `star-select size="sm"` (the `--star-control-sm-*` tokens
+   * can make it 32px high), with smaller step and clear buttons. Default: `md`. Unlike the
+   * other controls, it does not follow `size` of `provideStarNg`.
+   */
+  readonly size = input<'sm' | 'md'>('md');
   /** Default: the Intl default for the mode (0 for decimal, 2 for most currencies). */
   readonly minFractionDigits = input<number | undefined>(undefined);
   /** Default: the Intl default for the mode (3 for decimal, 2 for most currencies). */
