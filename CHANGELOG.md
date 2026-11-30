@@ -4,6 +4,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-30
+
 ### Added
 
 #### Date picker
@@ -17,6 +19,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 #### Select button
 
 - Select button: a pill look with counts, for a row of single-select filter chips such as "All", "Open 3", "Shipped 12". Input `look` on `star-select-button` (`'segmented' | 'pills'`, default `'segmented'`, which keeps the joined bar and its markup): `look="pills"` shows separate pills with gaps (host class `star-select-button--pills`), about 30px high at `size="md"` and 24px at `size="sm"`, with semibold text; the selected pill takes the primary fill (`--star-primary-fill`, text `--star-on-tone`), and the pills wrap onto more lines in a narrow container. Input `optionCount` (`StarOptionKey<TOption> | null`, default `null`) shows a count after the label in a bold muted style (part `countText`, class `star-segmented__count`), in both looks; a `null` or `undefined` count shows nothing, `0` is shown. The count is part of the accessible name of the option ("Open, 3"). Roles and keyboard do not change: a radio group in single mode (roving tab stop, the Arrow keys move and select, wrapping, mirrored in right-to-left), toggle chips with `aria-pressed` with `multiple`. In forced colors the selected pill takes the system highlight and the focus an outline. New CSS custom properties `--star-select-button-pill-gap`, `--star-select-button-pill-radius`, `--star-select-button-pill-selected-bg`, `--star-select-button-pill-selected-color`, `--star-select-button-count-color` and `--star-select-button-count-selected-color` ([#179](https://github.com/ramanacr/star-ng/issues/179)).
+
+### Migrating from 0.9
+
+Read this list when you update from `0.9.x` to `0.10.0`. This version only adds API. Nothing changes in an app that does not use the new inputs, components or entry points: `star-select-button` keeps the joined bar (`look` defaults to `'segmented'`), and partial dates and the page outline are new controls.
 
 ## [0.9.0] - 2026-11-27
 
