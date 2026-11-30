@@ -514,13 +514,13 @@ docs-nav {
 // The library's own `star-page-outline` in a third column of a wide screen: the "On this page"
 // links of the routed page, sticky under the header. It sits outside `main` (the visual tests
 // capture `main` only). The shell leaves the column out on the home page and on a page with
-// fewer than two sections (`docs-body--outline`), and below 1440px: from there the page keeps
-// 56rem, enough for every API table without a sideways scroll (at 1366px three pages need one).
-// So at 1280px, the viewport of the visual tests, the layout is the same as without the outline.
+// fewer than two sections (`docs-body--outline`), and below 1200px. From there `main` keeps
+// 41rem (656px) of text, wide enough to read and for every table to fit (see `.docs-table`).
+// At 1280px, the viewport of the visual tests, the column is there and `main` is 736px.
 .docs-outline {
   display: none;
 }
-@media (min-width: 1440px) {
+@media (min-width: 1200px) {
   .docs-body--outline {
     grid-template-columns: 17rem minmax(0, 1fr) 13rem;
   }
@@ -962,14 +962,19 @@ docs-nav {
     font: var(--star-type-label);
     font-weight: 700;
     color: var(--star-text-strong);
-    white-space: nowrap;
   }
   td {
     line-height: 1.55;
   }
+  // A table fits the column (656px at the narrowest, with the outline beside it) instead of
+  // scrolling sideways: a heading and a name wrap at their spaces and hyphens, and a long token
+  // in a cell (a type, a signature, a path) breaks at any point when it has to.
   tbody th {
     font-weight: 400;
-    white-space: nowrap;
+    overflow-wrap: break-word;
+  }
+  td code {
+    overflow-wrap: anywhere;
   }
   tbody tr:hover > * {
     background: color-mix(in srgb, var(--star-primary) 3%, var(--star-surface));
@@ -985,19 +990,28 @@ docs-nav {
   color: color-mix(in srgb, var(--star-danger) 80%, var(--star-text-strong));
   text-transform: uppercase;
 }
-// API tables: the description gets a readable width. A long union type wraps at its `|` and
-// spaces (and at any point when it has none) instead of taking the width of the row.
+// API tables have four columns and have to fit 641px (656px less a classic scroll bar). A long
+// union type wraps at its `|` and spaces in a column of at most 14rem, and any cell breaks a long
+// token (`StarToastService.preventDuplicates`) at any point when it has to. The minimum widths
+// keep a name, a type and a default readable (a name of 17 letters is on one line): they add up
+// to 34rem, and the description takes the rest.
 .docs-table--api {
-  .docs-table__type {
-    min-width: 9rem;
-    max-width: 16rem;
-  }
-  td.docs-table__type code {
+  tbody th,
+  td {
     overflow-wrap: anywhere;
   }
-  .docs-table__description,
+  tbody th {
+    min-width: 10rem;
+  }
+  .docs-table__type {
+    min-width: 8rem;
+    max-width: 14rem;
+  }
+  .docs-table__default {
+    min-width: 6.25rem;
+  }
   td:last-child {
-    min-width: 18rem;
+    min-width: 10rem;
   }
 }
 .docs-table__inherited {

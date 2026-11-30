@@ -1574,7 +1574,8 @@ test.describe('table: width', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   // A table fills the live area of its example (the area inside the padding of the card). A
-  // narrow wrapper in the docs (a width cap on a stack) made it about 415 px wide.
+  // narrow wrapper in the docs (a width cap on a stack) made it about 415 px wide. At 1280px the
+  // page keeps 736px beside the outline column, so a live area is about 670px wide.
   for (const [path, heading] of [
     ['/controls/table', 'Table'],
     ['/controls/table-sort-filter', 'Table sorting and filtering'],
@@ -1604,7 +1605,7 @@ test.describe('table: width', () => {
         ),
       );
       expect(widths.length).toBeGreaterThan(0);
-      expect(widths.every((w) => w.live > 800)).toBe(true);
+      expect(widths.every((w) => w.live > 600)).toBe(true);
       for (const w of widths) expect(Math.abs(w.table - w.live)).toBeLessThanOrEqual(2);
     });
   }

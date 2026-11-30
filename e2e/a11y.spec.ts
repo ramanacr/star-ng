@@ -2188,7 +2188,8 @@ const STATES: readonly State[] = [
     name: 'page outline with an active section',
     path: 'guides/right-to-left',
     open: async (page) => {
-      await page.setViewportSize({ width: 1536, height: 864 });
+      // The narrowest screen with the column beside the page.
+      await page.setViewportSize({ width: 1200, height: 800 });
       const nav = page.getByRole('navigation', { name: 'On this page' });
       const link = nav.getByRole('link', { name: 'Keyboard', exact: true });
       await link.click();

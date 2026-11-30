@@ -348,6 +348,9 @@ test.describe('docs application', () => {
     await openPage(page, '/controls/button', 'Button');
     await expect(page.locator('#docs-nav')).toHaveCount(1);
     await expect(page.locator('.docs-header__menu')).toHaveAttribute('aria-controls', 'docs-nav');
+    // The menu button has a name of its own: "Navigation" is the group of the list (one button).
+    await expect(page.getByRole('button', { name: 'Navigation', exact: true })).toHaveCount(1);
+    await expect(page.locator('.docs-header__menu')).toHaveAttribute('aria-label', 'Pages menu');
     await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(1);
     await expect(page.locator('#docs-nav a[aria-current="page"]')).toHaveText(['Button']);
   });

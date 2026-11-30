@@ -22,7 +22,7 @@ async function linkTexts(page: Page): Promise<string[]> {
 }
 
 test.describe('docs page outline', () => {
-  test.use({ viewport: { width: 1536, height: 864 } });
+  test.use({ viewport: { width: 1280, height: 800 } });
 
   test('lists the sections of a page beside it, outside main', async ({ page }) => {
     await openPage(page, '/controls/button', 'Button');
@@ -133,14 +133,75 @@ test.describe('docs page outline', () => {
     await expect(page.locator('.docs-outline')).toBeHidden();
   });
 
-  test('is hidden on a narrower screen, and main takes the room', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test('is hidden below 1200px, and main takes the room', async ({ page }) => {
+    await page.setViewportSize({ width: 1199, height: 800 });
     await openPage(page, '/controls/button', 'Button');
     await expect(outline(page)).toBeHidden();
     const main = (await page.locator('#main').boundingBox())!;
     const nav = (await page.locator('.docs-nav').boundingBox())!;
-    expect(Math.round(main.x + main.width)).toBe(1280);
+    expect(Math.round(main.x + main.width)).toBe(1199);
     expect(Math.round(main.x)).toBe(Math.round(nav.x + nav.width));
+  });
+
+  test('is beside main from 1200px, and main keeps room to read', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await openPage(page, '/controls/button', 'Button');
+    await expect(outline(page)).toBeVisible();
+    // 1200px less the navigation (17rem), the outline (13rem) and the padding of main (2 x 2rem).
+    const main = (await page.locator('#main').boundingBox())!;
+    expect(Math.round(main.width)).toBe(720);
+    const navBox = (await outline(page).boundingBox())!;
+    expect(Math.round(navBox.x)).toBeGreaterThanOrEqual(Math.round(main.x + main.width) - 1);
+    expect(Math.round(navBox.x + navBox.width)).toBeLessThanOrEqual(1200);
+  });
+
+  // From 1200px the column of the page is 656px wide: the API and the other tables wrap their
+  // cells to fit, so none scrolls sideways (a scroll area that a keyboard cannot reach).
+  for (const [path, heading] of [
+    ['/controls/date-picker', 'Date picker'],
+    ['/controls/select', 'Select'],
+    ['/controls/autocomplete', 'Autocomplete'],
+    ['/controls/editor', 'Editor'],
+    ['/controls/table', 'Table'],
+    ['/guides/theming', 'Theming'],
+    ['/guides/accessibility', 'Accessibility'],
+  ] as const) {
+    test(`${path}: no table scrolls sideways at 1200px`, async ({ page }) => {
+      await page.setViewportSize({ width: 1200, height: 800 });
+      await openPage(page, path, heading);
+      await expect(outline(page)).toBeVisible();
+      const wraps = await page.locator('#main .docs-table-wrap').evaluateAll((list) =>
+        list.map((wrap) => ({
+          overflow: wrap.scrollWidth - wrap.clientWidth,
+          focusable: wrap.hasAttribute('tabindex'),
+        })),
+      );
+      expect(wraps.length).toBeGreaterThan(0);
+      for (const wrap of wraps) expect(wrap.overflow <= 0 || wrap.focusable).toBe(true);
+    });
+  }
+
+  test('the column of the page does not move while the application starts', async ({ page }) => {
+    // The prerendered page already has the column. The application takes over with the same
+    // layout: the width of main never changes (no jump of the text).
+    await page.addInitScript(() => {
+      const widths = new Set<number>();
+      (window as unknown as { mainWidths: Set<number> }).mainWidths = widths;
+      const read = () => {
+        const main = document.getElementById('main');
+        if (main) widths.add(Math.round(main.getBoundingClientRect().width));
+        requestAnimationFrame(read);
+      };
+      read();
+    });
+    await page.goto('/controls/button');
+    await expect(page.locator('docs-root[ngh]')).toHaveCount(0, { timeout: 15_000 });
+    await expect(outline(page)).toBeVisible();
+    await page.waitForTimeout(500);
+    const widths = await page.evaluate(() => [
+      ...(window as unknown as { mainWidths: Set<number> }).mainWidths,
+    ]);
+    expect(widths).toHaveLength(1);
   });
 
   test('mirrors in right-to-left', async ({ page }) => {
