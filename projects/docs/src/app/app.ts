@@ -1,4 +1,4 @@
-import { ViewportScroller } from '@angular/common';
+import { Location, ViewportScroller } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -141,8 +141,12 @@ export class App {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly outline = viewChild.required(StarPageOutline);
-  /** Path of the current page. */
-  private readonly path = signal(pathOf(this.router.url));
+  /**
+   * Path of the current page. The router has not navigated yet when the application starts
+   * (`router.url` is `/`), so the first value is the address of the browser: the outline column of
+   * the prerendered page stays when the page takes over, and the page does not move.
+   */
+  private readonly path = signal(pathOf(inject(Location).path()));
   /**
    * Sections that the outline found on the current page; `null` until it has read the page (the
    * prerendered page, the first moments after a page change). Unknown counts as enough, so the
