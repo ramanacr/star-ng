@@ -52,7 +52,9 @@ const boxOf = (page: Page, entry: Entry): Locator => {
   const host = grid(page).locator(entry.host).first();
   return entry.box ? host.locator(entry.box).first() : host;
 };
-const height = async (locator: Locator) => (await locator.boundingBox())!.height;
+/** Rounds to 1/100 px: Firefox reports sub-pixel sizes such as 32.000244 for a 32px box. */
+const px = (value: number) => Math.round(value * 100) / 100;
+const height = async (locator: Locator) => px((await locator.boundingBox())!.height);
 
 /** Removes the tokens from the wrapper, so the fallbacks (the look before the tokens) apply. */
 async function withoutTokens(page: Page): Promise<void> {
@@ -95,8 +97,8 @@ test.describe('Compact fields', () => {
         const isRemove = await button.evaluate((node) =>
           node.classList.contains('star-chip__remove'),
         );
-        if (!isRemove) expect(rect.height, `${entry.name} button height`).toBe(28);
-        if (!isRemove) expect(rect.width, `${entry.name} button width`).toBe(28);
+        if (!isRemove) expect(px(rect.height), `${entry.name} button height`).toBe(28);
+        if (!isRemove) expect(px(rect.width), `${entry.name} button width`).toBe(28);
         expect(rect.y, `${entry.name} button top`).toBeGreaterThanOrEqual(box.y + 1);
         expect(rect.y + rect.height, `${entry.name} button bottom`).toBeLessThanOrEqual(
           box.y + box.height - 1,
@@ -147,7 +149,8 @@ test.describe('Compact fields', () => {
       copy.querySelector('input')!.type = 'text';
       control.after(copy);
       const heights = [control, copy].map(
-        (node) => node.querySelector('input')!.getBoundingClientRect().height,
+        (node) =>
+          Math.round(node.querySelector('input')!.getBoundingClientRect().height * 100) / 100,
       );
       copy.remove();
       return heights;
@@ -168,7 +171,8 @@ test.describe('Compact fields', () => {
         copy.querySelector('input')!.type = 'text';
         control.after(copy);
         const heights = [control, copy].map(
-          (node) => node.querySelector('input')!.getBoundingClientRect().height,
+          (node) =>
+            Math.round(node.querySelector('input')!.getBoundingClientRect().height * 100) / 100,
         );
         copy.remove();
         return heights;
@@ -261,7 +265,7 @@ test.describe('Compact fields', () => {
       await open(page);
       await withoutTokens(page);
       const size = async (selector: string) =>
-        (await grid(page).locator(selector).first().boundingBox())!.height;
+        px((await grid(page).locator(selector).first().boundingBox())!.height);
       expect(await size('star-date-picker .star-date__toggle')).toBe(36);
       expect(await size('.star-number__btn')).toBe(32);
       expect(await size('star-autocomplete .star-select__icon-btn')).toBe(24);
