@@ -916,6 +916,13 @@ docs-nav {
 .docs-form-row--wide {
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
+// A row of many compact controls: narrow columns, and a grid wide enough for three or four.
+.docs-form-row--dense {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+.docs-form-grid--wide {
+  width: 100%;
+}
 .docs-output {
   margin: 0;
   color: var(--star-text-muted);

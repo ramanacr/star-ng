@@ -1,6 +1,9 @@
 // Autocomplete.
+@use '../shared' as *;
+
 .star-ac__control {
   --star-ac-row: 2.625rem;
+  --star-ac-button: 1.5rem;
   flex-wrap: nowrap;
   gap: 0.375rem;
   padding-inline-start: 0.75rem;
@@ -21,16 +24,19 @@
   min-width: 0;
 }
 // The end buttons stay on row 1: they sit at the top and are centered on the height of one input row.
+// A button higher than the row (a compact row with a large `--star-control-sm-toggle-size`) has a
+// negative margin on both sides, so it does not make the row higher.
 .star-ac__control > .star-select__icon-btn,
 .star-ac__control > .star-select__caret {
   flex: none;
   align-self: flex-start;
-  margin-block-start: calc((var(--star-ac-row) - 1.5rem) / 2);
+  margin-block-start: calc((var(--star-ac-row) - var(--star-ac-button)) / 2);
+  margin-block-end: min(0px, calc((var(--star-ac-row) - var(--star-ac-button)) / 2));
 }
 .star-ac__control > .star-select__caret {
   display: grid;
   place-items: center;
-  block-size: 1.5rem;
+  block-size: var(--star-ac-button);
 }
 .star-ac__input {
   flex: 1;
@@ -56,24 +62,27 @@
   padding-block: 0.25rem;
 }
 // Small (`size="sm"`): the height, font size and padding of `input starInput size="sm"` and
-// `star-select size="sm"`. One input row is 2 x 0.5rem padding plus one line.
+// `star-select size="sm"`, from the `--star-control-sm-*` tokens (see `_shared.scss`). One input
+// row is 2 x the block padding plus one line; the end buttons take the toggle size.
 .star-ac--sm .star-ac__control {
-  --star-ac-row: 2.375rem;
-  padding-inline-start: 0.75rem;
+  --star-ac-row: #{$sm-row};
+  --star-ac-button: #{sm-toggle(1.5rem)};
+  padding-inline-start: $sm-padding-inline;
 }
 .star-ac--sm .star-ac__input {
-  padding-block: 0.5rem;
-  font-size: 0.8125rem;
+  padding-block: $sm-padding-block;
+  font-size: $sm-font-size;
+  line-height: sm-line-height(inherit);
 }
 // Small multiple: the control keeps its 0.25rem block padding (so wrapped chips do not touch the
 // border) and the input gives it back, so one row is as high as the single control. The chips stay
 // `star-chip--sm`, which fits in the row.
 .star-ac--sm.star-ac--multi {
   .star-ac__control {
-    --star-ac-row: 1.875rem;
+    --star-ac-row: max(0px, calc(#{$sm-row} - 0.5rem));
   }
   .star-ac__input {
-    padding-block: 0.25rem;
+    padding-block: max(0px, calc(#{$sm-padding-block} - 0.25rem));
   }
 }
 .star-ac__match {

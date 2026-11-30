@@ -1,4 +1,6 @@
 // Form field (StarField) and text input (starInput).
+@use '../shared' as *;
+
 .star-field {
   display: flex;
   flex-direction: column;
@@ -84,10 +86,13 @@
   color: var(--star-danger);
   line-height: 1.4;
 }
+// Small: the padding, font size and line height come from the `--star-control-sm-*` tokens (see
+// `_shared.scss`), so a theme sets a compact height once.
 .star-input--sm {
-  padding: 0.5rem 0.75rem;
+  padding: $sm-padding-block $sm-padding-inline;
   border-radius: var(--star-radius-md);
-  font-size: 0.8125rem;
+  font-size: $sm-font-size;
+  line-height: sm-line-height(inherit);
 }
 .star-input--lg {
   padding: 1rem 1.25rem;
@@ -97,6 +102,13 @@ textarea.star-input {
   min-height: 5.5rem;
   resize: vertical;
   line-height: 1.5;
+}
+// Small textarea: the line height of `sm` (the textarea keeps its own 1.5 without the token). The
+// minimum height is 5.5rem as before; `--star-control-sm-min-height` lowers it, for example to the
+// 32px of one compact line (a textarea with `rows="1"` or `autoResize`).
+textarea.star-input--sm {
+  min-height: var(--star-control-sm-min-height, 5.5rem);
+  line-height: sm-line-height(1.5);
 }
 textarea.star-input--auto-resize {
   field-sizing: content;

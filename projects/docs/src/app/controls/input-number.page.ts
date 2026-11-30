@@ -66,6 +66,30 @@ import { DOCS, DocsRow } from '../shared/docs';
         </div>
       </docs-example>
 
+      <docs-example
+        heading="Small size"
+        source="input-number/size"
+        note="size sm gives the number field the height, font size and padding of input starInput size sm and star-select size sm, with smaller step and clear buttons, so it lines up in a compact form row. A theme sets the --star-control-sm-* custom properties once to make every small control 32px high (see the Field and input page). Unlike the other controls, the number field does not read size of provideStarNg."
+      >
+        <div class="docs-stack">
+          <star-input-number
+            size="sm"
+            [(value)]="items"
+            suffix=" items"
+            locale="en-US"
+            ariaLabel="Items (small)"
+          />
+          <star-input-number
+            size="sm"
+            [(value)]="quantity"
+            showButtons
+            showClear
+            locale="en-US"
+            ariaLabel="Quantity (small)"
+          />
+        </div>
+      </docs-example>
+
       <docs-example heading="Disabled and read-only" source="input-number/states">
         <div class="docs-stack">
           <star-input-number [value]="12" disabled ariaLabel="Disabled number" />
@@ -148,6 +172,28 @@ export class InputNumberPage {
     { name: '--star-input-font-weight', description: 'Font weight of the typed text.' },
     { name: '--star-accent', description: 'Border color on focus.' },
     { name: '--star-danger', description: 'Border color when invalid.' },
+    {
+      name: '--star-control-sm-padding-block',
+      description:
+        'Block padding with size sm. Default: 0.5rem. The other --star-control-sm-* properties are on the Field and input page.',
+    },
+    {
+      name: '--star-control-sm-padding-inline',
+      description: 'Gutter with size sm. Default: 0.75rem.',
+    },
+    {
+      name: '--star-control-sm-font-size',
+      description: 'Font size with size sm. Default: 0.8125rem.',
+    },
+    {
+      name: '--star-control-sm-line-height',
+      description: 'Line height with size sm. Default: the line height of the page.',
+    },
+    {
+      name: '--star-control-sm-toggle-size',
+      description:
+        'Size of the step buttons (default 2rem) and the clear button (1.5rem) with size sm.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow up / Arrow down', description: 'Adds or subtracts one step.' },

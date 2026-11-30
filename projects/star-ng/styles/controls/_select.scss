@@ -89,13 +89,28 @@
   font-family: inherit;
   text-align: start;
 }
+// Small: the `--star-control-sm-*` tokens (see `_shared.scss`) set the padding, the font size, the
+// line height and the size of the clear button. The editable input and the cascade button are
+// native elements: their line height was `normal`, not the inherited one, so that is their fallback.
 .star-select--sm .star-select__control {
+  box-sizing: border-box;
+  min-block-size: var(--star-control-sm-min-height, 0);
   border-radius: var(--star-radius-md);
+  padding-inline-end: $sm-padding-inline;
 }
 .star-select--sm .star-select__trigger {
-  padding-block: 0.5rem;
-  padding-inline-start: 0.75rem;
-  font-size: 0.8125rem;
+  padding-block: $sm-padding-block;
+  padding-inline-start: $sm-padding-inline;
+  font-size: $sm-font-size;
+  line-height: sm-line-height(inherit);
+}
+.star-select--sm .star-select__input,
+.star-select--sm .star-cascade__trigger {
+  line-height: sm-line-height(normal);
+}
+.star-select--sm .star-select__icon-btn {
+  width: sm-toggle(1.5rem);
+  height: sm-toggle(1.5rem);
 }
 .star-select__placeholder {
   color: var(--star-text-muted);

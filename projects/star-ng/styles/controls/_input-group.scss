@@ -1,4 +1,6 @@
 // Icon field and input group.
+@use '../shared' as *;
+
 .star-icon-field {
   position: relative;
   display: block;
@@ -6,8 +8,9 @@
   .star-input {
     padding-inline-start: 2.75rem;
   }
+  // Small: the gutter, the icon and the 0.5rem space after it (2.25rem by default).
   .star-input--sm {
-    padding-inline-start: 2.25rem;
+    padding-inline-start: calc(#{$sm-padding-inline} + #{$sm-icon-size} + 0.5rem);
   }
   &:focus-within .star-icon-field__icon {
     color: var(--star-accent);
@@ -25,8 +28,8 @@
   transition: color var(--star-duration-fast) ease;
 
   .star-icon-field:has(.star-input--sm) & {
-    inset-inline-start: 0.75rem;
-    font-size: 1rem;
+    inset-inline-start: $sm-padding-inline;
+    font-size: $sm-icon-size;
   }
 }
 // Around `star-autocomplete` and `star-multi-autocomplete`: the text starts after the icon, the
@@ -36,8 +39,10 @@
   .star-ac__control {
     padding-inline-start: 2.5rem;
   }
+  // Small: the icon starts at the gutter; the text starts after the icon and 0.5rem, less the
+  // 0.25rem that the input of the autocomplete has of its own.
   .star-ac--sm .star-ac__control {
-    padding-inline-start: 2rem;
+    padding-inline-start: calc(#{$sm-padding-inline} + #{$sm-icon-size} + 0.25rem);
   }
   .star-icon-field__icon {
     z-index: 1;
@@ -50,12 +55,12 @@
   // Small: the icon of `input starInput size="sm"`, centred on one small input row
   // (`--star-ac-row` of `_autocomplete.scss`).
   &:has(> .star-ac--sm) .star-icon-field__icon {
-    inset-inline-start: 0.75rem;
-    block-size: 2.375rem;
-    font-size: 1rem;
+    inset-inline-start: $sm-padding-inline;
+    block-size: $sm-row;
+    font-size: $sm-icon-size;
   }
   &:has(> .star-ac--sm.star-ac--multi) .star-icon-field__icon {
-    block-size: 1.875rem;
+    block-size: max(0px, calc(#{$sm-row} - 0.5rem));
   }
 }
 .star-icon-field--end:has(> .star-ac) {
@@ -63,10 +68,10 @@
     padding-inline: 0.75rem 2.5rem;
   }
   .star-ac--sm .star-ac__control {
-    padding-inline: 0.75rem 2rem;
+    padding-inline: $sm-padding-inline calc(#{$sm-padding-inline} + #{$sm-icon-size} + 0.25rem);
   }
   &:has(> .star-ac--sm) .star-icon-field__icon {
-    inset-inline: auto 0.75rem;
+    inset-inline: auto $sm-padding-inline;
   }
 }
 .star-icon-field--end {
@@ -74,13 +79,13 @@
     padding-inline: 1rem 2.75rem;
   }
   .star-input--sm {
-    padding-inline: 0.75rem 2.25rem;
+    padding-inline: $sm-padding-inline calc(#{$sm-padding-inline} + #{$sm-icon-size} + 0.5rem);
   }
   .star-icon-field__icon {
     inset-inline: auto 1rem;
   }
   &:has(.star-input--sm) .star-icon-field__icon {
-    inset-inline: auto 0.75rem;
+    inset-inline: auto $sm-padding-inline;
   }
 }
 

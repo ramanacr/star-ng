@@ -1,6 +1,7 @@
 // Input number and password.
 // The step buttons extend the icon button of the select control.
 @use 'select';
+@use '../shared' as *;
 
 // Shared field shell used by number and password.
 .star-number__control,
@@ -66,6 +67,29 @@
   &:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+  }
+}
+// Small (`size="sm"`): the `--star-control-sm-*` tokens (see `_shared.scss`), as the other
+// controls. The step and clear buttons take the toggle size; stacked, each of the two takes half.
+.star-number--sm {
+  .star-number__control {
+    border-radius: var(--star-radius-md);
+  }
+  .star-number__input {
+    padding: $sm-padding-block $sm-padding-inline;
+    font-size: $sm-font-size;
+    line-height: sm-line-height(inherit);
+  }
+  .star-number__btn {
+    width: sm-toggle(2rem);
+    height: sm-toggle(2rem);
+  }
+  .star-number__clear {
+    width: sm-toggle(1.5rem);
+    height: sm-toggle(1.5rem);
+  }
+  .star-number__steps .star-number__btn {
+    height: calc(#{sm-toggle(2rem)} / 2);
   }
 }
 .star-password__control {
