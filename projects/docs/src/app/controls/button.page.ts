@@ -219,7 +219,7 @@ save(): void {
     },
     {
       name: '--star-button-icon-glyph-sm',
-      default: 'the font size of the button',
+      default: 'as before: 1.25em for a Phosphor icon, else the size of the icon',
       description: 'Font size of the icon in an icon-only sm button.',
     },
     {
@@ -255,7 +255,7 @@ save(): void {
     },
     {
       name: '--star-button-icon-glyph-md',
-      default: 'the font size of the button',
+      default: 'as before: 1.25em for a Phosphor icon, else the size of the icon',
       description: 'Font size of the icon in an icon-only md button.',
     },
     {
@@ -291,7 +291,7 @@ save(): void {
     },
     {
       name: '--star-button-icon-glyph-lg',
-      default: 'the font size of the button',
+      default: 'as before: 1.25em for a Phosphor icon, else the size of the icon',
       description: 'Font size of the icon in an icon-only lg button.',
     },
   ];

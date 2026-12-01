@@ -50,7 +50,8 @@ for (const [size, v] of Object.entries(SIZES)) {
     [`--star-button-gap-${size}`]: ['0.4rem'],
     [`--star-button-font-size-${size}`]: [v.font],
     [`--star-button-icon-box-${size}`]: [`var(--star-button-height-${size}, ${v.box})`],
-    [`--star-button-icon-glyph-${size}`]: ['inherit'],
+    // 1.25em: a Phosphor icon (the base rule); inherit: any other icon, through a :where() rule.
+    [`--star-button-icon-glyph-${size}`]: ['1.25em', 'inherit'],
   });
 }
 

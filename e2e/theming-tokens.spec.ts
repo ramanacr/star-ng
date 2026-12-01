@@ -92,12 +92,13 @@ test.describe('button tokens', () => {
     const save = example(page, 'Sizes').getByRole('button', { name: 'Medium' });
     const before = await size(save);
     await theme(page, '.star-btn--md { padding: 0.6rem 1.2rem; }');
+    // WebKit reports 0.6rem x 2 as 19.200001px, so compare rounded numbers.
     const after = await save.evaluate((node) => ({
-      left: getComputedStyle(node).paddingLeft,
-      top: getComputedStyle(node).paddingTop,
+      left: parseFloat(getComputedStyle(node).paddingLeft),
+      top: parseFloat(getComputedStyle(node).paddingTop),
     }));
-    expect(after.left).toBe('19.2px');
-    expect(after.top).toBe('9.6px');
+    expect(px(after.left)).toBe(19.2);
+    expect(px(after.top)).toBe(9.6);
     expect((await size(save)).width).toBeGreaterThan(before.width);
   });
 
@@ -113,7 +114,9 @@ test.describe('button tokens', () => {
     expect(await sm.locator('i').evaluate((node) => getComputedStyle(node).fontSize)).toBe('18px');
   });
 
-  test('the glyph defaults to the font size of the button @cross-browser', async ({ page }) => {
+  test('without the token a Phosphor glyph keeps its 1.25em size @cross-browser', async ({
+    page,
+  }) => {
     const row = await mount(
       page,
       'glyph-defaults',
@@ -121,8 +124,9 @@ test.describe('button tokens', () => {
     );
     const fonts = await row
       .locator('button i')
-      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fontSize));
-    expect(fonts).toEqual(['12px', '13px', '15px']);
+      .evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+    // 1.25 x the font size of the button (12, 13 and 15px), as before the token existed.
+    expect(fonts.map(px)).toEqual([15, 16.25, 18.75]);
   });
 
   test('the height token sets the height of a button and the box of an icon-only one @cross-browser', async ({

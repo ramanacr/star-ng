@@ -74,13 +74,23 @@ describe('button size and icon tokens', () => {
     }
   });
 
-  it('reads the glyph size from a token and falls back to the size of the button', () => {
-    expect(
-      rule('.star-btn.star-btn--icon.star-btn--sm > :is(i, .star-btn__icon)').cssText,
-    ).toContain('font-size: var(--star-button-icon-glyph-sm, inherit)');
-    expect(rule('.star-btn.star-btn--icon > :is(i, .star-btn__icon)').cssText).toContain(
-      'font-size: var(--star-button-icon-glyph-md, inherit)',
+  it('reads the glyph size from a token and falls back to the size the icon had before', () => {
+    // Sass may drop the quotes of the attribute selectors, so match the selector loosely.
+    const phosphor = (prefix: string) =>
+      rules.find(
+        (r) => r.selectorText.startsWith(`${prefix} > i:is(`) && r.selectorText.includes('ph-'),
+      )!;
+    // Phosphor icons: the base rule sizes them 1.25em, so that is the fallback.
+    expect(phosphor('.star-btn.star-btn--icon.star-btn--sm').cssText).toContain(
+      'font-size: var(--star-button-icon-glyph-sm, 1.25em)',
     );
+    expect(phosphor('.star-btn.star-btn--icon').cssText).toContain(
+      'font-size: var(--star-button-icon-glyph-md, 1.25em)',
+    );
+    // Other icons: a zero-specificity rule, so an icon font's own size rule wins when unset.
+    expect(
+      rule(':where(.star-btn.star-btn--icon.star-btn--lg > :is(i, .star-btn__icon))').cssText,
+    ).toContain('font-size: var(--star-button-icon-glyph-lg, inherit)');
   });
 
   it('reads padding, gap and font size of each size from tokens with the old value', () => {
