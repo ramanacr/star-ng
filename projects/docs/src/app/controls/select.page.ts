@@ -11,6 +11,12 @@ import {
 import { DOCS, DocsRow } from '../shared/docs';
 import { lazyOrders } from '../shared/lazy-orders';
 
+interface ThemingToken {
+  readonly name: string;
+  readonly default: string;
+  readonly description: string;
+}
+
 interface Country {
   readonly code: string;
   readonly name: string;
@@ -395,6 +401,60 @@ interface Shipment {
         </div>
       </docs-example>
 
+      <h2>Theming tokens</h2>
+      <p>
+        A select is at least 12rem wide, so a row of fields keeps an even rhythm. The minimum is a
+        token, and the tokens are not declared by the library: every rule carries the value in the
+        table as the fallback, so a page that sets nothing looks as before. Set them on
+        <code>:root</code>, on a wrapper or on one control. The select token applies to
+        <code>star-select</code>, <code>star-multi-select</code>, <code>star-cascade-select</code>,
+        <code>star-tree-select</code>, <code>star-autocomplete</code>,
+        <code>star-multi-autocomplete</code>, <code>star-input-tags</code> and
+        <code>star-multi-column-combobox</code>; the shared field token also applies to the date and
+        time pickers (see their pages). In a narrow select the text of the trigger is cut with an
+        ellipsis and the caret stays visible. The panel is as wide as the trigger.
+      </p>
+      <docs-example
+        heading="Narrow select"
+        source="select/narrow"
+        note="--star-select-min-width: 0 lets a select be as narrow as its row. The width comes from the usual width of the host; the default size is not changed."
+      >
+        <div class="docs-row">
+          <star-select
+            size="sm"
+            [options]="languages"
+            placeholder="Translate"
+            ariaLabel="Translate to"
+            style="--star-select-min-width: 0; width: 104px"
+          />
+        </div>
+      </docs-example>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <caption>
+            Select theming tokens
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col">Default</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of themingTokens; track row.name) {
+              <tr>
+                <th scope="row">
+                  <code>{{ row.name }}</code>
+                </th>
+                <td>{{ row.default }}</td>
+                <td>{{ row.description }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
       <docs-api
         [of]="['StarSelect', 'StarOptionTemplate', 'StarSelectedTemplate']"
         [slots]="slots"
@@ -591,6 +651,21 @@ readonly office = form(this.officeModel, (path) => {
       name: 'ng-template[starIcon]',
       description:
         'Content child. Replaces one icon. Set starIcon to dropdown, clear, filter or check.',
+    },
+  ];
+  protected readonly languages: readonly string[] = ['English', 'German', 'Spanish', 'French'];
+  protected readonly themingTokens: readonly ThemingToken[] = [
+    {
+      name: '--star-select-min-width',
+      default: '--star-field-min-width, else 12rem',
+      description:
+        'Minimum width of a select, multi select, cascade select, tree select, autocomplete, input tags and multi-column combobox.',
+    },
+    {
+      name: '--star-field-min-width',
+      default: '12rem (date picker 11rem, date range 16rem, time picker 9rem)',
+      description:
+        'Shared minimum width of every field: the select family and the date and time pickers. A token of a control wins over it.',
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [

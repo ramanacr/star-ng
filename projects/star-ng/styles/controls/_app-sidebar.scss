@@ -22,6 +22,17 @@
 .star-app-sidebar--drawer {
   display: contents;
 }
+// In the drawer the navigation fills the body of the drawer, and its list is the only scroller,
+// as in the static sidebar: the header (a search field, for example) stays in place. Without this
+// the list grew as tall as its content and the body of the drawer scrolled instead; when an
+// application set `overscroll-behavior: contain` on the list (a scroll container that could not
+// scroll), it swallowed the wheel and touch scrolling, and a long navigation did not scroll at all.
+.star-app-sidebar--drawer .star-dialog__body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+}
 .star-app-sidebar__nav {
   display: flex;
   flex: 1;

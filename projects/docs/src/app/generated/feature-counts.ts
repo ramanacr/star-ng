@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1034,
+      "uses": 1035,
       "files": 128
     },
     "computed": {
@@ -253,8 +253,8 @@ export const FEATURE_COUNTS = {
       "files": 26
     },
     "for": {
-      "uses": 65,
-      "files": 31
+      "uses": 68,
+      "files": 34
     },
     "switch": {
       "uses": 0,
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 269,
+  "specFiles": 272,
   "pages": 148
 } as const;

@@ -116,6 +116,38 @@ test.describe('docs application', () => {
     await expect(page.locator('.docs-header__menu')).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('the navigation drawer scrolls its list on a phone, and the search stays in place', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await openPage(page, '/controls/bottom-sheet', 'Bottom sheet');
+    await page.locator('.docs-header__menu').click();
+    const drawer = page.getByRole('dialog', { name: 'Pages' });
+    await expect(drawer).toBeVisible();
+    const list = drawer.locator('.star-app-sidebar__body');
+    const search = drawer.getByRole('searchbox', { name: 'Search pages' });
+    // The list is the scroller: it is shorter than its content, and the drawer body does not scroll.
+    const sizes = await list.evaluate((el) => ({
+      client: el.clientHeight,
+      scroll: el.scrollHeight,
+      body:
+        el.closest('.star-dialog__body')!.scrollHeight -
+        el.closest('.star-dialog__body')!.clientHeight,
+    }));
+    expect(sizes.scroll).toBeGreaterThan(sizes.client);
+    expect(sizes.body).toBeLessThanOrEqual(1);
+    // The drawer slides in: scroll once it has settled.
+    await expect.poll(async () => (await drawer.boundingBox())!.x).toBe(0);
+    const searchTop = (await search.boundingBox())!.y;
+    const box = (await list.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(async () => {
+      await page.mouse.wheel(0, 400);
+      expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    }).toPass();
+    expect((await search.boundingBox())!.y).toBeCloseTo(searchTop, 0);
+  });
+
   test('the navigation drawer keeps the focus and closes with Escape', async ({ page }) => {
     await page.setViewportSize({ width: 480, height: 800 });
     await openPage(page, '/controls/table', 'Table');

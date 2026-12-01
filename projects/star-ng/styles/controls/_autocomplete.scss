@@ -38,9 +38,13 @@
   place-items: center;
   block-size: var(--star-ac-button);
 }
+// The input is at least `--star-ac-input-min-width` (6rem) wide, so a few characters stay visible
+// beside the chips, but never wider than its row: in a host narrower than that, `100%` lets it
+// shrink instead of overflowing the control (the placeholder and the text truncate).
 .star-ac__input {
   flex: 1;
-  min-width: 6rem;
+  min-width: min(var(--star-ac-input-min-width, 6rem), 100%);
+  text-overflow: ellipsis;
   padding: 0.625rem 0.25rem;
   border: 0;
   background: transparent;
