@@ -350,14 +350,18 @@ test.describe('star-tab-nav scrollable', () => {
     const list = nav.locator('.star-tabs__list');
     const state = await list.evaluate((element) => {
       const style = getComputedStyle(element);
-      // The scroll bar of the other nav lists, for comparison.
-      const plain = document.querySelector<HTMLElement>(
-        'star-tab-nav:not(.star-tabs--scrollable) .star-tabs__list',
-      )!;
+      // The line nav of the same example, which is not scrollable, for comparison.
+      const plainNav = element
+        .closest('.docs-example__live')!
+        .querySelector<HTMLElement>(
+          'star-tab-nav:not(.star-tabs--scrollable):not(.star-tabs--pill)',
+        )!;
+      const plain = plainNav.querySelector<HTMLElement>('.star-tabs__list')!;
       element.scrollLeft = 40;
       return {
         scrollbarWidth: style.scrollbarWidth,
         plainScrollbarWidth: getComputedStyle(plain).scrollbarWidth,
+        plainLabel: plainNav.getAttribute('aria-label') ?? plainNav.getAttribute('arialabel'),
         overflowX: style.overflowX,
         overflowing: element.scrollWidth > element.clientWidth,
         scrolled: Math.abs(element.scrollLeft),
@@ -368,7 +372,9 @@ test.describe('star-tab-nav scrollable', () => {
       };
     });
     expect(state.scrollbarWidth).toBe('none');
-    expect(state.plainScrollbarWidth).not.toBe('none');
+    expect(state.plainScrollbarWidth, `scrollbar-width of the ${state.plainLabel} nav`).toBe(
+      'thin',
+    );
     expect(state.overflowX).toBe('auto');
     expect(state.overflowing).toBe(true);
     expect(state.scrolled).toBeGreaterThan(0);
