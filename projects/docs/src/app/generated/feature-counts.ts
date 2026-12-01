@@ -253,8 +253,8 @@ export const FEATURE_COUNTS = {
       "files": 26
     },
     "for": {
-      "uses": 65,
-      "files": 31
+      "uses": 66,
+      "files": 32
     },
     "switch": {
       "uses": 0,
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 269,
+  "specFiles": 270,
   "pages": 148
 } as const;

@@ -2,6 +2,12 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { StarButton } from '@star-ng/ui/button';
 import { DOCS, DocsRow } from '../shared/docs';
 
+interface ThemingToken {
+  readonly name: string;
+  readonly default: string;
+  readonly description: string;
+}
+
 @Component({
   selector: 'docs-button-page',
   imports: [DOCS, StarButton],
@@ -77,6 +83,72 @@ import { DOCS, DocsRow } from '../shared/docs';
         </div>
       </docs-example>
 
+      <h2>Theming tokens</h2>
+      <p>
+        Each size (sm, md, lg) has its own set of tokens. None is declared by the library: every
+        rule carries the value in the table as the fallback, so a page that sets nothing looks as
+        before. Set them on <code>:root</code>, on a wrapper or on one button. An icon-only button
+        is always a square: its width and height are one value, the icon box, which follows the
+        height of the size unless you set it. A rule of two classes
+        (<code>.star-btn.star-btn--icon</code>) sets its padding to 0, so it also wins over the
+        padding of a size class in a theme that loads later; to change it, write a rule with two
+        classes after the library.
+      </p>
+      <docs-example
+        heading="Icon button box and glyph"
+        source="button/icon-tokens"
+        note="An icon button of 38px with a 20px icon (md) and of 34px with an 18px icon (sm). The tokens are set on the wrapper."
+      >
+        <div
+          class="docs-row"
+          style="
+            --star-button-icon-box-md: 38px;
+            --star-button-icon-glyph-md: 20px;
+            --star-button-icon-box-sm: 34px;
+            --star-button-icon-glyph-sm: 18px;
+          "
+        >
+          <star-button
+            variant="ghost"
+            iconOnly
+            leadingIcon="ph-bold ph-clock-counter-clockwise"
+            ariaLabel="History"
+          />
+          <star-button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            leadingIcon="ph-bold ph-clock-counter-clockwise"
+            ariaLabel="History, small"
+          />
+        </div>
+      </docs-example>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <caption>
+            Button theming tokens
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col">Default</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of themingTokens; track row.name) {
+              <tr>
+                <th scope="row">
+                  <code>{{ row.name }}</code>
+                </th>
+                <td>{{ row.default }}</td>
+                <td>{{ row.description }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
       <h2>Names in PrimeNG</h2>
       <p>
         The PrimeNG p-button names that StarNG gives in another way: severity is variant (plain is
@@ -111,6 +183,116 @@ save(): void {
       name: 'ng-template[starIcon]',
       description:
         'Content child. "icon" replaces the leading icon, "loading" the loading icon. PrimeNG icon and loadingicon templates.',
+    },
+  ];
+  protected readonly themingTokens: readonly ThemingToken[] = [
+    {
+      name: '--star-button-height-sm',
+      default: 'auto (from the text)',
+      description:
+        'Height of a sm button with text. With icon-only it is also the box, unless --star-button-icon-box-sm is set.',
+    },
+    {
+      name: '--star-button-padding-block-sm',
+      default: '0.4rem',
+      description: 'Block padding of a sm button.',
+    },
+    {
+      name: '--star-button-padding-inline-sm',
+      default: '0.875rem',
+      description: 'Inline padding of a sm button.',
+    },
+    {
+      name: '--star-button-gap-sm',
+      default: '0.4rem',
+      description: 'Space between icon and text of a sm button.',
+    },
+    {
+      name: '--star-button-font-size-sm',
+      default: '0.75rem',
+      description: 'Font size of a sm button.',
+    },
+    {
+      name: '--star-button-icon-box-sm',
+      default: '--star-button-height-sm, else 2rem',
+      description: 'Width and height of an icon-only sm button. One value keeps it square.',
+    },
+    {
+      name: '--star-button-icon-glyph-sm',
+      default: 'the font size of the button',
+      description: 'Font size of the icon in an icon-only sm button.',
+    },
+    {
+      name: '--star-button-height-md',
+      default: 'auto (from the text)',
+      description:
+        'Height of a md button with text. With icon-only it is also the box, unless --star-button-icon-box-md is set.',
+    },
+    {
+      name: '--star-button-padding-block-md',
+      default: '0.55rem',
+      description: 'Block padding of a md button.',
+    },
+    {
+      name: '--star-button-padding-inline-md',
+      default: '1.15rem',
+      description: 'Inline padding of a md button.',
+    },
+    {
+      name: '--star-button-gap-md',
+      default: '0.4rem',
+      description: 'Space between icon and text of a md button.',
+    },
+    {
+      name: '--star-button-font-size-md',
+      default: '0.8125rem',
+      description: 'Font size of a md button.',
+    },
+    {
+      name: '--star-button-icon-box-md',
+      default: '--star-button-height-md, else 2.25rem',
+      description: 'Width and height of an icon-only md button. One value keeps it square.',
+    },
+    {
+      name: '--star-button-icon-glyph-md',
+      default: 'the font size of the button',
+      description: 'Font size of the icon in an icon-only md button.',
+    },
+    {
+      name: '--star-button-height-lg',
+      default: 'auto (from the text)',
+      description:
+        'Height of a lg button with text. With icon-only it is also the box, unless --star-button-icon-box-lg is set.',
+    },
+    {
+      name: '--star-button-padding-block-lg',
+      default: '0.7rem',
+      description: 'Block padding of a lg button.',
+    },
+    {
+      name: '--star-button-padding-inline-lg',
+      default: '1.5rem',
+      description: 'Inline padding of a lg button.',
+    },
+    {
+      name: '--star-button-gap-lg',
+      default: '0.4rem',
+      description: 'Space between icon and text of a lg button.',
+    },
+    {
+      name: '--star-button-font-size-lg',
+      default: '0.9375rem',
+      description: 'Font size of a lg button.',
+    },
+    {
+      name: '--star-button-icon-box-lg',
+      default: '--star-button-height-lg, else 2.5rem',
+      description: 'Width and height of an icon-only lg button. One value keeps it square.',
+    },
+    {
+      name: '--star-button-icon-glyph-lg',
+      default: 'the font size of the button',
+      description: 'Font size of the icon in an icon-only lg button.',
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [

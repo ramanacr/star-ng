@@ -32,18 +32,35 @@
   }
 }
 
-.star-btn--sm {
-  padding: 0.4rem 0.875rem;
-  font-size: 0.75rem;
+// Size scale. Every value of a size is a token that a theme (on `:root`) or a wrapper can set; none
+// is declared anywhere, each rule carries the value of the size as the `var()` fallback, so a page
+// that sets none looks as before (`tools/theming-tokens.test.mjs` guards that).
+//
+//   --star-button-height-<size>          the height of a button with text (default: from the text)
+//   --star-button-padding-block-<size>   --star-button-padding-inline-<size>
+//   --star-button-gap-<size>             space between the icon and the text
+//   --star-button-font-size-<size>
+//   --star-button-icon-box-<size>        the side of an icon-only button (default: the height,
+//                                        else 2rem, 2.25rem, 2.5rem); width and height are the same
+//   --star-button-icon-glyph-<size>      font size of the icon of an icon-only button (default: the
+//                                        font size of the button)
+//
+// `<size>` is `sm`, `md` or `lg`. The height is a zero-specificity rule, so any other rule that
+// sets a height on a button wins over it.
+@mixin star-btn-size($size, $block, $inline, $font) {
+  .star-btn--#{$size} {
+    gap: var(--star-button-gap-#{$size}, 0.4rem);
+    padding: var(--star-button-padding-block-#{$size}, $block)
+      var(--star-button-padding-inline-#{$size}, $inline);
+    font-size: var(--star-button-font-size-#{$size}, $font);
+  }
+  :where(.star-btn.star-btn--#{$size}) {
+    height: var(--star-button-height-#{$size}, auto);
+  }
 }
-.star-btn--md {
-  padding: 0.55rem 1.15rem;
-  font-size: 0.8125rem;
-}
-.star-btn--lg {
-  padding: 0.7rem 1.5rem;
-  font-size: 0.9375rem;
-}
+@include star-btn-size(sm, 0.4rem, 0.875rem, 0.75rem);
+@include star-btn-size(md, 0.55rem, 1.15rem, 0.8125rem);
+@include star-btn-size(lg, 0.7rem, 1.5rem, 0.9375rem);
 .star-btn--full {
   width: 100%;
 }
@@ -63,7 +80,7 @@
   border-color: var(--star-border);
   box-shadow: var(--star-shadow-xs);
 
-  &:hover {
+  &.star-btn:hover {
     border-color: var(--star-border-strong);
     box-shadow: var(--star-shadow-md);
   }
@@ -134,20 +151,37 @@
     background: color-mix(in srgb, var(--star-text-strong) 85%, var(--star-surface));
   }
 }
-.star-btn--icon {
-  width: 2.25rem;
-  height: 2.25rem;
+// Icon-only: a square. `.star-btn.star-btn--icon` has two classes, so its padding (and its box)
+// wins over the one of a size class (`.star-btn--md`, one class) whatever the order of the
+// stylesheets, also over the padding of a theme that is loaded later. An application that wants
+// another padding writes a rule with two classes after the library, for example
+// `.star-btn.star-btn--icon.star-btn--md`. The width is the height, so a theme sets one value:
+// `--star-button-icon-box-<size>`, or the height of the size (`--star-button-height-<size>`) for
+// every button of the size. A button without a size class is a medium one.
+@mixin star-btn-icon-box($size, $default) {
+  $box: var(--star-button-icon-box-#{$size}, var(--star-button-height-#{$size}, $default));
+  width: $box;
+  height: $box;
+}
+@mixin star-btn-icon-glyph($size) {
+  > :is(i, .star-btn__icon) {
+    font-size: var(--star-button-icon-glyph-#{$size}, inherit);
+  }
+}
+.star-btn.star-btn--icon {
+  @include star-btn-icon-box(md, 2.25rem);
   padding: 0;
   letter-spacing: normal;
   text-transform: none;
+  @include star-btn-icon-glyph(md);
 
   &.star-btn--sm {
-    width: 2rem;
-    height: 2rem;
+    @include star-btn-icon-box(sm, 2rem);
+    @include star-btn-icon-glyph(sm);
   }
   &.star-btn--lg {
-    width: 2.5rem;
-    height: 2.5rem;
+    @include star-btn-icon-box(lg, 2.5rem);
+    @include star-btn-icon-glyph(lg);
   }
 }
 
@@ -175,9 +209,13 @@
 .star-btn--help {
   --star-btn-tone: var(--star-help);
 }
-.star-btn--outlined,
-.star-btn--text,
-.star-btn--link {
+// Appearance rules have two classes (`.star-btn.star-btn--outlined`), so they win over the one-class
+// variant rules (`.star-btn--primary`) whatever the order of the stylesheets, also when a theme
+// that loads later restyles a variant. The hover rule of `secondary` has the same weight, so it
+// still wins over the border and shadow of an appearance as it always did.
+.star-btn.star-btn--outlined,
+.star-btn.star-btn--text,
+.star-btn.star-btn--link {
   background: transparent;
   color: var(--star-btn-tone);
   box-shadow: none;
@@ -186,13 +224,14 @@
     background: color-mix(in srgb, var(--star-btn-tone) 10%, transparent);
   }
 }
-.star-btn--outlined {
+.star-btn.star-btn--outlined {
   border-color: currentColor;
 }
-.star-btn--text {
+.star-btn.star-btn--text {
   border-color: transparent;
 }
-.star-btn--link {
+// Two classes: a link keeps its narrow padding over a size class of a theme that loads later.
+.star-btn.star-btn--link {
   border-color: transparent;
   padding-inline: 0.125rem;
   text-decoration: underline;
@@ -203,7 +242,7 @@
     text-decoration-thickness: 2px;
   }
 }
-.star-btn--raised {
+.star-btn.star-btn--raised {
   box-shadow: var(--star-shadow-lg);
 }
 .star-btn--rounded {
