@@ -4,6 +4,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-01
+
 ### Added
 
 #### Date picker
@@ -28,6 +30,14 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Tab nav: `alignment="stretch"` did nothing. The input and the host class `star-tabs--align-stretch` were there, but the stretch rule matched only the item that `star-tabs` puts around each tab, and the links of `star-tab-nav` are children of the list, so they kept `flex: 0 0 auto` and stayed as wide as their text. The links now compute `flex: 1 1 0` with centered content, as the tabs of `star-tabs` do, and share the row in equal parts, in the line and the pill variants. A link that needs more room than its part keeps its text width, and with `scrollable` the bar scrolls ([#188](https://github.com/ramanacr/star-ng/issues/188)).
 - Tabs: the tab list of the line variant showed a vertical scroll bar when nothing needed to scroll. `.star-tabs__list` has `overflow-x: auto`, which computes `overflow-y` to `auto` too, and its content was 1px taller than its box (`clientHeight` 55 and `scrollHeight` 56 with tab links 55px high), so the browser drew a vertical bar (with `scrollbar-width: thin`) and the list could be scrolled by 1px. The cause was the line of the selected tab: it ended 1px under the tab (`inset: auto 0.5rem -1px`, to cover the bottom border of the list), outside the box of the list, and the list clips at its padding box, so it also showed only 1px of its 2px. The line now sits at the bottom edge of the tab, inside the list box (`bottom: 0`), so it is the 2px line that the rule always asked for, drawn above the 1px border (it was 1px before, because the lower half was clipped). The vertical list had the same 1px of horizontal overflow at its line (`inset-inline-end: -1px`) and now ends at `0`. The list also has `overflow: auto hidden` as a guard (it scrolls along the row only), so a sub-pixel of height, or the content of an own tab template, cannot bring the bar back; the vertical list keeps `overflow: hidden auto`. It applies to `star-tabs` and `star-tab-nav`, to the line, pill, scrollable and vertical looks, in right-to-left, in forced colors and in unstyled mode, where the layout rules stay. Focus rings are not clipped: the ring of a tab is drawn inside it (`outline-offset: -2px`), and the close button of a tab, the pill tabs and the vertical tabs keep theirs inside the list too ([#188](https://github.com/ramanacr/star-ng/issues/188)).
 - Time picker: the native time input was taller than a text input with the same padding and line height, because the browsers' own styles give its fields block padding: 2px taller in Chromium (`::-webkit-datetime-edit-fields-wrapper`) and 4px in Safari (`::-webkit-datetime-edit` and each field). So `star-time-picker` was higher than `star-date-picker` next to it at every size. The block padding is taken off (the inline padding of a field stays), so the time picker is as high as the date picker: 40px at `size="sm"` (was 42px in Chromium, 44px in Safari) and as high as the date picker at the medium size too ([#187](https://github.com/ramanacr/star-ng/issues/187)).
+
+### Migrating from 0.10
+
+Read this list when you update from `0.10.x` to `0.11.0`. This version only adds API; one item can change how an app looks.
+
+1. Time picker: `star-time-picker` is now as high as `star-date-picker` and a text input of the same size. It is 2px lower in Chromium and 4px lower in Safari than before (40px at `size="sm"`). A visual test of a page with a time picker can change.
+
+The new `--star-control-sm-*` properties are not set by default, so the small controls keep their size until a theme sets them.
 
 ## [0.10.0] - 2026-11-30
 
