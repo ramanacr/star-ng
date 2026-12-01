@@ -67,10 +67,71 @@ add('date-picker.page.ts', {
 add('time-picker.page.ts', { '--star-time-min-width': ['var(--star-field-min-width, 9rem)'] });
 add('autocomplete.page.ts', { '--star-ac-input-min-width': ['6rem'] });
 
+// Select button: a matching set for the segmented look and the pill look (`pill-` prefix).
+const SB = '--star-select-button-';
+const COUNT_SELECTED =
+  'color-mix(in srgb, var(--star-select-button-pill-selected-color, var(--star-on-tone)) 85%, var(--star-select-button-pill-selected-bg, var(--star-primary-fill)))';
+add('select-button.page.ts', {
+  // Segmented look.
+  [`${SB}track-bg`]: ['var(--star-surface-muted)'],
+  [`${SB}track-border`]: ['1px solid var(--star-border)'],
+  [`${SB}track-padding`]: ['0.25rem'],
+  [`${SB}track-gap`]: ['0.25rem'],
+  [`${SB}track-radius`]: ['var(--star-radius-pill)'],
+  [`${SB}item-height`]: ['auto'],
+  [`${SB}item-padding-block`]: ['0.5rem', '0.3rem'],
+  [`${SB}item-padding-inline`]: ['1rem', '0.75rem'],
+  [`${SB}item-radius`]: ['var(--star-radius-pill)'],
+  [`${SB}item-color`]: ['var(--star-text-muted)'],
+  // One font value per size: the weight, the size and the line height of the look before.
+  [`${SB}item-font`]: [
+    '600 14px/22px var(--star-font-sans)',
+    '600 12px/22px var(--star-font-sans)',
+  ],
+  [`${SB}hover-bg`]: ['transparent'],
+  [`${SB}hover-color`]: ['var(--star-text-strong)'],
+  [`${SB}selected-bg`]: ['var(--star-surface)'],
+  [`${SB}selected-color`]: ['var(--star-primary-text)'],
+  [`${SB}selected-shadow`]: ['var(--star-shadow-sm)'],
+  [`${SB}selected-disabled-bg`]: ['var(--star-sb-on-bg)'],
+  [`${SB}selected-disabled-color`]: ['var(--star-sb-on-color)'],
+  [`${SB}focus-ring`]: ['var(--star-focus-ring)'],
+  // The selected-disabled tokens fall back to the resolved selected value of the bar.
+  // Pill look: the old names are kept, the new ones fall back to them.
+  [`${SB}pill-track-gap`]: ['var(--star-select-button-pill-gap, 0.5rem)'],
+  [`${SB}pill-gap`]: ['0.5rem'],
+  [`${SB}pill-item-height`]: ['auto'],
+  [`${SB}pill-item-padding-block`]: ['0.375rem', '0.25rem'],
+  [`${SB}pill-item-padding-inline`]: ['0.75rem', '0.625rem'],
+  [`${SB}pill-item-radius`]: ['var(--star-select-button-pill-radius, var(--star-radius-pill))'],
+  [`${SB}pill-radius`]: ['var(--star-radius-pill)'],
+  [`${SB}pill-item-bg`]: ['var(--star-surface)'],
+  [`${SB}pill-item-border`]: ['1px solid var(--star-border)'],
+  [`${SB}pill-item-color`]: ['var(--star-text)'],
+  [`${SB}pill-item-font`]: [
+    '600 12.5px/16px var(--star-font-sans)',
+    '600 12px/14px var(--star-font-sans)',
+  ],
+  [`${SB}pill-hover-bg`]: ['var(--star-surface-muted)'],
+  [`${SB}pill-hover-color`]: ['var(--star-text-strong)'],
+  [`${SB}pill-selected-bg`]: ['var(--star-primary-fill)'],
+  [`${SB}pill-selected-color`]: ['var(--star-on-tone)'],
+  [`${SB}pill-selected-shadow`]: ['none'],
+  [`${SB}pill-selected-disabled-bg`]: ['var(--star-sb-on-bg)'],
+  [`${SB}pill-selected-disabled-color`]: ['var(--star-sb-on-color)'],
+  [`${SB}pill-focus-ring`]: ['var(--star-focus-ring-primary)'],
+  // Both looks.
+  [`${SB}item-gap`]: ['0.375rem'],
+  [`${SB}disabled-opacity`]: ['0.45'],
+  [`${SB}count-color`]: ['var(--star-text-muted)'],
+  [`${SB}count-selected-color`]: [COUNT_SELECTED],
+});
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
   /^--star-(select|field|date|date-range|time|ac-input)-min-width$/,
+  /^--star-select-button-/,
 ];
 
 /** The text between the parentheses that start at `open` (the index of the `(`). */
@@ -86,8 +147,8 @@ function group(text, open) {
 /** Every `var(--star-...)` read of the CSS: `{ name, fallback }`, `fallback` is `null` when none. */
 function reads(text) {
   const found = [];
-  for (const match of text.matchAll(/var\((?=--star-)/g)) {
-    const inner = group(text, match.index + 3);
+  for (const match of text.matchAll(/var(?=\(\s*--star-)/g)) {
+    const inner = group(text, match.index + 3).trim();
     const comma = inner.indexOf(',');
     const name = (comma < 0 ? inner : inner.slice(0, comma)).trim();
     const fallback =
@@ -136,4 +197,46 @@ test('the docs page of each control lists every token', () => {
     const source = readFileSync(join(controls, page), 'utf8');
     assert.match(source, new RegExp(`name: '${name}'`), `${name} is not on ${page}`);
   }
+});
+
+test('the select button has a pill token for every token of the segmented look', () => {
+  const paired = [
+    'track-gap',
+    'item-height',
+    'item-padding-block',
+    'item-padding-inline',
+    'item-radius',
+    'item-color',
+    'item-font',
+    'hover-bg',
+    'hover-color',
+    'selected-bg',
+    'selected-color',
+    'selected-shadow',
+    'selected-disabled-bg',
+    'selected-disabled-color',
+    'focus-ring',
+  ];
+  for (const name of paired) {
+    assert.ok(`${SB}${name}` in TOKENS, `${SB}${name} is not a token`);
+    assert.ok(`${SB}pill-${name}` in TOKENS, `${SB}pill-${name} is missing`);
+  }
+});
+
+test('the select button tokens of an item are read only by the segmented bar and the pill look', () => {
+  // The toggle button has the class of the item but not the bar, so a token that a page sets for
+  // the select button must not restyle it.
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const own = /--star-select-button-(item-(?!gap)|hover-|selected-|focus-ring|pill-)/;
+  let found = 0;
+  for (const [, selector, body] of rules) {
+    if (!own.test(body)) continue;
+    found++;
+    assert.match(
+      selector,
+      /star-select-button--pills|:where\(:not\(\.star-select-button--pills\)\)/,
+      `a rule of ${selector.trim()} reads an item token and may reach the toggle button`,
+    );
+  }
+  assert.ok(found >= 3, `only ${found} rules read the item tokens`);
 });

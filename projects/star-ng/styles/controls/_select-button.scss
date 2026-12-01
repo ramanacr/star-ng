@@ -1,68 +1,207 @@
 // Select button and toggle button.
-// Pill look tokens (`look="pills"`): `--star-select-button-pill-gap`,
-// `--star-select-button-pill-radius`, `--star-select-button-pill-selected-bg`,
-// `--star-select-button-pill-selected-color`, `--star-select-button-count-color` and
-// `--star-select-button-count-selected-color`. Set them on `star-select-button` (or a parent).
+//
+// Tokens of `star-select-button`. None is declared anywhere: every rule reads them with the value
+// that the look had before as the `var()` fallback, so a page that sets none looks as before
+// (`tools/theming-tokens.test.mjs` guards that). Set them on `star-select-button`, a wrapper or
+// `:root`. The two looks have a matching set; the pill names have the prefix `pill-`.
+//
+//   segmented look                        pill look (`look="pills"`)
+//   --star-select-button-track-bg         (no track: transparent)
+//   --star-select-button-track-border     (none)
+//   --star-select-button-track-padding    (none)
+//   --star-select-button-track-gap        --star-select-button-pill-track-gap, -pill-gap
+//   --star-select-button-track-radius     (none)
+//   --star-select-button-item-height      --star-select-button-pill-item-height
+//   --star-select-button-item-padding-block / -inline    -pill-item-padding-block / -inline
+//   --star-select-button-item-radius      -pill-item-radius, -pill-radius
+//   --star-select-button-item-color       -pill-item-color
+//   --star-select-button-item-font        -pill-item-font
+//   --star-select-button-hover-bg / -color            -pill-hover-bg / -color
+//   --star-select-button-selected-bg / -color / -shadow     -pill-selected-bg / -color / -shadow
+//   --star-select-button-selected-disabled-bg / -color      -pill-selected-disabled-bg / -color
+//   --star-select-button-focus-ring       --star-select-button-pill-focus-ring
+//   --star-select-button-pill-item-bg, --star-select-button-pill-item-border (the pill has a fill
+//   and a border of its own)
+//
+// Both looks: `--star-select-button-item-gap`, `--star-select-button-disabled-opacity`,
+// `--star-select-button-count-color` and `--star-select-button-count-selected-color`.
+//
+// The item rules of the segmented look are scoped to `.star-segmented` (the toggle button has the
+// item class too, but not the bar), and the pill look has its own rules below.
 @use '../shared' as *;
 
-// Select button / toggle button (segmented control)
+$seg: '.star-segmented:where(:not(.star-select-button--pills))';
+
+// The bar and the items. Each look (the segmented bar and the pills) resolves its tokens once, on
+// its bar, into the private `--star-sb-*` properties; the item, hover, selected and focus rules
+// below read those and are the same for both looks. A custom property is inherited, so the items
+// find them on the bar. The toggle button has the item class but not the bar, so none of this
+// reaches it.
 .star-segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-pill);
-  background: var(--star-surface-muted);
+  gap: var(--star-select-button-track-gap, 0.25rem);
+  padding: var(--star-select-button-track-padding, 0.25rem);
+  border: var(--star-select-button-track-border, 1px solid var(--star-border));
+  border-radius: var(--star-select-button-track-radius, var(--star-radius-pill));
+  background: var(--star-select-button-track-bg, var(--star-surface-muted));
 }
 .star-segmented--invalid {
   border-color: var(--star-danger);
 }
+
+// Segmented look. The font is one shorthand (a custom property cannot set a weight that the
+// shorthand then resets), so its fallback has the weight and the size of each size: 600 14px / 22px,
+// and 12px for `sm`.
+#{$seg} {
+  --star-sb-gap: var(--star-select-button-item-gap, 0.375rem);
+  --star-sb-height: var(--star-select-button-item-height, auto);
+  --star-sb-pad-block: var(--star-select-button-item-padding-block, 0.5rem);
+  --star-sb-pad-inline: var(--star-select-button-item-padding-inline, 1rem);
+  --star-sb-radius: var(--star-select-button-item-radius, var(--star-radius-pill));
+  --star-sb-border: 0;
+  --star-sb-bg: transparent;
+  --star-sb-color: var(--star-select-button-item-color, var(--star-text-muted));
+  --star-sb-font: var(--star-select-button-item-font, 600 14px/22px var(--star-font-sans));
+  --star-sb-hover-bg: var(--star-select-button-hover-bg, transparent);
+  --star-sb-hover-color: var(--star-select-button-hover-color, var(--star-text-strong));
+  --star-sb-on-bg: var(--star-select-button-selected-bg, var(--star-surface));
+  --star-sb-on-color: var(--star-select-button-selected-color, var(--star-primary-text));
+  --star-sb-on-shadow: var(--star-select-button-selected-shadow, var(--star-shadow-sm));
+  --star-sb-off-bg: var(--star-select-button-selected-disabled-bg, var(--star-sb-on-bg));
+  --star-sb-off-color: var(--star-select-button-selected-disabled-color, var(--star-sb-on-color));
+  --star-sb-focus: var(--star-select-button-focus-ring, var(--star-focus-ring));
+}
+#{$seg}.star-segmented--sm {
+  --star-sb-pad-block: var(--star-select-button-item-padding-block, 0.3rem);
+  --star-sb-pad-inline: var(--star-select-button-item-padding-inline, 0.75rem);
+  --star-sb-font: var(--star-select-button-item-font, 600 12px/22px var(--star-font-sans));
+}
+
+// Pill look (`look="pills"`): separate filter chips with gaps, no joined bar. The selected pill
+// takes the primary fill. md is 30px high (16px line, 6px padding, 1px border), sm 24px. The
+// names without a number are the old ones: `pill-gap` and `pill-radius` are kept, and
+// `pill-track-gap` and `pill-item-radius` are their names in the scheme of the segmented look.
+.star-segmented.star-select-button--pills {
+  gap: var(--star-select-button-pill-track-gap, var(--star-select-button-pill-gap, 0.5rem));
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  --star-sb-gap: var(--star-select-button-item-gap, 0.375rem);
+  --star-sb-height: var(--star-select-button-pill-item-height, auto);
+  --star-sb-pad-block: var(--star-select-button-pill-item-padding-block, 0.375rem);
+  --star-sb-pad-inline: var(--star-select-button-pill-item-padding-inline, 0.75rem);
+  --star-sb-radius: var(
+    --star-select-button-pill-item-radius,
+    var(--star-select-button-pill-radius, var(--star-radius-pill))
+  );
+  --star-sb-border: var(--star-select-button-pill-item-border, 1px solid var(--star-border));
+  --star-sb-bg: var(--star-select-button-pill-item-bg, var(--star-surface));
+  --star-sb-color: var(--star-select-button-pill-item-color, var(--star-text));
+  --star-sb-font: var(--star-select-button-pill-item-font, 600 12.5px/16px var(--star-font-sans));
+  --star-sb-hover-bg: var(--star-select-button-pill-hover-bg, var(--star-surface-muted));
+  --star-sb-hover-color: var(--star-select-button-pill-hover-color, var(--star-text-strong));
+  --star-sb-on-bg: var(--star-select-button-pill-selected-bg, var(--star-primary-fill));
+  --star-sb-on-color: var(--star-select-button-pill-selected-color, var(--star-on-tone));
+  --star-sb-on-shadow: var(--star-select-button-pill-selected-shadow, none);
+  --star-sb-off-bg: var(--star-select-button-pill-selected-disabled-bg, var(--star-sb-on-bg));
+  --star-sb-off-color: var(
+    --star-select-button-pill-selected-disabled-color,
+    var(--star-sb-on-color)
+  );
+  --star-sb-focus: var(--star-select-button-pill-focus-ring, var(--star-focus-ring-primary));
+
+  &.star-segmented--sm {
+    --star-sb-pad-block: var(--star-select-button-pill-item-padding-block, 0.25rem);
+    --star-sb-pad-inline: var(--star-select-button-pill-item-padding-inline, 0.625rem);
+    --star-sb-font: var(--star-select-button-pill-item-font, 600 12px/14px var(--star-font-sans));
+  }
+  &.star-segmented--invalid .star-segmented__item:not(.star-segmented__item--on) {
+    border-color: var(--star-danger);
+  }
+}
+
 .star-segmented__item {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: var(--star-radius-pill);
-  background: transparent;
-  color: var(--star-text-muted);
-  font: var(--star-type-body-lg);
-  font-weight: 600;
   cursor: pointer;
   transition:
     background-color var(--star-duration-fast) ease,
     color var(--star-duration-fast) ease,
     box-shadow var(--star-duration-fast) ease;
 
-  &:hover:not(:disabled) {
+  &:focus-visible {
+    outline: none;
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+// The item of a bar, in both looks.
+.star-segmented .star-segmented__item {
+  gap: var(--star-sb-gap);
+  block-size: var(--star-sb-height);
+  padding: var(--star-sb-pad-block) var(--star-sb-pad-inline);
+  border: var(--star-sb-border);
+  border-radius: var(--star-sb-radius);
+  background: var(--star-sb-bg);
+  color: var(--star-sb-color);
+  font: var(--star-sb-font);
+
+  // Not the selected item: it keeps its look under the pointer.
+  &:hover:not(:disabled, .star-segmented__item--on) {
+    background: var(--star-sb-hover-bg);
+    color: var(--star-sb-hover-color);
+  }
+  &:focus-visible {
+    box-shadow: var(--star-sb-focus);
+  }
+  &:disabled {
+    opacity: var(--star-select-button-disabled-opacity, 0.45);
+  }
+}
+.star-segmented .star-segmented__item--on {
+  border-color: var(--star-sb-on-bg);
+  background: var(--star-sb-on-bg);
+  color: var(--star-sb-on-color);
+  box-shadow: var(--star-sb-on-shadow);
+
+  // A selected item that is disabled: the selected look at the disabled opacity, or its own colors.
+  &:disabled {
+    border-color: var(--star-sb-off-bg);
+    background: var(--star-sb-off-bg);
+    color: var(--star-sb-off-color);
+  }
+}
+
+// Toggle button: the item class without the bar.
+.star-toggle-btn {
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--star-border);
+  border-radius: var(--star-radius-pill);
+  background: var(--star-surface);
+  color: var(--star-text-muted);
+  font: var(--star-type-body-lg);
+  font-weight: 600;
+
+  // Not the pressed button: it keeps its color under the pointer.
+  &:hover:not(:disabled, .star-segmented__item--on) {
     color: var(--star-text-strong);
   }
   &:focus-visible {
-    outline: none;
     box-shadow: var(--star-focus-ring);
   }
   &:disabled {
     opacity: 0.45;
-    cursor: not-allowed;
   }
-}
-.star-segmented--sm .star-segmented__item {
-  padding: 0.3rem 0.75rem;
-  font-size: 12px;
-}
-.star-segmented__item--on {
-  background: var(--star-surface);
-  color: var(--star-primary-text);
-  box-shadow: var(--star-shadow-sm);
-}
-.star-toggle-btn {
-  border: 1px solid var(--star-border);
-  background: var(--star-surface);
-
   &.star-segmented__item--on {
     border-color: var(--star-primary);
     background: var(--star-primary-soft);
+    color: var(--star-primary-text);
+    box-shadow: var(--star-shadow-sm);
   }
 }
 
@@ -72,79 +211,36 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+// 85% of the text color on the fill: 5:1 on the default primary in both themes.
+.star-segmented.star-select-button--pills .star-segmented__item--on .star-segmented__count {
+  color: var(
+    --star-select-button-count-selected-color,
+    color-mix(
+      in srgb,
+      var(--star-select-button-pill-selected-color, var(--star-on-tone)) 85%,
+      var(--star-select-button-pill-selected-bg, var(--star-primary-fill))
+    )
+  );
+}
 
-// Pill look (`look="pills"`): separate filter chips with gaps, no joined bar. The selected pill
-// takes the primary fill. md is 30px high (16px line, 6px padding, 1px border), sm 24px.
-.star-segmented.star-select-button--pills {
-  gap: var(--star-select-button-pill-gap, 0.5rem);
-  max-inline-size: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-
-  .star-segmented__item {
-    gap: 0.375rem;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--star-border);
-    border-radius: var(--star-select-button-pill-radius, var(--star-radius-pill));
-    background: var(--star-surface);
-    color: var(--star-text);
-    font: var(--star-type-label);
-    font-size: 12.5px;
-    box-shadow: none;
-
-    &:hover:not(:disabled) {
-      background: var(--star-surface-muted);
-      color: var(--star-text-strong);
-    }
-    &:focus-visible {
-      box-shadow: var(--star-focus-ring-primary);
-    }
+// Forced colors drop the fill, the shadow and the shadow focus ring. The selected item, in both
+// looks, takes the system highlight and an inset frame (a shape, not only a color), and the focus
+// an outline.
+@media (forced-colors: active) {
+  .star-segmented .star-segmented__item.star-segmented__item--on {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: inset 0 0 0 2px ButtonText;
   }
-  .star-segmented__item--on,
-  .star-segmented__item--on:hover:not(:disabled) {
-    border-color: var(--star-select-button-pill-selected-bg, var(--star-primary-fill));
-    background: var(--star-select-button-pill-selected-bg, var(--star-primary-fill));
-    color: var(--star-select-button-pill-selected-color, var(--star-on-tone));
+  // Four classes: it also wins over the color of the count on a pill, which has four.
+  .star-segmented .star-segmented__item.star-segmented__item--on .star-segmented__count {
+    color: HighlightText;
   }
-  // 85% of the text color on the fill: 5:1 on the default primary in both themes.
-  .star-segmented__item--on .star-segmented__count {
-    color: var(
-      --star-select-button-count-selected-color,
-      color-mix(
-        in srgb,
-        var(--star-select-button-pill-selected-color, var(--star-on-tone)) 85%,
-        var(--star-select-button-pill-selected-bg, var(--star-primary-fill))
-      )
-    );
-  }
-  &.star-segmented--sm .star-segmented__item {
-    padding: 0.25rem 0.625rem;
-    font-size: 12px;
-    line-height: 14px;
-  }
-  &.star-segmented--invalid .star-segmented__item:not(.star-segmented__item--on) {
-    border-color: var(--star-danger);
-  }
-
-  // Forced colors drop the fill and the shadow focus ring: the selected pill takes the system
-  // highlight, and the focus an outline.
-  @media (forced-colors: active) {
-    .star-segmented__item--on,
-    .star-segmented__item--on:hover:not(:disabled) {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background: Highlight;
-      color: HighlightText;
-    }
-    .star-segmented__item--on .star-segmented__count {
-      color: HighlightText;
-    }
-    .star-segmented__item:focus-visible {
-      outline: 2px solid CanvasText;
-      outline-offset: 2px;
-    }
+  .star-segmented .star-segmented__item:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
   }
 }
 

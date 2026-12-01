@@ -280,3 +280,252 @@ test.describe('field minimum width', () => {
     expect(px((await date.boundingBox())!.width)).toBe(60);
   });
 });
+
+/** The computed value that a property gets from a CSS value (a token or a keyword). */
+async function resolved(page: Page, property: string, value: string): Promise<string> {
+  return page.evaluate(
+    ({ property, value }) => {
+      const probe = document.createElement('span');
+      probe.style.setProperty(property, value);
+      document.body.append(probe);
+      const computed = getComputedStyle(probe).getPropertyValue(property);
+      probe.remove();
+      return computed;
+    },
+    { property, value },
+  );
+}
+
+/** Computed styles of an element, as a plain record. */
+async function styles(locator: Locator, names: readonly string[]): Promise<Record<string, string>> {
+  return locator.evaluate(
+    (node, names) =>
+      Object.fromEntries(
+        names.map((name) => [name, getComputedStyle(node).getPropertyValue(name)]),
+      ),
+    names,
+  );
+}
+
+test.describe('select button tokens', () => {
+  const PAGE = '/controls/select-button';
+  const HEADING = 'Select button and toggle button';
+
+  // No colour transitions, so a read right after a hover or a click sees the final colours. The
+  // pills drop their transitions under reduced motion, the segmented bar does not: the test
+  // turns them off for both.
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPage(page, PAGE, HEADING);
+    await theme(page, '.star-segmented__item { transition: none !important; }');
+  });
+
+  const single = (page: Page) =>
+    example(page, 'Single choice').getByRole('radiogroup', { name: 'Period' });
+
+  test('the defaults of the segmented look are unchanged @cross-browser', async ({ page }) => {
+    const group = single(page);
+    const track = await styles(group, [
+      'padding-top',
+      'border-top-width',
+      'border-top-style',
+      'column-gap',
+      'background-color',
+    ]);
+    expect(track['padding-top']).toBe('4px');
+    expect(track['border-top-width']).toBe('1px');
+    expect(track['column-gap']).toBe('4px');
+    expect(track['background-color']).toBe(
+      await resolved(page, 'color', 'var(--star-surface-muted)'),
+    );
+    const day = group.getByRole('radio', { name: 'Day' });
+    const week = group.getByRole('radio', { name: 'Week' });
+    const item = await styles(day, [
+      'padding-top',
+      'padding-left',
+      'font-size',
+      'font-weight',
+      'line-height',
+    ]);
+    expect(item).toEqual({
+      'padding-top': '8px',
+      'padding-left': '16px',
+      'font-size': '14px',
+      'font-weight': '600',
+      'line-height': '22px',
+    });
+    expect(px((await day.boundingBox())!.height)).toBe(38);
+    const selected = await styles(week, ['background-color', 'color', 'box-shadow']);
+    expect(selected['background-color']).toBe(await resolved(page, 'color', 'var(--star-surface)'));
+    expect(selected['color']).toBe(await resolved(page, 'color', 'var(--star-primary-text)'));
+    expect(selected['box-shadow']).not.toBe('none');
+    const small = example(page, 'Multiple and small').getByRole('group', { name: 'Text style' });
+    const bold = small.getByRole('button', { name: 'Bold' });
+    expect(await styles(bold, ['padding-top', 'padding-left', 'font-size'])).toEqual({
+      'padding-top': '4.8px',
+      'padding-left': '12px',
+      'font-size': '12px',
+    });
+  });
+
+  test('hover does not recolour the selected item, it colours the others @cross-browser', async ({
+    page,
+  }) => {
+    const group = single(page);
+    const week = group.getByRole('radio', { name: 'Week' });
+    const day = group.getByRole('radio', { name: 'Day' });
+    const before = await styles(week, ['color', 'background-color']);
+    await week.hover();
+    expect(await styles(week, ['color', 'background-color'])).toEqual(before);
+    const rest = (await styles(day, ['color']))['color'];
+    await day.hover();
+    const hovered = (await styles(day, ['color']))['color'];
+    expect(hovered).toBe(await resolved(page, 'color', 'var(--star-text-strong)'));
+    expect(hovered).not.toBe(rest);
+  });
+
+  test('the tokens give a track, items and a filled selected item @cross-browser', async ({
+    page,
+  }) => {
+    const live = example(page, 'Filled selected item');
+    const group = live.getByRole('radiogroup', { name: 'Answer' });
+    const yes = group.getByRole('radio', { name: 'Yes' });
+    const no = group.getByRole('radio', { name: 'No', exact: true });
+    await expect(yes).toBeChecked();
+    const track = await styles(group, ['padding-top', 'border-top-width', 'background-color']);
+    expect(track['padding-top']).toBe('2px');
+    expect(track['border-top-width']).toBe('1px');
+    expect(track['background-color']).toBe(await resolved(page, 'color', 'var(--star-surface)'));
+    // Items are 28px high with 14px of side padding and 12.5px text of weight 600.
+    expect(px((await no.boundingBox())!.height)).toBe(28);
+    expect(await styles(no, ['padding-left', 'font-size', 'font-weight'])).toEqual({
+      'padding-left': '14px',
+      'font-size': '12.5px',
+      'font-weight': '600',
+    });
+    // 28 + 2 x 2 (padding) + 2 x 1 (border).
+    expect(px((await group.boundingBox())!.height)).toBe(34);
+    // The chosen item is filled, with the text of the surface.
+    const fill = await resolved(page, 'color', 'var(--star-text-strong)');
+    expect(await styles(yes, ['background-color', 'color'])).toEqual({
+      'background-color': fill,
+      color: await resolved(page, 'color', 'var(--star-surface)'),
+    });
+    // Hover tints the items that are not chosen, and leaves the chosen one as it is.
+    await yes.hover();
+    expect(await styles(yes, ['background-color', 'color'])).toEqual({
+      'background-color': fill,
+      color: await resolved(page, 'color', 'var(--star-surface)'),
+    });
+    await no.hover();
+    expect((await styles(no, ['background-color']))['background-color']).toBe(
+      await resolved(page, 'color', 'var(--star-surface-muted)'),
+    );
+  });
+
+  test('a token that is unset leaves the selected item as before, one set changes only it', async ({
+    page,
+  }) => {
+    const group = single(page);
+    const week = group.getByRole('radio', { name: 'Week' });
+    await group.evaluate((node) => {
+      node.style.setProperty('--star-select-button-selected-bg', 'rgb(1, 2, 3)');
+      node.style.setProperty('--star-select-button-selected-color', 'rgb(250, 251, 252)');
+      node.style.setProperty('--star-select-button-selected-shadow', 'none');
+    });
+    expect(await styles(week, ['background-color', 'color', 'box-shadow'])).toEqual({
+      'background-color': 'rgb(1, 2, 3)',
+      color: 'rgb(250, 251, 252)',
+      'box-shadow': 'none',
+    });
+    // The hover keeps it, also with the token.
+    await week.hover();
+    expect((await styles(week, ['color']))['color']).toBe('rgb(250, 251, 252)');
+  });
+
+  test('a selected item that is disabled keeps its look at the disabled opacity', async ({
+    page,
+  }) => {
+    const group = single(page);
+    const week = group.getByRole('radio', { name: 'Week' });
+    await week.evaluate((node: HTMLButtonElement) => (node.disabled = true));
+    const normal = await styles(week, ['opacity', 'background-color', 'color']);
+    expect(normal['opacity']).toBe('0.45');
+    await group.evaluate((node) => {
+      node.style.setProperty('--star-select-button-selected-disabled-bg', 'rgb(9, 9, 9)');
+      node.style.setProperty('--star-select-button-disabled-opacity', '0.3');
+    });
+    expect(await styles(week, ['opacity', 'background-color'])).toEqual({
+      opacity: '0.3',
+      'background-color': 'rgb(9, 9, 9)',
+    });
+  });
+
+  test('the focus ring of the item is a token, and a keyboard focus draws it', async ({ page }) => {
+    const group = single(page);
+    const week = group.getByRole('radio', { name: 'Week' });
+    await week.focus();
+    await page.keyboard.press('ArrowRight');
+    const focused = group.getByRole('radio', { name: 'Month' });
+    await expect(focused).toBeFocused();
+    expect((await styles(focused, ['box-shadow']))['box-shadow']).not.toBe('none');
+    await group.evaluate((node) =>
+      node.style.setProperty('--star-select-button-focus-ring', '0 0 0 3px rgb(255, 0, 0)'),
+    );
+    expect((await styles(focused, ['box-shadow']))['box-shadow']).toContain('rgb(255, 0, 0)');
+  });
+
+  test('the pill look has the matching tokens, and the old names still work @cross-browser', async ({
+    page,
+  }) => {
+    const group = example(page, 'Pills with counts').getByRole('radiogroup', {
+      name: 'Order status',
+    });
+    const all = group.getByRole('radio', { name: 'All', exact: true });
+    const open = group.getByRole('radio', { name: 'Open, 3' });
+    expect(px((await all.boundingBox())!.height)).toBe(30);
+    expect((await styles(group, ['column-gap']))['column-gap']).toBe('8px');
+    // The old name sets the gap; the name of the matching scheme wins over it.
+    await group.evaluate((node) => node.style.setProperty('--star-select-button-pill-gap', '12px'));
+    expect((await styles(group, ['column-gap']))['column-gap']).toBe('12px');
+    await group.evaluate((node) =>
+      node.style.setProperty('--star-select-button-pill-track-gap', '16px'),
+    );
+    expect((await styles(group, ['column-gap']))['column-gap']).toBe('16px');
+    // Item size, hover and selected look.
+    await group.evaluate((node) => {
+      node.style.setProperty('--star-select-button-pill-item-height', '36px');
+      node.style.setProperty('--star-select-button-pill-item-padding-inline', '20px');
+      node.style.setProperty('--star-select-button-pill-hover-bg', 'rgb(5, 6, 7)');
+      node.style.setProperty('--star-select-button-pill-selected-shadow', '0 1px 2px rgb(0, 0, 0)');
+    });
+    expect(px((await open.boundingBox())!.height)).toBe(36);
+    expect((await styles(open, ['padding-left']))['padding-left']).toBe('20px');
+    await open.hover();
+    expect((await styles(open, ['background-color']))['background-color']).toBe('rgb(5, 6, 7)');
+    expect((await styles(all, ['box-shadow']))['box-shadow']).toContain('rgb(0, 0, 0)');
+  });
+
+  test('forced colors show the selected item by a fill and a frame, not by color alone', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    for (const group of [
+      single(page),
+      example(page, 'Pills with counts').getByRole('radiogroup', { name: 'Order status' }),
+    ]) {
+      const selected = group.locator('[aria-checked="true"]');
+      const other = group.locator('[aria-checked="false"]').first();
+      const chosen = await styles(selected, ['box-shadow', 'forced-color-adjust']);
+      // The inset frame is a shape: the chosen item has it, the others do not.
+      expect(chosen['box-shadow']).toContain('inset');
+      expect(chosen['forced-color-adjust']).toBe('none');
+      expect((await styles(other, ['box-shadow']))['box-shadow']).toBe('none');
+      // A key press before the focus makes it a keyboard focus (`:focus-visible`).
+      await page.keyboard.press('Shift');
+      await other.focus();
+      expect(await other.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
+      expect((await styles(other, ['outline-style']))['outline-style']).toBe('solid');
+    }
+  });
+});
