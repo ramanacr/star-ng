@@ -64,8 +64,10 @@ describe('button size and icon tokens', () => {
   it('reads the box of an icon-only button from a token, then from the height, then the old value', () => {
     const boxes = { md: '2.25rem', sm: '2rem', lg: '2.5rem' };
     for (const [size, old] of Object.entries(boxes)) {
-      const selector =
-        size === 'md' ? '.star-btn.star-btn--icon' : `.star-btn.star-btn--icon.star-btn--${size}`;
+      // The box keeps its old specificity (one class, two with a size), so a control that sizes its
+      // own icon button with one class (the dismiss button of a banner) still wins.
+      const selector = size === 'md' ? '.star-btn--icon' : `.star-btn--icon.star-btn--${size}`;
+      expect(classes(selector)).toBe(size === 'md' ? 1 : 2);
       const text = rule(selector).cssText;
       const box = `var(--star-button-icon-box-${size}, var(--star-button-height-${size}, ${old}))`;
       // Width and height are the same value, so the button is a square.

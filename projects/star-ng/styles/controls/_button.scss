@@ -172,19 +172,29 @@
     font-size: var(--star-button-icon-glyph-#{$size}, 1.25em);
   }
 }
-.star-btn.star-btn--icon {
+// The box keeps the specificity it always had (one class, two with a size), so a control that sizes
+// its own icon button with one class after this file (for example `.star-banner__dismiss`) still
+// wins. Only the padding has two classes, so the padding of a size class cannot widen the button.
+.star-btn--icon {
   @include star-btn-icon-box(md, 2.25rem);
-  padding: 0;
   letter-spacing: normal;
   text-transform: none;
-  @include star-btn-icon-glyph(md);
 
   &.star-btn--sm {
     @include star-btn-icon-box(sm, 2rem);
-    @include star-btn-icon-glyph(sm);
   }
   &.star-btn--lg {
     @include star-btn-icon-box(lg, 2.5rem);
+  }
+}
+.star-btn.star-btn--icon {
+  padding: 0;
+  @include star-btn-icon-glyph(md);
+
+  &.star-btn--sm {
+    @include star-btn-icon-glyph(sm);
+  }
+  &.star-btn--lg {
     @include star-btn-icon-glyph(lg);
   }
 }
