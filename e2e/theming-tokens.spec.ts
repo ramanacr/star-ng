@@ -179,3 +179,104 @@ test.describe('button tokens', () => {
     expect(style.border).toBe(await outlined.evaluate((node) => getComputedStyle(node).color));
   });
 });
+
+test.describe('field minimum width', () => {
+  test('a narrow select with the token at 0 is as wide as its width, the default is 192px @cross-browser', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/select', 'Select');
+    const select = example(page, 'Narrow select').locator('star-select');
+    // The example sets the token to 0 and the width to 104px (the markup of the issue).
+    expect(await size(select)).toMatchObject({ width: 104 });
+    // Without the token the minimum of 12rem wins over the width.
+    await select.evaluate((node) => node.style.removeProperty('--star-select-min-width'));
+    expect(await size(select)).toMatchObject({ width: 192 });
+    // The shared field token is the next step, a token of the control wins over it.
+    await select.evaluate((node) => node.style.setProperty('--star-field-min-width', '120px'));
+    expect(await size(select)).toMatchObject({ width: 120 });
+    await select.evaluate((node) => node.style.setProperty('--star-select-min-width', '140px'));
+    expect(await size(select)).toMatchObject({ width: 140 });
+    // The small size has the same default as the medium one.
+    await select.evaluate((node) => {
+      node.style.removeProperty('--star-select-min-width');
+      node.style.removeProperty('--star-field-min-width');
+    });
+    expect(await size(select)).toMatchObject({ width: 192 });
+  });
+
+  test('the text of a narrow select is cut with an ellipsis and the caret stays visible @cross-browser', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/select', 'Select');
+    const select = page.locator('.docs-example__live star-select').first();
+    await select.evaluate((node) => {
+      node.style.minWidth = '0';
+      node.style.width = '104px';
+    });
+    const measure = await select.evaluate((node) => {
+      const host = node.getBoundingClientRect();
+      const trigger = node.querySelector<HTMLElement>('.star-select__trigger')!;
+      const caret = node.querySelector<HTMLElement>('.star-select__caret')!.getBoundingClientRect();
+      return {
+        width: host.width,
+        overflow: node.scrollWidth - node.clientWidth,
+        truncated: trigger.scrollWidth > trigger.clientWidth,
+        ellipsis: getComputedStyle(trigger).textOverflow,
+        caretInside:
+          caret.width > 0 && caret.left >= host.left - 0.5 && caret.right <= host.right + 0.5,
+      };
+    });
+    expect(px(measure.width)).toBe(104);
+    expect(measure.overflow).toBeLessThanOrEqual(0);
+    expect(measure.truncated).toBe(true);
+    expect(measure.ellipsis).toBe('ellipsis');
+    expect(measure.caretInside).toBe(true);
+  });
+
+  const FIELDS: readonly [path: string, heading: string, tag: string][] = [
+    ['/controls/select', 'Select', 'star-select'],
+    ['/controls/multi-select', 'Multi-select', 'star-multi-select'],
+    ['/controls/cascade-select', 'Cascade select', 'star-cascade-select'],
+    ['/controls/tree-select', 'Tree select', 'star-tree-select'],
+    ['/controls/autocomplete', 'Autocomplete', 'star-autocomplete'],
+    ['/controls/multi-column-combobox', 'Multi-column combobox', 'star-multi-column-combobox'],
+    ['/controls/input-tags', 'Tags field', 'star-input-tags'],
+    ['/controls/date-picker', 'Date picker', 'star-date-picker'],
+    ['/controls/time-picker', 'Time picker', 'star-time-picker'],
+  ];
+
+  for (const [path, heading, tag] of FIELDS) {
+    test(`${tag} shrinks to 104px without overflowing its host @cross-browser`, async ({
+      page,
+    }) => {
+      await openPage(page, path, heading);
+      const host = page.locator(`.docs-example__live ${tag}`).first();
+      // The fields of the date family have their own tokens; the shared one reaches all of them.
+      await host.evaluate((node) => {
+        node.style.setProperty('--star-field-min-width', '0');
+        node.style.setProperty('--star-select-min-width', '0');
+        node.style.width = '104px';
+      });
+      const measure = await host.evaluate((node) => {
+        // The host of the date and time pickers is the inner element with the class.
+        const own = node.getBoundingClientRect();
+        return { width: own.width, overflow: node.scrollWidth - node.clientWidth };
+      });
+      expect(px(measure.width)).toBe(104);
+      expect(measure.overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('the field token reaches the date and time pickers, their own tokens win', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/date-picker', 'Date picker');
+    const date = page.locator('.docs-example__live .star-date').first();
+    await date.evaluate((node) => (node.style.width = '40px'));
+    expect(px((await date.boundingBox())!.width)).toBe(176); // 11rem
+    await date.evaluate((node) => node.style.setProperty('--star-field-min-width', '100px'));
+    expect(px((await date.boundingBox())!.width)).toBe(100);
+    await date.evaluate((node) => node.style.setProperty('--star-date-min-width', '60px'));
+    expect(px((await date.boundingBox())!.width)).toBe(60);
+  });
+});

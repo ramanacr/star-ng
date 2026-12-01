@@ -2,9 +2,16 @@
 @use '../shared' as *;
 @use '../panel-motion';
 
+// Minimum width of a field: `--star-select-min-width` (this family: select, multi-select, cascade
+// select, tree select, autocomplete, multi-autocomplete, input tags and multi-column combobox; the
+// class is on the host of each), then `--star-field-min-width` (every field-like control: the date
+// and time pickers too), then 12rem. Neither token is declared: set one on `:root`, on a wrapper
+// or on one host. `--star-select-min-width: 0` with a `width` gives a select as narrow as its
+// row: the text of the trigger truncates with an ellipsis and the caret stays visible. The
+// `size="sm"` default is the same 12rem; a theme that wants a narrower small select sets the token.
 .star-select {
   display: block;
-  min-width: 12rem;
+  min-width: var(--star-select-min-width, var(--star-field-min-width, 12rem));
 }
 .star-select__control {
   position: relative;

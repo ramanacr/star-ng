@@ -779,6 +779,16 @@ readonly task = form(this.taskModel, (path) => {
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-ac-input-min-width',
+      description:
+        'Minimum width of the text input beside the chips. Default 6rem; the input never gets wider than its row, so in a narrow host it shrinks and its text is cut with an ellipsis. Also read by star-input-tags.',
+    },
+    {
+      name: '--star-select-min-width',
+      description:
+        'Minimum width of the control. Default --star-field-min-width, else 12rem. See the Select page.',
+    },
     { name: '--star-input-radius', description: 'Corner radius of the control.' },
     { name: '--star-border', description: 'Border of the control and the panel.' },
     { name: '--star-accent', description: 'Border of the focused control.' },

@@ -2,12 +2,14 @@
 @use 'select';
 @use '../shared' as *;
 
+// Minimum width: `--star-date-min-width` (a range: `--star-date-range-min-width`), then the shared
+// `--star-field-min-width` of the fields, then the old value. Not declared anywhere.
 .star-date {
   display: block;
-  min-width: 11rem;
+  min-width: var(--star-date-min-width, var(--star-field-min-width, 11rem));
 }
 .star-date--range {
-  min-width: 16rem;
+  min-width: var(--star-date-range-min-width, var(--star-field-min-width, 16rem));
 }
 .star-date__control {
   display: flex;
@@ -47,6 +49,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--star-text-strong);
+  text-overflow: ellipsis;
   outline: none;
   // The wrapper shows the focus ring. `:focus-visible` is named here so that a global focus
   // rule of the application (`:focus-visible { outline: … }`) does not draw a second one.
@@ -487,7 +490,7 @@
 // hour, a minute and an am / pm column. The panel is a StarNG panel, so the browser's own time
 // popup is hidden.
 .star-time {
-  min-width: 9rem;
+  min-width: var(--star-time-min-width, var(--star-field-min-width, 9rem));
 }
 .star-time__input {
   min-height: 1.25em;

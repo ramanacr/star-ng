@@ -9,7 +9,7 @@
 // 1. a rule reads it (a token that nothing reads is a dead token), and every read has a fallback
 //    that is one of the values listed here (the look before the token);
 // 2. no stylesheet declares it (a declared default would win over the per-control fallbacks);
-// 3. the docs page of the control lists it with that default;
+// 3. the docs page of the control lists it;
 // 4. no token of the same families is read in the CSS without being listed here, so a new token
 //    cannot be added without a fallback check and a docs row.
 import assert from 'node:assert/strict';
@@ -54,8 +54,24 @@ for (const [size, v] of Object.entries(SIZES)) {
   });
 }
 
+// Field minimum width: the select family (the class `.star-select` is on each host), the shared
+// field token, the date and time pickers and the input of the autocomplete.
+add('select.page.ts', {
+  '--star-select-min-width': ['var(--star-field-min-width, 12rem)'],
+  '--star-field-min-width': ['12rem', '11rem', '16rem', '9rem'],
+});
+add('date-picker.page.ts', {
+  '--star-date-min-width': ['var(--star-field-min-width, 11rem)'],
+  '--star-date-range-min-width': ['var(--star-field-min-width, 16rem)'],
+});
+add('time-picker.page.ts', { '--star-time-min-width': ['var(--star-field-min-width, 9rem)'] });
+add('autocomplete.page.ts', { '--star-ac-input-min-width': ['6rem'] });
+
 /** Families: a token of these in the CSS must be listed above. */
-const FAMILIES = [/^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/];
+const FAMILIES = [
+  /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
+  /^--star-(select|field|date|date-range|time|ac-input)-min-width$/,
+];
 
 /** The text between the parentheses that start at `open` (the index of the `(`). */
 function group(text, open) {
@@ -115,7 +131,7 @@ test('no token of a theming family is read without being listed', () => {
   assert.deepEqual(unknown, [], `unlisted tokens: ${unknown.join(', ')}`);
 });
 
-test('the docs page of each control lists every token with its default', () => {
+test('the docs page of each control lists every token', () => {
   for (const [name, { page }] of Object.entries(TOKENS)) {
     const source = readFileSync(join(controls, page), 'utf8');
     assert.match(source, new RegExp(`name: '${name}'`), `${name} is not on ${page}`);

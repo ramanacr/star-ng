@@ -165,6 +165,16 @@ readonly slot = form(this.slotModel, (path) => {
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-time-min-width',
+      description:
+        'Minimum width of the field. Default --star-field-min-width, else 9rem (0 lets it be as narrow as its row).',
+    },
+    {
+      name: '--star-field-min-width',
+      description:
+        'Minimum width shared by the fields of StarNG (select, date and time pickers). Not set by default.',
+    },
     { name: '--star-input-radius', description: 'Corner radius of the field.' },
     { name: '--star-border', description: 'Border of the field and the panel.' },
     { name: '--star-accent', description: 'Border of the focused field and cell.' },

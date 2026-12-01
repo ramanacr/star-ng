@@ -1083,6 +1083,20 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
   ];
 
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-date-min-width',
+      description:
+        'Minimum width of the field. Default --star-field-min-width, else 11rem (0 lets it be as narrow as its row).',
+    },
+    {
+      name: '--star-date-range-min-width',
+      description: 'Minimum width of a range field. Default --star-field-min-width, else 16rem.',
+    },
+    {
+      name: '--star-field-min-width',
+      description:
+        'Minimum width shared by the fields of StarNG (select, date and time pickers). Not set by default.',
+    },
     { name: '--star-input-radius', description: 'Corner radius of the field.' },
     { name: '--star-border', description: 'Border of the field and the popup.' },
     { name: '--star-surface-muted', description: 'Background of the field at rest.' },
