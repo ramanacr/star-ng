@@ -202,8 +202,10 @@
 .star-tabs--align-end .star-tabs__list {
   justify-content: flex-end;
 }
+// The links of `star-tab-nav` are children of the list, without an item around them.
 .star-tabs--align-stretch .star-tabs__item,
-.star-tabs--align-stretch .star-tabs__list > .star-tabs__item > .star-tabs__tab {
+.star-tabs--align-stretch .star-tabs__list > .star-tabs__item > .star-tabs__tab,
+.star-tabs--align-stretch .star-tabs__list > .star-tabs__tab {
   flex: 1 1 0;
   justify-content: center;
 }

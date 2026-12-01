@@ -189,6 +189,124 @@ describe('StarTabs dynamicHeight and animationDuration', () => {
   });
 });
 
+/** Gives an element a fake scroll size; jsdom has no layout. */
+function fakeScroll(element: HTMLElement, client: number, total: number): void {
+  Object.defineProperty(element, 'clientWidth', { configurable: true, value: client });
+  Object.defineProperty(element, 'scrollWidth', { configurable: true, value: total });
+}
+
+@Component({
+  imports: [StarTabNav, StarTabLink, RouterLink, RouterLinkActive],
+  template: `
+    <star-tab-nav
+      ariaLabel="Order pages"
+      [scrollable]="scrollable()"
+      [alignment]="alignment()"
+      variant="line"
+    >
+      @for (name of names; track name) {
+        <a starTabLink [routerLink]="'/' + name" routerLinkActive>{{ name }}</a>
+      }
+    </star-tab-nav>
+  `,
+})
+class ScrollNavHost {
+  readonly scrollable = signal(true);
+  readonly alignment = signal<'start' | 'center' | 'end' | 'stretch'>('start');
+  readonly names = ['one', 'two', 'three', 'four', 'five', 'six'];
+}
+
+async function setupScroll(url = '/one') {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter(
+        ['one', 'two', 'three', 'four', 'five', 'six'].map((path) => ({ path, component: Page })),
+      ),
+    ],
+  });
+  const fixture = TestBed.createComponent(ScrollNavHost);
+  await TestBed.inject(Router).navigateByUrl(url);
+  await fixture.whenStable();
+  const el = fixture.nativeElement as HTMLElement;
+  const list = el.querySelector<HTMLElement>('.star-tabs__list')!;
+  return { fixture, el, list, host: el.querySelector('star-tab-nav')! };
+}
+
+describe('StarTabNav scrollable', () => {
+  it('has the class of star-tabs and the scroll buttons, out of the tab order', async () => {
+    const { el, list, host } = await setupScroll();
+    expect(host.classList).toContain('star-tabs--scrollable');
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.star-tabs__scroll')];
+    expect(buttons.length).toBe(2);
+    expect(buttons[0].classList).toContain('star-tabs__scroll--start');
+    expect(buttons[1].classList).toContain('star-tabs__scroll--end');
+    for (const button of buttons) {
+      expect(button.getAttribute('aria-hidden')).toBe('true');
+      expect(button.tabIndex).toBe(-1);
+      expect(button.hidden).toBe(true);
+      expect(button.getAttribute('data-star-part')).toBe('scrollButton');
+      expect(list.contains(button)).toBe(false);
+    }
+  });
+
+  it('shows a scroll button only at an end that hides links', async () => {
+    const { fixture, el, list } = await setupScroll();
+    const [start, end] = [...el.querySelectorAll<HTMLButtonElement>('.star-tabs__scroll')];
+    fakeScroll(list, 200, 600);
+    list.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(start.hidden).toBe(true);
+    expect(end.hidden).toBe(false);
+    list.scrollLeft = 100;
+    list.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(start.hidden).toBe(false);
+    expect(end.hidden).toBe(false);
+    list.scrollLeft = 400;
+    list.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(end.hidden).toBe(true);
+    // A click scrolls the list by most of its width.
+    list.scrollLeft = 0;
+    list.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    end.click();
+    expect(list.scrollLeft).toBe(160);
+  });
+
+  it('scrolls the active link into view', async () => {
+    const { fixture, el, list } = await setupScroll();
+    fakeScroll(list, 200, 600);
+    list.getBoundingClientRect = () => ({ left: 0, right: 200, top: 0, bottom: 40 }) as DOMRect;
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('a[starTabLink]')];
+    links[5].getBoundingClientRect = () =>
+      ({ left: 500, right: 580, top: 0, bottom: 40 }) as DOMRect;
+    list.scrollLeft = 0;
+    await TestBed.inject(Router).navigateByUrl('/six');
+    await fixture.whenStable();
+    expect(list.scrollLeft).toBe(380);
+  });
+
+  it('has no class and no scroll buttons when it is off', async () => {
+    const { fixture, el, host } = await setupScroll();
+    fixture.componentInstance.scrollable.set(false);
+    await fixture.whenStable();
+    expect(host.classList).not.toContain('star-tabs--scrollable');
+    expect(el.querySelector('.star-tabs__scroll')).toBeNull();
+  });
+});
+
+describe('StarTabNav alignment', () => {
+  it('puts the class of the alignment on the host', async () => {
+    const { fixture, host } = await setupScroll();
+    for (const alignment of ['center', 'end', 'stretch'] as const) {
+      fixture.componentInstance.alignment.set(alignment);
+      await fixture.whenStable();
+      expect(host.classList).toContain(`star-tabs--align-${alignment}`);
+    }
+  });
+});
+
 // The rules of the library stylesheet, compiled from the source and read back by the DOM of the
 // test. jsdom has no layout, so a rule is checked by its computed value, and the layout itself
 // (heights, scroll bars) by `e2e/tabs-geometry.spec.ts`.
@@ -243,5 +361,12 @@ describe('tab list styles', () => {
       read(list('star-tab-nav star-tabs--scrollable', link), '.star-tabs__list', 'scrollbar-width'),
     ).toBe('none');
     expect(read(list('star-tab-nav', link), '.star-tabs__list', 'scrollbar-width')).toBe('thin');
+  });
+
+  it('shares the row between the links of star-tab-nav with stretch', () => {
+    const stretch = list('star-tab-nav star-tabs--align-stretch', link);
+    expect(read(stretch, '.star-tabs__tab', 'flex')).toBe('1 1 0px');
+    expect(read(stretch, '.star-tabs__tab', 'justify-content')).toBe('center');
+    expect(read(list('star-tab-nav', link), '.star-tabs__tab', 'flex')).toBe('0 0 auto');
   });
 });

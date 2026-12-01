@@ -1,5 +1,6 @@
 import { _IdGenerator } from '@angular/cdk/a11y';
 import {
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -13,10 +14,18 @@ import {
   inject,
   input,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLinkActive } from '@angular/router';
-import { starInlineKey, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
+import { starInlineKey, starIsRtl, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
+import {
+  STAR_TABS_NO_OVERFLOW,
+  starTabsOverflow,
+  starTabsReveal,
+  starTabsScrollPage,
+} from './tabs-scroll';
 
 /**
  * The panel of a `star-tab-nav` (the `tabpanel` of the tabs pattern), for example around the
@@ -125,6 +134,9 @@ export class StarTabLink {
  * them in the tab order, Arrow left / right (Arrow up / down too), Home and End move the focus,
  * and Enter or Space follows the link. Without `tabPanel` it is a `navigation` landmark of plain
  * links (`aria-current="page"` on the active one), in the normal tab order.
+ *
+ * `variant`, `alignment` (also `stretch`, which shares the row between the links) and
+ * `scrollable` work as on `star-tabs`.
  */
 @Component({
   selector: 'star-tab-nav',
@@ -134,20 +146,50 @@ export class StarTabLink {
   host: {
     class: 'star-tabs star-tab-nav',
     '[class.star-tabs--pill]': "variant() === 'pill'",
+    '[class.star-tabs--scrollable]': 'scrollable()',
     '[class.star-tabs--align-center]': "alignment() === 'center'",
     '[class.star-tabs--align-end]': "alignment() === 'end'",
     '[class.star-tabs--align-stretch]': "alignment() === 'stretch'",
   },
   template: `
     <div data-star-part="navigation" class="star-tabs__nav">
+      @if (scrollable()) {
+        <!-- Pointer helpers only: the keyboard reaches every link, and the focus scrolls it into view. -->
+        <button
+          data-star-part="scrollButton"
+          type="button"
+          class="star-tabs__scroll star-tabs__scroll--start"
+          tabindex="-1"
+          aria-hidden="true"
+          [hidden]="!overflow().start"
+          (click)="scrollPage(-1)"
+        >
+          <i data-star-part="scrollStartIcon" class="ph-bold ph-caret-left" aria-hidden="true"></i>
+        </button>
+      }
       <div
         data-star-part="list"
+        #list
         class="star-tabs__list"
         [attr.role]="tabPanel() ? 'tablist' : 'navigation'"
         [attr.aria-label]="ariaLabel()"
+        (scroll)="measure()"
       >
         <ng-content />
       </div>
+      @if (scrollable()) {
+        <button
+          data-star-part="scrollButton"
+          type="button"
+          class="star-tabs__scroll star-tabs__scroll--end"
+          tabindex="-1"
+          aria-hidden="true"
+          [hidden]="!overflow().end"
+          (click)="scrollPage(1)"
+        >
+          <i data-star-part="scrollEndIcon" class="ph-bold ph-caret-right" aria-hidden="true"></i>
+        </button>
+      }
     </div>
   `,
 })
@@ -157,8 +199,21 @@ export class StarTabNav {
   /** The panel that shows the content of the active link; turns on the tabs pattern. */
   readonly tabPanel = input<StarTabNavPanel | null>(null);
   readonly variant = input<'line' | 'pill'>('line');
+  /**
+   * Keeps the links on one line, without a scroll bar, and shows previous and next scroll buttons
+   * at an end that hides links. The active link scrolls into view. The same as `scrollable` of
+   * `star-tabs`.
+   */
+  readonly scrollable = input(false, { transform: booleanAttribute });
+  /**
+   * Position of the links along the bar: at the start, centered, at the end, or filling it
+   * (`stretch`: the links share the row in equal parts, as the tabs of `star-tabs` do).
+   */
   readonly alignment = input<'start' | 'center' | 'end' | 'stretch'>('start');
 
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  /** Hidden content at either end of the link list (`scrollable`). */
+  protected readonly overflow = signal(STAR_TABS_NO_OVERFLOW);
   private readonly links = contentChildren(StarTabLink, { descendants: true });
   /** The active link. */
   readonly activeLink = computed(() => this.links().find((link) => link.isActive()) ?? null);
@@ -171,6 +226,47 @@ export class StarTabNav {
 
   constructor() {
     effect(() => this.tabPanel()?.activeLinkId.set(this.activeLink()?.id ?? null));
+    let observer: ResizeObserver | null = null;
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    afterRenderEffect(() => {
+      const scrollable = this.scrollable();
+      const list = this.list().nativeElement;
+      this.links();
+      if (!scrollable) {
+        observer?.disconnect();
+        observer = null;
+        this.overflow.set(STAR_TABS_NO_OVERFLOW);
+        return;
+      }
+      // Browser only: the effect does not run on the server, and jsdom has no ResizeObserver.
+      if (!observer && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(() => this.measure());
+        observer.observe(list);
+      }
+      this.measure();
+    });
+    // The active link scrolls into the visible part of the list.
+    afterRenderEffect(() => {
+      const active = this.activeLink();
+      if (!this.scrollable()) return;
+      if (active) starTabsReveal(this.list().nativeElement, active.element, false);
+      this.measure();
+    });
+  }
+
+  /** Reads which ends of the list hide links. */
+  protected measure(): void {
+    if (!this.scrollable()) return;
+    const next = starTabsOverflow(this.list().nativeElement, false);
+    const now = untracked(this.overflow);
+    if (next.start !== now.start || next.end !== now.end) this.overflow.set(next);
+  }
+
+  /** Scroll button: one page toward the start (-1) or the end (1) of the list. */
+  protected scrollPage(step: 1 | -1): void {
+    const list = this.list().nativeElement;
+    starTabsScrollPage(list, step, false, starIsRtl(list));
+    this.measure();
   }
 
   /** Arrow keys, Home and End move the focus between the enabled links (tabs pattern only). */
