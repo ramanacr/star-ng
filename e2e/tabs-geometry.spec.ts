@@ -362,6 +362,16 @@ test.describe('star-tab-nav scrollable', () => {
         scrollbarWidth: style.scrollbarWidth,
         plainScrollbarWidth: getComputedStyle(plain).scrollbarWidth,
         plainLabel: plainNav.getAttribute('aria-label') ?? plainNav.getAttribute('arialabel'),
+        // What this browser reports for any element that asks for a thin scroll bar: the test
+        // browser can override scroll bars for the whole page (headless Firefox reads `none`).
+        probeScrollbarWidth: (() => {
+          const probe = document.createElement('div');
+          probe.style.cssText = 'overflow: auto; scrollbar-width: thin';
+          document.body.append(probe);
+          const value = getComputedStyle(probe).scrollbarWidth;
+          probe.remove();
+          return value;
+        })(),
         overflowX: style.overflowX,
         overflowing: element.scrollWidth > element.clientWidth,
         scrolled: Math.abs(element.scrollLeft),
@@ -372,8 +382,10 @@ test.describe('star-tab-nav scrollable', () => {
       };
     });
     expect(state.scrollbarWidth).toBe('none');
+    // The other lists keep the thin bar of the list styles: the same as an element that asks for
+    // one, so only `scrollable` takes the bar away.
     expect(state.plainScrollbarWidth, `scrollbar-width of the ${state.plainLabel} nav`).toBe(
-      'thin',
+      state.probeScrollbarWidth,
     );
     expect(state.overflowX).toBe('auto');
     expect(state.overflowing).toBe(true);
