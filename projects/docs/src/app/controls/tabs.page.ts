@@ -6,6 +6,7 @@ import {
   input,
   signal,
   ViewEncapsulation,
+  WritableSignal,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { StarField, StarInput } from '@star-ng/ui/field';
@@ -85,7 +86,7 @@ import { DOCS, DocsRow } from '../shared/docs';
       <docs-example
         heading="Scrollable tabs"
         source="tabs/scrollable"
-        note="With scrollable, the tabs stay on one line. Scroll buttons show at an end that hides tabs. They are for the pointer only: the arrow keys reach every tab, and the selected tab scrolls into view."
+        note="With scrollable, the tabs stay on one line. Scroll buttons show at an end that hides tabs. They are for the pointer only: the arrow keys reach every tab, and the selected tab scrolls into view. star-tab-nav has the same input (see Router link tabs, scrollable and stretched)."
       >
         <div class="docs-stack">
           <star-tabs scrollable ariaLabel="Monthly reports">
@@ -115,7 +116,7 @@ import { DOCS, DocsRow } from '../shared/docs';
       <docs-example
         heading="Alignment"
         source="tabs/alignment"
-        note="alignment places the tabs at the start (default), the center or the end of the list, or stretches them to fill it."
+        note="alignment places the tabs at the start (default), the center or the end of the list, or stretches them to fill it. star-tab-nav has the same input."
       >
         <div class="docs-stack">
           <star-tabs alignment="stretch" ariaLabel="Invoice status">
@@ -249,6 +250,49 @@ import { DOCS, DocsRow } from '../shared/docs';
         </star-tab-nav-panel>
       </docs-example>
 
+      <docs-example
+        heading="Router link tabs, scrollable and stretched"
+        source="tabs/nav-layout"
+        [script]="navLayoutScript"
+        note="star-tab-nav takes the same scrollable and alignment inputs as star-tabs. With alignment stretch the links share the row (also in the pill variant). With scrollable the links stay on one line without a scroll bar, scroll buttons show at an end that hides links, and the active link scrolls into view. The buttons are for the pointer only: the keyboard reaches every link, and the focus scrolls it into view. These links set the active link with the active input instead of a route, to keep the example on this page."
+      >
+        <div class="docs-stack">
+          <star-tab-nav alignment="stretch" ariaLabel="Invoice pages">
+            @for (page of invoicePages; track page) {
+              <a
+                starTabLink
+                href="#"
+                [active]="page === invoicePage()"
+                (click)="pick($event, invoicePage, page)"
+                >{{ page }}</a
+              >
+            }
+          </star-tab-nav>
+          <star-tab-nav variant="pill" alignment="stretch" ariaLabel="Period pages">
+            @for (page of periodPages; track page) {
+              <a
+                starTabLink
+                href="#"
+                [active]="page === periodPage()"
+                (click)="pick($event, periodPage, page)"
+                >{{ page }}</a
+              >
+            }
+          </star-tab-nav>
+          <star-tab-nav scrollable ariaLabel="Monthly report pages">
+            @for (month of months; track month) {
+              <a
+                starTabLink
+                href="#"
+                [active]="month === reportMonth()"
+                (click)="pick($event, reportMonth, month)"
+                >{{ month }}</a
+              >
+            }
+          </star-tab-nav>
+        </div>
+      </docs-example>
+
       <h2>Right-to-left</h2>
       <p>
         With <code>dir="rtl"</code> the first tab is on the right. Arrow left moves to the next tab
@@ -335,6 +379,23 @@ moveBoard(event: StarTabReorderEvent): void {
     fragment: 'ignored',
     matrixParams: 'ignored',
   } as const;
+  protected readonly invoicePages = ['Open', 'Paid', 'Overdue'];
+  protected readonly invoicePage = signal('Open');
+  protected readonly periodPages = ['Week', 'Month', 'Year'];
+  protected readonly periodPage = signal('Week');
+  protected readonly reportMonth = signal('January');
+  /** Makes `page` the active link without following the link (`href="#"`). */
+  protected pick(event: Event, target: WritableSignal<string>, page: string): void {
+    event.preventDefault();
+    target.set(page);
+  }
+  protected readonly navLayoutScript = `readonly invoicePage = signal('Open');
+
+// The active input marks the link; with routerLink and routerLinkActive the router does it.
+pick(event: Event, target: WritableSignal<string>, page: string): void {
+  event.preventDefault();
+  target.set(page);
+}`;
   protected readonly navScript = `// Links of this page with a query parameter; usually routerLink="details" and a router-outlet.
 readonly exactQuery = {
   paths: 'exact',
@@ -381,7 +442,7 @@ readonly exactQuery = {
     {
       name: 'Scroll buttons',
       description:
-        'With scrollable: pointer only, not in the tab order and hidden from screen readers. The arrow keys reach every tab.',
+        'With scrollable (star-tabs and star-tab-nav): pointer only, not in the tab order and hidden from screen readers. The keyboard reaches every tab or link.',
     },
     { name: 'Enter / Space', description: 'Selects the focused tab (manual activation).' },
     {

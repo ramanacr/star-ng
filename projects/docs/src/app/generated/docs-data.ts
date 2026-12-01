@@ -22195,11 +22195,18 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "scrollable",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Keeps the links on one line, without a scroll bar, and shows previous and next scroll buttons at an end that hides links. The active link scrolls into view. The same as `scrollable` of `star-tabs`."
+      },
+      {
         "name": "alignment",
         "type": "'start' | 'center' | 'end' | 'stretch'",
         "default": "'start'",
         "required": false,
-        "description": ""
+        "description": "Position of the links along the bar: at the start, centered, at the end, or filling it (`stretch`: the links share the row in equal parts, as the tabs of `star-tabs` do)."
       },
       {
         "name": "pt",
@@ -22223,7 +22230,10 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "parts": [
       "root",
       "navigation",
-      "list"
+      "scrollButton",
+      "scrollStartIcon",
+      "list",
+      "scrollEndIcon"
     ]
   },
   "StarTabNavPanel": {
@@ -25251,6 +25261,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "tabs/closable": "<div class=\"docs-stack\">\n  <star-tabs\n    scrollable\n    [(value)]=\"openFile\"\n    ariaLabel=\"Open files\"\n    (tabClose)=\"closeFile($event)\"\n  >\n    @for (file of files(); track file) {\n      <star-tab [value]=\"file\" [label]=\"file\" [closable]=\"file !== 'summary.txt'\">\n        Content of {{ file }}.\n      </star-tab>\n    }\n  </star-tabs>\n  <p class=\"docs-output\" role=\"status\">Open: {{ files().join(', ') }}</p>\n</div>",
   "tabs/header": "<div class=\"docs-stack\">\n  <star-tabs ariaLabel=\"Order queues\">\n    <ng-template starTabHeader let-tab let-active=\"active\">\n      <i\n        class=\"ph-bold\"\n        [class.ph-folder-open]=\"active\"\n        [class.ph-folder]=\"!active\"\n        aria-hidden=\"true\"\n      ></i>\n      <span>{{ tab.label() }}</span>\n      <span class=\"star-badge star-badge--secondary star-badge--sm\">{{ tab.badge() }}</span>\n    </ng-template>\n    <star-tab value=\"new\" label=\"New\" [badge]=\"4\">Four new orders.</star-tab>\n    <star-tab value=\"packed\" label=\"Packed\" [badge]=\"9\">Nine packed orders.</star-tab>\n    <star-tab value=\"shipped\" label=\"Shipped\" [badge]=\"27\">27 shipped orders.</star-tab>\n  </star-tabs>\n</div>",
   "tabs/nav": "<star-tab-nav ariaLabel=\"Order views\" [tabPanel]=\"orderPanel\">\n  <a\n    starTabLink\n    routerLink=\".\"\n    [queryParams]=\"{ view: null }\"\n    routerLinkActive\n    [routerLinkActiveOptions]=\"exactQuery\"\n    >Summary</a\n  >\n  <a\n    starTabLink\n    routerLink=\".\"\n    [queryParams]=\"{ view: 'lines' }\"\n    routerLinkActive\n    [routerLinkActiveOptions]=\"exactQuery\"\n    >Lines</a\n  >\n  <a\n    starTabLink\n    routerLink=\".\"\n    [queryParams]=\"{ view: 'notes' }\"\n    routerLinkActive\n    [routerLinkActiveOptions]=\"exactQuery\"\n    >Notes</a\n  >\n</star-tab-nav>\n<star-tab-nav-panel #orderPanel>\n  <p class=\"docs-output\">{{ viewText() }}</p>\n</star-tab-nav-panel>",
+  "tabs/nav-layout": "<div class=\"docs-stack\">\n  <star-tab-nav alignment=\"stretch\" ariaLabel=\"Invoice pages\">\n    @for (page of invoicePages; track page) {\n      <a\n        starTabLink\n        href=\"#\"\n        [active]=\"page === invoicePage()\"\n        (click)=\"pick($event, invoicePage, page)\"\n        >{{ page }}</a\n      >\n    }\n  </star-tab-nav>\n  <star-tab-nav variant=\"pill\" alignment=\"stretch\" ariaLabel=\"Period pages\">\n    @for (page of periodPages; track page) {\n      <a\n        starTabLink\n        href=\"#\"\n        [active]=\"page === periodPage()\"\n        (click)=\"pick($event, periodPage, page)\"\n        >{{ page }}</a\n      >\n    }\n  </star-tab-nav>\n  <star-tab-nav scrollable ariaLabel=\"Monthly report pages\">\n    @for (month of months; track month) {\n      <a\n        starTabLink\n        href=\"#\"\n        [active]=\"month === reportMonth()\"\n        (click)=\"pick($event, reportMonth, month)\"\n        >{{ month }}</a\n      >\n    }\n  </star-tab-nav>\n</div>",
   "tabs/pill": "<div class=\"docs-stack\">\n  <star-tabs variant=\"pill\" [selectOnFocus]=\"false\" ariaLabel=\"Report views\">\n    <star-tab value=\"daily\" label=\"Daily\">Daily totals.</star-tab>\n    <star-tab value=\"weekly\" label=\"Weekly\">\n      <ng-template starTabContent>Weekly totals, loaded on first use.</ng-template>\n    </star-tab>\n    <star-tab value=\"monthly\" label=\"Monthly\">Monthly totals.</star-tab>\n  </star-tabs>\n</div>",
   "tabs/reorderable": "<div class=\"docs-stack\">\n  <star-tabs reorderable ariaLabel=\"Project boards\" (tabReorder)=\"moveBoard($event)\">\n    @for (board of boards(); track board) {\n      <star-tab [value]=\"board\" [label]=\"board\">Board {{ board }}.</star-tab>\n    }\n  </star-tabs>\n  <p class=\"docs-output\" role=\"status\">Order: {{ boards().join(', ') }}</p>\n</div>",
   "tabs/scrollable": "<div class=\"docs-stack\">\n  <star-tabs scrollable ariaLabel=\"Monthly reports\">\n    @for (month of months; track month) {\n      <star-tab [value]=\"month\" [label]=\"month\">Report for {{ month }}.</star-tab>\n    }\n  </star-tabs>\n</div>",
