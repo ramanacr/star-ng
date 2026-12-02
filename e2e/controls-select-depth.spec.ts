@@ -67,7 +67,10 @@ test.describe('select depth', () => {
     const body = page.locator('.star-panel.orders-panel');
     await expect(body).toBeVisible();
     expect(await body.evaluate((el) => !!el.closest('.cdk-overlay-container'))).toBe(true);
-    expect(await body.evaluate((el) => getComputedStyle(el).minWidth)).toBe('352px');
+    // panelMinWidth="22rem" widens the overlay pane: the panel fills it.
+    expect(
+      await body.evaluate((el) => getComputedStyle(el.closest('.cdk-overlay-pane')!).minWidth),
+    ).toBe('352px');
     await page.keyboard.press('Escape');
 
     await example(page, 'Objects as options').getByRole('combobox', { name: 'Country' }).click();

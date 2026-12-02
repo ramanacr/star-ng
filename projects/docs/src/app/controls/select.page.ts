@@ -351,7 +351,7 @@ interface Shipment {
       <docs-example
         heading="Panel options"
         source="select/panel-options"
-        note='panelClass and panelStyle style the panel. appendTo="body" puts the panel in the overlay container at the end of the body, for a parent that clips its content; the default self keeps it next to the control. Both stay native popovers, so the panel shows above a modal dialog too.'
+        note='panelClass and panelStyle style the panel. panelMinWidth makes the panel at least 22rem wide, wider than the control: it widens the overlay, so the panel is still moved inside the window. appendTo="body" puts the panel in the overlay container at the end of the body, for a parent that clips its content; the default self keeps it next to the control. Both stay native popovers, so the panel shows above a modal dialog too.'
       >
         <div class="docs-stack">
           <star-select
@@ -360,7 +360,7 @@ interface Shipment {
             optionValue="code"
             [(value)]="panelCity"
             panelClass="orders-panel"
-            [panelStyle]="{ 'min-width': '22rem' }"
+            panelMinWidth="22rem"
             appendTo="body"
             placeholder="Wide panel in the body"
             ariaLabel="City, panel in the body"
@@ -412,12 +412,14 @@ interface Shipment {
         <code>star-multi-autocomplete</code>, <code>star-input-tags</code> and
         <code>star-multi-column-combobox</code>; the shared field token also applies to the date and
         time pickers (see their pages). In a narrow select the text of the trigger is cut with an
-        ellipsis and the caret stays visible. The panel is as wide as the trigger.
+        ellipsis and the caret stays visible. The panel is as wide as the trigger; with
+        <code>panelMinWidth</code> it is at least that wide, so long options fit (the same input on
+        every control of the family: the multi-column combobox has <code>20rem</code> by default).
       </p>
       <docs-example
         heading="Narrow select"
         source="select/narrow"
-        note="--star-select-min-width: 0 lets a select be as narrow as its row. The width comes from the usual width of the host; the default size is not changed."
+        note="--star-select-min-width: 0 lets a select be as narrow as its row. The width comes from the usual width of the host; the default size is not changed. panelMinWidth opens a panel wider than the 104px trigger."
       >
         <div class="docs-row">
           <star-select
@@ -425,6 +427,7 @@ interface Shipment {
             [options]="languages"
             placeholder="Translate"
             ariaLabel="Translate to"
+            panelMinWidth="10rem"
             style="--star-select-min-width: 0; width: 104px"
           />
         </div>
@@ -653,7 +656,14 @@ readonly office = form(this.officeModel, (path) => {
         'Content child. Replaces one icon. Set starIcon to dropdown, clear, filter or check.',
     },
   ];
-  protected readonly languages: readonly string[] = ['English', 'German', 'Spanish', 'French'];
+  protected readonly languages: readonly string[] = [
+    'English',
+    'German',
+    'Spanish',
+    'French',
+    'Portuguese (Brazil)',
+    'Chinese (Simplified)',
+  ];
   protected readonly themingTokens: readonly ThemingToken[] = [
     {
       name: '--star-select-min-width',

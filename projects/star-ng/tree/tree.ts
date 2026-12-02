@@ -1197,7 +1197,7 @@ const POSITIONS: ConnectedPosition[] = [
     <ng-template
       cdkConnectedOverlay
       cdkConnectedOverlayUsePopover="inline"
-      [cdkConnectedOverlayMinWidth]="origin.elementRef.nativeElement.offsetWidth"
+      [cdkConnectedOverlayMinWidth]="panelMin(origin.elementRef.nativeElement)"
       [cdkConnectedOverlayOrigin]="origin"
       [cdkConnectedOverlayOpen]="open()"
       [cdkConnectedOverlayPositions]="positions"
@@ -1298,6 +1298,12 @@ export class StarTreeSelect implements FormValueControl<readonly string[]> {
   readonly virtualScroll = input(false, { transform: booleanAttribute });
   /** Row height in pixels in windowed rendering. */
   readonly virtualItemSize = input(34, { transform: numberAttribute });
+  /**
+   * Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is at
+   * least as wide as the control and grows with its nodes; with this input it is also at least this
+   * wide, as `panelMinWidth` of the select. Default `null`: the width of the control.
+   */
+  readonly panelMinWidth = input<string | number | null>(null);
   readonly showClear = input(false, { transform: booleanAttribute });
   readonly placeholder = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
@@ -1325,6 +1331,14 @@ export class StarTreeSelect implements FormValueControl<readonly string[]> {
 
   protected readonly open = signal(false);
   protected readonly panelTree = viewChild<StarTree>('panelTree');
+
+  /** Minimum width of the overlay: the width of the control, and at least `panelMinWidth`. */
+  protected panelMin(control: HTMLElement): string | number {
+    const width = control.offsetWidth;
+    const min = this.panelMinWidth();
+    if (min === null || min === '') return width;
+    return `max(${width}px, ${typeof min === 'number' ? `${min}px` : min})`;
+  }
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 
   private readonly labels = computed(() => {

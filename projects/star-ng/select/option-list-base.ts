@@ -220,8 +220,20 @@ export abstract class StarOptionListBase<TOption, TValue> {
   readonly scrollHeight = input(this.defaults.scrollHeight ?? '16rem');
   /** Extra CSS classes of the panel (the `.star-panel` element). PrimeNG `panelStyleClass`. */
   readonly panelClass = input<string | readonly string[] | null>(null);
-  /** Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`. */
+  /**
+   * Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For
+   * a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is
+   * still kept inside the window.
+   */
   readonly panelStyle = input<Record<string, string> | null>(null);
+  /**
+   * Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide
+   * as the control, and at least this wide, so a narrow control (for example 104px) can open a
+   * panel where long options fit. Default `null`: as wide as the control (the multi-column
+   * combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved
+   * inside the window.
+   */
+  readonly panelMinWidth = input<string | number | null>(null);
   /**
    * Where the panel is in the DOM (PrimeNG `appendTo`). `self` (default): next to the control.
    * `body`: in the overlay container at the end of the body, for parents that clip their content.

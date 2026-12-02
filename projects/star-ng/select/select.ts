@@ -167,6 +167,7 @@ import { starSelectionChanging, StarSelectionChangingEvent } from './selection-c
       cdkConnectedOverlay
       [cdkConnectedOverlayUsePopover]="popoverLocation()"
       cdkConnectedOverlayMatchWidth
+      [cdkConnectedOverlayMinWidth]="panelMinWidth() ?? ''"
       [cdkConnectedOverlayOrigin]="origin"
       [cdkConnectedOverlayOpen]="open()"
       [cdkConnectedOverlayPositions]="positions"

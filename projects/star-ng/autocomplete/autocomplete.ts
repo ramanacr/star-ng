@@ -535,6 +535,7 @@ const TEMPLATE = `
     cdkConnectedOverlay
     [cdkConnectedOverlayUsePopover]="popoverLocation()"
     cdkConnectedOverlayMatchWidth
+    [cdkConnectedOverlayMinWidth]="panelMinWidth() ?? ''"
     [cdkConnectedOverlayOrigin]="origin"
     [cdkConnectedOverlayOpen]="panelVisible()"
     [cdkConnectedOverlayPositions]="positions"
