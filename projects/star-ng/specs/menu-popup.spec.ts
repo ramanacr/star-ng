@@ -151,6 +151,8 @@ describe('Menubar and context menu', () => {
     expect(el.querySelector('[role=menubar]')).not.toBeNull();
     const [orders, settings] = el.querySelectorAll<HTMLElement>('.star-menubar__item');
     settings.click();
+    // The command and itemClick run once the menus have closed, in a microtask of the click.
+    await fixture.whenStable();
     expect(fixture.componentInstance.clicked).toEqual(['Settings']);
     orders.click();
     await fixture.whenStable();
@@ -159,6 +161,7 @@ describe('Menubar and context menu', () => {
     ];
     expect(sub.map((i) => i.textContent?.trim())).toEqual(['Mine']);
     sub[0].click();
+    await fixture.whenStable();
     expect(fixture.componentInstance.clicked).toEqual(['Settings', 'Mine']);
   });
 

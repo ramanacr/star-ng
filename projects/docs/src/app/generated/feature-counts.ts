@@ -23,8 +23,8 @@ export const FEATURE_COUNTS = {
       "files": 93
     },
     "viewChild": {
-      "uses": 97,
-      "files": 55
+      "uses": 98,
+      "files": 56
     },
     "viewChildren": {
       "uses": 3,
@@ -39,8 +39,8 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 339,
-      "files": 92
+      "uses": 340,
+      "files": 93
     },
     "computed": {
       "uses": 877,
@@ -67,8 +67,8 @@ export const FEATURE_COUNTS = {
       "files": 42
     },
     "afterRenderEffect": {
-      "uses": 32,
-      "files": 24
+      "uses": 33,
+      "files": 25
     },
     "afterNextRender": {
       "uses": 95,
@@ -79,12 +79,12 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 592,
+      "uses": 593,
       "files": 137
     },
     "takeUntilDestroyed": {
-      "uses": 7,
-      "files": 6
+      "uses": 8,
+      "files": 7
     },
     "isPlatformBrowser": {
       "uses": 23,
@@ -131,8 +131,8 @@ export const FEATURE_COUNTS = {
       "files": 125
     },
     "destroyRef": {
-      "uses": 120,
-      "files": 50
+      "uses": 122,
+      "files": 51
     },
     "booleanAttribute": {
       "uses": 552,
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1035,
+      "uses": 1037,
       "files": 128
     },
     "computed": {
@@ -213,16 +213,16 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "afterNextRender": {
-      "uses": 8,
-      "files": 4
+      "uses": 9,
+      "files": 5
     },
     "afterEveryRender": {
       "uses": 0,
       "files": 0
     },
     "inject": {
-      "uses": 92,
-      "files": 31
+      "uses": 95,
+      "files": 32
     },
     "takeUntilDestroyed": {
       "uses": 2,
@@ -233,8 +233,8 @@ export const FEATURE_COUNTS = {
       "files": 1
     },
     "toSignal": {
-      "uses": 0,
-      "files": 0
+      "uses": 1,
+      "files": 1
     },
     "formValueControl": {
       "uses": 0,
@@ -265,7 +265,7 @@ export const FEATURE_COUNTS = {
       "files": 2
     },
     "host": {
-      "uses": 6,
+      "uses": 7,
       "files": 3
     },
     "onPush": {
@@ -273,8 +273,8 @@ export const FEATURE_COUNTS = {
       "files": 157
     },
     "destroyRef": {
-      "uses": 26,
-      "files": 13
+      "uses": 28,
+      "files": 14
     },
     "booleanAttribute": {
       "uses": 0,
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 272,
+  "specFiles": 273,
   "pages": 148
 } as const;

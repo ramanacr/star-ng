@@ -15,6 +15,7 @@ import {
   output,
   TemplateRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   STAR_SLOT_HOST,
@@ -32,6 +33,7 @@ import {
   StarMenuInDialog,
   StarMenuItem,
 } from './menu';
+import { starRunAfterMenuClose } from './menu-command';
 
 /**
  * Menu bar (PrimeNG `p-menubar`) on CDK Menu Bar: top-level items with dropdown submenus,
@@ -214,8 +216,11 @@ export class StarMenubar {
 
   protected run(item: StarMenuItem): void {
     if (item.disabled) return;
-    item.command?.(item);
-    this.itemClick.emit(item);
+    // After the menus close and the focus is back on the trigger (see `starRunAfterMenuClose`).
+    starRunAfterMenuClose(() => {
+      item.command?.(item);
+      this.itemClick.emit(item);
+    });
   }
 }
 
@@ -247,8 +252,22 @@ export class StarContextMenu {
   private readonly trigger = inject(CdkContextMenuTrigger);
 
   constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     this.trigger.menuPosition = STAR_MENU_POSITIONS;
-    keepMenuInsideDialog(this.trigger, inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
+    keepMenuInsideDialog(this.trigger, host);
+    // The CDK returns the focus to the trigger of a menu, but not to the element of a context
+    // menu: the focus stayed on the removed item and fell to `body` (after a command, Escape or
+    // Tab). When the focus is in the menu that closes, it goes back to the element, if the
+    // element takes the focus (a row without a tab stop does not). A click elsewhere keeps the
+    // focus that it gave. A command runs after this (see `starRunAfterMenuClose`), so a dialog
+    // that it opens returns the focus to the element too.
+    // `closed` comes before the menu leaves the page, so the focus is still on its item.
+    this.trigger.closed.pipe(takeUntilDestroyed()).subscribe(() => {
+      const active = host.ownerDocument.activeElement;
+      const inMenu =
+        !active || active === host.ownerDocument.body || !!active.closest('[role=menu]');
+      if (inMenu && host.tabIndex >= 0) host.focus();
+    });
     effect(() => {
       const menu = this.starContextMenu();
       this.trigger.menuTemplateRef = menu.template();

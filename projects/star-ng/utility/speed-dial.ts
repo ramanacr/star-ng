@@ -207,7 +207,7 @@ export function ɵstarSpeedDialOffsets(
             [attr.aria-label]="item.label"
             [attr.title]="item.label"
             [disabled]="item.disabled"
-            (click)="run(item); close(true, fab)"
+            (click)="close(true, fab); run(item)"
           >
             @if (templates().get('item'); as custom) {
               <ng-container
@@ -385,6 +385,11 @@ export class StarSpeedDial {
     actions[next].focus();
   }
 
+  /**
+   * Runs the command of an action. The click closes the actions and returns the focus to the
+   * button first, so a command that opens a popup or a dialog keeps it (the same order as the
+   * menus and the flyout of `star-ribbon`).
+   */
   protected run(item: StarMenuItem): void {
     item.command?.(item);
     this.itemClick.emit(item);

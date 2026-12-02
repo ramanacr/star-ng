@@ -780,7 +780,9 @@ export class StarRibbon {
   }
 
   protected emit(command: StarRibbonCommand, g: number): void {
-    this.command.emit(command);
+    // Close the flyout (or the shown panel of a collapsed ribbon) and return the focus first, then
+    // run the command: a command that moves the focus or opens a popup keeps it (the focus did
+    // not come back to the flyout button after the command, and a menu that it opened closed).
     if (this.openGroup() === g) {
       this.openGroup.set(null);
       this.focus(`[data-keytip="group:${g}"]`);
@@ -789,6 +791,7 @@ export class StarRibbon {
       this.peek.set(false);
       this.focusActiveTab();
     }
+    this.command.emit(command);
   }
 
   // ---------------------------------------------------------------- tabs and panels
