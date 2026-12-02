@@ -60,6 +60,30 @@ interface ThemingToken {
         <p class="docs-output" role="status">Saved {{ saves() }} times</p>
       </docs-example>
 
+      <docs-example
+        heading="As a link"
+        source="button/link"
+        note="With href the button renders a link (an a element with href) that looks like a button: the same variants, sizes, icons, badge and focus ring. Use it when the action goes to another page, for example a sign-in panel that links to the help pages. target sets the browsing context; with target _blank and no rel, rel is noopener noreferrer. A disabled or loading link has no href, so it does not navigate and leaves the tab order as a disabled button does; it keeps role link with aria-disabled true. Enter follows the link; Space does not, as on any link. For a route of the Angular router, put routerLink on an a element with the classes star-btn, star-btn--primary and star-btn--md."
+      >
+        <div class="docs-row">
+          <star-button
+            href="guides/getting-started"
+            trailingIcon="ph-bold ph-arrow-right star-icon-mirror"
+            >Get started</star-button
+          >
+          <star-button
+            href="https://github.com/ramanacr/star-ng/blob/main/CHANGELOG.md"
+            target="_blank"
+            variant="secondary"
+            leadingIcon="ph-bold ph-book-open"
+            >Release notes</star-button
+          >
+          <star-button href="guides/getting-started" appearance="outlined" disabled
+            >Archived</star-button
+          >
+        </div>
+      </docs-example>
+
       <docs-example heading="Full width" source="button/full">
         <div class="docs-stack">
           <star-button fullWidth>Continue</star-button>
@@ -316,6 +340,10 @@ save(): void {
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space', description: 'Activates the button (native button behavior).' },
+    {
+      name: 'Enter (with href)',
+      description: 'Follows the link (native link behavior). Space does not, as on any link.',
+    },
   ];
 
   protected save(): void {

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, expectClose, openPage } from './support';
 
 test.describe('button', () => {
   test('a loading button is busy and disabled, then emits again', async ({ page }) => {
@@ -25,6 +25,53 @@ test.describe('button', () => {
     await settings.focus();
     await expect(settings).toBeFocused();
     await expect(settings).toHaveText('');
+  });
+
+  test('a link button looks like a button, follows its link and a disabled one is inert', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/button', 'Button');
+    const live = example(page, 'As a link');
+    const start = live.getByRole('link', { name: 'Get started' });
+    const notes = live.getByRole('link', { name: 'Release notes' });
+    const archived = live.getByRole('link', { name: 'Archived' });
+
+    await expect(notes).toHaveAttribute('target', '_blank');
+    await expect(notes).toHaveAttribute('rel', 'noopener noreferrer');
+    // The look of a button: the classes, no underline, the padding and height of a md button.
+    const look = await start.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        decoration: style.textDecorationLine,
+        display: style.display,
+        radius: style.borderTopLeftRadius,
+      };
+    });
+    expect(look.decoration).toBe('none');
+    // A flex item of the host, as the <button> is: blockified to flex.
+    expect(look.display).toBe('flex');
+    expect(look.radius).not.toBe('0px');
+    // A md button with an icon, as the link.
+    const button = example(page, 'Icons').getByRole('button', { name: 'New order' });
+    const linkBox = (await start.boundingBox())!;
+    const buttonBox = (await button.boundingBox())!;
+    expectClose(linkBox.height, buttonBox.height, 'a link button is as tall as a md button');
+
+    await expect(archived).toHaveAttribute('aria-disabled', 'true');
+    await expect(archived).not.toHaveAttribute('href', /.*/);
+    const url = page.url();
+    await archived.click({ force: true });
+    expect(page.url()).toBe(url);
+    // A disabled link is not in the tab order: Tab from the link before it goes past it.
+    await notes.focus();
+    await page.keyboard.press('Tab');
+    await expect(archived).not.toBeFocused();
+
+    // Enter follows an enabled link.
+    await start.focus();
+    await expect(start).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/guides\/getting-started$/);
   });
 });
 
