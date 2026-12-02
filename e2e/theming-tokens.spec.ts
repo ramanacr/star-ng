@@ -1,15 +1,13 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, px } from './support';
 
 /**
  * Theming tokens of the button, the select family and the select button, measured in the browser.
  * jsdom has no layout, so the sizes and the computed styles are read here, on the docs pages.
  * Sizes are rounded to 1/100 px: Firefox reports values such as 32.000244 for a 32px box.
- * No test reads `scrollbar-width`: the headless Firefox of Playwright reports `none` for all.
+ * A test that reads `scrollbar-width` compares it with `scrollbarWidthOf()` of `support.ts`: the
+ * headless Firefox of Playwright reports `none` for all.
  */
-
-/** Rounds to 1/100 px. */
-const px = (value: number) => Math.round(value * 100) / 100;
 
 /** The size of an element, rounded. */
 async function size(locator: Locator): Promise<{ width: number; height: number }> {

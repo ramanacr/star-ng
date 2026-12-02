@@ -1,14 +1,11 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, px } from './support';
 
 /**
  * Widths of the overlays, measured in the browser (jsdom has no layout): the size inputs and
  * tokens of the popover, the minimum width of the select panels, and the size tokens of the other
  * overlays. Sizes are rounded to 1/100 px (Firefox and WebKit report sub-pixel values).
  */
-
-/** Rounds to 1/100 px. */
-const px = (value: number) => Math.round(value * 100) / 100;
 
 async function width(locator: Locator): Promise<number> {
   return px((await locator.boundingBox())!.width);

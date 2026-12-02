@@ -1,9 +1,12 @@
 // Editor
 @use '../shared' as *;
 
+// `clip`, not `hidden`: the editor cuts what leaves it (the image frame and its handle at an edge)
+// but is no scroll area, so a focus on the handle cannot scroll the whole editor out of place.
+// `flow-root` keeps the block formatting context that `hidden` gave.
 .star-editor {
-  display: block;
-  overflow: hidden;
+  display: flow-root;
+  overflow: clip;
   border: 1px solid var(--star-border);
   border-radius: var(--star-radius-lg);
   background: var(--star-surface);

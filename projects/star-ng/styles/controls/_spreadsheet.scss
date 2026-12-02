@@ -102,6 +102,10 @@
 .star-spreadsheet__grid {
   position: relative;
   user-select: none;
+  // The resize handles and the fill handle straddle the lines of the grid. At its end they would
+  // make the viewport scroll by a few pixels: the grid clips them (`clip` is no scroll area, so
+  // the sticky headers still stick to the viewport), and the modifiers below put them inside.
+  overflow: clip;
 }
 .star-spreadsheet__row {
   display: grid;
@@ -254,6 +258,19 @@
   pointer-events: auto;
   touch-action: none;
 }
+// At the last column and the last row the handles sit inside the grid, whole.
+.star-spreadsheet__resizer--col.star-spreadsheet__resizer--last {
+  right: 0;
+}
+.star-spreadsheet__resizer--row.star-spreadsheet__resizer--last {
+  bottom: 0;
+}
+.star-spreadsheet__selection--last-column .star-spreadsheet__fill {
+  right: 0;
+}
+.star-spreadsheet__selection--last-row .star-spreadsheet__fill {
+  bottom: 0;
+}
 .star-spreadsheet__fill-target {
   position: absolute;
   z-index: 1;
@@ -267,6 +284,8 @@
   border-block-start: 1px solid var(--star-border);
   background: var(--star-surface-muted);
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
 }
 .star-spreadsheet__tab {
   padding: 0.25rem 0.75rem;

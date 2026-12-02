@@ -44,7 +44,9 @@ table.star-sr-only {
 // that is scrolled out of view then sticks out of the scroll area and gives the page a scroll bar
 // (in right-to-left, a sideways scroll). Each scroll area of the controls is therefore a
 // containing block. `:where()` has no specificity, so a control rule that sets `position` wins.
-// `e2e/sr-only-containment.spec.ts` checks this on every docs page in both directions.
+// `e2e/sr-only-containment.spec.ts` checks this on every docs page in both directions, and
+// `tools/overflow.test.mjs` checks that the list names every scroll area of the CSS (an area that
+// sets its own `position` may be left out) and nothing else. Keep it sorted.
 :where(
   .star-app-sidebar__body,
   .star-bottom-sheet__body,
@@ -53,6 +55,8 @@ table.star-sr-only {
   .star-command-palette__list,
   .star-date__panel,
   .star-dialog__body,
+  .star-editor__area,
+  .star-editor__source,
   .star-fm__details,
   .star-fm__tree,
   .star-galleria__thumb-list,

@@ -529,6 +529,8 @@
   max-height: 14rem;
   padding: 2px;
   overflow-y: auto;
+  // Scrolls down only: the items have a fixed width, so nothing is cut (#207).
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 

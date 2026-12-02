@@ -331,6 +331,8 @@ html:has(dialog.star-dialog--block-scroll[open]) {
 .star-dialog__body {
   flex: 1;
   overflow-y: auto;
+  // Text or content of the application can be wider than the list: it stays reachable (#207).
+  overflow-x: auto;
   padding: 0.5rem 1.5rem 1.5rem;
   font: var(--star-type-body-lg);
 }

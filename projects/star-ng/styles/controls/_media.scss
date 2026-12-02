@@ -17,6 +17,8 @@
   grid-auto-flow: column;
   gap: 0.75rem;
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -302,12 +304,16 @@
   align-items: center;
   gap: 0.5rem;
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
 }
 .star-galleria__thumb-list {
   display: flex;
   flex: 1;
   gap: 0.5rem;
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
 }
 .star-galleria__thumb-nav {
   flex: none;

@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, px, scrollbarWidthOf, TOLERANCE } from './support';
 
 /**
  * The tab list of `star-tabs` and `star-tab-nav`: it scrolls along the row only. The line of the
@@ -12,11 +12,6 @@ import { example, openPage } from './support';
 
 const PAGE = '/controls/tabs';
 const HEADING = 'Tabs';
-
-/** Rounds to 1/100 px: Firefox reports sub-pixel sizes such as 32.000244 for a 32px box. */
-const px = (value: number) => Math.round(value * 100) / 100;
-/** The size of a sub-pixel difference that is not a real overflow. */
-const TOLERANCE = 0.5;
 
 /** The lists of the page, with the heading of their example. */
 const lists = (page: Page): Locator => page.locator('.docs-example__live .star-tabs__list');
@@ -362,16 +357,6 @@ test.describe('star-tab-nav scrollable', () => {
         scrollbarWidth: style.scrollbarWidth,
         plainScrollbarWidth: getComputedStyle(plain).scrollbarWidth,
         plainLabel: plainNav.getAttribute('aria-label') ?? plainNav.getAttribute('arialabel'),
-        // What this browser reports for any element that asks for a thin scroll bar: the test
-        // browser can override scroll bars for the whole page (headless Firefox reads `none`).
-        probeScrollbarWidth: (() => {
-          const probe = document.createElement('div');
-          probe.style.cssText = 'overflow: auto; scrollbar-width: thin';
-          document.body.append(probe);
-          const value = getComputedStyle(probe).scrollbarWidth;
-          probe.remove();
-          return value;
-        })(),
         overflowX: style.overflowX,
         overflowing: element.scrollWidth > element.clientWidth,
         scrolled: Math.abs(element.scrollLeft),
@@ -384,8 +369,10 @@ test.describe('star-tab-nav scrollable', () => {
     expect(state.scrollbarWidth).toBe('none');
     // The other lists keep the thin bar of the list styles: the same as an element that asks for
     // one, so only `scrollable` takes the bar away.
+    // What this browser reports for any element that asks for a thin scroll bar: the test browser
+    // can override scroll bars for the whole page (headless Firefox reads `none`).
     expect(state.plainScrollbarWidth, `scrollbar-width of the ${state.plainLabel} nav`).toBe(
-      state.probeScrollbarWidth,
+      await scrollbarWidthOf(page, 'thin'),
     );
     expect(state.overflowX).toBe('auto');
     expect(state.overflowing).toBe(true);

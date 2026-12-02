@@ -163,6 +163,8 @@
 .star-timeline--horizontal .star-timeline__list {
   display: flex;
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
 
   // A list that scrolls takes the focus; the ring is drawn inside, where the list does not clip it.
   &:focus-visible {

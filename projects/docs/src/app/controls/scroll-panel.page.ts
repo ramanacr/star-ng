@@ -22,8 +22,9 @@ import { DOCS, DocsRow } from '../shared/docs';
             The order was placed on 2 November. The customer asked for delivery to the second
             address. The warehouse packed the order on 3 November. The carrier picked it up on 4
             November. The customer asked for a delivery window in the afternoon. The carrier
-            confirmed the window. The order stays open until the customer confirms receipt. All data
-            in this text is fictional.
+            confirmed the window. The order stays open until the customer confirms receipt. The
+            invoice goes out with the delivery, and a reminder follows after 14 days. All data in
+            this text is fictional.
           </p>
         </star-scroll-panel>
       </docs-example>

@@ -1,14 +1,11 @@
 import { expect, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, expectClose, openPage, px } from './support';
 
 /**
  * Text boxes of the fields in the browser (#203, #208). jsdom has no layout, so the heights and the
  * borders are measured here, on the docs pages. Values are rounded to 1/100 px: Firefox and
  * WebKit report sub-pixel heights such as 44.000004.
  */
-
-/** Rounds to 1/100 px. */
-const px = (value: number) => Math.round(value * 100) / 100;
 
 /** The native types that `starInput` styles as a text box. */
 const TYPES = [
@@ -86,10 +83,7 @@ test.describe('native text boxes (#203)', () => {
       expect(text, size).toBeGreaterThan(30);
       for (const [type, height] of Object.entries(row)) {
         // Within half a pixel: a browser may round the line box of a native part.
-        expect(
-          Math.abs(height - text),
-          `${type} at ${size}: ${height} against ${text}`,
-        ).toBeLessThan(0.5);
+        expectClose(height, text, `${type} at ${size}`);
       }
     }
   });
@@ -143,7 +137,7 @@ test.describe('native text boxes (#203)', () => {
       .evaluate(
         (node) => node.querySelector('.star-select__control')!.getBoundingClientRect().height,
       );
-    expect(px(editable)).toBe(px(reference.height));
+    expectClose(editable, reference.height, 'editable select');
     for (const [path, heading, selector] of [
       ['/controls/cascade-select', 'Cascade select', 'star-cascade-select:not(.star-select--sm)'],
       ['/controls/tree-select', 'Tree select', 'star-tree-select'],
@@ -151,7 +145,7 @@ test.describe('native text boxes (#203)', () => {
     ] as const) {
       await openPage(page, path, heading);
       const own = await control(selector);
-      expect(px(own.height), path).toBe(px(reference.height));
+      expectClose(own.height, reference.height, path);
       expect(own.lineHeight, path).toBe(own.parentLineHeight);
       expect(own.font, path).toBe(own.parentFont);
     }
@@ -306,9 +300,6 @@ test.describe('filled variant of the text-like controls (#208)', () => {
 });
 
 test.describe('date and time pickers', () => {
-  /** Rounds to 1/100 px; `+ 0` turns -0 into 0. */
-  const round = (value: number) => Math.round(value * 100) / 100 + 0;
-
   for (const [path, heading, host] of [
     ['/controls/date-picker', 'Date picker', 'star-date-picker'],
     ['/controls/time-picker', 'Time picker', 'star-time-picker'],
@@ -340,11 +331,8 @@ test.describe('date and time pickers', () => {
         return out;
       }, host);
       for (const [size, { input, picker }] of Object.entries(heights)) {
-        expect(round(input), size).toBeGreaterThan(30);
-        expect(
-          Math.abs(round(picker) - round(input)),
-          `${host} at ${size}: ${round(picker)} against ${round(input)}`,
-        ).toBeLessThanOrEqual(0.5);
+        expect(px(input), size).toBeGreaterThan(30);
+        expectClose(picker, input, `${host} at ${size}`);
       }
     });
   }

@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { collectErrors, example, openPage as openDocsPage } from './support';
+import { collectErrors, example, openPage as openDocsPage, px, TOLERANCE } from './support';
 
 /**
  * Ribbon, file manager and diagram. The pages are prerendered: a key or a click before hydration
@@ -78,12 +78,11 @@ test.describe('ribbon', () => {
         above: Math.max(...tips.map((tip) => box.top - tip.top)),
       };
     });
-    const round = (value: number) => Math.round(value * 100) / 100;
     expect(bar.tips).toBeGreaterThan(1);
     expect(bar.scrollHeight - bar.clientHeight).toBeLessThan(1);
-    expect(round(bar.verticalBar)).toBeLessThan(0.5);
-    expect(round(bar.below)).toBeLessThanOrEqual(0.5);
-    expect(round(bar.above)).toBeLessThanOrEqual(0.5);
+    expect(px(bar.verticalBar)).toBeLessThan(TOLERANCE);
+    expect(px(bar.below)).toBeLessThanOrEqual(TOLERANCE);
+    expect(px(bar.above)).toBeLessThanOrEqual(TOLERANCE);
     // It scrolls along the row only.
     expect(bar.overflowY).toBe('hidden');
     await page.keyboard.press('Escape');

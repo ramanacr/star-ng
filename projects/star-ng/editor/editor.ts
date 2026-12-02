@@ -1671,6 +1671,12 @@ export class StarEditor implements FormValueControl<string> {
     }
     const host = this.host.nativeElement.getBoundingClientRect();
     const box = image.getBoundingClientRect();
+    // An image scrolled out of the area (full screen) has no frame until it is back in view.
+    const view = area.getBoundingClientRect();
+    if (view.height > 0 && (box.bottom <= view.top || box.top >= view.bottom)) {
+      this.imageFrame.set(null);
+      return;
+    }
     this.imageFrame.set({
       top: box.top - host.top,
       left: box.left - host.left,
@@ -1678,6 +1684,11 @@ export class StarEditor implements FormValueControl<string> {
       height: Math.round(box.height || image.height),
       max: Math.max(16, area.clientWidth || 4000),
     });
+  }
+
+  /** The frame of a selected image follows it when the area scrolls (full screen). */
+  protected onAreaScroll(): void {
+    if (this.selectedImage()) this.placeFrame();
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -1,5 +1,11 @@
 import { expect, Page, test } from '@playwright/test';
-import { example, openFromNav, openPage, skipWithoutActiveViewTransition } from './support';
+import {
+  example,
+  expectClose,
+  openFromNav,
+  openPage,
+  skipWithoutActiveViewTransition,
+} from './support';
 
 /**
  * Page changes of the docs with motion on: the router cross-fades the pages with a view
@@ -65,7 +71,8 @@ test.beforeEach(async ({ page }) => {
       scrollY: Math.round(window.scrollY),
       tops: window.__targets.map((selector) => {
         const element = document.querySelector(selector);
-        return element ? Math.round(element.getBoundingClientRect().top) : null;
+        // Not rounded: the test compares the two moments within a tolerance.
+        return element ? element.getBoundingClientRect().top : null;
       }),
       transitionActive: active(),
     });
@@ -112,7 +119,15 @@ function expectFinal(record: TransitionRecord, url: string): Moment {
   expect(ended.transitionActive).toBe(false);
   expect(ended.url).toBe(url);
   expect(ended.scrollY, 'scroll position after the fade').toBe(shown.scrollY);
-  expect(ended.tops, 'element tops after the fade').toEqual(shown.tops);
+  // Each top within the sub-pixel tolerance: Firefox and WebKit place a box on another sub-pixel
+  // than Chromium, and rounding each moment on its own could part 99.49 and 99.51.
+  expect(
+    ended.tops.map((top) => top === null),
+    'elements found after the fade',
+  ).toEqual(shown.tops.map((top) => top === null));
+  shown.tops.forEach((top, index) => {
+    if (top !== null) expectClose(ended.tops[index]!, top, `top of target ${index} after the fade`);
+  });
   return shown;
 }
 

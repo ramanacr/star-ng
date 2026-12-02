@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { example, openPage as openDocsPage } from './support';
+import { example, openPage as openDocsPage, px, TOLERANCE } from './support';
 
 /** Opens the document viewer page and waits until the viewers are hydrated. */
 async function openPage(page: Page): Promise<void> {
@@ -118,24 +118,23 @@ test.describe('document viewer', () => {
             nav && list ? nav.scrollHeight - list.getBoundingClientRect().height : null,
         };
       });
-    const round = (value: number) => Math.round(value * 100) / 100;
 
     const withThumbs = await measure();
-    expect(round(withThumbs.pages)).toBeCloseTo(withThumbs.expected, 0);
-    expect(round(withThumbs.body)).toBeCloseTo(withThumbs.expected, 0);
-    expect(round(withThumbs.thumbs!)).toBeCloseTo(withThumbs.expected, 0);
+    expect(px(withThumbs.pages)).toBeCloseTo(withThumbs.expected, 0);
+    expect(px(withThumbs.body)).toBeCloseTo(withThumbs.expected, 0);
+    expect(px(withThumbs.thumbs!)).toBeCloseTo(withThumbs.expected, 0);
     expect(withThumbs.scrolls).toBe(true);
-    expect(round(withThumbs.lastOverhang!)).toBeLessThanOrEqual(0.5);
-    expect(round(withThumbs.rangeAfterList!)).toBeLessThanOrEqual(0.5);
+    expect(px(withThumbs.lastOverhang!)).toBeLessThanOrEqual(TOLERANCE);
+    expect(px(withThumbs.rangeAfterList!)).toBeLessThanOrEqual(TOLERANCE);
 
     await live.getByRole('button', { name: 'Page thumbnails' }).click();
     await expect(thumbs).toHaveCount(0);
     const without = await measure();
-    expect(round(without.pages)).toBeCloseTo(without.expected, 0);
-    expect(round(without.body)).toBeCloseTo(without.expected, 0);
+    expect(px(without.pages)).toBeCloseTo(without.expected, 0);
+    expect(px(without.body)).toBeCloseTo(without.expected, 0);
     // The viewer is as tall with the thumbnails as without them.
-    expect(round(without.chrome + without.body)).toBeCloseTo(
-      round(withThumbs.chrome + withThumbs.body),
+    expect(px(without.chrome + without.body)).toBeCloseTo(
+      px(withThumbs.chrome + withThumbs.body),
       0,
     );
   });

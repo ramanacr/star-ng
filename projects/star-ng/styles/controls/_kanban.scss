@@ -4,6 +4,8 @@
 .star-kanban {
   display: block;
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
   color: var(--star-text);
 }
 .star-kanban__board {
