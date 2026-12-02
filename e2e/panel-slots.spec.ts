@@ -3,19 +3,25 @@ import { example, openPage } from './support';
 
 /** Box, padding and divider of a slot region, and the box of its panel. */
 async function measure(region: Locator, panel: Locator) {
-  const box = (await region.boundingBox())!;
-  const outer = (await panel.boundingBox())!;
-  const style = await region.evaluate((el) => {
+  // Both boxes in the same frame: two boundingBox calls can straddle a scroll of the page (the
+  // open panel scrolls into view), and the region then seems to stick out of its panel.
+  const outerHandle = await panel.elementHandle();
+  return region.evaluate((el, outerEl) => {
+    const rect = (node: Element) => {
+      const r = node.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
     const css = getComputedStyle(el);
     return {
+      box: rect(el),
+      outer: rect(outerEl!),
       paddingStart: parseFloat(css.paddingInlineStart),
       paddingTop: parseFloat(css.paddingTop),
       borderTop: parseFloat(css.borderTopWidth),
       borderBottom: parseFloat(css.borderBottomWidth),
       fontSize: parseFloat(css.fontSize),
     };
-  });
-  return { box, outer, ...style };
+  }, outerHandle);
 }
 
 /**
