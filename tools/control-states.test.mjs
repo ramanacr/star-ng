@@ -49,7 +49,8 @@ function rules(text) {
         for (const selector of head.split(/,(?![^(]*\))/)) {
           found.push({
             selector: selector.trim().replace(/\s+/g, ' '),
-            media: stack.join(' '),
+            // The cascade layer of the library (`@layer starng`) is not a condition: left out.
+            media: stack.filter((at) => !at.startsWith('@layer')).join(' '),
             declarations,
           });
         }

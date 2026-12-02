@@ -6,124 +6,127 @@
 // `--star-page-outline-indent`. The control sets `--star-page-outline-thumb-offset` and
 // `--star-page-outline-thumb-size` on the indicator.
 @use '../shared' as *;
+@use '../layer';
 
-.star-page-outline {
-  --star-page-outline-text-color: var(--star-text-muted);
-  --star-page-outline-hover-color: var(--star-text-strong);
-  --star-page-outline-active-color: var(--star-primary);
-  --star-page-outline-track-color: var(--star-border);
-  // In unstyled mode the primary token is gone: the indicator takes the text color.
-  --star-page-outline-thumb-color: var(--star-primary, currentColor);
-  --star-page-outline-track-size: 2px;
-  --star-page-outline-indent: 0.75rem;
-  display: block;
-  min-inline-size: 0;
-  color: var(--star-page-outline-text-color);
-  font: var(--star-type-body);
-}
-.star-page-outline--empty {
-  display: none;
-}
-.star-page-outline__heading {
-  margin-block-end: var(--star-space-2);
-  padding-inline-start: calc(var(--star-page-outline-track-size) + var(--star-space-3));
-  color: var(--star-text-strong);
-  font: var(--star-type-eyebrow);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.star-page-outline__body {
-  position: relative;
-}
-.star-page-outline__track,
-.star-page-outline__thumb {
-  position: absolute;
-  inset-inline-start: 0;
-  inline-size: var(--star-page-outline-track-size);
-  border-radius: var(--star-radius-pill);
-}
-.star-page-outline__track {
-  inset-block: 0;
-  background: var(--star-page-outline-track-color);
-}
-.star-page-outline__thumb {
-  inset-block-start: 0;
-  block-size: var(--star-page-outline-thumb-size, 0px);
-  background: var(--star-page-outline-thumb-color);
-  opacity: 0;
-  transform: translateY(var(--star-page-outline-thumb-offset, 0px));
-  transition:
-    transform var(--star-duration-base) $ease,
-    block-size var(--star-duration-base) $ease,
-    opacity var(--star-duration-fast) $ease;
-}
-.star-page-outline__thumb--on {
-  opacity: 1;
-}
-// The first time it shows, the indicator fades in at the link instead of sliding from the top.
-.star-page-outline__thumb--instant {
-  transition: opacity var(--star-duration-fast) $ease;
-}
-.star-page-outline__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.star-page-outline__list--nested {
-  padding-inline-start: var(--star-page-outline-indent);
-}
-.star-page-outline__item {
-  display: block;
-  margin: 0;
-}
-.star-page-outline__link {
-  display: block;
-  padding-block: var(--star-space-1);
-  padding-inline: calc(var(--star-page-outline-track-size) + var(--star-space-3))
-    var(--star-space-2);
-  border-radius: var(--star-radius-sm);
-  color: inherit;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-  transition: color var(--star-duration-fast) $ease;
-
-  &:hover {
-    color: var(--star-page-outline-hover-color);
+@include layer.wrap {
+  .star-page-outline {
+    --star-page-outline-text-color: var(--star-text-muted);
+    --star-page-outline-hover-color: var(--star-text-strong);
+    --star-page-outline-active-color: var(--star-primary);
+    --star-page-outline-track-color: var(--star-border);
+    // In unstyled mode the primary token is gone: the indicator takes the text color.
+    --star-page-outline-thumb-color: var(--star-primary, currentColor);
+    --star-page-outline-track-size: 2px;
+    --star-page-outline-indent: 0.75rem;
+    display: block;
+    min-inline-size: 0;
+    color: var(--star-page-outline-text-color);
+    font: var(--star-type-body);
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: -2px;
+  .star-page-outline--empty {
+    display: none;
   }
-}
-.star-page-outline__list--nested .star-page-outline__link {
-  padding-block: 0.125rem;
-}
-.star-page-outline__link--active,
-.star-page-outline__link--active:hover {
-  color: var(--star-page-outline-active-color);
-  font-weight: 600;
-}
-@include star-reduced-motion {
-  .star-page-outline__thumb,
-  .star-page-outline__link {
-    transition: none;
+  .star-page-outline__heading {
+    margin-block-end: var(--star-space-2);
+    padding-inline-start: calc(var(--star-page-outline-track-size) + var(--star-space-3));
+    color: var(--star-text-strong);
+    font: var(--star-type-eyebrow);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-}
-// Forced colors: backgrounds are gone, so the track and the indicator take system colors; the
-// active link is underlined too.
-@media (forced-colors: active) {
+  .star-page-outline__body {
+    position: relative;
+  }
   .star-page-outline__track,
   .star-page-outline__thumb {
-    forced-color-adjust: none;
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: var(--star-page-outline-track-size);
+    border-radius: var(--star-radius-pill);
   }
   .star-page-outline__track {
-    background: GrayText;
+    inset-block: 0;
+    background: var(--star-page-outline-track-color);
   }
   .star-page-outline__thumb {
-    background: Highlight;
+    inset-block-start: 0;
+    block-size: var(--star-page-outline-thumb-size, 0px);
+    background: var(--star-page-outline-thumb-color);
+    opacity: 0;
+    transform: translateY(var(--star-page-outline-thumb-offset, 0px));
+    transition:
+      transform var(--star-duration-base) $ease,
+      block-size var(--star-duration-base) $ease,
+      opacity var(--star-duration-fast) $ease;
   }
-  .star-page-outline__link--active {
-    text-decoration: underline;
+  .star-page-outline__thumb--on {
+    opacity: 1;
+  }
+  // The first time it shows, the indicator fades in at the link instead of sliding from the top.
+  .star-page-outline__thumb--instant {
+    transition: opacity var(--star-duration-fast) $ease;
+  }
+  .star-page-outline__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .star-page-outline__list--nested {
+    padding-inline-start: var(--star-page-outline-indent);
+  }
+  .star-page-outline__item {
+    display: block;
+    margin: 0;
+  }
+  .star-page-outline__link {
+    display: block;
+    padding-block: var(--star-space-1);
+    padding-inline: calc(var(--star-page-outline-track-size) + var(--star-space-3))
+      var(--star-space-2);
+    border-radius: var(--star-radius-sm);
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    transition: color var(--star-duration-fast) $ease;
+
+    &:hover {
+      color: var(--star-page-outline-hover-color);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: -2px;
+    }
+  }
+  .star-page-outline__list--nested .star-page-outline__link {
+    padding-block: 0.125rem;
+  }
+  .star-page-outline__link--active,
+  .star-page-outline__link--active:hover {
+    color: var(--star-page-outline-active-color);
+    font-weight: 600;
+  }
+  @include star-reduced-motion {
+    .star-page-outline__thumb,
+    .star-page-outline__link {
+      transition: none;
+    }
+  }
+  // Forced colors: backgrounds are gone, so the track and the indicator take system colors; the
+  // active link is underlined too.
+  @media (forced-colors: active) {
+    .star-page-outline__track,
+    .star-page-outline__thumb {
+      forced-color-adjust: none;
+    }
+    .star-page-outline__track {
+      background: GrayText;
+    }
+    .star-page-outline__thumb {
+      background: Highlight;
+    }
+    .star-page-outline__link--active {
+      text-decoration: underline;
+    }
   }
 }

@@ -11,6 +11,7 @@
 // accent and the focus rings become the text color, so the focus and the selected marks stay
 // visible.
 @use 'sass:list';
+@use 'layer';
 
 $star-unstyled-tokens: (
   'primary',
@@ -118,15 +119,17 @@ $star-unstyled-tokens: (
   'chart-8'
 );
 
-// `:where()`: no specificity, so a token that the application sets on the control host itself
-// (`<star-select class="brand">`) wins there, and the copy below keeps it for the content inside.
-:where([data-star-unstyled]) {
-  @each $name in $star-unstyled-tokens {
-    --star-#{$name}: initial;
+@include layer.wrap {
+  // `:where()`: no specificity, so a token that the application sets on the control host itself
+  // (`<star-select class="brand">`) wins there, and the copy below keeps it for the content inside.
+  :where([data-star-unstyled]) {
+    @each $name in $star-unstyled-tokens {
+      --star-#{$name}: initial;
+    }
+    --star-accent: currentColor;
+    --star-focus-ring: 0 0 0 2px currentColor;
+    --star-focus-ring-primary: 0 0 0 2px currentColor;
   }
-  --star-accent: currentColor;
-  --star-focus-ring: 0 0 0 2px currentColor;
-  --star-focus-ring-primary: 0 0 0 2px currentColor;
 }
 
 // Custom properties inherit. Without the rules below, a styled control inside an unstyled one
@@ -141,35 +144,37 @@ $star-restored-tokens: list.join(
   ('accent', 'focus-ring', 'focus-ring-primary')
 );
 
-:root {
-  @each $name in $star-restored-tokens {
-    --star-theme-#{$name}: var(--star-#{$name});
+@include layer.wrap {
+  :root {
+    @each $name in $star-restored-tokens {
+      --star-theme-#{$name}: var(--star-#{$name});
+    }
   }
-}
-// The parent of an unstyled control takes a copy too, so a theme override on a section of the page
-// (`.brand { --star-primary: ... }`) reaches the content inside the control.
-:where(:not([data-star-unstyled]):has(> [data-star-part='root'][data-star-unstyled])) {
-  @each $name in $star-restored-tokens {
-    --star-theme-#{$name}: var(--star-#{$name});
+  // The parent of an unstyled control takes a copy too, so a theme override on a section of the page
+  // (`.brand { --star-primary: ... }`) reaches the content inside the control.
+  :where(:not([data-star-unstyled]):has(> [data-star-part='root'][data-star-unstyled])) {
+    @each $name in $star-restored-tokens {
+      --star-theme-#{$name}: var(--star-#{$name});
+    }
   }
-}
 
-// The unstyled control itself keeps a copy of its own token values. It is valid only for a token
-// that the application set on the host (the others are reset there), so the restore rule below
-// falls back to the copy of the parent for the rest.
-:where([data-star-part='root'][data-star-unstyled]) {
-  @each $name in $star-unstyled-tokens {
-    --star-host-#{$name}: var(--star-#{$name});
+  // The unstyled control itself keeps a copy of its own token values. It is valid only for a token
+  // that the application set on the host (the others are reset there), so the restore rule below
+  // falls back to the copy of the parent for the rest.
+  :where([data-star-part='root'][data-star-unstyled]) {
+    @each $name in $star-unstyled-tokens {
+      --star-host-#{$name}: var(--star-#{$name});
+    }
   }
-}
 
-// The chart elements without a part (pointer targets, data-table rows and cells: one per data
-// point) belong to the control and stay unstyled.
-:where(
-  [data-star-unstyled] :not([data-star-part], .star-chart__hit, .star-chart__table *),
-  [data-star-unstyled] [data-star-part='root']:not([data-star-unstyled])
-) {
-  @each $name in $star-restored-tokens {
-    --star-#{$name}: var(--star-host-#{$name}, var(--star-theme-#{$name}));
+  // The chart elements without a part (pointer targets, data-table rows and cells: one per data
+  // point) belong to the control and stay unstyled.
+  :where(
+    [data-star-unstyled] :not([data-star-part], .star-chart__hit, .star-chart__table *),
+    [data-star-unstyled] [data-star-part='root']:not([data-star-unstyled])
+  ) {
+    @each $name in $star-restored-tokens {
+      --star-#{$name}: var(--star-host-#{$name}, var(--star-theme-#{$name}));
+    }
   }
 }

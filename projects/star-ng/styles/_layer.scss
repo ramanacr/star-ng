@@ -1,0 +1,44 @@
+// The cascade layer of the StarNG CSS (#210). Every partial loads this module and puts its rules
+// in the layer (`@include layer.wrap { ... }`). A rule outside a layer (the CSS of the
+// application, a theme of the application) always wins over a rule in a layer, whatever the order
+// of the stylesheets and the specificity of the selectors. Inside the layer, the StarNG rules keep
+// their order and their specificity.
+//
+// One layer, `starng`, without sub-layers: the cascade between the StarNG rules (tokens, base
+// rules, controls, unstyled mode, a generated theme loaded after the library) stays the cascade
+// by specificity and order that it was without the layer. A rule directly in a layer wins over
+// the rules of its sub-layers, so a sub-layer for the unstyled mode or the themes would lose to the
+// control rules: they stay in `starng`.
+//
+// The first StarNG module of a stylesheet loads this one first, so the stylesheet starts with the
+// layer statement `@layer starng;`: the layer takes its place in the layer order of the page as
+// soon as the StarNG CSS loads, before the layers that the application declares after it. An
+// application with its own layers declares the order first, for example
+// `@layer theme, base, starng, components, utilities;` (see the styling hooks guide).
+//
+// Unlayered build (the cascade of StarNG 0.11 and earlier): configure this module before the
+// first StarNG module.
+//
+//   @use '@star-ng/ui/styles/layer' with ($layer: false);
+//   @use '@star-ng/ui/styles/star-ng';
+//
+// The package also has the compiled files: `@star-ng/ui/styles/star-ng.unlayered.css` and
+// `@star-ng/ui/styles/themes/<name>.unlayered.css`. `$layer` can also be another layer name.
+
+// The name of the layer, or `false` for no layer.
+$layer: starng !default;
+
+@if $layer {
+  @layer #{$layer};
+}
+
+// Puts the rules of the content block in the layer.
+@mixin wrap {
+  @if $layer {
+    @layer #{$layer} {
+      @content;
+    }
+  } @else {
+    @content;
+  }
+}

@@ -5,7 +5,7 @@ import { StarInputTags } from '@star-ng/ui/input-tags';
 import { StarMultiColumnCombobox } from '@star-ng/ui/multi-column-combobox';
 import { StarTreeSelect } from '@star-ng/ui/tree';
 import { resolve } from 'node:path';
-import { compile } from 'sass';
+import { compileString } from 'sass';
 import { StarCascadeSelect } from './cascade-select';
 import { StarMultiSelect } from './multi-select';
 import { StarSelect } from './select';
@@ -42,9 +42,14 @@ describe('field minimum width', () => {
   let style: HTMLStyleElement;
   let rules: CSSStyleRule[];
   beforeAll(() => {
-    const css = compile(
-      resolve(process.cwd(), 'projects/star-ng/styles/controls/_select.scss'),
+    const css = compileString(
+      "@use 'layer' as config with ($layer: false);\n@use 'controls/select';",
+      {
+        loadPaths: [resolve(process.cwd(), 'projects/star-ng/styles')],
+      },
     ).css;
+    // The unlayered build (`_layer.scss`): the same rules without `@layer starng`, which the DOM
+    // of the test lists at the top level of the sheet (tools/cascade-layer.test.mjs compares them).
     style = document.createElement('style');
     style.textContent = css;
     document.head.append(style);

@@ -1,199 +1,202 @@
 // Checkbox, radio and toggle switch.
 @use '../shared' as *;
+@use '../layer';
 
-.star-check,
-.star-radio,
-.star-switch {
-  display: inline-flex;
-  font: var(--star-type-body-lg);
-  color: var(--star-text);
-}
-.star-check__label,
-.star-radio__label,
-.star-switch__label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  cursor: pointer;
-}
-.star-check__input,
-.star-radio__input,
-.star-switch__input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: inherit;
-}
-.star-check__text:empty,
-.star-radio__text:empty {
-  display: none;
-}
+@include layer.wrap {
+  .star-check,
+  .star-radio,
+  .star-switch {
+    display: inline-flex;
+    font: var(--star-type-body-lg);
+    color: var(--star-text);
+  }
+  .star-check__label,
+  .star-radio__label,
+  .star-switch__label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    cursor: pointer;
+  }
+  .star-check__input,
+  .star-radio__input,
+  .star-switch__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .star-check__text:empty,
+  .star-radio__text:empty {
+    display: none;
+  }
 
-.star-check__box {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: var(--star-checkbox-box-md, 1.25rem);
-  height: var(--star-checkbox-box-md, 1.25rem);
-  border: 1.5px solid var(--star-border-strong);
-  border-radius: var(--star-radius-xs);
-  background: var(--star-surface);
-  color: var(--star-on-tone);
-  font-size: var(--star-checkbox-icon-md, 0.8rem);
-  transition:
-    background-color var(--star-duration-fast) ease,
-    border-color var(--star-duration-fast) ease,
-    box-shadow var(--star-duration-fast) ease;
-}
-// Small (`size="sm"`): a box of 16px. The rule comes after the default one, so it wins.
-.star-check--sm .star-check__box {
-  width: var(--star-checkbox-box-sm, 1rem);
-  height: var(--star-checkbox-box-sm, 1rem);
-  font-size: var(--star-checkbox-icon-sm, 0.65rem);
-}
-.star-check__input:checked + .star-check__box,
-.star-check__input:indeterminate + .star-check__box,
-.star-listbox__option--selected .star-check__box,
-.star-panel__toggle-all[aria-checked='true'] .star-check__box,
-.star-panel__toggle-all[aria-checked='mixed'] .star-check__box {
-  background: var(--star-primary);
-  border-color: var(--star-primary);
-}
-.star-check__input:focus-visible + .star-check__box,
-.star-radio__input:focus-visible + .star-radio__dot,
-.star-switch__input:focus-visible + .star-switch__track {
-  @include star-focus-shadow(var(--star-focus-ring-primary));
-}
-.star-check--invalid .star-check__box,
-.star-switch--invalid .star-switch__track {
-  border-color: var(--star-danger);
-}
+  .star-check__box {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--star-checkbox-box-md, 1.25rem);
+    height: var(--star-checkbox-box-md, 1.25rem);
+    border: 1.5px solid var(--star-border-strong);
+    border-radius: var(--star-radius-xs);
+    background: var(--star-surface);
+    color: var(--star-on-tone);
+    font-size: var(--star-checkbox-icon-md, 0.8rem);
+    transition:
+      background-color var(--star-duration-fast) ease,
+      border-color var(--star-duration-fast) ease,
+      box-shadow var(--star-duration-fast) ease;
+  }
+  // Small (`size="sm"`): a box of 16px. The rule comes after the default one, so it wins.
+  .star-check--sm .star-check__box {
+    width: var(--star-checkbox-box-sm, 1rem);
+    height: var(--star-checkbox-box-sm, 1rem);
+    font-size: var(--star-checkbox-icon-sm, 0.65rem);
+  }
+  .star-check__input:checked + .star-check__box,
+  .star-check__input:indeterminate + .star-check__box,
+  .star-listbox__option--selected .star-check__box,
+  .star-panel__toggle-all[aria-checked='true'] .star-check__box,
+  .star-panel__toggle-all[aria-checked='mixed'] .star-check__box {
+    background: var(--star-primary);
+    border-color: var(--star-primary);
+  }
+  .star-check__input:focus-visible + .star-check__box,
+  .star-radio__input:focus-visible + .star-radio__dot,
+  .star-switch__input:focus-visible + .star-switch__track {
+    @include star-focus-shadow(var(--star-focus-ring-primary));
+  }
+  .star-check--invalid .star-check__box,
+  .star-switch--invalid .star-switch__track {
+    border-color: var(--star-danger);
+  }
 
-.star-radio-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.star-radio-group--horizontal {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-.star-radio__dot {
-  flex: none;
-  width: var(--star-radio-box-md, 1.25rem);
-  height: var(--star-radio-box-md, 1.25rem);
-  border: 1.5px solid var(--star-border-strong);
-  border-radius: 50%;
-  background: var(--star-surface);
-  transition:
-    border var(--star-duration-fast) ease,
-    box-shadow var(--star-duration-fast) ease;
-}
-.star-radio__input:checked + .star-radio__dot {
-  border: var(--star-radio-checked-border-md, 6px) solid var(--star-primary);
-}
-// Small (`size="sm"`): a box of 16px. The rules come after the default ones, so they win.
-.star-radio--sm .star-radio__dot {
-  width: var(--star-radio-box-sm, 1rem);
-  height: var(--star-radio-box-sm, 1rem);
-}
-.star-radio--sm .star-radio__input:checked + .star-radio__dot {
-  border-width: var(--star-radio-checked-border-sm, 5px);
-}
-.star-radio-group[aria-invalid='true'] .star-radio__dot {
-  border-color: var(--star-danger);
-}
+  .star-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .star-radio-group--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+  .star-radio__dot {
+    flex: none;
+    width: var(--star-radio-box-md, 1.25rem);
+    height: var(--star-radio-box-md, 1.25rem);
+    border: 1.5px solid var(--star-border-strong);
+    border-radius: 50%;
+    background: var(--star-surface);
+    transition:
+      border var(--star-duration-fast) ease,
+      box-shadow var(--star-duration-fast) ease;
+  }
+  .star-radio__input:checked + .star-radio__dot {
+    border: var(--star-radio-checked-border-md, 6px) solid var(--star-primary);
+  }
+  // Small (`size="sm"`): a box of 16px. The rules come after the default ones, so they win.
+  .star-radio--sm .star-radio__dot {
+    width: var(--star-radio-box-sm, 1rem);
+    height: var(--star-radio-box-sm, 1rem);
+  }
+  .star-radio--sm .star-radio__input:checked + .star-radio__dot {
+    border-width: var(--star-radio-checked-border-sm, 5px);
+  }
+  .star-radio-group[aria-invalid='true'] .star-radio__dot {
+    border-color: var(--star-danger);
+  }
 
-.star-switch__track {
-  position: relative;
-  flex: none;
-  width: var(--star-switch-track-width-md, 2.5rem);
-  height: var(--star-switch-track-height-md, 1.5rem);
-  border: 1px solid transparent;
-  border-radius: var(--star-radius-pill);
-  background: var(--star-border-strong);
-  transition: background-color var(--star-duration-base) $ease;
-}
-.star-switch__thumb {
-  position: absolute;
-  top: 0.1875rem;
-  inset-inline-start: 0.1875rem;
-  width: var(--star-switch-thumb-md, 1.0625rem);
-  height: var(--star-switch-thumb-md, 1.0625rem);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--star-shadow-sm);
-  transition: translate var(--star-duration-base) $ease;
-}
-.star-switch__input:checked + .star-switch__track {
-  background: var(--star-primary);
-}
-// The thumb moves along the inline axis by the width of the track minus its height (1rem, small
-// 0.75rem), so it follows the size tokens. It starts at the inline-start edge, so it moves the
-// other way in right-to-left.
-.star-switch__input:checked + .star-switch__track .star-switch__thumb {
-  translate: calc(
-    var(--star-switch-track-width-md, 2.5rem) - var(--star-switch-track-height-md, 1.5rem)
-  );
-
-  &:dir(rtl) {
+  .star-switch__track {
+    position: relative;
+    flex: none;
+    width: var(--star-switch-track-width-md, 2.5rem);
+    height: var(--star-switch-track-height-md, 1.5rem);
+    border: 1px solid transparent;
+    border-radius: var(--star-radius-pill);
+    background: var(--star-border-strong);
+    transition: background-color var(--star-duration-base) $ease;
+  }
+  .star-switch__thumb {
+    position: absolute;
+    top: 0.1875rem;
+    inset-inline-start: 0.1875rem;
+    width: var(--star-switch-thumb-md, 1.0625rem);
+    height: var(--star-switch-thumb-md, 1.0625rem);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: var(--star-shadow-sm);
+    transition: translate var(--star-duration-base) $ease;
+  }
+  .star-switch__input:checked + .star-switch__track {
+    background: var(--star-primary);
+  }
+  // The thumb moves along the inline axis by the width of the track minus its height (1rem, small
+  // 0.75rem), so it follows the size tokens. It starts at the inline-start edge, so it moves the
+  // other way in right-to-left.
+  .star-switch__input:checked + .star-switch__track .star-switch__thumb {
     translate: calc(
-      var(--star-switch-track-height-md, 1.5rem) - var(--star-switch-track-width-md, 2.5rem)
+      var(--star-switch-track-width-md, 2.5rem) - var(--star-switch-track-height-md, 1.5rem)
     );
-  }
-}
-.star-switch--sm .star-switch__track {
-  width: var(--star-switch-track-width-sm, 2rem);
-  height: var(--star-switch-track-height-sm, 1.25rem);
-}
-.star-switch--sm .star-switch__thumb {
-  width: var(--star-switch-thumb-sm, 0.8125rem);
-  height: var(--star-switch-thumb-sm, 0.8125rem);
-}
-.star-switch--sm .star-switch__input:checked + .star-switch__track .star-switch__thumb {
-  translate: calc(
-    var(--star-switch-track-width-sm, 2rem) - var(--star-switch-track-height-sm, 1.25rem)
-  );
 
-  &:dir(rtl) {
+    &:dir(rtl) {
+      translate: calc(
+        var(--star-switch-track-height-md, 1.5rem) - var(--star-switch-track-width-md, 2.5rem)
+      );
+    }
+  }
+  .star-switch--sm .star-switch__track {
+    width: var(--star-switch-track-width-sm, 2rem);
+    height: var(--star-switch-track-height-sm, 1.25rem);
+  }
+  .star-switch--sm .star-switch__thumb {
+    width: var(--star-switch-thumb-sm, 0.8125rem);
+    height: var(--star-switch-thumb-sm, 0.8125rem);
+  }
+  .star-switch--sm .star-switch__input:checked + .star-switch__track .star-switch__thumb {
     translate: calc(
-      var(--star-switch-track-height-sm, 1.25rem) - var(--star-switch-track-width-sm, 2rem)
+      var(--star-switch-track-width-sm, 2rem) - var(--star-switch-track-height-sm, 1.25rem)
     );
+
+    &:dir(rtl) {
+      translate: calc(
+        var(--star-switch-track-height-sm, 1.25rem) - var(--star-switch-track-width-sm, 2rem)
+      );
+    }
   }
-}
-.star-check--disabled {
-  @include star-disabled-opacity(checkbox);
-}
-.star-radio--disabled {
-  @include star-disabled-opacity(radio);
-}
-.star-switch--disabled {
-  @include star-disabled-opacity(switch);
-}
-.star-check--disabled,
-.star-radio--disabled,
-.star-switch--disabled {
-  label {
-    cursor: not-allowed;
+  .star-check--disabled {
+    @include star-disabled-opacity(checkbox);
   }
-}
-// Icon slots in the handle and the state text (`onLabel` / `offLabel`) of the switch.
-.star-switch__thumb {
-  display: inline-grid;
-  place-items: center;
-  font-size: 0.75rem;
-  color: var(--star-text-muted);
-}
-.star-switch__state {
-  font-size: 0.875rem;
-  color: var(--star-text-muted);
-}
-.star-toggle-btn__icon {
-  display: inline-flex;
-  align-items: center;
+  .star-radio--disabled {
+    @include star-disabled-opacity(radio);
+  }
+  .star-switch--disabled {
+    @include star-disabled-opacity(switch);
+  }
+  .star-check--disabled,
+  .star-radio--disabled,
+  .star-switch--disabled {
+    label {
+      cursor: not-allowed;
+    }
+  }
+  // Icon slots in the handle and the state text (`onLabel` / `offLabel`) of the switch.
+  .star-switch__thumb {
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.75rem;
+    color: var(--star-text-muted);
+  }
+  .star-switch__state {
+    font-size: 0.875rem;
+    color: var(--star-text-muted);
+  }
+  .star-toggle-btn__icon {
+    display: inline-flex;
+    align-items: center;
+  }
 }

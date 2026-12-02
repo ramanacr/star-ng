@@ -1,44 +1,47 @@
 // Button (StarButton).
 @use '../shared' as *;
+@use '../layer';
 
-.star-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  font-family: inherit;
-  font-weight: var(--star-button-font-weight);
-  text-transform: var(--star-button-text-transform);
-  letter-spacing: var(--star-button-letter-spacing);
-  border-radius: var(--star-button-radius);
-  border: 1px solid transparent;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background-color var(--star-duration-fast) ease-in-out,
-    color var(--star-duration-fast) ease-in-out,
-    border-color var(--star-duration-fast) ease-in-out,
-    box-shadow var(--star-duration-fast) ease-in-out,
-    transform var(--star-duration-fast) ease-in-out;
+@include layer.wrap {
+  .star-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: inherit;
+    font-weight: var(--star-button-font-weight);
+    text-transform: var(--star-button-text-transform);
+    letter-spacing: var(--star-button-letter-spacing);
+    border-radius: var(--star-button-radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--star-duration-fast) ease-in-out,
+      color var(--star-duration-fast) ease-in-out,
+      border-color var(--star-duration-fast) ease-in-out,
+      box-shadow var(--star-duration-fast) ease-in-out,
+      transform var(--star-duration-fast) ease-in-out;
 
-  &:disabled,
-  &[aria-disabled='true'] {
-    @include star-disabled-opacity(button);
-    cursor: not-allowed;
-    pointer-events: none;
-  }
+    &:disabled,
+    &[aria-disabled='true'] {
+      @include star-disabled-opacity(button);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
-  &:focus-visible {
-    @include star-focus-shadow(var(--star-focus-ring));
+    &:focus-visible {
+      @include star-focus-shadow(var(--star-focus-ring));
+    }
+    // Pressed: a little smaller while the pointer or the key is down.
+    &:active:not(:disabled, [aria-disabled='true']) {
+      scale: star-state(button, active, scale, 0.97);
+    }
   }
-  // Pressed: a little smaller while the pointer or the key is down.
-  &:active:not(:disabled, [aria-disabled='true']) {
-    scale: star-state(button, active, scale, 0.97);
-  }
-}
-@include star-reduced-motion {
-  .star-btn:active {
-    scale: none;
+  @include star-reduced-motion {
+    .star-btn:active {
+      scale: none;
+    }
   }
 }
 
@@ -68,97 +71,99 @@
     height: var(--star-button-height-#{$size}, auto);
   }
 }
-@include star-btn-size(sm, 0.4rem, 0.875rem, 0.75rem);
-@include star-btn-size(md, 0.55rem, 1.15rem, 0.8125rem);
-@include star-btn-size(lg, 0.7rem, 1.5rem, 0.9375rem);
-.star-btn--full {
-  width: 100%;
-}
-
-.star-btn--primary {
-  background: var(--star-primary-fill);
-  color: var(--star-on-tone);
-  box-shadow: var(--star-shadow-glow-primary);
-
-  &:hover {
-    background: var(--star-primary-hover);
+@include layer.wrap {
+  @include star-btn-size(sm, 0.4rem, 0.875rem, 0.75rem);
+  @include star-btn-size(md, 0.55rem, 1.15rem, 0.8125rem);
+  @include star-btn-size(lg, 0.7rem, 1.5rem, 0.9375rem);
+  .star-btn--full {
+    width: 100%;
   }
-}
-.star-btn--secondary {
-  background: var(--star-surface);
-  color: var(--star-text-strong);
-  border-color: var(--star-border);
-  box-shadow: var(--star-shadow-xs);
 
-  &.star-btn:hover {
-    border-color: var(--star-border-strong);
-    box-shadow: var(--star-shadow-md);
+  .star-btn--primary {
+    background: var(--star-primary-fill);
+    color: var(--star-on-tone);
+    box-shadow: var(--star-shadow-glow-primary);
+
+    &:hover {
+      background: var(--star-primary-hover);
+    }
   }
-}
-.star-btn--ghost {
-  background: transparent;
-  color: var(--star-text-strong);
+  .star-btn--secondary {
+    background: var(--star-surface);
+    color: var(--star-text-strong);
+    border-color: var(--star-border);
+    box-shadow: var(--star-shadow-xs);
 
-  &:hover {
-    background: var(--star-surface-muted);
+    &.star-btn:hover {
+      border-color: var(--star-border-strong);
+      box-shadow: var(--star-shadow-md);
+    }
   }
-}
-.star-btn--danger {
-  background: var(--star-danger);
-  color: var(--star-on-tone);
+  .star-btn--ghost {
+    background: transparent;
+    color: var(--star-text-strong);
 
-  &:hover {
-    background: var(--star-danger-hover);
+    &:hover {
+      background: var(--star-surface-muted);
+    }
   }
-}
-.star-btn--ghost-danger {
-  background: transparent;
-  color: var(--star-danger);
+  .star-btn--danger {
+    background: var(--star-danger);
+    color: var(--star-on-tone);
 
-  &:hover {
-    background: var(--star-danger-soft);
+    &:hover {
+      background: var(--star-danger-hover);
+    }
   }
-}
-.star-btn--success {
-  background: var(--star-success);
-  color: var(--star-on-bright);
+  .star-btn--ghost-danger {
+    background: transparent;
+    color: var(--star-danger);
 
-  // Lighter on hover: the text is dark, so a lighter fill keeps the contrast.
-  &:hover {
-    background: color-mix(in srgb, var(--star-success) 85%, #fff);
+    &:hover {
+      background: var(--star-danger-soft);
+    }
   }
-}
-.star-btn--warning {
-  background: var(--star-warning);
-  color: var(--star-on-bright);
+  .star-btn--success {
+    background: var(--star-success);
+    color: var(--star-on-bright);
 
-  &:hover {
-    background: color-mix(in srgb, var(--star-warning) 85%, #fff);
+    // Lighter on hover: the text is dark, so a lighter fill keeps the contrast.
+    &:hover {
+      background: color-mix(in srgb, var(--star-success) 85%, #fff);
+    }
   }
-}
-.star-btn--info {
-  background: var(--star-accent);
-  color: var(--star-on-tone);
+  .star-btn--warning {
+    background: var(--star-warning);
+    color: var(--star-on-bright);
 
-  &:hover {
-    background: color-mix(in srgb, var(--star-accent) 85%, var(--star-text-strong));
+    &:hover {
+      background: color-mix(in srgb, var(--star-warning) 85%, #fff);
+    }
   }
-}
-.star-btn--help {
-  background: var(--star-help);
-  color: var(--star-on-tone);
+  .star-btn--info {
+    background: var(--star-accent);
+    color: var(--star-on-tone);
 
-  &:hover {
-    background: color-mix(in srgb, var(--star-help) 85%, var(--star-text-strong));
+    &:hover {
+      background: color-mix(in srgb, var(--star-accent) 85%, var(--star-text-strong));
+    }
   }
-}
-// The highest contrast: the strong text color as the fill, the surface as the text.
-.star-btn--contrast {
-  background: var(--star-text-strong);
-  color: var(--star-surface);
+  .star-btn--help {
+    background: var(--star-help);
+    color: var(--star-on-tone);
 
-  &:hover {
-    background: color-mix(in srgb, var(--star-text-strong) 85%, var(--star-surface));
+    &:hover {
+      background: color-mix(in srgb, var(--star-help) 85%, var(--star-text-strong));
+    }
+  }
+  // The highest contrast: the strong text color as the fill, the surface as the text.
+  .star-btn--contrast {
+    background: var(--star-text-strong);
+    color: var(--star-surface);
+
+    &:hover {
+      background: color-mix(in srgb, var(--star-text-strong) 85%, var(--star-surface));
+    }
   }
 }
 // Icon-only: a square. `.star-btn.star-btn--icon` has two classes, so its padding (and its box)
@@ -182,152 +187,154 @@
     font-size: var(--star-button-icon-glyph-#{$size}, 1.25em);
   }
 }
-// The box keeps the specificity it always had (one class, two with a size), so a control that sizes
-// its own icon button with one class after this file (for example `.star-banner__dismiss`) still
-// wins. Only the padding has two classes, so the padding of a size class cannot widen the button.
-.star-btn--icon {
-  @include star-btn-icon-box(md, 2.25rem);
-  letter-spacing: normal;
-  text-transform: none;
+@include layer.wrap {
+  // The box keeps the specificity it always had (one class, two with a size), so a control that sizes
+  // its own icon button with one class after this file (for example `.star-banner__dismiss`) still
+  // wins. Only the padding has two classes, so the padding of a size class cannot widen the button.
+  .star-btn--icon {
+    @include star-btn-icon-box(md, 2.25rem);
+    letter-spacing: normal;
+    text-transform: none;
 
-  &.star-btn--sm {
-    @include star-btn-icon-box(sm, 2rem);
-  }
-  &.star-btn--lg {
-    @include star-btn-icon-box(lg, 2.5rem);
-  }
-}
-.star-btn.star-btn--icon {
-  padding: 0;
-  @include star-btn-icon-glyph(md);
-
-  &.star-btn--sm {
-    @include star-btn-icon-glyph(sm);
-  }
-  &.star-btn--lg {
-    @include star-btn-icon-glyph(lg);
-  }
-}
-:where(.star-btn.star-btn--icon > :is(i, .star-btn__icon)) {
-  font-size: var(--star-button-icon-glyph-md, inherit);
-}
-:where(.star-btn.star-btn--icon.star-btn--sm > :is(i, .star-btn__icon)) {
-  font-size: var(--star-button-icon-glyph-sm, inherit);
-}
-:where(.star-btn.star-btn--icon.star-btn--lg > :is(i, .star-btn__icon)) {
-  font-size: var(--star-button-icon-glyph-lg, inherit);
-}
-
-// Appearances (StarButton `appearance`): the variant color without its fill. `--star-btn-tone` is
-// the text and border color of each variant; success and warning are darkened for 4.5:1 text.
-.star-btn {
-  --star-btn-tone: var(--star-text-strong);
-}
-.star-btn--primary {
-  --star-btn-tone: var(--star-primary-text);
-}
-.star-btn--danger,
-.star-btn--ghost-danger {
-  --star-btn-tone: var(--star-danger);
-}
-.star-btn--success {
-  --star-btn-tone: color-mix(in srgb, var(--star-success) 55%, var(--star-text-strong));
-}
-.star-btn--warning {
-  --star-btn-tone: color-mix(in srgb, var(--star-warning) 45%, var(--star-text-strong));
-}
-.star-btn--info {
-  --star-btn-tone: var(--star-accent);
-}
-.star-btn--help {
-  --star-btn-tone: var(--star-help);
-}
-// Appearance rules have two classes (`.star-btn.star-btn--outlined`), so they win over the one-class
-// variant rules (`.star-btn--primary`) whatever the order of the stylesheets, also when a theme
-// that loads later restyles a variant. The hover rule of `secondary` has the same weight, so it
-// still wins over the border and shadow of an appearance as it always did.
-.star-btn.star-btn--outlined,
-.star-btn.star-btn--text,
-.star-btn.star-btn--link {
-  background: transparent;
-  color: var(--star-btn-tone);
-  box-shadow: none;
-
-  &:hover {
-    background: color-mix(in srgb, var(--star-btn-tone) 10%, transparent);
-  }
-}
-.star-btn.star-btn--outlined {
-  border-color: currentColor;
-}
-.star-btn.star-btn--text {
-  border-color: transparent;
-}
-// Two classes: a link keeps its narrow padding over a size class of a theme that loads later.
-.star-btn.star-btn--link {
-  border-color: transparent;
-  padding-inline: 0.125rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-
-  &:hover {
-    background: transparent;
-    text-decoration-thickness: 2px;
-  }
-}
-.star-btn.star-btn--raised {
-  box-shadow: var(--star-shadow-lg);
-}
-.star-btn--rounded {
-  border-radius: var(--star-radius-pill);
-}
-.star-btn__icon {
-  display: inline-flex;
-}
-.star-btn__badge {
-  margin-inline-start: 0.125rem;
-}
-
-@keyframes star-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.star-spin {
-  display: inline-block;
-  animation: star-spin 0.8s linear infinite;
-}
-
-// Button group (StarButtonGroup): adjacent buttons share their borders; only the outer corners
-// are round. A direct child is a `star-button`, a `.star-btn` or a `star-split-button`.
-.star-button-group {
-  display: inline-flex;
-  align-items: stretch;
-  vertical-align: middle;
-
-  .star-btn {
-    border-radius: 0;
-
-    // The button under the pointer or with the focus comes to the front, so its border and its
-    // focus ring show in full.
-    &:hover,
-    &:focus-visible {
-      position: relative;
-      z-index: 1;
+    &.star-btn--sm {
+      @include star-btn-icon-box(sm, 2rem);
+    }
+    &.star-btn--lg {
+      @include star-btn-icon-box(lg, 2.5rem);
     }
   }
-  > * + * {
-    margin-inline-start: -1px;
+  .star-btn.star-btn--icon {
+    padding: 0;
+    @include star-btn-icon-glyph(md);
+
+    &.star-btn--sm {
+      @include star-btn-icon-glyph(sm);
+    }
+    &.star-btn--lg {
+      @include star-btn-icon-glyph(lg);
+    }
   }
-  > .star-btn:first-child,
-  > :first-child > .star-btn:not(.star-split__toggle),
-  > .star-split:first-child > .star-split__main > .star-btn {
-    border-start-start-radius: var(--star-button-radius);
-    border-end-start-radius: var(--star-button-radius);
+  :where(.star-btn.star-btn--icon > :is(i, .star-btn__icon)) {
+    font-size: var(--star-button-icon-glyph-md, inherit);
   }
-  > .star-btn:last-child,
-  > :last-child > .star-btn {
-    border-start-end-radius: var(--star-button-radius);
-    border-end-end-radius: var(--star-button-radius);
+  :where(.star-btn.star-btn--icon.star-btn--sm > :is(i, .star-btn__icon)) {
+    font-size: var(--star-button-icon-glyph-sm, inherit);
+  }
+  :where(.star-btn.star-btn--icon.star-btn--lg > :is(i, .star-btn__icon)) {
+    font-size: var(--star-button-icon-glyph-lg, inherit);
+  }
+
+  // Appearances (StarButton `appearance`): the variant color without its fill. `--star-btn-tone` is
+  // the text and border color of each variant; success and warning are darkened for 4.5:1 text.
+  .star-btn {
+    --star-btn-tone: var(--star-text-strong);
+  }
+  .star-btn--primary {
+    --star-btn-tone: var(--star-primary-text);
+  }
+  .star-btn--danger,
+  .star-btn--ghost-danger {
+    --star-btn-tone: var(--star-danger);
+  }
+  .star-btn--success {
+    --star-btn-tone: color-mix(in srgb, var(--star-success) 55%, var(--star-text-strong));
+  }
+  .star-btn--warning {
+    --star-btn-tone: color-mix(in srgb, var(--star-warning) 45%, var(--star-text-strong));
+  }
+  .star-btn--info {
+    --star-btn-tone: var(--star-accent);
+  }
+  .star-btn--help {
+    --star-btn-tone: var(--star-help);
+  }
+  // Appearance rules have two classes (`.star-btn.star-btn--outlined`), so they win over the one-class
+  // variant rules (`.star-btn--primary`) whatever the order of the stylesheets, also when a theme
+  // that loads later restyles a variant. The hover rule of `secondary` has the same weight, so it
+  // still wins over the border and shadow of an appearance as it always did.
+  .star-btn.star-btn--outlined,
+  .star-btn.star-btn--text,
+  .star-btn.star-btn--link {
+    background: transparent;
+    color: var(--star-btn-tone);
+    box-shadow: none;
+
+    &:hover {
+      background: color-mix(in srgb, var(--star-btn-tone) 10%, transparent);
+    }
+  }
+  .star-btn.star-btn--outlined {
+    border-color: currentColor;
+  }
+  .star-btn.star-btn--text {
+    border-color: transparent;
+  }
+  // Two classes: a link keeps its narrow padding over a size class of a theme that loads later.
+  .star-btn.star-btn--link {
+    border-color: transparent;
+    padding-inline: 0.125rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      background: transparent;
+      text-decoration-thickness: 2px;
+    }
+  }
+  .star-btn.star-btn--raised {
+    box-shadow: var(--star-shadow-lg);
+  }
+  .star-btn--rounded {
+    border-radius: var(--star-radius-pill);
+  }
+  .star-btn__icon {
+    display: inline-flex;
+  }
+  .star-btn__badge {
+    margin-inline-start: 0.125rem;
+  }
+
+  @keyframes star-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .star-spin {
+    display: inline-block;
+    animation: star-spin 0.8s linear infinite;
+  }
+
+  // Button group (StarButtonGroup): adjacent buttons share their borders; only the outer corners
+  // are round. A direct child is a `star-button`, a `.star-btn` or a `star-split-button`.
+  .star-button-group {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+
+    .star-btn {
+      border-radius: 0;
+
+      // The button under the pointer or with the focus comes to the front, so its border and its
+      // focus ring show in full.
+      &:hover,
+      &:focus-visible {
+        position: relative;
+        z-index: 1;
+      }
+    }
+    > * + * {
+      margin-inline-start: -1px;
+    }
+    > .star-btn:first-child,
+    > :first-child > .star-btn:not(.star-split__toggle),
+    > .star-split:first-child > .star-split__main > .star-btn {
+      border-start-start-radius: var(--star-button-radius);
+      border-end-start-radius: var(--star-button-radius);
+    }
+    > .star-btn:last-child,
+    > :last-child > .star-btn {
+      border-start-end-radius: var(--star-button-radius);
+      border-end-end-radius: var(--star-button-radius);
+    }
   }
 }

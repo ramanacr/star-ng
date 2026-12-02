@@ -1,136 +1,140 @@
 // Tag and badge.
-.star-tag,
-.star-badge {
-  --star-tone: var(--star-primary);
-  --star-tone-soft: var(--star-primary-soft);
-}
-// A badge is a filled control: see `--star-primary-fill`. Severity classes below replace it.
-.star-badge {
-  --star-tone: var(--star-primary-fill);
-}
-.star-tag--secondary,
-.star-badge--secondary {
-  --star-tone: var(--star-text-muted);
-  --star-tone-soft: var(--star-surface-muted);
-}
-.star-tag--success,
-.star-badge--success {
-  --star-on-tone: var(--star-on-bright);
-  --star-tone: var(--star-success);
-  --star-tone-soft: var(--star-success-soft);
-}
-.star-tag--info,
-.star-badge--info {
-  --star-tone: var(--star-accent);
-  --star-tone-soft: var(--star-accent-soft);
-}
-.star-tag--warn,
-.star-badge--warn {
-  --star-on-tone: var(--star-on-bright);
-  --star-tone: var(--star-warning);
-  --star-tone-soft: var(--star-warning-soft);
-}
-.star-tag--danger,
-.star-badge--danger {
-  --star-tone: var(--star-danger);
-  --star-tone-soft: var(--star-danger-soft);
-}
-.star-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--star-radius-xs);
-  background: var(--star-tone-soft);
-  // The tone alone is under 4.5:1 on its soft fill: mix it toward the strong text color
-  // (darker in the light theme, lighter in the dark theme).
-  color: color-mix(in srgb, var(--star-tone) 62%, var(--star-text-strong));
-  font: var(--star-type-label);
-  white-space: nowrap;
-}
-.star-tag--rounded {
-  border-radius: var(--star-radius-pill);
-}
-.star-badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--star-badge-size-md, 1.375rem);
-  height: var(--star-badge-size-md, 1.375rem);
-  padding: 0 0.375rem;
-  border-radius: var(--star-radius-pill);
-  background: var(--star-tone);
-  color: var(--star-on-tone);
-  font: 700 var(--star-badge-font-size-md, 11px) / 1 var(--star-font-sans);
-}
-.star-badge--secondary {
-  background: var(--star-border);
-  color: var(--star-text);
-}
-.star-badge--sm {
-  min-width: var(--star-badge-size-sm, 1.125rem);
-  height: var(--star-badge-size-sm, 1.125rem);
-  font-size: var(--star-badge-font-size-sm, 10px);
-}
-.star-badge--lg {
-  min-width: var(--star-badge-size-lg, 1.75rem);
-  height: var(--star-badge-size-lg, 1.75rem);
-  font-size: var(--star-badge-font-size-lg, 13px);
-}
-// A dot has no text: it wins over the size classes (two classes), so a theme rule on `--sm` or
-// `--lg` loaded later does not give it the box of a count.
-.star-badge.star-badge--dot {
-  min-width: var(--star-badge-dot-size, 0.5rem);
-  width: var(--star-badge-dot-size, 0.5rem);
-  height: var(--star-badge-dot-size, 0.5rem);
-  padding: 0;
-}
+@use '../layer';
 
-// Overlay badge: a badge on a corner of its content. The shift is half the badge, outward;
-// `start` and `end` follow the text direction, so the horizontal shift turns around in
-// right-to-left.
-.star-overlay-badge {
-  --star-overlay-badge-x: 50%;
-  --star-overlay-badge-y: -50%;
-  position: relative;
-  display: inline-flex;
-  vertical-align: middle;
-
-  &:dir(rtl) {
-    --star-overlay-badge-x: -50%;
+@include layer.wrap {
+  .star-tag,
+  .star-badge {
+    --star-tone: var(--star-primary);
+    --star-tone-soft: var(--star-primary-soft);
   }
-}
-.star-overlay-badge__badge {
-  position: absolute;
-  z-index: 1;
-  box-shadow: 0 0 0 2px var(--star-surface);
-  pointer-events: none;
-  translate: var(--star-overlay-badge-x) var(--star-overlay-badge-y);
-}
-.star-overlay-badge--top-end .star-overlay-badge__badge,
-.star-overlay-badge--top-start .star-overlay-badge__badge {
-  inset-block-start: 0;
-}
-.star-overlay-badge--bottom-end .star-overlay-badge__badge,
-.star-overlay-badge--bottom-start .star-overlay-badge__badge {
-  inset-block-end: 0;
-}
-.star-overlay-badge--top-end .star-overlay-badge__badge,
-.star-overlay-badge--bottom-end .star-overlay-badge__badge {
-  inset-inline-end: 0;
-}
-.star-overlay-badge--top-start .star-overlay-badge__badge,
-.star-overlay-badge--bottom-start .star-overlay-badge__badge {
-  inset-inline-start: 0;
-}
-.star-overlay-badge--top-start,
-.star-overlay-badge--bottom-start {
-  --star-overlay-badge-x: -50%;
+  // A badge is a filled control: see `--star-primary-fill`. Severity classes below replace it.
+  .star-badge {
+    --star-tone: var(--star-primary-fill);
+  }
+  .star-tag--secondary,
+  .star-badge--secondary {
+    --star-tone: var(--star-text-muted);
+    --star-tone-soft: var(--star-surface-muted);
+  }
+  .star-tag--success,
+  .star-badge--success {
+    --star-on-tone: var(--star-on-bright);
+    --star-tone: var(--star-success);
+    --star-tone-soft: var(--star-success-soft);
+  }
+  .star-tag--info,
+  .star-badge--info {
+    --star-tone: var(--star-accent);
+    --star-tone-soft: var(--star-accent-soft);
+  }
+  .star-tag--warn,
+  .star-badge--warn {
+    --star-on-tone: var(--star-on-bright);
+    --star-tone: var(--star-warning);
+    --star-tone-soft: var(--star-warning-soft);
+  }
+  .star-tag--danger,
+  .star-badge--danger {
+    --star-tone: var(--star-danger);
+    --star-tone-soft: var(--star-danger-soft);
+  }
+  .star-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--star-radius-xs);
+    background: var(--star-tone-soft);
+    // The tone alone is under 4.5:1 on its soft fill: mix it toward the strong text color
+    // (darker in the light theme, lighter in the dark theme).
+    color: color-mix(in srgb, var(--star-tone) 62%, var(--star-text-strong));
+    font: var(--star-type-label);
+    white-space: nowrap;
+  }
+  .star-tag--rounded {
+    border-radius: var(--star-radius-pill);
+  }
+  .star-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--star-badge-size-md, 1.375rem);
+    height: var(--star-badge-size-md, 1.375rem);
+    padding: 0 0.375rem;
+    border-radius: var(--star-radius-pill);
+    background: var(--star-tone);
+    color: var(--star-on-tone);
+    font: 700 var(--star-badge-font-size-md, 11px) / 1 var(--star-font-sans);
+  }
+  .star-badge--secondary {
+    background: var(--star-border);
+    color: var(--star-text);
+  }
+  .star-badge--sm {
+    min-width: var(--star-badge-size-sm, 1.125rem);
+    height: var(--star-badge-size-sm, 1.125rem);
+    font-size: var(--star-badge-font-size-sm, 10px);
+  }
+  .star-badge--lg {
+    min-width: var(--star-badge-size-lg, 1.75rem);
+    height: var(--star-badge-size-lg, 1.75rem);
+    font-size: var(--star-badge-font-size-lg, 13px);
+  }
+  // A dot has no text: it wins over the size classes (two classes), so a theme rule on `--sm` or
+  // `--lg` loaded later does not give it the box of a count.
+  .star-badge.star-badge--dot {
+    min-width: var(--star-badge-dot-size, 0.5rem);
+    width: var(--star-badge-dot-size, 0.5rem);
+    height: var(--star-badge-dot-size, 0.5rem);
+    padding: 0;
+  }
 
-  &:dir(rtl) {
+  // Overlay badge: a badge on a corner of its content. The shift is half the badge, outward;
+  // `start` and `end` follow the text direction, so the horizontal shift turns around in
+  // right-to-left.
+  .star-overlay-badge {
     --star-overlay-badge-x: 50%;
+    --star-overlay-badge-y: -50%;
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+
+    &:dir(rtl) {
+      --star-overlay-badge-x: -50%;
+    }
   }
-}
-.star-overlay-badge--bottom-end,
-.star-overlay-badge--bottom-start {
-  --star-overlay-badge-y: 50%;
+  .star-overlay-badge__badge {
+    position: absolute;
+    z-index: 1;
+    box-shadow: 0 0 0 2px var(--star-surface);
+    pointer-events: none;
+    translate: var(--star-overlay-badge-x) var(--star-overlay-badge-y);
+  }
+  .star-overlay-badge--top-end .star-overlay-badge__badge,
+  .star-overlay-badge--top-start .star-overlay-badge__badge {
+    inset-block-start: 0;
+  }
+  .star-overlay-badge--bottom-end .star-overlay-badge__badge,
+  .star-overlay-badge--bottom-start .star-overlay-badge__badge {
+    inset-block-end: 0;
+  }
+  .star-overlay-badge--top-end .star-overlay-badge__badge,
+  .star-overlay-badge--bottom-end .star-overlay-badge__badge {
+    inset-inline-end: 0;
+  }
+  .star-overlay-badge--top-start .star-overlay-badge__badge,
+  .star-overlay-badge--bottom-start .star-overlay-badge__badge {
+    inset-inline-start: 0;
+  }
+  .star-overlay-badge--top-start,
+  .star-overlay-badge--bottom-start {
+    --star-overlay-badge-x: -50%;
+
+    &:dir(rtl) {
+      --star-overlay-badge-x: 50%;
+    }
+  }
+  .star-overlay-badge--bottom-end,
+  .star-overlay-badge--bottom-start {
+    --star-overlay-badge-y: 50%;
+  }
 }

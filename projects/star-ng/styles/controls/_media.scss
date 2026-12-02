@@ -1,413 +1,416 @@
 @use '../shared' as *;
+@use '../layer';
 
-// Carousel
-.star-carousel {
-  --star-visible: 1;
-  display: grid;
-  gap: 0.75rem;
-}
-.star-carousel__controls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.25rem;
-}
-.star-carousel__track {
-  display: grid;
-  grid-auto-columns: calc((100% - (var(--star-visible) - 1) * 0.75rem) / var(--star-visible));
-  grid-auto-flow: column;
-  gap: 0.75rem;
-  overflow-x: auto;
-  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.star-carousel__slide {
-  scroll-snap-align: start;
-}
-.star-carousel--vertical .star-carousel__track {
-  grid-auto-columns: auto;
-  grid-auto-rows: calc((100% - (var(--star-visible) - 1) * 0.75rem) / var(--star-visible));
-  grid-auto-flow: row;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  scroll-snap-type: y mandatory;
-}
-.star-carousel__header,
-.star-carousel__footer {
-  min-width: 0;
-}
-// A dot with own content: the content replaces the drawn dot.
-.star-carousel__dot--custom {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  min-width: 1.5rem;
-  color: var(--star-text-muted);
-
-  &::before {
-    content: none;
+@include layer.wrap {
+  // Carousel
+  .star-carousel {
+    --star-visible: 1;
+    display: grid;
+    gap: 0.75rem;
   }
-  &.star-carousel__dot--on {
-    color: var(--star-text-strong);
+  .star-carousel__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25rem;
   }
-}
-.star-carousel__dots {
-  display: flex;
-  justify-content: center;
-}
-// The button is the 24 by 24 px target (WCAG 2.5.8). The dot is drawn in its middle.
-.star-carousel__dot {
-  position: relative;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0.5rem;
-    height: 0.5rem;
-    translate: -50% -50%;
-    border-radius: var(--star-radius-pill);
-    background: var(--star-border-strong);
-    transition: width var(--star-duration-base) $ease;
+  .star-carousel__track {
+    display: grid;
+    grid-auto-columns: calc((100% - (var(--star-visible) - 1) * 0.75rem) / var(--star-visible));
+    grid-auto-flow: column;
+    gap: 0.75rem;
+    overflow-x: auto;
+    // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: -2px;
-    border-radius: var(--star-radius-sm);
+  .star-carousel__slide {
+    scroll-snap-align: start;
   }
-}
-.star-carousel__dot--on::before {
-  width: 1.5rem;
-  background: var(--star-primary);
-}
-// The track can scroll and takes the focus, so the arrow keys scroll it.
-.star-carousel__track:focus-visible {
-  outline: 2px solid var(--star-accent);
-  outline-offset: 2px;
-}
-
-// Galleria and image
-.star-galleria {
-  display: grid;
-  gap: 0.75rem;
-}
-.star-galleria__stage {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--star-radius-lg);
-  background: var(--star-media-surface);
-  outline: none;
-
-  &:focus-visible {
-    @include star-focus-shadow(var(--star-focus-ring));
+  .star-carousel--vertical .star-carousel__track {
+    grid-auto-columns: auto;
+    grid-auto-rows: calc((100% - (var(--star-visible) - 1) * 0.75rem) / var(--star-visible));
+    grid-auto-flow: row;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
   }
-  img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
+  .star-carousel__header,
+  .star-carousel__footer {
+    min-width: 0;
   }
-}
-.star-galleria__caption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 0.75rem 1rem;
-  background: linear-gradient(transparent, var(--star-scrim-media-strong));
-  color: var(--star-on-scrim);
-  font: var(--star-type-body-lg);
-}
-.star-galleria__nav {
-  position: absolute;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 0;
-  border-radius: 50%;
-  background: var(--star-media-control);
-  color: var(--star-media-control-text);
-  translate: 0 -50%;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-  }
-}
-.star-galleria__nav--prev {
-  inset-inline-start: 0.75rem;
-}
-.star-galleria__nav--next {
-  inset-inline-end: 0.75rem;
-}
-.star-galleria__count {
-  position: absolute;
-  top: 0.75rem;
-  inset-inline-end: 0.75rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--star-radius-pill);
-  background: var(--star-scrim-media);
-  color: var(--star-on-scrim);
-  font: var(--star-type-body-sm);
-}
-.star-galleria__body {
-  display: grid;
-  gap: 0.75rem;
-
-  &[data-thumbs='top'] .star-galleria__thumbs {
-    order: -1;
-  }
-  &[data-thumbs='left'],
-  &[data-thumbs='right'] {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-
-    .star-galleria__header,
-    .star-galleria__footer {
-      grid-column: 1 / -1;
-    }
-    .star-galleria__thumbs {
-      flex-direction: column;
-      overflow: hidden auto;
-    }
-    .star-galleria__thumb-list {
-      flex-direction: column;
-      overflow: hidden auto;
-    }
-  }
-  &[data-thumbs='left'] .star-galleria__thumbs {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  &[data-thumbs='right'] {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-// The previous and next buttons show on hover and focus only (`showItemNavigatorsOnHover`).
-.star-galleria__body--nav-hover .star-galleria__nav {
-  opacity: 0;
-  transition: opacity var(--star-duration-fast) ease;
-}
-.star-galleria__body--nav-hover .star-galleria__stage:hover .star-galleria__nav,
-.star-galleria__body--nav-hover .star-galleria__stage:focus-within .star-galleria__nav {
-  opacity: 1;
-}
-.star-galleria__nav:disabled {
-  @include star-disabled-opacity(galleria);
-  cursor: default;
-}
-.star-galleria__main {
-  display: grid;
-  gap: 0.5rem;
-  min-width: 0;
-
-  &[data-indicators='top'] > .star-galleria__indicators {
-    order: -1;
-  }
-  &[data-indicators='left'],
-  &[data-indicators='right'] {
-    grid-template-columns: minmax(0, 1fr) auto;
+  // A dot with own content: the content replaces the drawn dot.
+  .star-carousel__dot--custom {
+    display: inline-flex;
     align-items: center;
-
-    > .star-galleria__indicators {
-      flex-direction: column;
-    }
-  }
-  &[data-indicators='left'] > .star-galleria__indicators {
-    order: -1;
-  }
-  &[data-indicators='left'] {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-}
-.star-galleria__indicators {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-.star-galleria__indicators--on-item {
-  position: absolute;
-  inset: auto 0 3.25rem;
-}
-// The button is 24px (WCAG 2.5.8 target size); the visible dot is drawn inside it.
-.star-galleria__indicator {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  padding: 0 0.25rem;
-  border: 0;
-  border-radius: var(--star-radius-pill);
-  background: none;
-  color: var(--star-text);
-  font: var(--star-type-body-sm);
-  cursor: pointer;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0.3125rem;
-    z-index: -1;
-    border-radius: var(--star-radius-pill);
-    background: var(--star-border-strong);
-  }
-  &[aria-current='true'] {
-    color: var(--star-on-tone);
+    justify-content: center;
+    width: auto;
+    min-width: 1.5rem;
+    color: var(--star-text-muted);
 
     &::before {
-      background: var(--star-primary);
+      content: none;
+    }
+    &.star-carousel__dot--on {
+      color: var(--star-text-strong);
     }
   }
-  &:focus-visible {
+  .star-carousel__dots {
+    display: flex;
+    justify-content: center;
+  }
+  // The button is the 24 by 24 px target (WCAG 2.5.8). The dot is drawn in its middle.
+  .star-carousel__dot {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.5rem;
+      height: 0.5rem;
+      translate: -50% -50%;
+      border-radius: var(--star-radius-pill);
+      background: var(--star-border-strong);
+      transition: width var(--star-duration-base) $ease;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: -2px;
+      border-radius: var(--star-radius-sm);
+    }
+  }
+  .star-carousel__dot--on::before {
+    width: 1.5rem;
+    background: var(--star-primary);
+  }
+  // The track can scroll and takes the focus, so the arrow keys scroll it.
+  .star-carousel__track:focus-visible {
     outline: 2px solid var(--star-accent);
     outline-offset: 2px;
   }
-}
-.star-galleria__play {
-  position: absolute;
-  top: 0.75rem;
-  inset-inline-start: 0.75rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 50%;
-  background: var(--star-media-control);
-  color: var(--star-media-control-text);
-  cursor: pointer;
 
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
+  // Galleria and image
+  .star-galleria {
+    display: grid;
+    gap: 0.75rem;
   }
-}
-.star-galleria__icon {
-  display: inline-flex;
-}
-.star-galleria__thumbs {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  overflow-x: auto;
-  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
-  overflow-y: hidden;
-}
-.star-galleria__thumb-list {
-  display: flex;
-  flex: 1;
-  gap: 0.5rem;
-  overflow-x: auto;
-  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
-  overflow-y: hidden;
-}
-.star-galleria__thumb-nav {
-  flex: none;
+  .star-galleria__stage {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--star-radius-lg);
+    background: var(--star-media-surface);
+    outline: none;
 
-  &:focus-visible {
-    outline-offset: -2px;
+    &:focus-visible {
+      @include star-focus-shadow(var(--star-focus-ring));
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+    }
   }
-}
-.star-galleria__thumb {
-  flex: none;
-  width: 4.5rem;
-  height: 3rem;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: var(--star-radius-sm);
-  background: none;
-  opacity: 0.65;
-  cursor: pointer;
+  .star-galleria__caption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(transparent, var(--star-scrim-media-strong));
+    color: var(--star-on-scrim);
+    font: var(--star-type-body-lg);
+  }
+  .star-galleria__nav {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--star-media-control);
+    color: var(--star-media-control-text);
+    translate: 0 -50%;
+    cursor: pointer;
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+    }
   }
-  &[aria-current='true'] {
-    border-color: var(--star-primary);
+  .star-galleria__nav--prev {
+    inset-inline-start: 0.75rem;
+  }
+  .star-galleria__nav--next {
+    inset-inline-end: 0.75rem;
+  }
+  .star-galleria__count {
+    position: absolute;
+    top: 0.75rem;
+    inset-inline-end: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--star-radius-pill);
+    background: var(--star-scrim-media);
+    color: var(--star-on-scrim);
+    font: var(--star-type-body-sm);
+  }
+  .star-galleria__body {
+    display: grid;
+    gap: 0.75rem;
+
+    &[data-thumbs='top'] .star-galleria__thumbs {
+      order: -1;
+    }
+    &[data-thumbs='left'],
+    &[data-thumbs='right'] {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+
+      .star-galleria__header,
+      .star-galleria__footer {
+        grid-column: 1 / -1;
+      }
+      .star-galleria__thumbs {
+        flex-direction: column;
+        overflow: hidden auto;
+      }
+      .star-galleria__thumb-list {
+        flex-direction: column;
+        overflow: hidden auto;
+      }
+    }
+    &[data-thumbs='left'] .star-galleria__thumbs {
+      grid-row: 2;
+      grid-column: 1;
+    }
+    &[data-thumbs='right'] {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  // The previous and next buttons show on hover and focus only (`showItemNavigatorsOnHover`).
+  .star-galleria__body--nav-hover .star-galleria__nav {
+    opacity: 0;
+    transition: opacity var(--star-duration-fast) ease;
+  }
+  .star-galleria__body--nav-hover .star-galleria__stage:hover .star-galleria__nav,
+  .star-galleria__body--nav-hover .star-galleria__stage:focus-within .star-galleria__nav {
     opacity: 1;
   }
-  // Inside the thumbnail: the strip scrolls and clips an outer ring.
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: -2px;
+  .star-galleria__nav:disabled {
+    @include star-disabled-opacity(galleria);
+    cursor: default;
   }
-}
-.star-image__trigger {
-  position: relative;
-  display: inline-block;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--star-radius-md);
-  background: none;
-  cursor: zoom-in;
+  .star-galleria__main {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
 
-  img {
-    display: block;
-  }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
-  }
-}
-.star-image__icon {
-  display: inline-flex;
-}
-.star-image__hint {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--star-scrim-media-soft);
-  color: var(--star-on-scrim);
-  font-size: 1.5rem;
-  opacity: 0;
-  transition: opacity var(--star-duration-fast) ease;
+    &[data-indicators='top'] > .star-galleria__indicators {
+      order: -1;
+    }
+    &[data-indicators='left'],
+    &[data-indicators='right'] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
 
-  .star-image__trigger:hover &,
-  .star-image__trigger:focus-visible & {
-    opacity: 1;
+      > .star-galleria__indicators {
+        flex-direction: column;
+      }
+    }
+    &[data-indicators='left'] > .star-galleria__indicators {
+      order: -1;
+    }
+    &[data-indicators='left'] {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
   }
-}
-.star-image__zoom-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.star-image__stage {
-  display: grid;
-  place-items: center;
-  max-height: 70dvh;
-  overflow: auto;
-
-  img {
-    max-width: 100%;
-    transition: transform var(--star-duration-base) $ease;
+  .star-galleria__indicators {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
   }
-}
+  .star-galleria__indicators--on-item {
+    position: absolute;
+    inset: auto 0 3.25rem;
+  }
+  // The button is 24px (WCAG 2.5.8 target size); the visible dot is drawn inside it.
+  .star-galleria__indicator {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: var(--star-radius-pill);
+    background: none;
+    color: var(--star-text);
+    font: var(--star-type-body-sm);
+    cursor: pointer;
 
-@include star-reduced-motion {
-  .star-carousel__dot::before,
-  .star-image__stage img {
-    transition: none;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0.3125rem;
+      z-index: -1;
+      border-radius: var(--star-radius-pill);
+      background: var(--star-border-strong);
+    }
+    &[aria-current='true'] {
+      color: var(--star-on-tone);
+
+      &::before {
+        background: var(--star-primary);
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
+  }
+  .star-galleria__play {
+    position: absolute;
+    top: 0.75rem;
+    inset-inline-start: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--star-media-control);
+    color: var(--star-media-control-text);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+    }
+  }
+  .star-galleria__icon {
+    display: inline-flex;
+  }
+  .star-galleria__thumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+    overflow-y: hidden;
+  }
+  .star-galleria__thumb-list {
+    display: flex;
+    flex: 1;
+    gap: 0.5rem;
+    overflow-x: auto;
+    // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+    overflow-y: hidden;
+  }
+  .star-galleria__thumb-nav {
+    flex: none;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+  .star-galleria__thumb {
+    flex: none;
+    width: 4.5rem;
+    height: 3rem;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--star-radius-sm);
+    background: none;
+    opacity: 0.65;
+    cursor: pointer;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    &[aria-current='true'] {
+      border-color: var(--star-primary);
+      opacity: 1;
+    }
+    // Inside the thumbnail: the strip scrolls and clips an outer ring.
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: -2px;
+    }
+  }
+  .star-image__trigger {
+    position: relative;
+    display: inline-block;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--star-radius-md);
+    background: none;
+    cursor: zoom-in;
+
+    img {
+      display: block;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
+  }
+  .star-image__icon {
+    display: inline-flex;
+  }
+  .star-image__hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--star-scrim-media-soft);
+    color: var(--star-on-scrim);
+    font-size: 1.5rem;
+    opacity: 0;
+    transition: opacity var(--star-duration-fast) ease;
+
+    .star-image__trigger:hover &,
+    .star-image__trigger:focus-visible & {
+      opacity: 1;
+    }
+  }
+  .star-image__zoom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .star-image__stage {
+    display: grid;
+    place-items: center;
+    max-height: 70dvh;
+    overflow: auto;
+
+    img {
+      max-width: 100%;
+      transition: transform var(--star-duration-base) $ease;
+    }
+  }
+
+  @include star-reduced-motion {
+    .star-carousel__dot::before,
+    .star-image__stage img {
+      transition: none;
+    }
   }
 }

@@ -1,74 +1,77 @@
 // Progress bar.
 @use '../shared' as *;
+@use '../layer';
 
-.star-progress {
-  --star-tone: var(--star-primary);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.star-progress--success {
-  --star-tone: var(--star-success);
-}
-.star-progress--warn {
-  --star-tone: var(--star-warning);
-}
-.star-progress--danger {
-  --star-tone: var(--star-danger);
-}
-.star-progress--info {
-  --star-tone: var(--star-accent);
-}
-.star-progress__track {
-  position: relative;
-  flex: 1;
-  height: var(--star-progress-bar-height-md, 0.5rem);
-  overflow: hidden;
-  border-radius: var(--star-radius-pill);
-  background: var(--star-border);
-}
-.star-progress--thin .star-progress__track {
-  height: var(--star-progress-bar-height-sm, 0.25rem);
-}
-.star-progress__fill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  border-radius: inherit;
-  background: var(--star-tone);
-  transition: width var(--star-duration-slow) $ease;
+@include layer.wrap {
+  .star-progress {
+    --star-tone: var(--star-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .star-progress--success {
+    --star-tone: var(--star-success);
+  }
+  .star-progress--warn {
+    --star-tone: var(--star-warning);
+  }
+  .star-progress--danger {
+    --star-tone: var(--star-danger);
+  }
+  .star-progress--info {
+    --star-tone: var(--star-accent);
+  }
+  .star-progress__track {
+    position: relative;
+    flex: 1;
+    height: var(--star-progress-bar-height-md, 0.5rem);
+    overflow: hidden;
+    border-radius: var(--star-radius-pill);
+    background: var(--star-border);
+  }
+  .star-progress--thin .star-progress__track {
+    height: var(--star-progress-bar-height-sm, 0.25rem);
+  }
+  .star-progress__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: inherit;
+    background: var(--star-tone);
+    transition: width var(--star-duration-slow) $ease;
 
-  .star-progress--indeterminate & {
-    width: 40%;
-    animation: star-indeterminate 1.4s ease-in-out infinite;
+    .star-progress--indeterminate & {
+      width: 40%;
+      animation: star-indeterminate 1.4s ease-in-out infinite;
 
-    &:dir(rtl) {
-      animation-name: star-indeterminate-rtl;
+      &:dir(rtl) {
+        animation-name: star-indeterminate-rtl;
+      }
     }
   }
-}
-@keyframes star-indeterminate {
-  from {
-    translate: -100% 0;
+  @keyframes star-indeterminate {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
   }
-  to {
-    translate: 250% 0;
+  // The fill starts at the right edge in right-to-left and runs to the left.
+  @keyframes star-indeterminate-rtl {
+    from {
+      translate: 100% 0;
+    }
+    to {
+      translate: -250% 0;
+    }
   }
-}
-// The fill starts at the right edge in right-to-left and runs to the left.
-@keyframes star-indeterminate-rtl {
-  from {
-    translate: 100% 0;
+  .star-progress__value {
+    min-width: 2.75rem;
+    font: var(--star-type-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--star-text-strong);
+    text-align: end;
   }
-  to {
-    translate: -250% 0;
-  }
-}
-.star-progress__value {
-  min-width: 2.75rem;
-  font: var(--star-type-body);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--star-text-strong);
-  text-align: end;
 }

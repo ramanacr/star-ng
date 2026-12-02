@@ -115,13 +115,17 @@ export type StarButtonAppearance = 'filled' | 'outlined' | 'text' | 'link';
       }
     </button>
   `,
+  // In the cascade layer of the StarNG styles (`_layer.scss`), like every rule of the library:
+  // a rule of the application on the host wins (tools/cascade-layer.test.mjs).
   styles: `
-    :host {
-      display: inline-flex;
-    }
-    :host(.star-button--full) {
-      display: flex;
-      width: 100%;
+    @layer starng {
+      :host {
+        display: inline-flex;
+      }
+      :host(.star-button--full) {
+        display: flex;
+        width: 100%;
+      }
     }
   `,
 })

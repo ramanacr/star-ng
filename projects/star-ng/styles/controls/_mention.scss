@@ -1,21 +1,24 @@
 // Mention (StarMention): the suggestion panel at the caret, on the select panel surface.
 @use '../shared' as *;
 @use '../panel-motion';
+@use '../layer';
 
-.star-mention__panel {
-  min-inline-size: var(--star-mention-min-width, 12rem);
-  max-inline-size: min(var(--star-mention-max-width, 22rem), calc(100vw - 1rem));
-}
-.star-mention-panel--leaving > .star-panel {
-  animation: star-panel-out var(--star-duration-fast) $ease forwards;
-}
-.star-mention__list {
-  max-block-size: 14rem;
-}
-.star-mention__message {
-  margin: 0;
-}
-// The mirror that measures the caret: never visible, never in the way.
-.star-mention-mirror {
-  pointer-events: none;
+@include layer.wrap {
+  .star-mention__panel {
+    min-inline-size: var(--star-mention-min-width, 12rem);
+    max-inline-size: min(var(--star-mention-max-width, 22rem), calc(100vw - 1rem));
+  }
+  .star-mention-panel--leaving > .star-panel {
+    animation: star-panel-out var(--star-duration-fast) $ease forwards;
+  }
+  .star-mention__list {
+    max-block-size: 14rem;
+  }
+  .star-mention__message {
+    margin: 0;
+  }
+  // The mirror that measures the caret: never visible, never in the way.
+  .star-mention-mirror {
+    pointer-events: none;
+  }
 }

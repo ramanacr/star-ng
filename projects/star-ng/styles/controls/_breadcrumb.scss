@@ -1,69 +1,73 @@
 // Breadcrumb.
-.star-breadcrumb__list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: var(--star-type-body);
-}
-.star-breadcrumb__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--star-text-muted);
-}
-.star-breadcrumb__link {
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  align-items: center;
-  gap: 0.25rem;
-  border-radius: 4px;
-  color: var(--star-text-muted);
-  font-weight: 600;
-  text-decoration: none;
+@use '../layer';
 
-  // Hit area of at least 24 x 24 px (WCAG 2.5.8) around a smaller icon. The icon keeps its size.
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 1.5rem);
-    height: max(100%, 1.5rem);
-    translate: -50% -50%;
-    z-index: 0;
+@include layer.wrap {
+  .star-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--star-type-body);
   }
-  // The icon stays above the hit area, so a pointer reaches the icon first.
-  > * {
+  .star-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--star-text-muted);
+  }
+  .star-breadcrumb__link {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 4px;
+    color: var(--star-text-muted);
+    font-weight: 600;
+    text-decoration: none;
+
+    // Hit area of at least 24 x 24 px (WCAG 2.5.8) around a smaller icon. The icon keeps its size.
     position: relative;
-    z-index: 1;
-  }
 
-  &:hover {
-    color: var(--star-primary-text);
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 1.5rem);
+      height: max(100%, 1.5rem);
+      translate: -50% -50%;
+      z-index: 0;
+    }
+    // The icon stays above the hit area, so a pointer reaches the icon first.
+    > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    &:hover {
+      color: var(--star-primary-text);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
+  .star-breadcrumb__current {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: var(--star-text-strong);
   }
-}
-.star-breadcrumb__current {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-weight: 600;
-  color: var(--star-text-strong);
-}
-.star-breadcrumb__sep {
-  font-size: 0.7rem;
-  color: var(--star-text-soft);
+  .star-breadcrumb__sep {
+    font-size: 0.7rem;
+    color: var(--star-text-soft);
+  }
 }

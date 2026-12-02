@@ -587,11 +587,34 @@ const diff = (values: StarThemeTokens, base: StarThemeTokens) =>
  *   (`provideStarNg({ reducedMotion: 'always' })`): `--star-glass-duration` is `0s`;
  * - right to left: the highlight angle is mirrored.
  *
- * Load the CSS after the StarNG styles. The layer rules have the specificity of one class, so a
- * class of the application (pass-through `pt`) on a layer wins over them, and a part in unstyled
- * mode (`data-star-unstyled`) is left alone.
+ * Load the CSS after the StarNG styles. The CSS is in the cascade layer of the StarNG styles
+ * (`@layer starng`, see `options.layer`), so it keeps its place in the cascade of the library: the
+ * glass rules have the specificity of one class and win over the control rules by order, and any
+ * rule of the application outside a layer wins over them. A class of the application
+ * (pass-through `pt`) on a layer wins, and a part in unstyled mode (`data-star-unstyled`) is left
+ * alone.
  */
-export function starThemeCss(theme: StarGeneratedTheme): string {
+export function starThemeCss(theme: StarGeneratedTheme, options: StarThemeCssOptions = {}): string {
+  const layer = options.layer ?? STAR_LAYER;
+  const [header, ...rules] = themeRules(theme);
+  if (!layer) return [header, ...rules].join('\n');
+  return `${header}\n@layer ${layer} {\n${indent(rules.join('\n'))}}\n`;
+}
+
+/** Options of `starThemeCss`. */
+export interface StarThemeCssOptions {
+  /**
+   * The cascade layer of the CSS: `'starng'` (default), the layer of the StarNG styles. Pass the
+   * layer of an unlayered StarNG build (`false`, see `star-ng.unlayered.css`) or another name.
+   */
+  readonly layer?: string | false;
+}
+
+/** The cascade layer of the StarNG styles (`projects/star-ng/styles/_layer.scss`). */
+const STAR_LAYER = 'starng';
+
+/** The header comment and the rules of a theme, without a layer. */
+function themeRules(theme: StarGeneratedTheme): string[] {
   const s = theme.selector;
   const dark = (extra = '') => `[data-theme='dark']${s}${extra},\n[data-theme='dark'] ${s}${extra}`;
   const variantAttr = (variant: StarThemeVariant) => `[data-star-theme-variant='${variant}']`;
@@ -671,7 +694,7 @@ export function starThemeCss(theme: StarGeneratedTheme): string {
       '--star-glass-duration': '0s',
     }),
   );
-  return out.join('\n');
+  return out;
 }
 
 /**

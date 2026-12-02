@@ -1,226 +1,229 @@
 // Form field (StarField) and text input (starInput).
 @use '../shared' as *;
+@use '../layer';
 
-.star-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.star-field__label {
-  display: block;
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: var(--star-label-font-weight);
-  text-transform: var(--star-label-text-transform);
-  letter-spacing: var(--star-label-letter-spacing);
-  color: var(--star-text-muted);
-}
-
-.star-field__label {
-  // In a label row (end content set) the label shrinks and wraps before the end content does.
-  .star-field__label-row > & {
-    flex: 0 1 auto;
-    min-width: 0;
+@include layer.wrap {
+  .star-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
   }
-}
 
-// Label row (`labelEnd` or `starFieldLabelEnd`): the label at the start, the end content at the
-// inline end (mirrored in RTL). On a narrow field the end content wraps to its own line and stays
-// at the end. The row exists only when there is end content.
-.star-field__label-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.75rem;
-  row-gap: 0.25rem;
-}
-.star-field__label-end {
-  margin-inline-start: auto;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--star-field-label-end-color, var(--star-text-muted));
-  overflow-wrap: anywhere;
-}
-
-.star-input {
-  width: 100%;
-  border-radius: var(--star-input-radius);
-  border: 1px solid var(--star-border);
-  background: var(--star-surface-muted);
-  padding: 0.625rem 0.875rem;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: var(--star-input-font-weight);
-  color: var(--star-text-strong);
-  outline: none;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-  // `color` and `range` are not text boxes: use `star-color-picker` and `star-slider`.
-  @include star-native-field-reset(datetime file number search);
-
-  &::placeholder {
+  .star-field__label {
+    display: block;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: var(--star-label-font-weight);
+    text-transform: var(--star-label-text-transform);
+    letter-spacing: var(--star-label-letter-spacing);
     color: var(--star-text-muted);
-    font-weight: inherit;
   }
 
-  &:focus-visible {
+  .star-field__label {
+    // In a label row (end content set) the label shrinks and wraps before the end content does.
+    .star-field__label-row > & {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+  }
+
+  // Label row (`labelEnd` or `starFieldLabelEnd`): the label at the start, the end content at the
+  // inline end (mirrored in RTL). On a narrow field the end content wraps to its own line and stays
+  // at the end. The row exists only when there is end content.
+  .star-field__label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+  }
+  .star-field__label-end {
+    margin-inline-start: auto;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--star-field-label-end-color, var(--star-text-muted));
+    overflow-wrap: anywhere;
+  }
+
+  .star-input {
+    width: 100%;
+    border-radius: var(--star-input-radius);
+    border: 1px solid var(--star-border);
+    background: var(--star-surface-muted);
+    padding: 0.625rem 0.875rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: var(--star-input-font-weight);
+    color: var(--star-text-strong);
     outline: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+    // `color` and `range` are not text boxes: use `star-color-picker` and `star-slider`.
+    @include star-native-field-reset(datetime file number search);
+
+    &::placeholder {
+      color: var(--star-text-muted);
+      font-weight: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus {
+      border-color: var(--star-accent);
+      @include star-focus-shadow(var(--star-focus-ring));
+      background: var(--star-surface);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--star-danger);
+    }
   }
 
-  &:focus {
-    border-color: var(--star-accent);
-    @include star-focus-shadow(var(--star-focus-ring));
-    background: var(--star-surface);
+  .star-field__error {
+    margin: -0.5rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--star-danger);
+    line-height: 1.4;
+  }
+  // Small: the padding, font size and line height come from the `--star-control-sm-*` tokens (see
+  // `_shared.scss`), so a theme sets a compact height once.
+  .star-input--sm {
+    padding: $sm-padding-block $sm-padding-inline;
+    border-radius: var(--star-radius-md);
+    font-size: $sm-font-size;
+    line-height: sm-line-height(inherit);
+  }
+  .star-input--lg {
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+  }
+  // A native select draws its text with `line-height: normal` whatever its line height (Chromium,
+  // Safari), so it was lower than a text input of the same size (41px against 44px at `md`). Its
+  // height is that of a text input: one line, the block padding of the size and the border. A
+  // height, not a minimum: Safari draws a small native select taller than a text input (43px
+  // against 40px), and a minimum does not lower it. The browsers size a select with
+  // `box-sizing: border-box`. A list box (`multiple` or `size`) keeps its height. A file input has
+  // the same height: Safari draws its file button taller than the line at `lg` (58px against 56px).
+  select.star-input:not([multiple], [size]) {
+    block-size: calc(1lh + 2 * 0.625rem + 2px);
+  }
+  input.star-input[type='file'] {
+    // An input sizes with `content-box` by default; the height includes the padding and the border.
+    box-sizing: border-box;
+    block-size: calc(1lh + 2 * 0.625rem + 2px);
+  }
+  select.star-input--sm:not([multiple], [size]) {
+    block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
+  }
+  input.star-input--sm[type='file'] {
+    block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
+  }
+  select.star-input--lg:not([multiple], [size]) {
+    block-size: calc(1lh + 2rem + 2px);
+  }
+  input.star-input--lg[type='file'] {
+    block-size: calc(1lh + 2rem + 2px);
+  }
+  textarea.star-input {
+    min-height: 5.5rem;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  // Small textarea: the line height of `sm` (the textarea keeps its own 1.5 without the token). The
+  // minimum height is 5.5rem as before; `--star-control-sm-min-height` lowers it, for example to the
+  // 32px of one compact line (a textarea with `rows="1"` or `autoResize`).
+  textarea.star-input--sm {
+    min-height: var(--star-control-sm-min-height, 5.5rem);
+    line-height: sm-line-height(1.5);
+  }
+  textarea.star-input--auto-resize {
+    field-sizing: content;
+    resize: none;
+    overflow: hidden;
+  }
+  .star-input:disabled {
+    @include star-disabled-opacity(input);
+    cursor: not-allowed;
   }
 
-  &[aria-invalid='true'] {
-    border-color: var(--star-danger);
+  .star-field__hint {
+    margin: -0.5rem 0 0;
+    font: var(--star-type-body-sm);
+    color: var(--star-text-muted);
   }
-}
-
-.star-field__error {
-  margin: -0.5rem 0 0;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--star-danger);
-  line-height: 1.4;
-}
-// Small: the padding, font size and line height come from the `--star-control-sm-*` tokens (see
-// `_shared.scss`), so a theme sets a compact height once.
-.star-input--sm {
-  padding: $sm-padding-block $sm-padding-inline;
-  border-radius: var(--star-radius-md);
-  font-size: $sm-font-size;
-  line-height: sm-line-height(inherit);
-}
-.star-input--lg {
-  padding: 1rem 1.25rem;
-  font-size: 1rem;
-}
-// A native select draws its text with `line-height: normal` whatever its line height (Chromium,
-// Safari), so it was lower than a text input of the same size (41px against 44px at `md`). Its
-// height is that of a text input: one line, the block padding of the size and the border. A
-// height, not a minimum: Safari draws a small native select taller than a text input (43px
-// against 40px), and a minimum does not lower it. The browsers size a select with
-// `box-sizing: border-box`. A list box (`multiple` or `size`) keeps its height. A file input has
-// the same height: Safari draws its file button taller than the line at `lg` (58px against 56px).
-select.star-input:not([multiple], [size]) {
-  block-size: calc(1lh + 2 * 0.625rem + 2px);
-}
-input.star-input[type='file'] {
-  // An input sizes with `content-box` by default; the height includes the padding and the border.
-  box-sizing: border-box;
-  block-size: calc(1lh + 2 * 0.625rem + 2px);
-}
-select.star-input--sm:not([multiple], [size]) {
-  block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
-}
-input.star-input--sm[type='file'] {
-  block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
-}
-select.star-input--lg:not([multiple], [size]) {
-  block-size: calc(1lh + 2rem + 2px);
-}
-input.star-input--lg[type='file'] {
-  block-size: calc(1lh + 2rem + 2px);
-}
-textarea.star-input {
-  min-height: 5.5rem;
-  resize: vertical;
-  line-height: 1.5;
-}
-// Small textarea: the line height of `sm` (the textarea keeps its own 1.5 without the token). The
-// minimum height is 5.5rem as before; `--star-control-sm-min-height` lowers it, for example to the
-// 32px of one compact line (a textarea with `rows="1"` or `autoResize`).
-textarea.star-input--sm {
-  min-height: var(--star-control-sm-min-height, 5.5rem);
-  line-height: sm-line-height(1.5);
-}
-textarea.star-input--auto-resize {
-  field-sizing: content;
-  resize: none;
-  overflow: hidden;
-}
-.star-input:disabled {
-  @include star-disabled-opacity(input);
-  cursor: not-allowed;
-}
-
-.star-field__hint {
-  margin: -0.5rem 0 0;
-  font: var(--star-type-body-sm);
-  color: var(--star-text-muted);
-}
-// Busy state: an async validator runs (`pending()` of the field state). The spin is the busy
-// indicator of `.star-spinner` and the button (`star-spin`, 0.8 s linear): it keeps turning under
-// reduced motion, as those do.
-.star-field__pending {
-  display: inline-block;
-  margin-inline-end: 0.25rem;
-  color: var(--star-field-pending-color, var(--star-accent));
-  vertical-align: -0.125em;
-  animation: star-spin 0.8s linear infinite;
-}
-.star-field__required {
-  margin-inline-start: 0.15rem;
-  color: var(--star-danger);
-}
-// Marker right after the label text (`labelSuffix` or `starFieldLabelSuffix`), after the required
-// `*`. The default tone mixes the warning role with the strong text, as the tag text does: 4.5:1 or
-// more on the surface in the light and dark themes. It keeps the case of its text.
-.star-field__label-suffix {
-  margin-inline-start: 0.15rem;
-  color: var(
-    --star-field-label-suffix-color,
-    color-mix(in srgb, var(--star-warning) 62%, var(--star-text-strong))
-  );
-  text-transform: none;
-  cursor: default;
-}
-
-// In-field top-aligned label (StarIftaLabel): the label sits inside the box of the control,
-// above the value. The text box of the control gets more space at the top for it. The label
-// lets the pointer through, so a click on it reaches the control (and opens a select).
-.star-ifta__box {
-  position: relative;
-  display: block;
-}
-.star-ifta__label {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 0.5rem;
-  inset-inline-start: 0.875rem;
-  max-width: calc(100% - 1.75rem);
-  overflow: hidden;
-  color: var(--star-text-muted);
-  font: var(--star-type-body-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-.star-ifta__box:focus-within .star-ifta__label {
-  color: var(--star-accent);
-}
-.star-ifta__box {
-  .star-input,
-  .star-number__input,
-  .star-password__input,
-  .star-select__trigger,
-  .star-date__input,
-  .star-time__input {
-    padding-block-start: 1.625rem;
-    padding-block-end: 0.5rem;
+  // Busy state: an async validator runs (`pending()` of the field state). The spin is the busy
+  // indicator of `.star-spinner` and the button (`star-spin`, 0.8 s linear): it keeps turning under
+  // reduced motion, as those do.
+  .star-field__pending {
+    display: inline-block;
+    margin-inline-end: 0.25rem;
+    color: var(--star-field-pending-color, var(--star-accent));
+    vertical-align: -0.125em;
+    animation: star-spin 0.8s linear infinite;
   }
-}
+  .star-field__required {
+    margin-inline-start: 0.15rem;
+    color: var(--star-danger);
+  }
+  // Marker right after the label text (`labelSuffix` or `starFieldLabelSuffix`), after the required
+  // `*`. The default tone mixes the warning role with the strong text, as the tag text does: 4.5:1 or
+  // more on the surface in the light and dark themes. It keeps the case of its text.
+  .star-field__label-suffix {
+    margin-inline-start: 0.15rem;
+    color: var(
+      --star-field-label-suffix-color,
+      color-mix(in srgb, var(--star-warning) 62%, var(--star-text-strong))
+    );
+    text-transform: none;
+    cursor: default;
+  }
 
-// `variant="filled"` (or `inputVariant: 'filled'` in `provideStarNg`): a filled surface with a
-// line at the end of the block instead of a border on every side. Focus and invalid keep their rules.
-.star-input--filled,
-.star-number--filled .star-number__control {
-  border-color: transparent;
-  border-block-end-color: var(--star-border-strong);
+  // In-field top-aligned label (StarIftaLabel): the label sits inside the box of the control,
+  // above the value. The text box of the control gets more space at the top for it. The label
+  // lets the pointer through, so a click on it reaches the control (and opens a select).
+  .star-ifta__box {
+    position: relative;
+    display: block;
+  }
+  .star-ifta__label {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.875rem;
+    max-width: calc(100% - 1.75rem);
+    overflow: hidden;
+    color: var(--star-text-muted);
+    font: var(--star-type-body-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .star-ifta__box:focus-within .star-ifta__label {
+    color: var(--star-accent);
+  }
+  .star-ifta__box {
+    .star-input,
+    .star-number__input,
+    .star-password__input,
+    .star-select__trigger,
+    .star-date__input,
+    .star-time__input {
+      padding-block-start: 1.625rem;
+      padding-block-end: 0.5rem;
+    }
+  }
+
+  // `variant="filled"` (or `inputVariant: 'filled'` in `provideStarNg`): a filled surface with a
+  // line at the end of the block instead of a border on every side. Focus and invalid keep their rules.
+  .star-input--filled,
+  .star-number--filled .star-number__control {
+    border-color: transparent;
+    border-block-end-color: var(--star-border-strong);
+  }
 }

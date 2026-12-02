@@ -1,6 +1,10 @@
 // `starHighlight` pipe: the matching part of a text.
-mark.star-highlight {
-  background: var(--star-warning-soft);
-  color: var(--star-text-strong);
-  border-radius: var(--star-radius-xs);
+@use '../layer';
+
+@include layer.wrap {
+  mark.star-highlight {
+    background: var(--star-warning-soft);
+    color: var(--star-text-strong);
+    border-radius: var(--star-radius-xs);
+  }
 }

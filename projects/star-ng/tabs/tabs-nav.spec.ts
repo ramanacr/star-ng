@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { resolve } from 'node:path';
-import { compile } from 'sass';
+import { compileString } from 'sass';
 import { StarTabLink, StarTabNav, StarTabNavPanel } from './tab-nav';
 import { StarTab, StarTabs } from './tabs';
 
@@ -313,7 +313,14 @@ describe('StarTabNav alignment', () => {
 describe('tab list styles', () => {
   let style: HTMLStyleElement;
   beforeAll(() => {
-    const css = compile(resolve(process.cwd(), 'projects/star-ng/styles/controls/_tabs.scss')).css;
+    const css = compileString(
+      "@use 'layer' as config with ($layer: false);\n@use 'controls/tabs';",
+      {
+        loadPaths: [resolve(process.cwd(), 'projects/star-ng/styles')],
+      },
+    ).css;
+    // The unlayered build (`_layer.scss`): the same rules without `@layer starng`, which the DOM
+    // of the test lists at the top level of the sheet (tools/cascade-layer.test.mjs compares them).
     style = document.createElement('style');
     style.textContent = css;
     document.head.append(style);

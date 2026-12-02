@@ -1,138 +1,141 @@
 // Drawer: native dialog pinned to an edge.
 @use '../shared' as *;
+@use '../layer';
 
-.star-drawer {
-  --star-drawer-from: 100% 0;
-  position: fixed;
-  max-width: 100vw;
-  max-height: 100dvh;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--star-surface);
-  color: var(--star-text);
-  box-shadow: var(--star-shadow-modal);
-  translate: var(--star-drawer-from);
-  transition:
-    translate var(--star-duration-slow) $ease,
-    overlay var(--star-duration-slow) allow-discrete,
-    display var(--star-duration-slow) allow-discrete;
-
-  &::backdrop {
-    background: var(--star-scrim-modal);
-    opacity: 0;
+@include layer.wrap {
+  .star-drawer {
+    --star-drawer-from: 100% 0;
+    position: fixed;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--star-surface);
+    color: var(--star-text);
+    box-shadow: var(--star-shadow-modal);
+    translate: var(--star-drawer-from);
     transition:
-      opacity var(--star-duration-slow) $ease,
+      translate var(--star-duration-slow) $ease,
       overlay var(--star-duration-slow) allow-discrete,
       display var(--star-duration-slow) allow-discrete;
-  }
-  &[open] {
-    translate: 0 0;
 
-    @starting-style {
+    &::backdrop {
+      background: var(--star-scrim-modal);
+      opacity: 0;
+      transition:
+        opacity var(--star-duration-slow) $ease,
+        overlay var(--star-duration-slow) allow-discrete,
+        display var(--star-duration-slow) allow-discrete;
+    }
+    &[open] {
+      translate: 0 0;
+
+      @starting-style {
+        translate: var(--star-drawer-from);
+      }
+    }
+    &[open]::backdrop {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    // The closed look while the dialog is still open: browsers without CSS `overlay` (Firefox,
+    // WebKit) run the exit with `data-star-closing` before close() (see ɵstarCloseDialog). It takes
+    // no pointer input: a click during the exit goes nowhere, not to the fading dialog.
+    &[open][data-star-closing] {
+      pointer-events: none;
       translate: var(--star-drawer-from);
     }
-  }
-  &[open]::backdrop {
-    opacity: 1;
-
-    @starting-style {
+    &[open][data-star-closing]::backdrop {
+      pointer-events: none;
       opacity: 0;
     }
+    .star-dialog__surface {
+      height: 100%;
+      max-height: none;
+    }
   }
-  // The closed look while the dialog is still open: browsers without CSS `overlay` (Firefox,
-  // WebKit) run the exit with `data-star-closing` before close() (see ɵstarCloseDialog). It takes
-  // no pointer input: a click during the exit goes nowhere, not to the fading dialog.
-  &[open][data-star-closing] {
-    pointer-events: none;
-    translate: var(--star-drawer-from);
+  // `left` and `right` are the physical edges of the screen, as in CSS. `start` and `end` follow
+  // the writing direction: the right edge in LTR is `end`, in RTL it is `start`.
+  .star-drawer--right,
+  .star-drawer--left,
+  .star-drawer--start,
+  .star-drawer--end {
+    inset-block: 0;
+    width: min(var(--star-drawer-size, 28rem), 100vw);
+    height: 100dvh;
   }
-  &[open][data-star-closing]::backdrop {
-    pointer-events: none;
-    opacity: 0;
+  .star-drawer--right {
+    right: 0;
+    left: auto;
+    border-top-left-radius: var(--star-radius-2xl);
+    border-bottom-left-radius: var(--star-radius-2xl);
   }
-  .star-dialog__surface {
-    height: 100%;
-    max-height: none;
-  }
-}
-// `left` and `right` are the physical edges of the screen, as in CSS. `start` and `end` follow
-// the writing direction: the right edge in LTR is `end`, in RTL it is `start`.
-.star-drawer--right,
-.star-drawer--left,
-.star-drawer--start,
-.star-drawer--end {
-  inset-block: 0;
-  width: min(var(--star-drawer-size, 28rem), 100vw);
-  height: 100dvh;
-}
-.star-drawer--right {
-  right: 0;
-  left: auto;
-  border-top-left-radius: var(--star-radius-2xl);
-  border-bottom-left-radius: var(--star-radius-2xl);
-}
-.star-drawer--left {
-  --star-drawer-from: -100% 0;
-  left: 0;
-  right: auto;
-  border-top-right-radius: var(--star-radius-2xl);
-  border-bottom-right-radius: var(--star-radius-2xl);
-}
-// The slide-in offset is physical (translate has no logical form), so RTL swaps it.
-.star-drawer--end {
-  inset-inline: auto 0;
-  border-start-start-radius: var(--star-radius-2xl);
-  border-end-start-radius: var(--star-radius-2xl);
-
-  &:dir(rtl) {
+  .star-drawer--left {
     --star-drawer-from: -100% 0;
+    left: 0;
+    right: auto;
+    border-top-right-radius: var(--star-radius-2xl);
+    border-bottom-right-radius: var(--star-radius-2xl);
   }
-}
-.star-drawer--start {
-  --star-drawer-from: -100% 0;
-  inset-inline: 0 auto;
-  border-start-end-radius: var(--star-radius-2xl);
-  border-end-end-radius: var(--star-radius-2xl);
+  // The slide-in offset is physical (translate has no logical form), so RTL swaps it.
+  .star-drawer--end {
+    inset-inline: auto 0;
+    border-start-start-radius: var(--star-radius-2xl);
+    border-end-start-radius: var(--star-radius-2xl);
 
-  &:dir(rtl) {
-    --star-drawer-from: 100% 0;
+    &:dir(rtl) {
+      --star-drawer-from: -100% 0;
+    }
   }
-}
-.star-drawer--top,
-.star-drawer--bottom {
-  inset-inline: 0;
-  width: 100vw;
-  height: min(var(--star-drawer-size, 28rem), 100dvh);
-}
-.star-drawer--top {
-  --star-drawer-from: 0 -100%;
-  inset-block: 0 auto;
-  border-radius: 0 0 var(--star-radius-2xl) var(--star-radius-2xl);
-}
-.star-drawer--bottom {
-  --star-drawer-from: 0 100%;
-  inset-block: auto 0;
-  border-radius: var(--star-radius-2xl) var(--star-radius-2xl) 0 0;
-}
-// A non-modal drawer is not in the top layer (native show()): it stacks above the page and its
-// sticky headers, below the CDK overlay container (z-index 1000), like a non-modal bottom sheet.
-.star-drawer:not(.star-dialog--modal) {
-  z-index: calc(var(--star-z-index-base, 1000) - 1);
-}
-// Full screen: covers the window, slides in from the edge of its position. Two classes: it wins
-// over the position classes, also over a theme rule on them loaded later.
-.star-drawer.star-drawer--full {
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  border-radius: 0;
-}
+  .star-drawer--start {
+    --star-drawer-from: -100% 0;
+    inset-inline: 0 auto;
+    border-start-end-radius: var(--star-radius-2xl);
+    border-end-end-radius: var(--star-radius-2xl);
 
-@include star-reduced-motion {
-  .star-drawer,
-  .star-drawer::backdrop {
-    animation: none;
-    transition: none;
+    &:dir(rtl) {
+      --star-drawer-from: 100% 0;
+    }
+  }
+  .star-drawer--top,
+  .star-drawer--bottom {
+    inset-inline: 0;
+    width: 100vw;
+    height: min(var(--star-drawer-size, 28rem), 100dvh);
+  }
+  .star-drawer--top {
+    --star-drawer-from: 0 -100%;
+    inset-block: 0 auto;
+    border-radius: 0 0 var(--star-radius-2xl) var(--star-radius-2xl);
+  }
+  .star-drawer--bottom {
+    --star-drawer-from: 0 100%;
+    inset-block: auto 0;
+    border-radius: var(--star-radius-2xl) var(--star-radius-2xl) 0 0;
+  }
+  // A non-modal drawer is not in the top layer (native show()): it stacks above the page and its
+  // sticky headers, below the CDK overlay container (z-index 1000), like a non-modal bottom sheet.
+  .star-drawer:not(.star-dialog--modal) {
+    z-index: calc(var(--star-z-index-base, 1000) - 1);
+  }
+  // Full screen: covers the window, slides in from the edge of its position. Two classes: it wins
+  // over the position classes, also over a theme rule on them loaded later.
+  .star-drawer.star-drawer--full {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  @include star-reduced-motion {
+    .star-drawer,
+    .star-drawer::backdrop {
+      animation: none;
+      transition: none;
+    }
   }
 }
