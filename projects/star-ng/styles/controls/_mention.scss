@@ -3,8 +3,8 @@
 @use '../panel-motion';
 
 .star-mention__panel {
-  min-inline-size: 12rem;
-  max-inline-size: min(22rem, calc(100vw - 1rem));
+  min-inline-size: var(--star-mention-min-width, 12rem);
+  max-inline-size: min(var(--star-mention-max-width, 22rem), calc(100vw - 1rem));
 }
 .star-mention-panel--leaving > .star-panel {
   animation: star-panel-out var(--star-duration-fast) $ease forwards;

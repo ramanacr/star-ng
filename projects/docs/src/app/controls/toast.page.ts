@@ -340,6 +340,11 @@ shortNote(): void {
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-toast-width',
+      description:
+        'Width of the message stack, never more than the window minus 2rem. Default 24rem.',
+    },
     { name: '--star-success', description: 'Accent of a success message.' },
     { name: '--star-warning', description: 'Accent of a warn message.' },
     { name: '--star-danger', description: 'Accent of an error message.' },

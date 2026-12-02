@@ -308,6 +308,11 @@ readonly fileItems: readonly StarMenuItem[] = [
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-menu-min-width',
+      description:
+        'Minimum width of a popup menu and its submenus (also the menu bar, the context menu, the split button and the cascade select). Default 12rem.',
+    },
     { name: '--star-surface', description: 'Background of the popup.' },
     { name: '--star-border', description: 'Border of the popup and the separators.' },
     { name: '--star-radius-lg', description: 'Corner radius of the popup.' },

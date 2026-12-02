@@ -9,7 +9,7 @@
 .star-menu {
   display: flex;
   flex-direction: column;
-  min-width: 12rem;
+  min-width: var(--star-menu-min-width, 12rem);
   padding: 0.375rem;
   border: 1px solid var(--star-border);
   border-radius: var(--star-radius-lg);
@@ -30,7 +30,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  min-width: 12rem;
+  min-width: var(--star-menu-min-width, 12rem);
   padding: 0.375rem;
   border: 1px solid var(--star-border);
   border-radius: var(--star-radius-lg);
@@ -151,7 +151,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  max-width: min(56rem, calc(100vw - 2rem));
+  max-width: min(var(--star-mega-menu-max-width, 56rem), calc(100vw - 2rem));
   padding: 0.75rem;
 }
 .star-mega-menu__column {

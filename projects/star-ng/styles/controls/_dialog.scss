@@ -22,7 +22,7 @@ html:has(dialog.star-dialog--block-scroll[open]) {
   --star-dialog-sheet-gap: var(--star-space-3);
   --star-dialog-sheet-reserve: var(--star-space-12);
   --star-dialog-sheet-radius: var(--star-radius-2xl);
-  width: min(32rem, calc(100vw - 2rem));
+  width: min(var(--star-dialog-width-md, 32rem), calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 0;
@@ -79,13 +79,13 @@ html:has(dialog.star-dialog--block-scroll[open]) {
   }
 }
 .star-dialog--sm {
-  width: min(26rem, calc(100vw - 2rem));
+  width: min(var(--star-dialog-width-sm, 26rem), calc(100vw - 2rem));
 }
 .star-dialog--lg {
-  width: min(48rem, calc(100vw - 2rem));
+  width: min(var(--star-dialog-width-lg, 48rem), calc(100vw - 2rem));
 }
 .star-dialog--xl {
-  width: min(64rem, calc(100vw - 2rem));
+  width: min(var(--star-dialog-width-xl, 64rem), calc(100vw - 2rem));
 }
 .star-dialog--full {
   width: calc(100vw - 2rem);

@@ -9,7 +9,7 @@ import { StarDialogBase } from '@star-ng/ui/dialog';
  * CSS; `start` and `end` follow the writing direction (`end` is the right edge in LTR and the left
  * edge in RTL). Use `start` / `end` for a drawer that must switch sides in right-to-left.
  *
- * `<star-drawer [(visible)]="detailsOpen" header="ORD-1042" position="right" size="32rem">…</star-drawer>`
+ * `<star-drawer [(visible)]="detailsOpen" header="ORD-1042" position="right" drawerSize="32rem">…</star-drawer>`
  *
  * Modes: a modal drawer (default) has a backdrop, traps the focus and blocks the page scroll.
  * `modal=false` opens it with `show()`: no backdrop, the page stays usable. `fullScreen` covers the
@@ -75,8 +75,12 @@ export class StarDrawer extends StarDialogBase {
    * `left` and `right` are physical. Default `'right'`.
    */
   readonly position = input<'left' | 'right' | 'start' | 'end' | 'top' | 'bottom'>('right');
-  /** Width (left / right / start / end) or height (top / bottom). */
-  readonly drawerSize = input('28rem');
+  /**
+   * Width (left / right / start / end) or height (top / bottom), a CSS length. Default `null`: the
+   * token `--star-drawer-size` (set by a theme or a wrapper), else `28rem`. A value here sets the
+   * token on the drawer.
+   */
+  readonly drawerSize = input<string | null>(null);
   /** Covers the whole window (PrimeNG `fullScreen`). The drawer still slides in from its edge. */
   readonly fullScreen = input(false, { transform: booleanAttribute });
   /**

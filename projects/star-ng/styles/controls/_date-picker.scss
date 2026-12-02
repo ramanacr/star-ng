@@ -276,7 +276,7 @@
 
 .star-calendar {
   display: block;
-  width: 18.5rem;
+  width: var(--star-calendar-width, 18.5rem);
   font: var(--star-type-body-lg);
   color: var(--star-text);
 }
@@ -382,8 +382,8 @@
   border-radius: var(--star-radius-pill);
 }
 .star-calendar__day {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--star-calendar-day-size, 2.25rem);
+  height: var(--star-calendar-day-size, 2.25rem);
   padding: 0;
   border: 1px solid transparent;
   border-radius: 50%;

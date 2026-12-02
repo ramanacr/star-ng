@@ -114,6 +114,11 @@ readonly catalogue: readonly StarMenuItem[] = [
     { name: '(none)', description: 'The items come from the items input, not from content.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-mega-menu-max-width',
+      description:
+        'Maximum width of the panel, never more than the window minus 2rem. Default 56rem.',
+    },
     { name: '--star-surface', description: 'Background of the bar and the panel.' },
     { name: '--star-border', description: 'Border of the bar and the panel.' },
     { name: '--star-text-muted', description: 'Color of the column headings.' },

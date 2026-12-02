@@ -99,6 +99,10 @@ export class TooltipPage {
     { name: '(none)', description: 'The text comes from the starTooltip input.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-tooltip-max-width',
+      description: 'Maximum width of the tooltip. Default 18rem.',
+    },
     { name: '--star-tooltip-surface', description: 'Background of the tooltip.' },
     { name: '--star-radius-sm', description: 'Corner radius of the tooltip.' },
     { name: '--star-shadow-md', description: 'Shadow of the tooltip.' },
