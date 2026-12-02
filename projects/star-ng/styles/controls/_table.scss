@@ -225,9 +225,11 @@ star-select.star-table__filter {
     background: var(--star-surface-muted);
     color: var(--star-text-strong);
   }
+  // Inside the button, as the ring of a cell: a toggle in the last row of a table that scrolls
+  // ends near the edge of the scroll area, which clips an outer ring.
   &:focus-visible {
     outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 }
 .star-table__row--expanded td {

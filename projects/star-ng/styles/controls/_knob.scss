@@ -107,9 +107,9 @@
   touch-action: none;
 
   &:focus-visible {
-    @include star-focus-shadow(
-      (inset 0 0 0 1px var(--star-border, currentColor), var(--star-focus-ring))
-    );
+    // Inside the area: the area and the hue bar sit at the edge of the panel, which clips an
+    // outer ring.
+    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
   }
 }
 .star-color__area {

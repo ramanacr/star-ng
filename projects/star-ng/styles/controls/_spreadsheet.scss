@@ -93,9 +93,14 @@
     outline-offset: -2px;
   }
 }
+// The viewport draws the focus ring of the grid; `:focus-visible` is named, so a global
+// `:focus-visible` outline of the application does not add a ring that the viewport cuts.
+.star-spreadsheet__grid,
+.star-spreadsheet__grid:focus-visible {
+  outline: none;
+}
 .star-spreadsheet__grid {
   position: relative;
-  outline: none;
   user-select: none;
 }
 .star-spreadsheet__row {

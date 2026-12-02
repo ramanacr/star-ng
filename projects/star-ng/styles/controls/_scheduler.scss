@@ -282,10 +282,11 @@
   &:hover {
     background: color-mix(in srgb, var(--star-scheduler-event-color) 28%, var(--star-surface));
   }
+  // Inside the event: an event at the end of the day ends at the edge of the scroll area.
   &:focus-visible {
     z-index: 5;
     outline: 2px solid var(--star-accent);
-    outline-offset: 1px;
+    outline-offset: -2px;
   }
 }
 // A short event is a row, also when it is compact: two classes, so it wins over `--compact` and

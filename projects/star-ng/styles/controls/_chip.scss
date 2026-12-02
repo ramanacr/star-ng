@@ -127,6 +127,13 @@
   min-height: var(--star-chip-remove-size, 1.5rem);
   margin: -0.25rem;
 
+  // Inside the target: the target reaches the edges of the chip, and a field that holds chips
+  // (a select trigger) clips an outer ring.
+  &:focus-visible {
+    outline: 2px solid var(--star-accent);
+    outline-offset: -2px;
+    opacity: 1;
+  }
   &:hover {
     opacity: 1;
     // A round fill in the square target: a radius would cut the corners of the 24 px target.
