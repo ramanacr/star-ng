@@ -138,6 +138,10 @@ readonly shown = computed(
 );`;
 
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-paginator-button-size',
+      description: 'Height and minimum width of a page button. Default 2.25rem.',
+    },
     { name: '--star-primary-fill', description: 'Fill of the active page.' },
     { name: '--star-primary-hover', description: 'Fill of the active page on hover.' },
     { name: '--star-surface-muted', description: 'Fill of a button on hover.' },

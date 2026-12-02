@@ -51,6 +51,12 @@ export class InputOtpPage {
   protected readonly pin = signal('');
 
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-otp-box-width',
+      description: 'Width of a box (it can shrink in a narrow row). Default 2.75rem.',
+    },
+    { name: '--star-otp-box-height', description: 'Height of a box. Default 3.25rem.' },
+    { name: '--star-otp-font-size', description: 'Font size of a digit. Default 1.25rem.' },
     { name: '--star-radius-md', description: 'Corner radius of a box.' },
     { name: '--star-accent', description: 'Border color of the focused box.' },
     { name: '--star-danger', description: 'Border color of the boxes when invalid.' },

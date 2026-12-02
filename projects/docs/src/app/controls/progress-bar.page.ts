@@ -68,6 +68,11 @@ step(delta: number): void {
 }`;
 
   protected readonly cssVars: readonly DocsRow[] = [
+    { name: '--star-progress-bar-height-md', description: 'Height of the track. Default 0.5rem.' },
+    {
+      name: '--star-progress-bar-height-sm',
+      description: 'Height of the track at size sm. Default 0.25rem.',
+    },
     { name: '--star-tone', description: 'Color of the filled part. Set by the severity.' },
     { name: '--star-border', description: 'Color of the track.' },
     { name: '--star-duration-slow', description: 'Time of the width animation.' },

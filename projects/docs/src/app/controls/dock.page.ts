@@ -68,6 +68,8 @@ readonly apps: readonly StarMenuItem[] = [
 ];`;
 
   protected readonly cssVars: readonly DocsRow[] = [
+    { name: '--star-dock-item-size', description: 'Width and height of an item. Default 2.75rem.' },
+    { name: '--star-dock-icon-size', description: 'Size of the icon of an item. Default 1.25rem.' },
     { name: '--star-glass-surface-strong', description: 'Background of the bar.' },
     { name: '--star-glass-border', description: 'Border of the bar.' },
     { name: '--star-blur-md', description: 'Blur of what is behind the bar.' },

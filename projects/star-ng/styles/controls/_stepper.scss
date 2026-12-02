@@ -44,12 +44,12 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--star-stepper-number-size, 2rem);
+  height: var(--star-stepper-number-size, 2rem);
   border: 1.5px solid var(--star-border-strong);
   border-radius: 50%;
   background: var(--star-surface);
-  font: 600 13px/1 var(--star-font-sans);
+  font: 600 var(--star-stepper-number-font-size, 13px) / 1 var(--star-font-sans);
 
   .star-stepper__item--done & {
     border-color: var(--star-success);

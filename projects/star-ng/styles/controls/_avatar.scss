@@ -4,11 +4,11 @@
   flex: none;
   place-items: center;
   overflow: hidden;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--star-avatar-size-md, 2.5rem);
+  height: var(--star-avatar-size-md, 2.5rem);
   background: var(--star-text-strong);
   color: var(--star-on-tone);
-  font: 600 0.875rem/1 var(--star-font-sans);
+  font: 600 var(--star-avatar-font-size-md, 0.875rem) / 1 var(--star-font-sans);
 
   img {
     width: 100%;
@@ -23,19 +23,19 @@
   border-radius: var(--star-radius-md);
 }
 .star-avatar--sm {
-  width: 2rem;
-  height: 2rem;
-  font-size: 0.75rem;
+  width: var(--star-avatar-size-sm, 2rem);
+  height: var(--star-avatar-size-sm, 2rem);
+  font-size: var(--star-avatar-font-size-sm, 0.75rem);
 }
 .star-avatar--lg {
-  width: 3rem;
-  height: 3rem;
-  font-size: 1rem;
+  width: var(--star-avatar-size-lg, 3rem);
+  height: var(--star-avatar-size-lg, 3rem);
+  font-size: var(--star-avatar-font-size-lg, 1rem);
 }
 .star-avatar--xl {
-  width: 4rem;
-  height: 4rem;
-  font-size: 1.25rem;
+  width: var(--star-avatar-size-xl, 4rem);
+  height: var(--star-avatar-size-xl, 4rem);
+  font-size: var(--star-avatar-font-size-xl, 1.25rem);
 }
 .star-avatar[hidden] {
   display: none;

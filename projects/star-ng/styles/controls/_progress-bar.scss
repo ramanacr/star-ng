@@ -22,13 +22,13 @@
 .star-progress__track {
   position: relative;
   flex: 1;
-  height: 0.5rem;
+  height: var(--star-progress-bar-height-md, 0.5rem);
   overflow: hidden;
   border-radius: var(--star-radius-pill);
   background: var(--star-border);
 }
 .star-progress--thin .star-progress__track {
-  height: 0.25rem;
+  height: var(--star-progress-bar-height-sm, 0.25rem);
 }
 .star-progress__fill {
   position: absolute;

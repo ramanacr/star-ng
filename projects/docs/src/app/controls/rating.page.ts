@@ -70,6 +70,11 @@ export class RatingPage {
   protected readonly hearts = signal<number | null>(2);
 
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-rating-star-size',
+      description: 'Width and height of the box of a star. Default 1.75rem.',
+    },
+    { name: '--star-rating-icon-size', description: 'Size of the star icon. Default 1.375rem.' },
     { name: '--star-warning', description: 'Color of a filled star.' },
     { name: '--star-border-strong', description: 'Color of an empty star.' },
   ];
