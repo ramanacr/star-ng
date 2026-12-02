@@ -1,7 +1,7 @@
-// Docs layout: the shell, the page frame and the example areas. It comes after the library styles
-// (`styles.scss`, and again at the end of each page stylesheet, so it stays after the partials of
-// the page). It uses only the `--star-*` tokens, so it follows the theme like any consuming
-// product does.
+// Docs layout: the shell, the page frame and the example areas. It is the CSS of an application:
+// outside a cascade layer, so it wins over the library rules (in the layer `starng`), also over
+// those of the page stylesheets that load after it (see tools/docs-page-styles.mjs). It uses only
+// the `--star-*` tokens, so it follows the theme like any consuming product does.
 
 // Docs-local tokens. Each one is a mix of `--star-*` tokens, so it follows the light and the dark
 // theme. They are for the docs shell only: a live example keeps the plain library tokens, so a
@@ -31,10 +31,15 @@
   --docs-logo-star: #fbbf24;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+// Element defaults of the docs (`docs-base`, a cascade layer before the library layer `starng`,
+// see `_docs-layers.scss`): they style the plain elements of the docs text and lose to every
+// library rule, as they did by specificity before the library had a layer.
+@layer docs-base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 }
 
 // Anchor targets and focused elements stop below the sticky header, not under it.
@@ -57,23 +62,26 @@ docs-root {
   display: block;
 }
 
-a {
-  color: var(--star-accent);
-}
+// Element defaults of the docs (`docs-base`, see above).
+@layer docs-base {
+  a {
+    color: var(--star-accent);
+  }
 
-code,
-pre {
-  font: var(--star-type-code);
-}
-// Code stays left-to-right inside right-to-left text; isolation keeps it from reordering its neighbors.
-code {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
+  code,
+  pre {
+    font: var(--star-type-code);
+  }
+  // Code stays left-to-right inside right-to-left text; isolation keeps it from reordering its neighbors.
+  code {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--star-accent);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--star-accent);
+    outline-offset: 2px;
+  }
 }
 
 // The parts the browser draws (selection, scroll bars, native checks, the caret) take the theme.
@@ -86,19 +94,22 @@ code {
   background: color-mix(in srgb, var(--star-primary) 24%, transparent);
   color: var(--star-text-strong);
 }
-kbd {
-  display: inline-block;
-  min-width: 1.25rem;
-  padding: 0 0.3em;
-  border: 1px solid var(--star-border-strong);
-  border-bottom-width: 2px;
-  border-radius: var(--star-radius-xs);
-  background: var(--star-surface);
-  color: var(--star-text-strong);
-  font: var(--star-type-code);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  text-align: center;
+// Element defaults of the docs (`docs-base`, see above).
+@layer docs-base {
+  kbd {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 0.3em;
+    border: 1px solid var(--star-border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--star-radius-xs);
+    background: var(--star-surface);
+    color: var(--star-text-strong);
+    font: var(--star-type-code);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+  }
 }
 
 // ---------- Shell ----------
@@ -558,6 +569,11 @@ docs-nav {
 }
 
 // ---------- Page ----------
+// The text of a page. These rules also reach the elements of a control in an example (the title
+// of an empty state is an `h3`), as they did before the library had a cascade layer. The rules of
+// the library that won over them by specificity keep winning: the size modifiers of the empty
+// state (two classes) set the font of the title and of the description, so they are left out
+// with `:where()` (no specificity).
 .docs-page {
   display: block;
   max-width: 60rem;
@@ -575,12 +591,17 @@ docs-nav {
   }
   h3 {
     margin: var(--star-space-6) 0 var(--star-space-2);
-    font: var(--star-type-title-sm);
     color: var(--star-text-strong);
+  }
+  h3:where(:not(.star-empty-state--sm *, .star-empty-state--lg *)) {
+    font: var(--star-type-title-sm);
   }
   p,
   li {
     max-width: 46rem;
+  }
+  p:where(:not(.star-empty-state--sm *, .star-empty-state--lg *)),
+  li {
     line-height: 1.6;
   }
   :not(pre) > code {
@@ -751,12 +772,8 @@ docs-nav {
   border-radius: var(--star-radius-lg) var(--star-radius-lg) 0 0;
   background: var(--star-surface);
 }
-.docs-example__source-icon {
-  font-size: 1rem;
-}
 .docs-example__source-caret {
   margin-inline-start: auto;
-  font-size: 0.875rem;
 }
 .docs-example__live--column {
   flex-direction: column;

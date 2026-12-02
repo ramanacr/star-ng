@@ -1,0 +1,9 @@
+// The cascade layers of the docs, declared before any other rule, so the order holds whatever
+// stylesheet declares a layer first:
+//   1. `docs-base`: the element defaults of the docs (`a`, `code`, `kbd`, `:focus-visible`, the
+//      box sizing). They lose to every library rule, as they did by specificity before the library
+//      had a layer.
+//   2. `starng`: the library (`projects/star-ng/styles/_layer.scss`).
+// The rest of the docs CSS (`_docs-layout.scss`, the component styles of the docs) is outside a
+// layer, like the CSS of an application: it wins over the library.
+@layer docs-base, starng;
