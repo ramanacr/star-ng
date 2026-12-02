@@ -97,8 +97,9 @@ test('starInput resets the native parts of every text box type', () => {
   }
 });
 
-test('a native select with star-input has the minimum height of a text input', () => {
-  // One line, two block paddings of the size (Sass folds the products of numbers) and the border.
+test('a native select with star-input has the height of a text input', () => {
+  // A height, not a minimum: Safari draws a small native select taller, and a minimum does not
+  // lower it. One line, two block paddings of the size (Sass folds the products of numbers) and the border.
   for (const [size, padding] of [
     ['', '+ 1.25rem +'],
     ['--sm', '+ 2 * var(--star-control-sm-padding-block, 0.5rem) +'],
@@ -107,7 +108,7 @@ test('a native select with star-input has the minimum height of a text input', (
     const selector = `select.star-input${size}:not([multiple], [size])`;
     const [rule] = ruleOf(selector);
     assert.ok(rule, `no rule for ${selector}`);
-    const value = rule.declarations['min-block-size'];
+    const value = rule.declarations['block-size'];
     assert.ok(value?.startsWith('calc(1lh + '), `${selector}: ${value}`);
     assert.ok(value.includes(padding) && value.endsWith('+ 2px)'), `${selector}: ${value}`);
   }
