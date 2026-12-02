@@ -1,4 +1,4 @@
-import { Location, ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -18,17 +18,13 @@ import { StarPageOutline, StarPageOutlineItem } from '@star-ng/ui/page-outline';
 import { StarThemeSwitch } from '@star-ng/ui/theme-switch';
 import { StarToast } from '@star-ng/ui/toast';
 import { DocsNav } from './docs-nav';
+import { currentPath, pathOf } from './shared/current-path';
 
 /** `localStorage` key of the saved text direction of the docs application. */
 export const DIRECTION_KEY = 'star-direction';
 
 /** Space (px) between the sticky header and a heading that a link scrolls to. */
 const ANCHOR_GAP = 16;
-
-/** The path of a router URL, without query and fragment. */
-function pathOf(url: string): string {
-  return url.split(/[?#]/)[0] || '/';
-}
 
 /** Number of items of an outline, nested ones included. */
 function countItems(items: readonly StarPageOutlineItem[]): number {
@@ -146,7 +142,7 @@ export class App {
    * (`router.url` is `/`), so the first value is the address of the browser: the outline column of
    * the prerendered page stays when the page takes over, and the page does not move.
    */
-  private readonly path = signal(pathOf(inject(Location).path()));
+  private readonly path = signal(currentPath());
   /**
    * Sections that the outline found on the current page; `null` until it has read the page (the
    * prerendered page, the first moments after a page change). Unknown counts as enough, so the

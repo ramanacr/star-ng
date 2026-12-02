@@ -118,6 +118,8 @@ describe('panel menu and mega menu', () => {
 
     button(panel, 'Editor Plus').click();
     button(bar, 'Reports').click();
+    // The command and itemClick run once the menus have closed, in a microtask of the click.
+    await fixture.whenStable();
     expect(host.clicked).toEqual(['Editor Plus', 'Reports']);
   });
 });

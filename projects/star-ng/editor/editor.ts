@@ -1165,6 +1165,12 @@ export class StarEditor implements FormValueControl<string> {
     const range = starEditorRange(this.area().nativeElement);
     const selected = range?.toString() ?? '';
     if (selected && !selected.includes('\n') && selected.length < 100) this.findQuery.set(selected);
+    // One panel at a time, as `openPanel` does: the find bar takes the focus, and a color, link,
+    // image or table panel left open under it would wait for an answer that never comes.
+    this.linkOpen.set(false);
+    this.colorPanel.set(null);
+    this.mediaPanel.set(null);
+    this.tablePanel.set(null);
     this.findOpen.set(mode);
     this.runFind();
     // Render the panel now and focus its field in the same key event: the keys that the user

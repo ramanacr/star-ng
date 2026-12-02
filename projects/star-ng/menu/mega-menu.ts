@@ -22,6 +22,7 @@ import {
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
 import { STAR_MENU_POSITIONS, StarMenuInDialog, StarMenuItem, StarMenuItemContext } from './menu';
+import { starRunAfterMenuClose } from './menu-command';
 
 /**
  * Mega menu (PrimeNG `p-megamenu`) on CDK Menu Bar: a top-level item opens one wide panel
@@ -272,7 +273,10 @@ export class StarMegaMenu {
 
   protected run(item: StarMenuItem): void {
     if (item.disabled) return;
-    item.command?.(item);
-    this.itemClick.emit(item);
+    // After the menus close and the focus is back on the trigger (see `starRunAfterMenuClose`).
+    starRunAfterMenuClose(() => {
+      item.command?.(item);
+      this.itemClick.emit(item);
+    });
   }
 }

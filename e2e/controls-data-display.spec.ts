@@ -464,6 +464,38 @@ test.describe('organization chart', () => {
     await expect(live.locator('.star-org__node--selected')).toHaveCount(1);
   });
 
+  test('a chart wider than its scroll area reaches its first and last node @cross-browser', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openPage(page, '/controls/org-chart', 'Organization chart');
+    const scroll = example(page, 'Expand and collapse').locator('.star-org__scroll');
+    // At each end of the scroll range, how far the outermost card sticks out of the area.
+    const reach = await scroll.evaluate((area) => {
+      const box = area.getBoundingClientRect();
+      const cards = () =>
+        [...area.querySelectorAll('.star-org__card')].map((card) => card.getBoundingClientRect());
+      const left = () => box.left - Math.min(...cards().map((card) => card.left));
+      const right = () => Math.max(...cards().map((card) => card.right)) - box.right;
+      const rtl = getComputedStyle(area).direction === 'rtl';
+      area.scrollLeft = 0;
+      const startCut = rtl ? right() : left();
+      area.scrollLeft = rtl ? -1e6 : 1e6;
+      const endCut = rtl ? left() : right();
+      area.scrollLeft = 0;
+      return {
+        cards: cards().length,
+        overflowing: area.scrollWidth > area.clientWidth,
+        startCut,
+        endCut,
+      };
+    });
+    expect(reach.cards).toBe(5);
+    expect(reach.overflowing).toBe(true);
+    expect(Math.round(reach.startCut * 100) / 100).toBeLessThan(1);
+    expect(Math.round(reach.endCut * 100) / 100).toBeLessThan(1);
+  });
+
   test('draws custom node content with the level of each node', async ({ page }) => {
     await openPage(page, '/controls/org-chart', 'Organization chart');
     const live = example(page, 'Custom node content');

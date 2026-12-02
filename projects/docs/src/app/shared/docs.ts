@@ -1,5 +1,16 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DOCS_API, DOCS_EXAMPLES, DocsApiMember } from '../generated/docs-data';
 import { DOCS_NAV } from '../nav';
@@ -85,6 +96,9 @@ export class DocsPage {
   /** Import statement shown under the title. */
   readonly importFrom = input('');
 
+  // The route config of a page is fixed (the router reuses a component only for the same route),
+  // and it is there before the first navigation ends, unlike the URL.
+  // eslint-disable-next-line no-restricted-syntax
   private readonly path = inject(ActivatedRoute).snapshot.routeConfig?.path ?? '';
   protected readonly group =
     DOCS_NAV.find((group) => group.items.some((item) => item.path === this.path))?.label ?? '';
@@ -144,12 +158,52 @@ export class DocsExample {
 }
 
 /**
+ * The wrapper of a reference table (`<div class="docs-table-wrap">`), which scrolls sideways when
+ * the table is wider than the page (on a phone). While it scrolls it is in the tab order, so the
+ * keyboard can scroll it, and it is a region named by the caption of its table. A wrapper that
+ * does not scroll stays out of the tab order. It matches the class, so every wrapper of a page that
+ * imports `DOCS` has it without an attribute of its own.
+ */
+@Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector
+  selector: '.docs-table-wrap',
+  host: {
+    '[attr.tabindex]': 'scrolls() ? 0 : null',
+    '[attr.role]': "scrolls() ? 'region' : null",
+    '[attr.aria-label]': 'scrolls() ? label() : null',
+  },
+})
+export class DocsTableWrap {
+  protected readonly scrolls = signal(false);
+  protected readonly label = signal('');
+
+  constructor() {
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    // Browser only: the prerendered page has no layout to measure.
+    afterNextRender(() => {
+      const measure = () => {
+        this.scrolls.set(element.scrollWidth > element.clientWidth + 1);
+        this.label.set(element.querySelector('caption')?.textContent?.trim() || 'Table');
+      };
+      const observer = new ResizeObserver(measure);
+      observer.observe(element);
+      // The table grows with its rows without a change of the wrapper.
+      const table = element.querySelector('table');
+      if (table) observer.observe(table);
+      destroyRef.onDestroy(() => observer.disconnect());
+      measure();
+    });
+  }
+}
+
+/**
  * API reference of one or more components or directives. Inputs, models and outputs come
  * from the library source (`DOCS_API`); slots, CSS variables and keyboard keys are passed in.
  */
 @Component({
   selector: 'docs-api',
-  imports: [RouterLink],
+  imports: [RouterLink, DocsTableWrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'docs-api' },
   template: `
@@ -293,4 +347,4 @@ export class DocsApi {
 }
 
 /** Everything a docs page needs in `imports`. */
-export const DOCS = [DocsPage, DocsExample, DocsApi, DocsCode] as const;
+export const DOCS = [DocsPage, DocsExample, DocsApi, DocsCode, DocsTableWrap] as const;

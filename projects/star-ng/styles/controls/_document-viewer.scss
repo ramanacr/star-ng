@@ -99,14 +99,22 @@
   position: relative;
   flex: none;
   inline-size: 10rem;
+  // The strip takes the height of the page area (it stretches in the row of the body) and scrolls
+  // inside it. Without size containment the list of all thumbnails (one slot per page) set the
+  // height of the body, and the viewer grew far past its `height`.
+  contain: size;
   overflow-y: auto;
   border-inline-end: 1px solid var(--star-border);
   background: var(--star-surface-muted);
 }
 .star-document-viewer__thumb-list {
   position: relative;
+  // The height (one slot per page) is set inline; the space after the last thumbnail matches the
+  // space before the first one (the padding of an item), so the last item ends inside the list
+  // and the scroll range has no empty part after the list.
+  box-sizing: content-box;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0.5rem;
   list-style: none;
 }
 .star-document-viewer__thumb-item {

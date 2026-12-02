@@ -195,12 +195,17 @@
     cursor: not-allowed;
   }
 }
-// Alignment of the tabs along the list.
+// Alignment of the tabs along the list. `safe`: a list that overflows aligns its tabs at the
+// start, so the scroll range reaches the first tab (with plain `center` or `flex-end` the overflow
+// spills out at the start, where a scroll container cannot scroll). The plain value comes first
+// for a browser without `safe`.
 .star-tabs--align-center .star-tabs__list {
   justify-content: center;
+  justify-content: safe center;
 }
 .star-tabs--align-end .star-tabs__list {
   justify-content: flex-end;
+  justify-content: safe flex-end;
 }
 // The links of `star-tab-nav` are children of the list, without an item around them.
 .star-tabs--align-stretch .star-tabs__item,
@@ -262,6 +267,7 @@
 }
 .star-tabs--vertical.star-tabs--align-center .star-tabs__list {
   justify-content: center;
+  justify-content: safe center;
 }
 // The pill list is as wide as its tabs: the alignment moves the whole list.
 .star-tabs--pill.star-tabs--align-center > .star-tabs__nav {

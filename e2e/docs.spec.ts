@@ -233,6 +233,79 @@ test.describe('docs application', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Tree table' })).toBeVisible();
   });
 
+  for (const [path, heading, group] of [
+    ['/controls/button', 'Button', 'Buttons'],
+    ['/controls/tabs', 'Tabs', 'Panels'],
+    ['/guides/getting-started', 'Getting started', 'Guides'],
+    ['/controls/date-picker', 'Date picker', 'Date and time'],
+  ] as const) {
+    test(`the group of ${path} stays open while the application starts`, async ({ page }) => {
+      // Records every write of `aria-expanded` in the navigation from the start of the document:
+      // the prerendered page has the group of the page open, and hydration and the first
+      // navigation must not close it and open it again. Hydration writes the same values again,
+      // so the test rebuilds the values of each group (the old value of each write, then the
+      // current value) and counts only real changes.
+      await page.addInitScript(() => {
+        const writes: { target: Element; old: string | null }[] = [];
+        (window as unknown as { __groupWrites: typeof writes }).__groupWrites = writes;
+        new MutationObserver((records) => {
+          for (const record of records)
+            if ((record.target as Element).closest('#docs-nav'))
+              writes.push({ target: record.target as Element, old: record.oldValue });
+        }).observe(document, {
+          attributes: true,
+          attributeFilter: ['aria-expanded'],
+          attributeOldValue: true,
+          subtree: true,
+        });
+      });
+      await openPage(page, path, heading);
+      const nav = page.getByRole('navigation', { name: 'Pages' });
+      const groupButton = nav.getByRole('button', { name: group, exact: true });
+      await expect(groupButton).toHaveAttribute('aria-expanded', 'true');
+      // The first navigation ends shortly after hydration; give it time to change the groups.
+      await page.waitForTimeout(500);
+      await expect(groupButton).toHaveAttribute('aria-expanded', 'true');
+      const changes = await page.evaluate(() => {
+        const writes = (
+          window as unknown as { __groupWrites: { target: Element; old: string | null }[] }
+        ).__groupWrites;
+        const changed: string[] = [];
+        for (const target of new Set(writes.map((write) => write.target))) {
+          const values = [
+            ...writes.filter((write) => write.target === target).map((write) => write.old),
+            target.getAttribute('aria-expanded'),
+          ];
+          const steps = values.filter((value, i) => i === 0 || value !== values[i - 1]);
+          if (steps.length > 1)
+            changed.push(`${target.textContent?.trim()}: ${steps.join(' -> ')}`);
+        }
+        return changed;
+      });
+      expect(changes).toEqual([]);
+    });
+  }
+
+  test('the page of an unknown address follows a history change to another one', async ({
+    page,
+  }) => {
+    await page.goto('/no/such/page');
+    const main = page.getByRole('main');
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+    await expect(page.locator('docs-root[ngh], #main [ngh]')).toHaveCount(0, { timeout: 15_000 });
+    await expect(main.locator('code')).toHaveText('/no/such/page');
+    // A second unknown address on a history change (popstate): the router keeps the page.
+    await page.evaluate(() => {
+      history.pushState(null, '', '/another/missing/page');
+      dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    });
+    await expect(page).toHaveURL(/\/another\/missing\/page$/);
+    await expect(main.locator('code')).toHaveText('/another/missing/page');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/no\/such\/page$/);
+    await expect(main.locator('code')).toHaveText('/no/such/page');
+  });
+
   test('a deep link shows the group of the page open and the page marked', async ({ page }) => {
     await openPage(page, '/controls/table', 'Table');
     const nav = page.getByRole('navigation', { name: 'Pages' });

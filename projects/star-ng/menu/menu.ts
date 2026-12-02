@@ -55,6 +55,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
+import { starRunAfterMenuClose } from './menu-command';
 
 /** One menu entry (PrimeNG `MenuItem`). `items` makes a submenu (tiered menu). */
 export interface StarMenuItem {
@@ -589,8 +590,11 @@ export class StarMenu {
 
   protected run(item: StarMenuItem): void {
     if (item.disabled) return;
-    item.command?.(item);
-    this.itemClick.emit(item);
+    // After the menus close and the focus is back on the trigger (see `starRunAfterMenuClose`).
+    starRunAfterMenuClose(() => {
+      item.command?.(item);
+      this.itemClick.emit(item);
+    });
   }
 }
 
