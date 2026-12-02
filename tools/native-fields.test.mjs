@@ -111,7 +111,18 @@ test('a native select with star-input has the height of a text input', () => {
     const value = rule.declarations['block-size'];
     assert.ok(value?.startsWith('calc(1lh + '), `${selector}: ${value}`);
     assert.ok(value.includes(padding) && value.endsWith('+ 2px)'), `${selector}: ${value}`);
+    // A file input has the same height (Safari draws its file button taller than the line).
+    const fileSelector = `input.star-input${size}[type=file]`;
+    const [file] = [...ruleOf(fileSelector), ...ruleOf(`input.star-input${size}[type='file']`)];
+    assert.ok(file, `no rule for ${fileSelector}`);
+    assert.equal(file.declarations['block-size'], value, fileSelector);
   }
+  // The height includes the padding and the border, whatever the box sizing of the page.
+  const [base] = [
+    ...ruleOf('input.star-input[type=file]'),
+    ...ruleOf("input.star-input[type='file']"),
+  ];
+  assert.equal(base?.declarations['box-sizing'], 'border-box');
 });
 
 function sources(dir) {
