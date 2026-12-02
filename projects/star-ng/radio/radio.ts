@@ -53,6 +53,12 @@ export class StarRadioGroup<T = unknown> implements FormValueControl<T | null> {
   readonly touched = input(false, { transform: booleanAttribute });
   readonly name = input('');
   readonly orientation = input<'vertical' | 'horizontal'>('vertical');
+  /**
+   * Size of the radios of the group: `'md'` (20px) or `'sm'` (16px, for dense tables and compact
+   * form rows). A `star-radio` with its own `size` keeps it. The tokens `--star-radio-box-<size>`
+   * and `--star-radio-checked-border-<size>` change each size.
+   */
+  readonly size = input<'sm' | 'md'>('md');
   readonly ariaLabel = input<string | null>(null);
   readonly ariaLabelledBy = input<string | null>(null);
 
@@ -109,6 +115,7 @@ export class StarRadioGroup<T = unknown> implements FormValueControl<T | null> {
   host: {
     class: 'star-radio',
     '[class.star-radio--disabled]': 'isDisabled()',
+    '[class.star-radio--sm]': "resolvedSize() === 'sm'",
   },
   template: `
     <label data-star-part="label" class="star-radio__label">
@@ -137,8 +144,11 @@ export class StarRadio<T = unknown> {
 
   readonly value = input.required<T>();
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Size of this radio: `'md'` or `'sm'`. `null` (the default) takes the `size` of the group. */
+  readonly size = input<'sm' | 'md' | null>(null);
   readonly inputId = input(inject(_IdGenerator).getId('star-radio-'));
 
+  protected readonly resolvedSize = computed(() => this.size() ?? this.group.size());
   protected readonly checked = computed(() => this.group.isSelected(this.value()));
   protected readonly isDisabled = computed(() => this.disabled() || this.group.disabled());
 

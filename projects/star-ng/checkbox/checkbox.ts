@@ -46,6 +46,7 @@ import { injectStarFieldLink, StarField, starJoinIds } from '@star-ng/ui/field';
     class: 'star-check',
     '[class.star-check--disabled]': 'disabled()',
     '[class.star-check--invalid]': 'showInvalid()',
+    '[class.star-check--sm]': "size() === 'sm'",
   },
   template: `
     <label data-star-part="label" class="star-check__label">
@@ -93,6 +94,11 @@ export class StarCheckbox implements FormCheckboxControl {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touched = input(false, { transform: booleanAttribute });
   readonly name = input('');
+  /**
+   * Size of the box: `'md'` (20px) or `'sm'` (16px, for dense tables and compact form rows). The
+   * tokens `--star-checkbox-box-<size>` and `--star-checkbox-icon-<size>` change each size.
+   */
+  readonly size = input<'sm' | 'md'>('md');
   readonly inputId = input(inject(_IdGenerator).getId('star-checkbox-'));
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`. */

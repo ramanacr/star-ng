@@ -34,6 +34,17 @@ import { DOCS, DocsRow } from '../shared/docs';
         <p class="docs-output" role="status">Valid: {{ terms().valid() }}</p>
       </docs-example>
 
+      <docs-example
+        heading="Small"
+        source="checkbox/size"
+        note="size sm draws a box of 16px instead of 20px, for dense tables and compact form rows. The tokens below change each size."
+      >
+        <star-checkbox size="sm" [(checked)]="compact">Compact row</star-checkbox>
+        <star-checkbox size="sm" [checked]="true" [indeterminate]="true"
+          >Some selected</star-checkbox
+        >
+      </docs-example>
+
       <docs-example heading="Disabled and read-only" source="checkbox/states">
         <star-checkbox [checked]="true" disabled>Disabled</star-checkbox>
         <star-checkbox [checked]="true" readonly>Read-only</star-checkbox>
@@ -59,6 +70,7 @@ import { DOCS, DocsRow } from '../shared/docs';
 export class CheckboxPage {
   protected readonly subscribed = signal(true);
   protected readonly iconChecked = signal(true);
+  protected readonly compact = signal(true);
   protected readonly all = signal(false);
   protected readonly some = signal(true);
   protected readonly model = signal({ accept: false });
@@ -76,6 +88,19 @@ readonly terms = form(this.model, (path) => {
     { name: '(default)', description: 'The label. Without it, set ariaLabel.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-checkbox-box-md',
+      description: 'Width and height of the box. Default 1.25rem (20px).',
+    },
+    {
+      name: '--star-checkbox-box-sm',
+      description: 'Width and height of the box at size sm. Default 1rem (16px).',
+    },
+    { name: '--star-checkbox-icon-md', description: 'Size of the check mark. Default 0.8rem.' },
+    {
+      name: '--star-checkbox-icon-sm',
+      description: 'Size of the check mark at size sm. Default 0.65rem.',
+    },
     { name: '--star-primary', description: 'Fill of the checked box.' },
     { name: '--star-on-tone', description: 'Color of the check mark.' },
     { name: '--star-border-strong', description: 'Border of the unchecked box.' },
