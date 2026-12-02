@@ -7,7 +7,9 @@
 // (default the width when it is a length, else 24rem, and never more than the window minus 2rem),
 // `--star-popover-max-height` (default `none`) and `--star-popover-padding` (1rem). The inputs
 // `width`, `maxWidth` and `maxHeight` set them on the surface. The sizes follow the box sizing of
-// the page, as before. With a maximum height, the content scrolls inside the surface.
+// the page, as before. `--star-popover-overflow` (default `visible`, so nothing at the edge is
+// clipped) is `auto` while `maxHeight` is set, so taller content scrolls inside the surface; a
+// theme that sets a maximum height sets it to `auto` too.
 .star-popover {
   width: var(--star-popover-width, auto);
   max-width: var(
@@ -15,7 +17,7 @@
     min(var(--star-popover-width, 24rem), calc(100vw - 2rem))
   );
   max-height: var(--star-popover-max-height, none);
-  overflow: auto;
+  overflow: var(--star-popover-overflow, visible);
   padding: var(--star-popover-padding, 1rem);
   border: 1px solid var(--star-border);
   border-radius: var(--star-radius-lg);

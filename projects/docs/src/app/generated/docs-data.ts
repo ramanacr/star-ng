@@ -17291,7 +17291,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "StarPopoverSize",
         "default": "null",
         "required": false,
-        "description": "Maximum height of the surface: a CSS length (`70vh`) or a number of pixels. Default `null`: no limit. Taller content scrolls inside the surface. Sets `--star-popover-max-height`."
+        "description": "Maximum height of the surface: a CSS length (`70vh`) or a number of pixels. Default `null`: no limit. Taller content scrolls inside the surface. Sets `--star-popover-max-height`, and `--star-popover-overflow` to `auto`."
       },
       {
         "name": "panelClass",

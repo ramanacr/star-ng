@@ -137,6 +137,7 @@ add('popover.page.ts', {
   '--star-popover-max-width': ['min(var(--star-popover-width, 24rem), 100vw - 2rem)'],
   '--star-popover-max-height': ['none'],
   '--star-popover-padding': ['1rem'],
+  '--star-popover-overflow': ['visible'],
 });
 add('tooltip.page.ts', { '--star-tooltip-max-width': ['18rem'] });
 add('toast.page.ts', { '--star-toast-width': ['24rem'] });

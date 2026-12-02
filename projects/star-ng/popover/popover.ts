@@ -165,6 +165,7 @@ function popoverPositions(position: StarPopoverPosition): ConnectedPosition[] {
         [style.--star-popover-width]="cssWidth()"
         [style.--star-popover-max-width]="cssMaxWidth()"
         [style.--star-popover-max-height]="cssMaxHeight()"
+        [style.--star-popover-overflow]="cssMaxHeight() ? 'auto' : null"
         (animate.leave)="leavePanel($event)"
         tabindex="-1"
         [id]="panelId"
@@ -228,7 +229,8 @@ export class StarPopover {
   readonly maxWidth = input<StarPopoverSize>(null);
   /**
    * Maximum height of the surface: a CSS length (`70vh`) or a number of pixels. Default `null`: no
-   * limit. Taller content scrolls inside the surface. Sets `--star-popover-max-height`.
+   * limit. Taller content scrolls inside the surface. Sets `--star-popover-max-height`, and
+   * `--star-popover-overflow` to `auto`.
    */
   readonly maxHeight = input<StarPopoverSize>(null);
   /**

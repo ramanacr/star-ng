@@ -292,6 +292,11 @@ saveView(): void {
         'Maximum height of the surface; taller content scrolls inside. Default none. The maxHeight input sets it.',
     },
     { name: '--star-popover-padding', description: 'Padding of the surface. Default 1rem.' },
+    {
+      name: '--star-popover-overflow',
+      description:
+        'Overflow of the surface. Default visible, so nothing at the edge is clipped. The maxHeight input sets it to auto; a theme that sets --star-popover-max-height sets it to auto too.',
+    },
     { name: '--star-surface', description: 'Background of the panel.' },
     { name: '--star-border', description: 'Border of the panel.' },
     { name: '--star-radius-lg', description: 'Corner radius of the panel.' },

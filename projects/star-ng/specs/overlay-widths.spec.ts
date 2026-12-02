@@ -50,7 +50,8 @@ describe('popover size', () => {
     const { surface } = await open();
     for (const token of [
       '--star-popover-width',
-      '--star-popover-max-width',
+      '--star-popover-max-height',
+      '--star-popover-overflow',
       '--star-popover-max-height',
     ]) {
       expect(surface().style.getPropertyValue(token)).toBe('');
@@ -68,6 +69,7 @@ describe('popover size', () => {
       'min(40rem, calc(100vw - 2rem))',
     );
     expect(surface().style.getPropertyValue('--star-popover-max-height')).toBe('70vh');
+    expect(surface().style.getPropertyValue('--star-popover-overflow')).toBe('auto');
     // A number is pixels.
     host.width.set(380);
     host.maxHeight.set(300);
