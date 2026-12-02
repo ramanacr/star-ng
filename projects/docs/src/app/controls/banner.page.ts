@@ -39,7 +39,7 @@ import { DOCS, DocsRow } from '../shared/docs';
       <docs-example
         heading="Severities"
         source="banner/severity"
-        note="info, success and warn are status regions. danger is an alert region: screen readers read it at once. icon takes another Phosphor class, or an empty string for no icon."
+        note="info, success and warn are status regions. danger is an alert region: screen readers read it at once. role note (a static note) or role none (no role attribute) is for a notice that is on the page from the start and is not news; role status or alert sets the live region by hand. icon takes another Phosphor class, or an empty string for no icon."
       >
         <div class="docs-stack">
           <star-banner>Projects can now have more than one owner.</star-banner>
@@ -49,6 +49,7 @@ import { DOCS, DocsRow } from '../shared/docs';
           </star-banner>
           <star-banner severity="danger">The order service is not available.</star-banner>
           <star-banner icon="">A banner without an icon.</star-banner>
+          <star-banner role="note">Maintenance is planned for Sunday night.</star-banner>
         </div>
       </docs-example>
 
