@@ -23,7 +23,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 /**
  * On/off switch (PrimeNG `p-toggleswitch`). Native checkbox with `role="switch"`, so Space toggles
@@ -100,7 +100,14 @@ export class StarToggleSwitch implements FormCheckboxControl {
   private readonly field = injectStarFieldLink(this.inputId);
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`. */
   readonly ariaLabelledBy = input<string | null>(null);

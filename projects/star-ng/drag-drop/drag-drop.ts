@@ -18,7 +18,7 @@ import {
   Service,
   signal,
 } from '@angular/core';
-import { STAR_UI_TEXT, StarAnnouncer, starInlineKey } from '@star-ng/ui/core';
+import { STAR_UI_TEXT, StarAnnouncer, starInlineKey, ɵstarIdList } from '@star-ng/ui/core';
 
 /** A drag scope: one name or a list of names. A drop zone accepts a drag when a name is shared. */
 export type StarDragScope = string | readonly string[];
@@ -228,9 +228,9 @@ export class StarDraggable<T = unknown> {
   protected readonly ownDescription = inject(new HostAttributeToken('aria-describedby'), {
     optional: true,
   });
-  protected readonly describedBy = [this.ownDescription, this.registry.hintId()]
-    .filter(Boolean)
-    .join(' ');
+  protected readonly describedBy = ɵstarIdList(this.ownDescription, this.registry.hintId()).join(
+    ' ',
+  );
   protected readonly dragging = computed(() => this.registry.active()?.source === this);
   protected readonly picked = computed(
     () => this.dragging() && this.registry.active()?.mode === 'keyboard',

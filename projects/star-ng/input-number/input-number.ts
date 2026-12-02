@@ -29,7 +29,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 /**
  * Number field (PrimeNG `p-inputnumber`): locale formatting with `Intl.NumberFormat`
@@ -87,7 +87,7 @@ import { injectStarFieldLink } from '@star-ng/ui/field';
         [attr.aria-valuetext]="formatted()"
         [attr.aria-valuemin]="min()"
         [attr.aria-valuemax]="max()"
-        [attr.aria-describedby]="field?.describedBy() ?? null"
+        [attr.aria-describedby]="describedBy()"
         [attr.aria-busy]="fieldBusy()"
         [attr.aria-invalid]="showInvalid() || null"
         (focus)="onFocus(input)"
@@ -227,6 +227,14 @@ export class StarInputNumber implements FormValueControl<number | null> {
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`. */
   readonly ariaLabelledBy = input<string | null>(null);
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly describedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   readonly inputId = input(inject(_IdGenerator).getId('star-number-'));
 
   readonly disabled = input(false, { transform: booleanAttribute });

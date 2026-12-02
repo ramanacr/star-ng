@@ -33,7 +33,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { STAR_MENU_POSITIONS, StarMenu, StarMenuInDialog, StarMenuItem } from '@star-ng/ui/menu';
 import { STAR_SELECT_DEFAULTS } from './select-defaults';
 import type { StarCascadeOptionContext, StarSelectedContext } from './select-slots';
@@ -319,7 +319,14 @@ export class StarCascadeSelect<
     const label = starFieldLabelledBy(this.field, this.ariaLabel());
     return label ? `${label} ${this.inputId()}` : null;
   });
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
 
   constructor() {
     afterNextRender(() => {

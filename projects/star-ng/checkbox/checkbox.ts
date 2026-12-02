@@ -23,7 +23,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, StarField, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, StarField, starFieldDescribedBy } from '@star-ng/ui/field';
 
 /**
  * Checkbox (PrimeNG `p-checkbox` binary mode). Native `<input type="checkbox">` for full
@@ -103,6 +103,10 @@ export class StarCheckbox implements FormCheckboxControl {
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`. */
   readonly ariaLabelledBy = input<string | null>(null);
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
   readonly ariaDescribedBy = input<string | null>(null);
 
   /** Signal Forms touch notification. */
@@ -137,7 +141,7 @@ export class StarCheckbox implements FormCheckboxControl {
   );
   /** `ariaDescribedBy` and the hint or error of the parent `star-field`. */
   protected readonly describedBy = computed(() =>
-    starJoinIds(this.ariaDescribedBy(), this.sharedField()?.describedBy()),
+    starFieldDescribedBy(this.sharedField(), this.ariaDescribedBy()),
   );
 
   protected onChange(box: HTMLInputElement): void {

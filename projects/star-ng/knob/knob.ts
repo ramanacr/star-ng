@@ -28,7 +28,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 
 /**
  * Knob (PrimeNG `p-knob`): circular value dial, `role="slider"` with Arrow / PageUp / PageDown /
@@ -136,7 +136,14 @@ export class StarKnob implements FormValueControl<number> {
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
 
   focus(options?: FocusOptions): void {
     this.dial().nativeElement.focus(options);
@@ -656,7 +663,14 @@ export class StarColorPicker implements FormValueControl<string> {
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
 
   /** Focuses the chosen swatch, else the first one. */
   focus(options?: FocusOptions): void {

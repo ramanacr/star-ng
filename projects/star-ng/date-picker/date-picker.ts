@@ -34,7 +34,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 import {
   StarCalendar,
   StarCalendarMonthChange,
@@ -259,6 +259,11 @@ export abstract class StarDateInputBase<TValue> {
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
   readonly ariaLabel = input<string | null>(null);
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
   readonly inputId = input(this.ids.getId('star-date-'));
 
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -309,7 +314,11 @@ export abstract class StarDateInputBase<TValue> {
     () => (this.editing() ? this.inputFormat() : this.displayFormat()) ?? this.dateFormat(),
   );
   protected readonly fieldDescribedBy = computed(() =>
-    starJoinIds(this.field?.describedBy(), this.shortcutDescription() ? this.shortcutHintId : null),
+    starFieldDescribedBy(
+      this.field,
+      this.ariaDescribedBy(),
+      this.shortcutDescription() ? this.shortcutHintId : null,
+    ),
   );
   protected readonly interactive = computed(() => !this.disabled() && !this.readonly());
   protected readonly hint = computed(

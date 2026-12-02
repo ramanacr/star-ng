@@ -15,6 +15,7 @@ import {
   DOCUMENT,
   ElementRef,
   forwardRef,
+  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -116,7 +117,7 @@ export class StarTabContent {
     role: 'tabpanel',
     tabindex: '0',
     '[id]': 'panelId',
-    '[attr.aria-labelledby]': 'tabId',
+    '[attr.aria-labelledby]': 'hostLabelledBy ?? tabId',
     '[hidden]': '!active()',
   },
   template: `
@@ -129,6 +130,10 @@ export class StarTabContent {
   `,
 })
 export class StarTab {
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  protected readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   private readonly tabs = inject(forwardRef(() => StarTabs));
   private readonly ids = inject(_IdGenerator);
 

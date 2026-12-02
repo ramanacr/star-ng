@@ -6,6 +6,7 @@ import {
   computed,
   Directive,
   ElementRef,
+  HostAttributeToken,
   inject,
   input,
   model,
@@ -20,7 +21,12 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import {
+  injectStarFieldLink,
+  starFieldDescribedBy,
+  starFieldLabelledBy,
+  starJoinIds,
+} from '@star-ng/ui/field';
 import {
   arcPath,
   gaugeRatio,
@@ -130,10 +136,25 @@ export abstract class StarGaugeBase implements FormValueControl<number> {
   private readonly field = injectStarFieldLink(null, () => this.focus());
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   protected readonly labelledBy = computed(() =>
-    starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy()),
+    starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy() ?? this.hostLabelledBy),
   );
-  protected readonly describedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  protected readonly describedBy = computed(() =>
+    starFieldDescribedBy(this.field, starJoinIds(this.hostDescribedBy, this.ariaDescribedBy())),
+  );
 
   /** Direction measured at the host after a render; `null` before the first render. */
   private readonly hostRtl = signal<boolean | null>(null);

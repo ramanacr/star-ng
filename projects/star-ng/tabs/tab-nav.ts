@@ -11,6 +11,7 @@ import {
   effect,
   ElementRef,
   forwardRef,
+  HostAttributeToken,
   inject,
   input,
   signal,
@@ -42,11 +43,15 @@ import {
     role: 'tabpanel',
     tabindex: '0',
     '[id]': 'id',
-    '[attr.aria-labelledby]': 'activeLinkId()',
+    '[attr.aria-labelledby]': 'hostLabelledBy ?? activeLinkId()',
   },
   template: `<ng-content />`,
 })
 export class StarTabNavPanel {
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  protected readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   readonly id = inject(_IdGenerator).getId('star-tab-nav-panel-');
   /** Id of the active link; set by the bar. */
   readonly activeLinkId = signal<string | null>(null);

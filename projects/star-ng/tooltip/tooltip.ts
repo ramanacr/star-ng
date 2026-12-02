@@ -27,6 +27,8 @@ import {
   StarDirectionService,
   StarStyled,
   ɵSTAR_PART_HOST,
+  ɵstarAddIdRef,
+  ɵstarFocusTarget,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
 
@@ -102,8 +104,14 @@ export class StarTooltipPanel {
 }
 
 /**
- * Tooltip (PrimeNG `pTooltip`): shows on hover and keyboard focus, hides on Escape, links the
- * host with `aria-describedby`. Rendered as a native popover so it appears above dialogs.
+ * Tooltip (PrimeNG `pTooltip`): shows on hover and keyboard focus, hides on Escape. Rendered as a
+ * native popover so it appears above dialogs.
+ *
+ * While it shows, its id is added at the end of the `aria-describedby` list of the element that
+ * takes the focus: the host when it is focusable, else the focused element inside it, else its
+ * first focusable element (the native button of `star-button`, the input of a field control).
+ * The ids that are already in the list (the hint or the error of a `star-field`, an id that the
+ * application set) stay, and only the id of the tooltip leaves when it hides.
  *
  * `<button starTooltip="Export to CSV" starTooltipPosition="bottom">…</button>`
  */
@@ -115,7 +123,6 @@ export class StarTooltipPanel {
     '(focusin)': 'scheduleShow()',
     '(focusout)': 'scheduleHide()',
     '(keydown.escape)': 'hide()',
-    '[attr.aria-describedby]': 'describedBy()',
   },
 })
 export class StarTooltip {
@@ -130,7 +137,8 @@ export class StarTooltip {
   readonly starTooltipHideDelay = input(0, { transform: numberAttribute });
   readonly starTooltipDisabled = input(false, { transform: booleanAttribute });
 
-  protected readonly describedBy = signal<string | null>(null);
+  /** Removes the id of the tooltip from the element it describes. */
+  private release: (() => void) | null = null;
 
   private overlayRef: OverlayRef | null = null;
   private panelRef: ComponentRef<StarTooltipPanel> | null = null;
@@ -146,6 +154,7 @@ export class StarTooltip {
     });
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.timer);
+      this.release?.();
       this.overlayRef?.dispose();
     });
   }
@@ -177,7 +186,11 @@ export class StarTooltip {
     this.panelRef = this.overlayRef.attach(new ComponentPortal(StarTooltipPanel));
     this.panelRef.instance.text.set(this.starTooltip());
     this.panelRef.instance.id.set(this.panelId);
-    this.describedBy.set(this.panelId);
+    this.release = ɵstarAddIdRef(
+      ɵstarFocusTarget(this.host.nativeElement),
+      'aria-describedby',
+      this.panelId,
+    );
   }
 
   hide(): void {
@@ -185,6 +198,7 @@ export class StarTooltip {
     if (!this.panelRef) return;
     this.overlayRef?.detach();
     this.panelRef = null;
-    this.describedBy.set(null);
+    this.release?.();
+    this.release = null;
   }
 }

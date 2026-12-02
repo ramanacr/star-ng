@@ -30,7 +30,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 import type { StarFileContext, StarFileUploadContext } from './file-upload-slots';
 
 /** Payload of `uploadHandler`: the files to upload. PrimeNG `FileUploadHandlerEvent`. */
@@ -504,9 +504,14 @@ export class StarFileUpload implements FormValueControl<readonly File[]> {
   private readonly field = injectStarFieldLink(() => this.inputId);
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
-  /** The hint of the control and the hint or error of the parent `star-field`. */
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** `ariaDescribedBy`, the hint or error of the parent `star-field`, then the hint of the control. */
   protected readonly describedBy = computed(() =>
-    starJoinIds(this.hint() ? this.hintId : null, this.field?.describedBy()),
+    starFieldDescribedBy(this.field, this.ariaDescribedBy(), this.hint() ? this.hintId : null),
   );
   protected readonly dragging = signal(false);
   protected readonly rejected = signal<readonly StarRejectedFile[]>([]);

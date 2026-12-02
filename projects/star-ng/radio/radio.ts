@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   ElementRef,
+  HostAttributeToken,
   inject,
   input,
   model,
@@ -12,7 +13,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import {
+  injectStarFieldLink,
+  starFieldDescribedBy,
+  starFieldLabelledBy,
+  starJoinIds,
+} from '@star-ng/ui/field';
 
 /**
  * Radio group (PrimeNG `p-radiobutton` used as a group). The group owns the value; each
@@ -79,14 +85,29 @@ export class StarRadioGroup<T = unknown> implements FormValueControl<T | null> {
   readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   protected readonly labelledBy = computed(() =>
-    starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy()),
+    starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy() ?? this.hostLabelledBy),
   );
   /**
    * @internal The hint or error of the parent `star-field`. Each `star-radio` also points its input
    * at it: Windows Narrator does not read the description of the group when a radio gets the focus.
    */
-  readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, starJoinIds(this.hostDescribedBy, this.ariaDescribedBy())),
+  );
 
   isSelected(value: T): boolean {
     return Object.is(this.value(), value);

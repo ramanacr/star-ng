@@ -51,7 +51,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { StarContextMenu, StarMenu, StarMenuItem } from '@star-ng/ui/menu';
 import {
   StarTreeDragScope,
@@ -312,7 +312,7 @@ const MOVE_KEYS: Readonly<Record<string, TreeMoveDirection>> = {
           [itemSize]="virtualItemSize()"
           [attr.aria-label]="ariaLabel()"
           [attr.aria-labelledby]="labelledBy()"
-          [attr.aria-describedby]="moveHintId()"
+          [attr.aria-describedby]="describedBy()"
           [attr.aria-busy]="fieldBusy()"
           [attr.aria-multiselectable]="multiselectable()"
           [attr.tabindex]="activeRendered() ? -1 : 0"
@@ -341,7 +341,7 @@ const MOVE_KEYS: Readonly<Record<string, TreeMoveDirection>> = {
           role="tree"
           [attr.aria-label]="ariaLabel()"
           [attr.aria-labelledby]="labelledBy()"
-          [attr.aria-describedby]="moveHintId()"
+          [attr.aria-describedby]="describedBy()"
           [attr.aria-busy]="fieldBusy()"
           [attr.aria-multiselectable]="multiselectable()"
           [style.max-height]="scrollHeight()"
@@ -549,6 +549,15 @@ export class StarTree implements FormValueControl<readonly string[]> {
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
   protected readonly labelledBy = computed(() => starFieldLabelledBy(this.field, this.ariaLabel()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** `ariaDescribedBy`, the hint or error of the parent `star-field`, then the move hint. */
+  protected readonly describedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy(), this.moveHintId()),
+  );
 
   private readonly filterFields = computed(() => {
     const by = this.filterBy();
@@ -1383,7 +1392,14 @@ export class StarTreeSelect implements FormValueControl<readonly string[]> {
     const label = starFieldLabelledBy(this.field, this.ariaLabel());
     return label ? `${label} ${this.inputId}` : null;
   });
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
 
   /** Chip labels of the trigger (`display` chip, multiple or checkbox), or null. */
   protected readonly chips = computed(() => {

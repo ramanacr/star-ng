@@ -20,7 +20,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 /** Mask slot tokens (PrimeNG `p-inputmask` syntax): `9` digit, `a` letter, `*` letter or digit. */
 const TOKENS: Record<string, RegExp> = { '9': /\d/, a: /\p{L}/u, '*': /[\p{L}\d]/u };
@@ -116,7 +116,7 @@ export function unmask(mask: string, masked: string, slotChar = '_'): string {
       [required]="required()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledBy()"
-      [attr.aria-describedby]="field?.describedBy() ?? null"
+      [attr.aria-describedby]="describedBy()"
       [attr.aria-busy]="fieldBusy()"
       [attr.aria-invalid]="showInvalid() || null"
       (beforeinput)="onBeforeInput(input, $any($event))"
@@ -164,6 +164,14 @@ export class StarInputMask implements FormValueControl<string> {
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`. */
   readonly ariaLabelledBy = input<string | null>(null);
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly describedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   /** A clear button while the field has a value. PrimeNG `showClear`. */
   readonly showClear = input(false, { transform: booleanAttribute });
   /**

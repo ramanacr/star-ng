@@ -38,6 +38,7 @@ import {
   starSlot,
   StarStyled,
   ɵSTAR_PART_HOST,
+  ɵstarAddIdRef,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
 import { Subscription } from 'rxjs';
@@ -260,12 +261,15 @@ export class StarPopover {
   private strategy: FlexibleConnectedPositionStrategy | null = null;
   private anchor: HTMLElement | null = null;
   private outside: Subscription | null = null;
+  /** Removes the id of the panel from the `aria-controls` list of the anchor. */
+  private releaseControls: (() => void) | null = null;
 
   constructor() {
     // Keeps the CDK direction in step with the page, so a popover opened after a switch is flipped.
     inject(StarDirectionService);
     inject(DestroyRef).onDestroy(() => {
       this.outside?.unsubscribe();
+      this.releaseControls?.();
       this.overlayRef?.dispose();
     });
     // An open panel moves when the position changes.
@@ -308,7 +312,8 @@ export class StarPopover {
       if (this.dismissable() && !anchor.contains(event.target as Node)) this.hide(false);
     });
     anchor.setAttribute('aria-expanded', 'true');
-    anchor.setAttribute('aria-controls', this.panelId);
+    // Merged into the list of the anchor, so ids that the application set there stay.
+    this.releaseControls = ɵstarAddIdRef(anchor, 'aria-controls', this.panelId);
     this.visible.set(true);
     this.shown.emit();
     if (this.focusOnShow()) {
@@ -333,6 +338,8 @@ export class StarPopover {
     const hadFocus = this.overlayRef.overlayElement.contains(document.activeElement);
     this.overlayRef.detach();
     this.anchor?.setAttribute('aria-expanded', 'false');
+    this.releaseControls?.();
+    this.releaseControls = null;
     this.outside?.unsubscribe();
     if (restoreFocus && hadFocus && this.anchor) {
       const focusable = this.anchor.matches('button, a, input, [tabindex]')

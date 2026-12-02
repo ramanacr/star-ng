@@ -35,7 +35,7 @@ import {
   ɵstarIsContextMenuKey,
   ɵstarOpenContextMenu,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { StarContextMenu, StarMenu, StarMenuItem } from '@star-ng/ui/menu';
 import { starEditorAudit, StarEditorIssue } from './editor-audit';
 import { StarEditorColor } from './editor-color';
@@ -349,8 +349,17 @@ export class StarEditor implements FormValueControl<string> {
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
   protected readonly labelledBy = computed(() => starFieldLabelledBy(this.field, this.ariaLabel()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
   protected readonly describedBy = computed(() =>
-    starJoinIds(this.field?.describedBy(), this.maxLength() !== undefined ? this.counterId : null),
+    starFieldDescribedBy(
+      this.field,
+      this.ariaDescribedBy(),
+      this.maxLength() !== undefined ? this.counterId : null,
+    ),
   );
   /** Characters of text now (see `maxLength`). */
   protected readonly length = signal(0);

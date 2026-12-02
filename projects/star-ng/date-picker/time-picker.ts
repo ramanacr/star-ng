@@ -31,7 +31,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 import type { StarTimeCellContext } from './date-slots';
 import { StarTimeColumns } from './time-columns';
 
@@ -230,7 +230,14 @@ export class StarTimePicker implements FormValueControl<string | null> {
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   /** Step of the native field, in seconds. */
   protected readonly step = computed(() =>
     this.showSeconds() ? Math.max(1, Math.floor(this.stepSecond())) : this.minuteStep() * 60,

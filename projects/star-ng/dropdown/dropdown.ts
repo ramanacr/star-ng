@@ -20,6 +20,7 @@ import {
   Directive,
   DOCUMENT,
   ElementRef,
+  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -36,6 +37,8 @@ import {
   StarPart,
   StarStyled,
   ɵSTAR_PART_HOST,
+  ɵstarAddIdRef,
+  ɵstarIdList,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
 import { Subscription } from 'rxjs';
@@ -98,7 +101,7 @@ class DropdownOption implements Highlightable {
     '[attr.aria-hidden]': "divider() ? 'true' : null",
     '[attr.aria-selected]': 'isOption() ? selected() : null',
     '[attr.aria-disabled]': 'isOption() && disabled() ? true : null',
-    '[attr.aria-describedby]': 'isOption() ? dropdown.headerIdOf(this) : null',
+    '[attr.aria-describedby]': 'describedBy()',
     '(click)': 'dropdown.choose(this)',
     '(pointermove)': 'dropdown.activate(this)',
   },
@@ -120,6 +123,18 @@ export class StarDropdownItem {
   protected readonly dropdown = inject(StarDropdown);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly id = inject(_IdGenerator).getId('star-dropdown-item-');
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  /** The ids of the host attribute, then the heading of the group of an option. */
+  protected readonly describedBy = computed(
+    () =>
+      ɵstarIdList(
+        this.hostDescribedBy,
+        this.isOption() ? this.dropdown.headerIdOf(this) : null,
+      ).join(' ') || null,
+  );
 
   /** Value that `selectionChange` and `value` of the drop-down get for this item. */
   readonly value = input<unknown>(undefined);
@@ -244,6 +259,8 @@ export class StarDropdown {
   private overlayRef: OverlayRef | null = null;
   private keyManager: ActiveDescendantKeyManager<DropdownOption> | null = null;
   private trigger: HTMLElement | null = null;
+  /** Removes the id of the list from the `aria-controls` list of the trigger. */
+  private releaseControls: (() => void) | null = null;
   private subscriptions: Subscription[] = [];
 
   constructor() {
@@ -303,7 +320,9 @@ export class StarDropdown {
 
     const target = focusTarget(trigger);
     target.setAttribute('aria-expanded', 'true');
-    target.setAttribute('aria-controls', this.listId);
+    // Merged into the list of the trigger, so ids that the application set there stay.
+    this.releaseControls?.();
+    this.releaseControls = ɵstarAddIdRef(target, 'aria-controls', this.listId);
     this.visible.set(true);
     this.opened.emit();
     afterNextRender(
@@ -322,7 +341,8 @@ export class StarDropdown {
     this.activeItem.set(null);
     const target = this.trigger ? focusTarget(this.trigger) : null;
     target?.setAttribute('aria-expanded', 'false');
-    target?.removeAttribute('aria-controls');
+    this.releaseControls?.();
+    this.releaseControls = null;
     this.visible.set(false);
     if (restoreFocus && hadFocus) target?.focus();
     this.closed.emit();

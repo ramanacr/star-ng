@@ -12,6 +12,7 @@ import {
   effect,
   ElementRef,
   forwardRef,
+  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -27,6 +28,7 @@ import {
   starIsRtl,
   StarStyled,
   ɵSTAR_PART_HOST,
+  ɵstarIdList,
 } from '@star-ng/ui/core';
 
 /**
@@ -275,8 +277,8 @@ export class StarTileLayout {
     class: 'star-tile',
     role: 'group',
     '[attr.aria-label]': 'label() || (hasHeader() ? null : key())',
-    '[attr.aria-labelledby]': 'label() || !hasHeader() ? null : headerId',
-    '[attr.aria-describedby]': 'layout.interactive() ? layout.hintId : null',
+    '[attr.aria-labelledby]': 'hostLabelledBy ?? (label() || !hasHeader() ? null : headerId)',
+    '[attr.aria-describedby]': 'describedBy()',
     '[attr.tabindex]': 'layout.interactive() ? 0 : null',
     '[style.--star-tile-col-span]': 'colSpan()',
     '[style.--star-tile-col-span-now]': 'spanNow()',
@@ -302,7 +304,22 @@ export class StarTileLayout {
   `,
 })
 export class StarTile {
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  protected readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   protected readonly layout = inject(StarTileLayout);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  /** The ids of the host attribute, then the keyboard hint of an interactive layout. */
+  protected readonly describedBy = computed(
+    () =>
+      ɵstarIdList(this.hostDescribedBy, this.layout.interactive() ? this.layout.hintId : null).join(
+        ' ',
+      ) || null,
+  );
   /** @internal */
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly drag = inject(CdkDrag);

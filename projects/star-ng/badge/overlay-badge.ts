@@ -10,21 +10,14 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { StarSeverity, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
+import {
+  StarSeverity,
+  StarStyled,
+  ɵSTAR_FOCUSABLE,
+  ɵSTAR_PART_HOST,
+  ɵstarAddIdRef,
+} from '@star-ng/ui/core';
 import { StarBadge } from './badge';
-
-/** Elements that take the focus with Tab. */
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
-  'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/** Adds or removes one id in the `aria-describedby` list of an element, keeping the others. */
-function setDescribedBy(element: Element, id: string, on: boolean): void {
-  const ids = (element.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
-  const next = on ? [...new Set([...ids, id])] : ids.filter((entry) => entry !== id);
-  if (next.length) element.setAttribute('aria-describedby', next.join(' '));
-  else element.removeAttribute('aria-describedby');
-}
 
 /** Corner of `star-overlay-badge`. `start` and `end` follow the text direction. */
 export type StarOverlayBadgePosition = 'top-end' | 'top-start' | 'bottom-end' | 'bottom-start';
@@ -86,6 +79,8 @@ export class StarOverlayBadge {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** The focusable element of the content that has the description, if any. */
   private described: Element | null = null;
+  /** Removes the description id from `described`. */
+  private release: (() => void) | null = null;
 
   constructor() {
     // Browser only: afterRenderEffect does not run on the server.
@@ -93,11 +88,13 @@ export class StarOverlayBadge {
       write: () => {
         const text = this.description();
         const target = text ? this.focusableContent() : null;
-        if (this.described && this.described !== target) {
-          setDescribedBy(this.described, this.descriptionId, false);
+        if (this.described !== target) {
+          this.release?.();
+          this.release = target
+            ? ɵstarAddIdRef(target, 'aria-describedby', this.descriptionId)
+            : null;
         }
         this.described = target;
-        if (target) setDescribedBy(target, this.descriptionId, true);
         // With a focusable target the text is its description: the copy leaves the reading
         // order, so it is not read twice. A hidden element still gives a description.
         const span = this.host.querySelector('.star-overlay-badge__text');
@@ -105,14 +102,12 @@ export class StarOverlayBadge {
         else span?.removeAttribute('aria-hidden');
       },
     });
-    inject(DestroyRef).onDestroy(() => {
-      if (this.described) setDescribedBy(this.described, this.descriptionId, false);
-    });
+    inject(DestroyRef).onDestroy(() => this.release?.());
   }
 
   /** The first focusable element of the projected content (not the badge or the text). */
   private focusableContent(): Element | null {
-    for (const element of this.host.querySelectorAll(FOCUSABLE)) {
+    for (const element of this.host.querySelectorAll(ɵSTAR_FOCUSABLE)) {
       if (!element.closest('.star-overlay-badge__badge, .star-overlay-badge__text')) return element;
     }
     return null;

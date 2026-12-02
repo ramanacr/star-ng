@@ -27,7 +27,7 @@ import {
   StarUiText,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 export interface StarPasswordRule {
   readonly label: string;
@@ -205,12 +205,18 @@ export class StarPassword implements FormValueControl<string> {
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  /** Field error or hint, then the strength feedback. */
-  protected readonly describedBy = computed(
-    () =>
-      [this.field?.describedBy(), this.feedback() ? this.feedbackId : null]
-        .filter(Boolean)
-        .join(' ') || null,
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** `ariaDescribedBy`, the field error or hint, then the strength feedback. */
+  protected readonly describedBy = computed(() =>
+    starFieldDescribedBy(
+      this.field,
+      this.ariaDescribedBy(),
+      this.feedback() ? this.feedbackId : null,
+    ),
   );
 
   protected readonly masked = signal(true);
