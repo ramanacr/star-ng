@@ -3,7 +3,7 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1409,
+      "uses": 1419,
       "files": 131
     },
     "inputRequired": {
@@ -39,11 +39,11 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 339,
+      "uses": 341,
       "files": 93
     },
     "computed": {
-      "uses": 890,
+      "uses": 900,
       "files": 111
     },
     "linkedSignal": {
@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 615,
+      "uses": 616,
       "files": 137
     },
     "takeUntilDestroyed": {
@@ -107,7 +107,7 @@ export const FEATURE_COUNTS = {
       "files": 28
     },
     "if": {
-      "uses": 847,
+      "uses": 848,
       "files": 110
     },
     "for": {
@@ -131,11 +131,11 @@ export const FEATURE_COUNTS = {
       "files": 125
     },
     "destroyRef": {
-      "uses": 122,
+      "uses": 123,
       "files": 51
     },
     "booleanAttribute": {
-      "uses": 552,
+      "uses": 556,
       "files": 101
     },
     "numberAttribute": {
@@ -253,8 +253,8 @@ export const FEATURE_COUNTS = {
       "files": 26
     },
     "for": {
-      "uses": 69,
-      "files": 34
+      "uses": 70,
+      "files": 35
     },
     "switch": {
       "uses": 0,
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 279,
+  "specFiles": 284,
   "pages": 148
 } as const;
