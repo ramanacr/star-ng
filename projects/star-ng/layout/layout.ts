@@ -1,18 +1,22 @@
 import { _IdGenerator } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   contentChild,
   contentChildren,
+  DestroyRef,
   Directive,
   ElementRef,
   forwardRef,
   inject,
   input,
   output,
+  signal,
   TemplateRef,
+  viewChild,
 } from '@angular/core';
 import {
   injectStarControlDefaults,
@@ -154,7 +158,13 @@ export class StarTimelineContent {
     '[class]': "'star-timeline star-timeline--' + layout() + ' star-timeline--' + align()",
   },
   template: `
-    <ol data-star-part="list" class="star-timeline__list" [attr.aria-label]="ariaLabel()">
+    <ol
+      #list
+      data-star-part="list"
+      class="star-timeline__list"
+      [attr.aria-label]="ariaLabel()"
+      [attr.tabindex]="scrolls() ? 0 : null"
+    >
       @for (event of events(); track $index; let i = $index) {
         <li
           data-star-part="eventItem"
@@ -202,6 +212,39 @@ export class StarTimeline {
   readonly locale = input<string | undefined>(this.defaults.locale ?? undefined);
   readonly ariaLabel = input<string | null>(null);
   protected readonly content = contentChild(StarTimelineContent);
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  /**
+   * The horizontal list is wider than its box and scrolls. It then takes the focus (Tab), so the
+   * keyboard can scroll it (the arrow keys): its events have no focusable element of their own.
+   */
+  protected readonly scrolls = signal(false);
+
+  constructor() {
+    let observer: ResizeObserver | null = null;
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    afterRenderEffect(() => {
+      const horizontal = this.layout() === 'horizontal';
+      this.events();
+      const list = this.list().nativeElement;
+      if (!horizontal) {
+        observer?.disconnect();
+        observer = null;
+        this.scrolls.set(false);
+        return;
+      }
+      // Browser only: the effect does not run on the server, and jsdom has no ResizeObserver.
+      if (!observer && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(() => this.measure());
+        observer.observe(list);
+      }
+      this.measure();
+    });
+  }
+
+  private measure(): void {
+    const list = this.list().nativeElement;
+    this.scrolls.set(list.scrollWidth > list.clientWidth + 1);
+  }
 
   protected isoDate(date: string | Date): string | null {
     return date instanceof Date ? date.toISOString() : null;

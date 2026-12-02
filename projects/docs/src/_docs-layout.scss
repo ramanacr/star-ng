@@ -937,6 +937,12 @@ docs-nav {
   border: 1px solid var(--star-border);
   border-radius: var(--star-radius-lg);
   background: var(--star-surface);
+
+  // A wrapper that scrolls takes the focus (`DocsTableWrap`).
+  &:focus-visible {
+    outline: 2px solid var(--star-accent);
+    outline-offset: 2px;
+  }
 }
 .docs-table {
   width: 100%;

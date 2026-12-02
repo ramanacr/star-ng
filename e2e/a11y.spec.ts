@@ -64,8 +64,9 @@ interface Finding {
 }
 
 /** Runs axe on the open page and returns the violations that are not in the allow-list. */
-async function scan(page: Page, where: string): Promise<string[]> {
-  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+async function scan(page: Page, where: string, rules?: readonly string[]): Promise<string[]> {
+  const builder = new AxeBuilder({ page });
+  const results = await (rules ? builder.withRules([...rules]) : builder.withTags(TAGS)).analyze();
   const findings: Finding[] = [];
   for (const violation of results.violations) {
     for (const node of violation.nodes) {
@@ -2225,6 +2226,23 @@ const STATES: readonly State[] = [
     },
   },
 ];
+
+/**
+ * Part 1 at a tablet and a phone width, for the rule that depends on the width: a table or a list
+ * that fits at 1280px scrolls sideways on a phone, and an area that scrolls must take the focus
+ * (`scrollable-region-focusable`), so the keyboard can scroll it.
+ */
+for (const width of [800, 390]) {
+  test.describe(`axe, scrollable regions at ${width}px`, { tag: '@a11y' }, () => {
+    for (const path of DOCS_PAGES) {
+      test(`${path}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await openForScan(page, `/${path}`, 'light');
+        expect(await scan(page, `${path} ${width}px`, ['scrollable-region-focusable'])).toEqual([]);
+      });
+    }
+  });
+}
 
 for (const theme of THEMES) {
   test.describe(`axe, opened states, ${theme} theme`, { tag: '@a11y' }, () => {

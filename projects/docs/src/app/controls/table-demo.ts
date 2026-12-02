@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { StarColumn } from '@star-ng/ui/table';
-import { DocsRow } from '../shared/docs';
+import { DocsRow, DocsTableWrap } from '../shared/docs';
 
 /** Sample data for the table pages: fictional orders, deterministic (no random values). */
 
@@ -102,6 +102,7 @@ export class DocsFill {}
 /** Plain reference table (name, type, description) for the types and methods of the table. */
 @Component({
   selector: 'docs-ref-table',
+  imports: [DocsTableWrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="docs-table-wrap">

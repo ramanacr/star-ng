@@ -574,6 +574,53 @@ test.describe('divider and timeline', () => {
   });
 });
 
+test.describe('scroll areas on a phone', () => {
+  test('the horizontal timeline takes the focus only while it scrolls, and the keys scroll it', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openPage(page, '/controls/timeline', 'Timeline');
+    const list = example(page, 'Horizontal').getByRole('list', {
+      name: 'Order history, horizontal',
+    });
+    await expect(list).toHaveAttribute('tabindex', '0');
+    await list.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(() => list.evaluate((element) => Math.abs(element.scrollLeft)))
+      .toBeGreaterThan(0);
+    // A vertical timeline does not scroll and stays out of the tab order.
+    await expect(
+      example(page, 'Vertical').getByRole('list', { name: 'Order history' }),
+    ).not.toHaveAttribute('tabindex');
+    // Wide enough for the events: the list no longer scrolls and leaves the tab order.
+    await page.setViewportSize({ width: 1600, height: 800 });
+    await expect(list).not.toHaveAttribute('tabindex');
+  });
+
+  test('a reference table that scrolls is a named region in the tab order', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openPage(page, '/controls/button', 'Button');
+    // The API tables keep minimum column widths, so they scroll on a phone.
+    const wrap = page.locator('.docs-api .docs-table-wrap').first();
+    // A table that fits (the tokens of the page wrap their text) stays out of the tab order.
+    const fits = page.locator('.docs-table-wrap').first();
+    expect(await fits.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect(fits).not.toHaveAttribute('tabindex');
+    const caption = (await wrap.locator('caption').textContent())!.trim();
+    await expect(wrap).toHaveAttribute('tabindex', '0');
+    await expect(page.getByRole('region', { name: caption, exact: true }).first()).toBeAttached();
+    await wrap.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(() => wrap.evaluate((element) => Math.abs(element.scrollLeft)))
+      .toBeGreaterThan(0);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(wrap).not.toHaveAttribute('tabindex');
+    await expect(wrap).not.toHaveAttribute('role');
+  });
+});
+
 test.describe('hit areas of small targets (WCAG 2.5.8)', () => {
   /**
    * A point near each corner of a 21 x 21 px square, centered on the target, must hit the target (a rounded corner of the target cuts the last pixel, so the square is a little smaller than 24)

@@ -39,3 +39,60 @@ describe('Toolbar, divider, timeline, chip', () => {
     expect(fixture.componentInstance.removed).toBe(true);
   });
 });
+
+@Component({
+  imports: [StarTimeline],
+  template: `<star-timeline [events]="events" [layout]="layout" ariaLabel="History" />`,
+})
+class TimelineHost {
+  readonly events = [{ title: 'Received' }, { title: 'Packed' }, { title: 'Shipped' }];
+  layout: 'vertical' | 'horizontal' = 'horizontal';
+}
+
+describe('StarTimeline scroll area', () => {
+  /** jsdom has no layout: the list reports the given sizes. */
+  function sizes(scrollWidth: number, clientWidth: number): () => void {
+    const proto = HTMLOListElement.prototype;
+    Object.defineProperty(proto, 'scrollWidth', { configurable: true, get: () => scrollWidth });
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => clientWidth });
+    return () => {
+      delete (proto as Partial<Record<'scrollWidth' | 'clientWidth', number>>).scrollWidth;
+      delete (proto as Partial<Record<'scrollWidth' | 'clientWidth', number>>).clientWidth;
+    };
+  }
+
+  it('a horizontal list that scrolls takes the focus, so the keys can scroll it', async () => {
+    const restore = sizes(480, 300);
+    try {
+      const fixture = TestBed.createComponent(TimelineHost);
+      await fixture.whenStable();
+      const list = (fixture.nativeElement as HTMLElement).querySelector('ol')!;
+      expect(list.getAttribute('tabindex')).toBe('0');
+      expect(list.getAttribute('aria-label')).toBe('History');
+    } finally {
+      restore();
+    }
+  });
+
+  it('a list that does not scroll, or a vertical one, stays out of the tab order', async () => {
+    const restore = sizes(300, 300);
+    try {
+      const fixture = TestBed.createComponent(TimelineHost);
+      await fixture.whenStable();
+      const list = (fixture.nativeElement as HTMLElement).querySelector('ol')!;
+      expect(list.hasAttribute('tabindex')).toBe(false);
+    } finally {
+      restore();
+    }
+    const wide = sizes(480, 300);
+    try {
+      const fixture = TestBed.createComponent(TimelineHost);
+      fixture.componentInstance.layout = 'vertical';
+      await fixture.whenStable();
+      const list = (fixture.nativeElement as HTMLElement).querySelector('ol')!;
+      expect(list.hasAttribute('tabindex')).toBe(false);
+    } finally {
+      wide();
+    }
+  });
+});
