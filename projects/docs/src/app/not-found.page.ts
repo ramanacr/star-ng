@@ -1,5 +1,8 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 /**
  * Page of an address that matches no docs page. GitHub Pages serves the client-rendered shell
@@ -15,8 +18,8 @@ import { Router, RouterLink } from '@angular/router';
       <header class="docs-page__header">
         <h1>Page not found</h1>
         <p class="docs-page__lead">
-          No docs page has the address <code>{{ address }}</code>. The page can have a new name, or
-          the link has a typing error.
+          No docs page has the address <code>{{ address() }}</code>. The page can have a new name,
+          or the link has a typing error.
         </p>
       </header>
       <ul class="docs-not-found__actions">
@@ -35,5 +38,16 @@ import { Router, RouterLink } from '@angular/router';
   `,
 })
 export class NotFoundPage {
-  protected readonly address = inject(Router).url;
+  /**
+   * The address of the page. The router keeps this component for a second unknown address (the
+   * same route), for example after the Back button, so the address follows every navigation; it
+   * starts with the address of the browser, which the router has already set.
+   */
+  protected readonly address = toSignal(
+    inject(Router).events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: inject(Location).path(true) || '/' },
+  );
 }

@@ -20,6 +20,7 @@ import {
   StarAppSidebarSection,
 } from '@star-ng/ui/app-sidebar';
 import { DOCS_GROUP_ICONS, DOCS_NAV, DocsNavGroup } from './nav';
+import { currentPath, pathOf } from './shared/current-path';
 
 /** Elements that take typed text: the search shortcut must not take their keys. */
 const TYPING_TARGET =
@@ -122,8 +123,12 @@ export class DocsNav {
   /** Phosphor icon classes of the navigation groups. */
   protected readonly icons = DOCS_GROUP_ICONS;
 
-  /** Path of the current page (without query and fragment), for example `/controls/button`. */
-  private readonly path = signal(pathOf(this.router.url));
+  /**
+   * Path of the current page (without query and fragment), for example `/controls/button`. The
+   * first value is the address of the browser, not `Router.url` (which is `/` until the first
+   * navigation ends): the group of the prerendered page stays open while the application starts.
+   */
+  private readonly path = signal(currentPath());
   /** The label of the navigation group that holds the current page, or undefined (home, not found). */
   protected readonly activeGroup = computed(() => {
     const path = this.path();
@@ -281,11 +286,6 @@ export class DocsNav {
     const query = this.query().trim();
     return query && !this.groups().length ? noMatchText(query) : '';
   });
-}
-
-/** The path of a router URL without query and fragment. */
-function pathOf(url: string): string {
-  return url.split(/[?#]/)[0];
 }
 
 function noMatchText(query: string): string {

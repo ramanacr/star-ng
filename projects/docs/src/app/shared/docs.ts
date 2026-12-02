@@ -85,6 +85,9 @@ export class DocsPage {
   /** Import statement shown under the title. */
   readonly importFrom = input('');
 
+  // The route config of a page is fixed (the router reuses a component only for the same route),
+  // and it is there before the first navigation ends, unlike the URL.
+  // eslint-disable-next-line no-restricted-syntax
   private readonly path = inject(ActivatedRoute).snapshot.routeConfig?.path ?? '';
   protected readonly group =
     DOCS_NAV.find((group) => group.items.some((item) => item.path === this.path))?.label ?? '';

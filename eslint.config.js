@@ -56,6 +56,43 @@ module.exports = defineConfig([
       ],
     },
   },
+  // The docs application starts on a prerendered page: `Router.url` is `/` and the route snapshot
+  // is empty until the first navigation ends, and the router reuses a page component for the next
+  // address of the same route. A value read from them once (in a field initializer or in the
+  // body of a constructor) is wrong at start or goes stale. Seed a field with `currentPath()`
+  // (`shared/current-path.ts`) and follow `NavigationEnd`; a callback (an arrow function or a
+  // function) runs later and may read them.
+  {
+    files: ['projects/docs/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          'PropertyDefinition',
+          'MethodDefinition[kind="constructor"] > FunctionExpression > BlockStatement',
+        ].flatMap((scope) =>
+          [
+            [
+              `MemberExpression[property.name="url"][object.property.name=/^(router|_router)$/]`,
+              'Do not read Router.url once: it is "/" until the first navigation ends.',
+            ],
+            [
+              `MemberExpression[property.name="url"][object.callee.name="inject"]`,
+              'Do not read inject(Router).url once: it is "/" until the first navigation ends.',
+            ],
+            [
+              `MemberExpression[property.name="snapshot"]`,
+              'Do not read ActivatedRoute.snapshot once: it goes stale when the router reuses the page.',
+            ],
+          ].map(([node, message]) => ({
+            selector: `${scope} ${node}:not(${scope} :function ${node})`,
+            message: `${message} Seed it with currentPath() (shared/current-path.ts) and follow NavigationEnd.`,
+          })),
+        ),
+      ],
+    },
+  },
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
