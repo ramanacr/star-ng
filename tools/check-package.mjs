@@ -11,11 +11,13 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = resolve(process.argv[2] ?? join(root, 'dist/star-ng'));
 
-// Size limits. Measured on 0.3.1 after the G waves: tarball 1.6 MB, unpacked 7.8 MB, 333 files. The
-// limits fail on a mistake such as a copied `node_modules` or a coverage folder; they do not stop
-// deliberate growth (new controls, with their source maps).
-const MAX_TARBALL_BYTES = 2.5 * 1024 * 1024;
-const MAX_UNPACKED_BYTES = 12 * 1024 * 1024;
+// Size limits. Measured on 0.3.1 after the G waves: tarball 1.6 MB, unpacked 7.8 MB, 333 files;
+// on 0.11.0: tarball 2.45 MB, unpacked 11.97 MB, 384 files; with the unlayered build of the CSS
+// (#210): tarball 2.51 MB, unpacked 12.43 MB, 387 files. The limits fail on a mistake such as a
+// copied `node_modules` or a coverage folder; they do not stop deliberate growth (new controls,
+// with their source maps).
+const MAX_TARBALL_BYTES = 3 * 1024 * 1024;
+const MAX_UNPACKED_BYTES = 14 * 1024 * 1024;
 const MAX_FILES = 600;
 
 // Built from parts, so this file does not match its own patterns (same as check-names.mjs).
@@ -54,9 +56,12 @@ const REQUIRED = [
   'THIRD_PARTY_NOTICES.md',
   'styles/star-ng.css',
   'styles/star-ng.min.css',
+  'styles/star-ng.unlayered.css',
   'styles/star-ng.scss',
+  'styles/_layer.scss',
   'styles/themes/_glass.scss',
   'styles/themes/glass.css',
+  'styles/themes/glass.unlayered.css',
   'theme/star-theme-first-paint.js',
 ];
 for (const file of REQUIRED) {
