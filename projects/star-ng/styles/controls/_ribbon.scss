@@ -27,7 +27,9 @@
   flex: 1 1 auto;
   min-width: 0;
   gap: 0.125rem;
-  overflow-x: auto;
+  // Scrolls along the row only. `overflow-x: auto` alone computes `overflow-y` to `auto` too, so
+  // anything that left the bottom of a tab (a KeyTip did) drew a vertical scroll bar.
+  overflow: auto hidden;
   scrollbar-width: thin;
 }
 .star-ribbon__tab,
@@ -347,6 +349,11 @@
 }
 [dir='rtl'] .star-ribbon__keytip {
   translate: 50% 0;
+}
+// In the header the KeyTips sit at the bottom edge of their button, inside the tab bar (a scroll
+// container that clips them) and on one line with the KeyTip of the File button.
+.star-ribbon__header .star-ribbon__keytip {
+  inset-block-end: 0;
 }
 
 @include star-reduced-motion {

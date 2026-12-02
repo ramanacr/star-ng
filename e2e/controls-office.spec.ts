@@ -54,6 +54,42 @@ test.describe('ribbon', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the tab bar does not overflow down with KeyTips shown @cross-browser', async ({ page }) => {
+    await openPage(page, '/controls/ribbon', 'Ribbon', 'star-ribbon');
+    const live = example(page, 'Document editor');
+    await live.getByRole('tab', { name: 'Home' }).focus();
+    await page.keyboard.press('F10');
+    await expect(live.locator('.star-ribbon__keytip', { hasText: 'H' })).toBeVisible();
+    const bar = await live.getByRole('tablist').evaluate((tabs) => {
+      const style = getComputedStyle(tabs);
+      const box = tabs.getBoundingClientRect();
+      const tips = [...tabs.querySelectorAll('.star-ribbon__keytip')].map((tip) =>
+        tip.getBoundingClientRect(),
+      );
+      return {
+        overflowY: style.overflowY,
+        clientHeight: tabs.clientHeight,
+        scrollHeight: tabs.scrollHeight,
+        // Space that a vertical scroll bar takes beside the tabs.
+        verticalBar: tabs.offsetWidth - tabs.clientWidth,
+        tips: tips.length,
+        // The KeyTips of the tabs are inside the bar, so it does not clip them.
+        below: Math.max(...tips.map((tip) => tip.bottom - box.bottom)),
+        above: Math.max(...tips.map((tip) => box.top - tip.top)),
+      };
+    });
+    const round = (value: number) => Math.round(value * 100) / 100;
+    expect(bar.tips).toBeGreaterThan(1);
+    expect(bar.scrollHeight - bar.clientHeight).toBeLessThan(1);
+    expect(round(bar.verticalBar)).toBeLessThan(0.5);
+    expect(round(bar.below)).toBeLessThanOrEqual(0.5);
+    expect(round(bar.above)).toBeLessThanOrEqual(0.5);
+    // It scrolls along the row only.
+    expect(bar.overflowY).toBe('hidden');
+    await page.keyboard.press('Escape');
+    await expect(live.locator('.star-ribbon__keytip')).toHaveCount(0);
+  });
+
   test('collapses groups when the ribbon is narrow', async ({ page }) => {
     await openPage(page, '/controls/ribbon', 'Ribbon', 'star-ribbon');
     const live = example(page, 'Narrow ribbon');
