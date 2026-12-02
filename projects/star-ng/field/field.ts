@@ -416,6 +416,11 @@ export function starFieldDescribedBy(
  * description, before the hint or the error of the field (see `starFieldDescribedBy`).
  * `autoResize` on a textarea grows it with its content (CSS `field-sizing: content`,
  * with a script fallback for browsers without it).
+ *
+ * Every text box type of a native input (text, email, password, search, tel, url, number, date,
+ * time, datetime-local, month, week, file), and a native `select` with the class `star-input`,
+ * is as high as a text input of the same size. `color` and `range` are not supported: use
+ * `star-color-picker` and `star-slider`.
  */
 @Directive({
   selector: 'input[starInput], textarea[starInput]',

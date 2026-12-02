@@ -502,26 +502,9 @@
   min-height: 1.25em;
 
   // The browsers' own styles give the native time input block padding that a text input does
-  // not have: Chromium on `::-webkit-datetime-edit-fields-wrapper` (1px, 2px taller), Safari on
-  // `::-webkit-datetime-edit` and on each field (1px each, 4px taller). Taken off at every size,
-  // so the time picker is as high as the date picker next to it. The inline padding of a field
-  // stays, so the highlight of the focused field keeps its shape. One rule each: a browser drops
-  // a whole selector list when it does not know one of its pseudo-elements.
-  @each $part
-    in (
-      'datetime-edit',
-      'datetime-edit-fields-wrapper',
-      'datetime-edit-hour-field',
-      'datetime-edit-minute-field',
-      'datetime-edit-second-field',
-      'datetime-edit-millisecond-field',
-      'datetime-edit-meridiem-field'
-    )
-  {
-    &::-webkit-#{$part} {
-      padding-block: 0;
-    }
-  }
+  // not have (see the mixin): taken off at every size, so the time picker is as high as the date
+  // picker next to it.
+  @include star-native-field-reset(datetime);
 
   &::-webkit-calendar-picker-indicator {
     display: none;

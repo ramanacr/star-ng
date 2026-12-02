@@ -58,6 +58,8 @@
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
+  // `color` and `range` are not text boxes: use `star-color-picker` and `star-slider`.
+  @include star-native-field-reset(datetime file number search);
 
   &::placeholder {
     color: var(--star-text-muted);
@@ -97,6 +99,19 @@
 .star-input--lg {
   padding: 1rem 1.25rem;
   font-size: 1rem;
+}
+// A native select draws its text with `line-height: normal` whatever its line height (Chromium,
+// Safari), so it was lower than a text input of the same size (41px against 44px at `md`). Its
+// minimum height is that of a text input: one line, the block padding of the size and the border.
+// A list box (`multiple` or `size`) keeps its height.
+select.star-input:not([multiple], [size]) {
+  min-block-size: calc(1lh + 2 * 0.625rem + 2px);
+}
+select.star-input--sm:not([multiple], [size]) {
+  min-block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
+}
+select.star-input--lg:not([multiple], [size]) {
+  min-block-size: calc(1lh + 2rem + 2px);
 }
 textarea.star-input {
   min-height: 5.5rem;

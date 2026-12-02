@@ -59,6 +59,10 @@
   cursor: pointer;
   outline: none;
   white-space: nowrap;
+  // The trigger of the editable select, the cascade select, the tree select and the multi-column
+  // combobox is a native input or button: the font and the line height of the field, as the
+  // trigger of the select (it was 3 to 6px lower).
+  @include star-native-field-reset;
   overflow: hidden;
   text-overflow: ellipsis;
 
@@ -104,8 +108,7 @@
   text-align: start;
 }
 // Small: the `--star-control-sm-*` tokens (see `_shared.scss`) set the padding, the font size, the
-// line height and the size of the clear button. The editable input and the cascade button are
-// native elements: their line height was `normal`, not the inherited one, so that is their fallback.
+// line height and the size of the clear button.
 .star-select--sm .star-select__control {
   box-sizing: border-box;
   min-block-size: var(--star-control-sm-min-height, 0);
@@ -117,10 +120,6 @@
   padding-inline-start: $sm-padding-inline;
   font-size: $sm-font-size;
   line-height: sm-line-height(inherit);
-}
-.star-select--sm .star-select__input,
-.star-select--sm .star-cascade__trigger {
-  line-height: sm-line-height(normal);
 }
 .star-select--sm .star-select__icon-btn {
   width: sm-toggle(1.5rem);
