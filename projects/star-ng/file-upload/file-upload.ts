@@ -207,6 +207,8 @@ export function fileMatchesAccept(file: File, accept: string): boolean {
       <div
         data-star-part="zonePanel"
         class="star-upload__zone"
+        role="group"
+        [attr.aria-disabled]="disabled() || null"
         (dragenter)="onDrag($event, true)"
         (dragover)="onDrag($event, true)"
         (dragleave)="onDrag($event, false)"

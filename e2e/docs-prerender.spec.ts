@@ -221,7 +221,9 @@ test('the prerendered styling hooks guide has the pass-through and the unstyled 
 
 /** The `star-*` classes that the rules of a stylesheet style (not the ones under `:not()`). */
 function styledClasses(css: string): Set<string> {
-  const withoutNot = css.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '');
+  // A class named only inside `:not()` or `:has()` is a condition of the rule, not a class that
+  // the rule styles (the rule signatures below ignore these arguments too).
+  const withoutNot = css.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, '');
   return new Set([...withoutNot.matchAll(/\.(star-[a-z0-9_-]+)/g)].map((m) => m[1]));
 }
 
