@@ -303,6 +303,7 @@ class StarMenuLife implements OnInit, OnDestroy {
         class="star-menu-frame"
         (animate.leave)="leaveFrame($event)"
         [class.star-menu-frame--framed]="ends"
+        [style.--star-menu-min-width]="parent ? null : rootMinWidth()"
         [starMenuLife]="parent ?? null"
       >
         @if (ends) {
@@ -501,6 +502,13 @@ export class StarMenu {
    * @internal
    */
   readonly inheritedSlots = input<ReadonlyMap<string, TemplateRef<unknown>> | null>(null);
+  /**
+   * Minimum width of the root list (sets `--star-menu-min-width` on it, a CSS value); the
+   * submenus keep theirs. Used by `star-cascade-select` for `panelMinWidth`. Not public API.
+   *
+   * @internal
+   */
+  readonly rootMinWidth = input<string | null>(null);
   readonly itemClick = output<StarMenuItem>();
   /** Emits when the popup opens (not for an inline menu). PrimeNG `onShow`. */
   readonly show = output<void>();

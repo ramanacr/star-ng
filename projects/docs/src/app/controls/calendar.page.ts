@@ -355,6 +355,16 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
   ];
 
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-calendar-width',
+      description:
+        'Width of a calendar with one month (also in the date picker). Default 18.5rem. Raise it with the day size.',
+    },
+    {
+      name: '--star-calendar-day-size',
+      description:
+        'Width and height of a day button. Default 2.25rem (2.75rem in the touch sheet of the date picker).',
+    },
     { name: '--star-primary', description: 'Chosen day and the marker of today.' },
     { name: '--star-primary-soft', description: 'Fill between the two ends of a range.' },
     { name: '--star-surface-muted', description: 'Hover background of a day.' },

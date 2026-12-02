@@ -86,11 +86,11 @@ interface CascadeItem<TOption> extends StarMenuItem {
  * `dataKey` = `compareWith`, `id` = `inputId`, `onChange` = `valueChange` and `optionSelect`,
  * `onGroupChange` = `groupChange`,
  * `onFocus` and `onBlur` = the native `focusin` and `focusout` events of the host, `variant` =
- * `inputVariant` of `provideStarNg`, `panelStyle` and `panelStyleClass` = `pt` of the menu. Not
- * applicable: `appendTo`, `overlayOptions` and `motionOptions` (the menu is a CDK overlay with
- * theme motion), `searchLocale`, `searchMessage`, `emptySearchMessage`, `focusOnHover`,
- * `selectOnFocus` and `autoOptionFocus` (the menu has typeahead and the keyboard model of the CDK
- * menu, not a search field), `breakpoint`.
+ * `inputVariant` of `provideStarNg`, `panelStyle` and `panelStyleClass` = `pt` of the menu (the
+ * minimum width: `panelMinWidth`). Not applicable: `appendTo`, `overlayOptions` and
+ * `motionOptions` (the menu is a CDK overlay with theme motion), `searchLocale`, `searchMessage`,
+ * `emptySearchMessage`, `focusOnHover`, `selectOnFocus` and `autoOptionFocus` (the menu has
+ * typeahead and the keyboard model of the CDK menu, not a search field), `breakpoint`.
  */
 @Component({
   selector: 'star-cascade-select',
@@ -190,6 +190,7 @@ interface CascadeItem<TOption> extends StarMenuItem {
       [ariaLabel]="ariaLabel() ?? (field?.label() || null)"
       [itemTemplate]="optionSlot() && options().length ? optionItem : null"
       [inheritedSlots]="menuSlots()"
+      [rootMinWidth]="cssPanelMinWidth()"
       (show)="show.emit()"
       (hide)="hide.emit()"
       (submenuShow)="onGroup($event)"
@@ -253,6 +254,17 @@ export class StarCascadeSelect<
   readonly loading = input(false, { transform: booleanAttribute });
   /** Icon classes of the loading state. */
   readonly loadingIcon = input('ph-bold ph-spinner-gap star-spin');
+  /**
+   * Minimum width of the menu of the first level: a CSS length (`16rem`) or a number of pixels.
+   * Default `null`: the minimum width of a menu (`--star-menu-min-width`, else 12rem); the menu
+   * grows with its options. The submenus keep the menu minimum.
+   */
+  readonly panelMinWidth = input<string | number | null>(null);
+  protected readonly cssPanelMinWidth = computed(() => {
+    const min = this.panelMinWidth();
+    if (min === null || min === '') return null;
+    return typeof min === 'number' ? `${min}px` : min;
+  });
   /**
    * The control fills the width of its container. Default: `fluid` of `provideStarNg`, else
    * `false`; a `starFluid` container widens it too, and a nearer `data-star-fluid="false"`

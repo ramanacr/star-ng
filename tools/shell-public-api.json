@@ -161,7 +161,7 @@
     "keepMenuInsideDialog"
   ],
   "page-outline": ["StarPageOutline", "StarPageOutlineItem"],
-  "popover": ["StarPopover", "StarPopoverPosition"],
+  "popover": ["StarPopover", "StarPopoverPosition", "StarPopoverSize"],
   "spinner": ["StarSpinner"],
   "theme": [
     "STAR_THEME_DEFAULT_STORAGE_KEY",

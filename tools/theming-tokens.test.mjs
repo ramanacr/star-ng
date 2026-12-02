@@ -1,4 +1,6 @@
-// Guard of the theming tokens of the button, the field minimum width and the select button.
+// Guard of the theming tokens of the button, the field minimum width, the select button and the
+// sizes of the overlays (popover, tooltip, toast, mention, command palette, menus, dropdown,
+// calendar, color panel, dialog and drawer).
 //
 // Like the compact tokens (`compact-tokens.test.mjs`), these tokens are not declared on `:root`.
 // Every rule that reads one carries the value that the control had before the token as the
@@ -128,11 +130,48 @@ add('select-button.page.ts', {
   [`${SB}count-selected-color`]: [COUNT_SELECTED],
 });
 
+// Overlay sizes: each overlay reads its width (or minimum, or maximum) from a token, so a theme
+// or a wrapper sizes it without targeting internal classes. The fallback is the size before.
+add('popover.page.ts', {
+  '--star-popover-width': ['auto', '24rem'],
+  '--star-popover-max-width': ['min(var(--star-popover-width, 24rem), 100vw - 2rem)'],
+  '--star-popover-max-height': ['none'],
+  '--star-popover-padding': ['1rem'],
+  '--star-popover-overflow': ['visible'],
+});
+add('tooltip.page.ts', { '--star-tooltip-max-width': ['18rem'] });
+add('toast.page.ts', { '--star-toast-width': ['24rem'] });
+add('mention.page.ts', {
+  '--star-mention-min-width': ['12rem'],
+  '--star-mention-max-width': ['22rem'],
+});
+add('command-palette.page.ts', { '--star-command-palette-width': ['36rem'] });
+add('menu.page.ts', { '--star-menu-min-width': ['12rem'] });
+add('mega-menu.page.ts', { '--star-mega-menu-max-width': ['56rem'] });
+add('dropdown.page.ts', { '--star-dropdown-min-width': ['10rem'] });
+add('calendar.page.ts', {
+  '--star-calendar-width': ['18.5rem'],
+  '--star-calendar-day-size': ['2.25rem'],
+});
+add('color-picker.page.ts', { '--star-color-panel-width': ['15rem'] });
+add('dialog.page.ts', {
+  '--star-dialog-width-sm': ['26rem'],
+  '--star-dialog-width-md': ['32rem'],
+  '--star-dialog-width-lg': ['48rem'],
+  '--star-dialog-width-xl': ['64rem'],
+});
+add('drawer.page.ts', { '--star-drawer-size': ['28rem'] });
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
   /^--star-(select|field|date|date-range|time|ac-input)-min-width$/,
   /^--star-select-button-/,
+  /^--star-popover-(width|max-width|max-height|padding)$/,
+  /^--star-(tooltip|toast|mention|command-palette|menu|mega-menu|dropdown|calendar|color-panel)-(min-|max-)?width$/,
+  /^--star-calendar-day-size$/,
+  /^--star-dialog-width-/,
+  /^--star-drawer-size$/,
 ];
 
 /** The text between the parentheses that start at `open` (the index of the `(`). */

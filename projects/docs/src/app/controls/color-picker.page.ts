@@ -91,6 +91,7 @@ export class ColorPickerPage {
   protected readonly category = signal('#0f766e');
 
   protected readonly cssVars: readonly DocsRow[] = [
+    { name: '--star-color-panel-width', description: 'Width of the popup panel. Default 15rem.' },
     { name: '--star-radius-sm', description: 'Corner radius of the custom color tile.' },
     { name: '--star-radius-md', description: 'Corner radius of the area and the hue slider.' },
     { name: '--star-surface', description: 'Background of the panel and ring of the thumbs.' },

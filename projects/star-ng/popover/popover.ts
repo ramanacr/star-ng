@@ -15,6 +15,7 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   contentChildren,
   DestroyRef,
   effect,
@@ -51,6 +52,15 @@ const FOCUSABLE =
  * page. The same values as `StarMenuPosition` of the menu trigger.
  */
 export type StarPopoverPosition = 'below-start' | 'below-end' | 'above-start' | 'above-end';
+
+/** A size input: a CSS length, or a number of pixels. */
+export type StarPopoverSize = string | number | null;
+
+/** A size input as a CSS value: a number is pixels, `null` or an empty text is no value. */
+function cssSize(value: StarPopoverSize): string | null {
+  if (value === null || value === '') return null;
+  return typeof value === 'number' ? `${value}px` : value;
+}
 
 /** Gap between the anchor and the panel, in pixels. */
 const GAP = 8;
@@ -119,6 +129,13 @@ function popoverPositions(position: StarPopoverPosition): ConnectedPosition[] {
  * or `above-end`. When there is no room, the panel moves to the other edge, then to the other
  * side of the anchor, and it is pushed inside the window.
  *
+ * Size: `width`, `maxWidth` and `maxHeight` set the tokens `--star-popover-width`,
+ * `--star-popover-max-width` and `--star-popover-max-height` on the surface; a theme or a wrapper
+ * sets the same tokens (and `--star-popover-padding`) for every popover. The surface is at most
+ * 24rem wide by default, or as wide as `width` when it is a length, and never wider
+ * than the window minus 2rem. `panelClass` adds classes to the surface: the content moves to the top layer,
+ * so a class there is the way to give it tokens that the host would otherwise pass down.
+ *
  * Slots (content children): `starHeader` adds a header above the content (PrimeNG has no header
  * template; this matches the `header` of the other overlays).
  *
@@ -144,6 +161,11 @@ function popoverPositions(position: StarPopoverPosition): ConnectedPosition[] {
       <div
         starPart="surface"
         class="star-popover"
+        [class]="panelClasses()"
+        [style.--star-popover-width]="cssWidth()"
+        [style.--star-popover-max-width]="cssMaxWidth()"
+        [style.--star-popover-max-height]="cssMaxHeight()"
+        [style.--star-popover-overflow]="cssMaxHeight() ? 'auto' : null"
         (animate.leave)="leavePanel($event)"
         tabindex="-1"
         [id]="panelId"
@@ -191,6 +213,40 @@ export class StarPopover {
    * room, the panel moves to the other edge, then to the other side.
    */
   readonly position = input<StarPopoverPosition>('below-start');
+  /**
+   * Width of the surface: a CSS length (`420px`, `30rem`) or a number of pixels. Default `null`:
+   * as wide as the content, up to 24rem. A length also replaces that maximum, so
+   * `width="420px"` is 420px wide, but never wider than the window minus 2rem. Sets
+   * `--star-popover-width` on the surface.
+   */
+  readonly width = input<StarPopoverSize>(null);
+  /**
+   * Maximum width of the surface: a CSS length or a number of pixels. Default `null`: `width` when
+   * it is a length, else 24rem, and never more than the window minus 2rem. A value
+   * here replaces that cap, so add the window limit yourself (`min(40rem, calc(100vw - 2rem))`).
+   * Sets `--star-popover-max-width` on the surface.
+   */
+  readonly maxWidth = input<StarPopoverSize>(null);
+  /**
+   * Maximum height of the surface: a CSS length (`70vh`) or a number of pixels. Default `null`: no
+   * limit. Taller content scrolls inside the surface. Sets `--star-popover-max-height`, and
+   * `--star-popover-overflow` to `auto`.
+   */
+  readonly maxHeight = input<StarPopoverSize>(null);
+  /**
+   * Extra CSS classes of the surface (the `.star-popover` element), for example a class that sets
+   * tokens for the content. PrimeNG `styleClass`.
+   */
+  readonly panelClass = input<string | readonly string[] | null>(null);
+
+  protected readonly cssWidth = computed(() => cssSize(this.width()));
+  protected readonly cssMaxWidth = computed(() => cssSize(this.maxWidth()));
+  protected readonly cssMaxHeight = computed(() => cssSize(this.maxHeight()));
+  /** `panelClass` as a class list for the `[class]` binding. */
+  protected readonly panelClasses = computed(() => {
+    const value = this.panelClass();
+    return typeof value === 'string' ? value : (value ?? []).join(' ');
+  });
 
   private readonly slots = contentChildren(StarSlot, { descendants: true });
   protected readonly headerSlot = starSlot<object>(this.slots, this, 'header');

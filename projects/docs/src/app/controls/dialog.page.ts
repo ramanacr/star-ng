@@ -950,6 +950,16 @@ readonly actionItems: readonly StarMenuItem[] = [
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-dialog-width-sm',
+      description: 'Width of size sm, never more than the window minus 2rem. Default 26rem.',
+    },
+    {
+      name: '--star-dialog-width-md',
+      description: 'Width of size md (the default size). Default 32rem.',
+    },
+    { name: '--star-dialog-width-lg', description: 'Width of size lg. Default 48rem.' },
+    { name: '--star-dialog-width-xl', description: 'Width of size xl. Default 64rem.' },
     { name: '--star-surface', description: 'Background of the dialog.' },
     { name: '--star-radius-2xl', description: 'Corner radius of the dialog.' },
     { name: '--star-shadow-modal', description: 'Shadow of the dialog.' },

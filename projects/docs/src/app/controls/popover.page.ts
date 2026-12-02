@@ -131,6 +131,25 @@ import { DOCS, DocsRow } from '../shared/docs';
         </star-popover>
       </docs-example>
 
+      <docs-example
+        heading="Width and height"
+        source="popover/size"
+        note="width sets the width of the surface (a CSS length or pixels): here 420px, wider than the default maximum of 24rem, which follows the width. maxHeight caps the height: the content scrolls inside the surface. Neither is ever wider than the window minus 2rem. The inputs set the tokens --star-popover-width, --star-popover-max-width and --star-popover-max-height on the surface; a theme sets the same tokens, and --star-popover-padding, for every popover. panelClass adds classes to the surface: the content moves to the top layer, so tokens set around the popover do not reach it, and a class on the surface does."
+      >
+        <star-button variant="secondary" (pressed)="suggestions.toggle($event)">
+          Suggestions
+        </star-button>
+        <star-popover #suggestions ariaLabel="Suggestions" width="420px" maxHeight="16rem">
+          <div class="docs-stack" style="gap: var(--star-space-2)">
+            @for (item of suggestionList; track item) {
+              <star-button appearance="text" size="sm" (pressed)="suggestions.hide()">
+                {{ item }}
+              </star-button>
+            }
+          </div>
+        </star-popover>
+      </docs-example>
+
       <h2>Right-to-left</h2>
       <p>
         The popover is aligned with the start edge of its anchor (or the end edge with a position
@@ -176,6 +195,15 @@ import { DOCS, DocsRow } from '../shared/docs';
 })
 export class PopoverPage {
   protected readonly renameState = signal('closed');
+  protected readonly suggestionList: readonly string[] = [
+    'Reorder the last shipment',
+    'Ask the supplier for a delivery date',
+    'Split the order into two shipments',
+    'Move the order to the next week',
+    'Add a note for the warehouse',
+    'Send the invoice again',
+    'Close the order',
+  ];
   protected readonly savedViews = signal(['Open orders', 'Late shipments', 'This week']);
   private viewCount = 0;
 
@@ -248,6 +276,27 @@ saveView(): void {
     { name: '(default)', description: 'The content of the panel.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-popover-width',
+      description:
+        'Width of the surface. Default auto: the width of the content. The width input sets it.',
+    },
+    {
+      name: '--star-popover-max-width',
+      description:
+        'Maximum width of the surface. Default: the width when it is a length, else 24rem, and never more than the window minus 2rem. The maxWidth input sets it.',
+    },
+    {
+      name: '--star-popover-max-height',
+      description:
+        'Maximum height of the surface; taller content scrolls inside. Default none. The maxHeight input sets it.',
+    },
+    { name: '--star-popover-padding', description: 'Padding of the surface. Default 1rem.' },
+    {
+      name: '--star-popover-overflow',
+      description:
+        'Overflow of the surface. Default visible, so nothing at the edge is clipped. The maxHeight input sets it to auto; a theme that sets --star-popover-max-height sets it to auto too.',
+    },
     { name: '--star-surface', description: 'Background of the panel.' },
     { name: '--star-border', description: 'Border of the panel.' },
     { name: '--star-radius-lg', description: 'Corner radius of the panel.' },

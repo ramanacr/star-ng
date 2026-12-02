@@ -2,7 +2,7 @@
 // near the top of the screen, with a search field and a grouped listbox.
 
 .star-command-palette {
-  width: min(36rem, calc(100vw - 2rem));
+  width: min(var(--star-command-palette-width, 36rem), calc(100vw - 2rem));
   max-height: min(28rem, calc(100dvh - 4rem));
   margin-block-start: min(12dvh, 6rem);
   overflow: hidden;

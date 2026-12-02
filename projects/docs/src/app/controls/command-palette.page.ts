@@ -174,6 +174,10 @@ readonly people: readonly StarCommand[] = [
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-command-palette-width',
+      description: 'Width of the palette, never more than the window minus 2rem. Default 36rem.',
+    },
     { name: '--star-surface', description: 'Background of the palette.' },
     { name: '--star-primary-soft', description: 'Background of the active option.' },
     { name: '--star-accent', description: 'Line under the search field while it has the focus.' },

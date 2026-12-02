@@ -86,7 +86,7 @@
 .star-color__panel {
   display: grid;
   gap: 0.75rem;
-  width: 15rem;
+  width: var(--star-color-panel-width, 15rem);
 }
 .star-color__area,
 .star-color__hue {

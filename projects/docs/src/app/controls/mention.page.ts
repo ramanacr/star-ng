@@ -182,6 +182,15 @@ readonly search = (query: string, trigger: string): Promise<(Person | Topic)[]> 
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-mention-min-width',
+      description: 'Minimum width of the suggestion panel. Default 12rem.',
+    },
+    {
+      name: '--star-mention-max-width',
+      description:
+        'Maximum width of the suggestion panel, never more than the window minus 1rem. Default 22rem.',
+    },
     { name: '--star-surface', description: 'Background of the suggestion panel.' },
     { name: '--star-surface-muted', description: 'Background of the active suggestion.' },
   ];

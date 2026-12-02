@@ -168,7 +168,8 @@ readonly modeEvent = signal('none');`;
   protected readonly cssVars: readonly DocsRow[] = [
     {
       name: '--star-drawer-size',
-      description: 'Width or height of the drawer. The drawerSize input sets it.',
+      description:
+        'Width or height of the drawer. Default 28rem. Set it on :root or a wrapper for every drawer; the drawerSize input sets it on one drawer.',
     },
     { name: '--star-surface', description: 'Background of the drawer.' },
     { name: '--star-radius-2xl', description: 'Corner radius of the free edge.' },

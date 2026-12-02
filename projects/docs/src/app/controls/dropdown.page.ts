@@ -124,6 +124,7 @@ onSelect(selection: StarDropdownSelection): void {
     { name: '(default) of star-dropdown-item', description: 'The label of the item.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    { name: '--star-dropdown-min-width', description: 'Minimum width of the list. Default 10rem.' },
     { name: '--star-surface', description: 'Background of the list.' },
     { name: '--star-surface-muted', description: 'Background of the active option.' },
     { name: '--star-primary-soft', description: 'Background of the chosen option.' },

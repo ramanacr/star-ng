@@ -924,7 +924,15 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`.",
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide as the control, and at least this wide, so a narrow control (for example 104px) can open a panel where long options fit. Default `null`: as wide as the control (the multi-column combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved inside the window.",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -1413,7 +1421,15 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`.",
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide as the control, and at least this wide, so a narrow control (for example 104px) can open a panel where long options fit. Default `null`: as wide as the control (the multi-column combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved inside the window.",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -3104,6 +3120,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "'ph-bold ph-spinner-gap star-spin'",
         "required": false,
         "description": "Icon classes of the loading state."
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the menu of the first level: a CSS length (`16rem`) or a number of pixels. Default `null`: the minimum width of a menu (`--star-menu-min-width`, else 12rem); the menu grows with its options. The submenus keep the menu minimum."
       },
       {
         "name": "fluid",
@@ -7243,10 +7266,10 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       },
       {
         "name": "drawerSize",
-        "type": "string",
-        "default": "'28rem'",
+        "type": "string | null",
+        "default": "null",
         "required": false,
-        "description": "Width (left / right / start / end) or height (top / bottom)."
+        "description": "Width (left / right / start / end) or height (top / bottom), a CSS length. Default `null`: the token `--star-drawer-size` (set by a theme or a wrapper), else `28rem`. A value here sets the token on the drawer."
       },
       {
         "name": "fullScreen",
@@ -13367,7 +13390,15 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`.",
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide as the control, and at least this wide, so a narrow control (for example 104px) can open a panel where long options fit. Default `null`: as wide as the control (the multi-column combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved inside the window.",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -13877,7 +13908,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`.",
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window.",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -13984,7 +14015,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       },
       {
         "name": "panelMinWidth",
-        "type": "string | number",
+        "type": "string | number | null",
         "default": "'20rem'",
         "required": false,
         "description": "Minimum width of the panel (CSS length or pixels). The panel is at least as wide as the field."
@@ -14694,7 +14725,15 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`.",
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide as the control, and at least this wide, so a narrow control (for example 104px) can open a panel where long options fit. Default `null`: as wide as the control (the multi-column combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved inside the window.",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -15133,7 +15172,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`."
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window."
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide as the control, and at least this wide, so a narrow control (for example 104px) can open a panel where long options fit. Default `null`: as wide as the control (the multi-column combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved inside the window."
       },
       {
         "name": "appendTo",
@@ -17227,6 +17273,34 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Where the panel opens next to the anchor: `below-start` (the default), `below-end`, `above-start` or `above-end`. `start` and `end` follow the reading direction. When there is no room, the panel moves to the other edge, then to the other side."
       },
       {
+        "name": "width",
+        "type": "StarPopoverSize",
+        "default": "null",
+        "required": false,
+        "description": "Width of the surface: a CSS length (`420px`, `30rem`) or a number of pixels. Default `null`: as wide as the content, up to 24rem. A length also replaces that maximum, so `width=\"420px\"` is 420px wide, but never wider than the window minus 2rem. Sets `--star-popover-width` on the surface."
+      },
+      {
+        "name": "maxWidth",
+        "type": "StarPopoverSize",
+        "default": "null",
+        "required": false,
+        "description": "Maximum width of the surface: a CSS length or a number of pixels. Default `null`: `width` when it is a length, else 24rem, and never more than the window minus 2rem. A value here replaces that cap, so add the window limit yourself (`min(40rem, calc(100vw - 2rem))`). Sets `--star-popover-max-width` on the surface."
+      },
+      {
+        "name": "maxHeight",
+        "type": "StarPopoverSize",
+        "default": "null",
+        "required": false,
+        "description": "Maximum height of the surface: a CSS length (`70vh`) or a number of pixels. Default `null`: no limit. Taller content scrolls inside the surface. Sets `--star-popover-max-height`, and `--star-popover-overflow` to `auto`."
+      },
+      {
+        "name": "panelClass",
+        "type": "string | readonly string[] | null",
+        "default": "null",
+        "required": false,
+        "description": "Extra CSS classes of the surface (the `.star-popover` element), for example a class that sets tokens for the content. PrimeNG `styleClass`."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -19177,7 +19251,15 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "Record<string, string> | null",
         "default": "null",
         "required": false,
-        "description": "Inline styles of the panel, for example `{ 'min-width': '20rem' }`. PrimeNG `panelStyle`.",
+        "description": "Inline styles of the panel, for example `{ 'max-height': '20rem' }`. PrimeNG `panelStyle`. For a panel wider than the control, use `panelMinWidth`: it widens the overlay, so the panel is still kept inside the window.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is as wide as the control, and at least this wide, so a narrow control (for example 104px) can open a panel where long options fit. Default `null`: as wide as the control (the multi-column combobox: `20rem`). It sets the minimum width of the overlay, so the panel is still moved inside the window.",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -23912,6 +23994,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Row height in pixels in windowed rendering."
       },
       {
+        "name": "panelMinWidth",
+        "type": "string | number | null",
+        "default": "null",
+        "required": false,
+        "description": "Minimum width of the panel: a CSS length (`16rem`) or a number of pixels. The panel is at least as wide as the control and grows with its nodes; with this input it is also at least this wide, as `panelMinWidth` of the select. Default `null`: the width of the control."
+      },
+      {
         "name": "showClear",
         "type": "boolean",
         "default": "false",
@@ -25098,6 +25187,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "popover/field": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"rename.toggle($event)\">\n      Rename order\n    </star-button>\n  </div>\n  <star-popover\n    #rename\n    ariaLabel=\"Rename order\"\n    (shown)=\"renameState.set('open')\"\n    (hidden)=\"renameState.set('closed')\"\n  >\n    <star-field label=\"Order name\">\n      <input starInput value=\"Spring restock\" />\n    </star-field>\n  </star-popover>\n  <p class=\"docs-output\" role=\"status\">Popover: {{ renameState() }}</p>\n</div>",
   "popover/pinned": "<star-button variant=\"secondary\" (pressed)=\"pinned.toggle($event)\">Toggle tip</star-button>\n<star-popover #pinned ariaLabel=\"Tip\" [dismissable]=\"false\" [focusOnShow]=\"false\">\n  <p class=\"docs-output\">This tip stays open until you press the button again.</p>\n</star-popover>",
   "popover/position": "<div class=\"docs-row\" style=\"width: 100%; justify-content: space-between\">\n  <span class=\"docs-output\">{{ savedViews().length }} saved views</span>\n  <star-button\n    variant=\"secondary\"\n    leadingIcon=\"ph-bold ph-bookmark-simple\"\n    (pressed)=\"saved.toggle($event)\"\n  >\n    Saved\n  </star-button>\n</div>\n<star-popover #saved position=\"below-end\" ariaLabel=\"Saved views\">\n  <div #savedList class=\"docs-stack\" style=\"gap: var(--star-space-2); min-width: 16rem\">\n    @for (view of savedViews(); track view) {\n      <div class=\"docs-row\" style=\"justify-content: space-between; flex-wrap: nowrap\">\n        <star-button appearance=\"text\" size=\"sm\" (pressed)=\"saved.hide()\">\n          {{ view }}\n        </star-button>\n        <star-button\n          appearance=\"text\"\n          size=\"sm\"\n          iconOnly\n          leadingIcon=\"ph-bold ph-trash\"\n          [ariaLabel]=\"'Delete ' + view\"\n          data-delete\n          (pressed)=\"deleteView(view, savedList)\"\n        />\n      </div>\n    } @empty {\n      <p class=\"docs-output\">No saved views.</p>\n    }\n    <star-button\n      data-save\n      variant=\"secondary\"\n      size=\"sm\"\n      leadingIcon=\"ph-bold ph-plus\"\n      (pressed)=\"saveView()\"\n    >\n      Save current view\n    </star-button>\n  </div>\n</star-popover>",
+  "popover/size": "<star-button variant=\"secondary\" (pressed)=\"suggestions.toggle($event)\">\n  Suggestions\n</star-button>\n<star-popover #suggestions ariaLabel=\"Suggestions\" width=\"420px\" maxHeight=\"16rem\">\n  <div class=\"docs-stack\" style=\"gap: var(--star-space-2)\">\n    @for (item of suggestionList; track item) {\n      <star-button appearance=\"text\" size=\"sm\" (pressed)=\"suggestions.hide()\">\n        {{ item }}\n      </star-button>\n    }\n  </div>\n</star-popover>",
   "progress-bar/basic": "<div class=\"docs-stack\">\n  <star-progress-bar [value]=\"value()\" showValue ariaLabel=\"Upload\" />\n  <div class=\"docs-row\">\n    <star-button size=\"sm\" variant=\"secondary\" (pressed)=\"step(-20)\">Less</star-button>\n    <star-button size=\"sm\" variant=\"secondary\" (pressed)=\"step(20)\">More</star-button>\n  </div>\n</div>",
   "progress-bar/indeterminate": "<div class=\"docs-stack\">\n  <star-progress-bar indeterminate ariaLabel=\"Loading\" />\n</div>",
   "progress-bar/severities": "<div class=\"docs-stack\">\n  <star-progress-bar [value]=\"60\" ariaLabel=\"Primary\" />\n  <star-progress-bar [value]=\"80\" severity=\"success\" ariaLabel=\"Success\" />\n  <star-progress-bar [value]=\"45\" severity=\"warn\" ariaLabel=\"Warning\" />\n  <star-progress-bar [value]=\"25\" severity=\"danger\" ariaLabel=\"Danger\" />\n  <star-progress-bar [value]=\"70\" severity=\"info\" size=\"sm\" ariaLabel=\"Info, thin\" />\n</div>",
@@ -25148,8 +25238,8 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "select/keyboard-options": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"cities\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"keyedCity\"\n    selectOnFocus\n    [autoOptionFocus]=\"false\"\n    [focusOnHover]=\"false\"\n    placeholder=\"Arrow keys choose\"\n    ariaLabel=\"City, keys choose\"\n  />\n  <p class=\"docs-output\" role=\"status\">City: {{ keyedCity() ?? 'none' }}</p>\n</div>",
   "select/large": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"shipments\"\n    optionLabel=\"name\"\n    optionValue=\"id\"\n    optionGroup=\"region\"\n    [(value)]=\"shipment\"\n    placeholder=\"10,000 shipments\"\n    ariaLabel=\"Shipment\"\n    virtualScroll\n    filter\n  />\n  <p class=\"docs-output\" role=\"status\">Shipment: {{ shipment() ?? 'none' }}</p>\n</div>",
   "select/lazy": "<div class=\"docs-stack\">\n  <star-select\n    #lazyControl\n    [options]=\"lazyList.options()\"\n    optionLabel=\"name\"\n    optionValue=\"id\"\n    [(value)]=\"lazyOrder\"\n    lazy\n    virtualScroll\n    filter\n    placeholder=\"Select an order\"\n    ariaLabel=\"Order, loaded on demand\"\n    (lazyLoad)=\"lazyList.load($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">Order: {{ lazyOrder() ?? 'none' }}</p>\n  @if (lazyList.failed()) {\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--sm star-btn--ghost\"\n      (click)=\"lazyControl.resetLazy()\"\n    >\n      Retry\n    </button>\n  }\n</div>",
-  "select/narrow": "<div class=\"docs-row\">\n  <star-select\n    size=\"sm\"\n    [options]=\"languages\"\n    placeholder=\"Translate\"\n    ariaLabel=\"Translate to\"\n    style=\"--star-select-min-width: 0; width: 104px\"\n  />\n</div>",
-  "select/panel-options": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"cities\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"panelCity\"\n    panelClass=\"orders-panel\"\n    [panelStyle]=\"{ 'min-width': '22rem' }\"\n    appendTo=\"body\"\n    placeholder=\"Wide panel in the body\"\n    ariaLabel=\"City, panel in the body\"\n  />\n</div>",
+  "select/narrow": "<div class=\"docs-row\">\n  <star-select\n    size=\"sm\"\n    [options]=\"languages\"\n    placeholder=\"Translate\"\n    ariaLabel=\"Translate to\"\n    panelMinWidth=\"10rem\"\n    style=\"--star-select-min-width: 0; width: 104px\"\n  />\n</div>",
+  "select/panel-options": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"cities\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"panelCity\"\n    panelClass=\"orders-panel\"\n    panelMinWidth=\"22rem\"\n    appendTo=\"body\"\n    placeholder=\"Wide panel in the body\"\n    ariaLabel=\"City, panel in the body\"\n  />\n</div>",
   "select/selection-changing": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"cities\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"guardedCity\"\n    placeholder=\"Select a city (not Paris)\"\n    ariaLabel=\"City, Paris refused\"\n    (selectionChanging)=\"guardCity($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    City: {{ guardedCity() ?? 'none' }}. {{ guardMessage() }}\n  </p>\n</div>",
   "select/slots": "<star-select\n  [options]=\"cities\"\n  optionLabel=\"name\"\n  optionValue=\"code\"\n  optionGroup=\"country\"\n  [(value)]=\"city\"\n  placeholder=\"Select a city\"\n  ariaLabel=\"City\"\n  filter\n  showClear\n>\n  <ng-template starHeader> Cities with an office </ng-template>\n  <ng-template starGroup let-country let-count=\"count\">\n    {{ country }} ({{ count }})\n  </ng-template>\n  <ng-template starEmpty let-text>No city matches {{ text }}.</ng-template>\n  <ng-template starSelected [starSelectedOf]=\"cities\" let-item>\n    {{ item.code }} · {{ item.name }}\n  </ng-template>\n  <ng-template starFooter> {{ cities.length }} cities </ng-template>\n</star-select>",
   "select/states": "<div class=\"docs-stack\">\n  <star-select [options]=\"regions\" size=\"sm\" placeholder=\"Small\" ariaLabel=\"Small select\" />\n  <star-select [options]=\"regions\" disabled placeholder=\"Disabled\" ariaLabel=\"Disabled\" />\n  <star-select [options]=\"regions\" [value]=\"'EMEA'\" readonly ariaLabel=\"Read-only\" />\n  <star-select [options]=\"[]\" loading placeholder=\"Loading options\" ariaLabel=\"Loading\" />\n</div>",

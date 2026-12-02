@@ -1,7 +1,7 @@
 // Drop-down list (StarDropdown). The panel and the rows reuse the floating panel and the listbox
 // rows of the select (`_select.scss`).
 .star-dropdown {
-  min-width: 10rem;
+  min-width: var(--star-dropdown-min-width, 10rem);
 
   .star-listbox {
     outline: none;

@@ -180,7 +180,7 @@ const ROW_GUESS = 40;
       cdkConnectedOverlay
       [cdkConnectedOverlayUsePopover]="popoverLocation()"
       cdkConnectedOverlayMatchWidth
-      [cdkConnectedOverlayMinWidth]="panelMinWidth()"
+      [cdkConnectedOverlayMinWidth]="panelMinWidth() ?? ''"
       [cdkConnectedOverlayOrigin]="origin"
       [cdkConnectedOverlayOpen]="open()"
       [cdkConnectedOverlayPositions]="positions"
@@ -342,7 +342,7 @@ export class StarMultiColumnCombobox<TOption = unknown, TValue = TOption>
    */
   readonly filterFields = input<readonly StarOptionKey<TOption>[] | null>(null);
   /** Minimum width of the panel (CSS length or pixels). The panel is at least as wide as the field. */
-  readonly panelMinWidth = input<string | number>('20rem');
+  override readonly panelMinWidth = input<string | number | null>('20rem');
 
   protected readonly closeOnChoose = true;
   protected readonly cellTemplate = starSlot<StarColumnCellContext<TOption>>(
