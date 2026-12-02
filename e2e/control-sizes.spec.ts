@@ -11,7 +11,8 @@ import { openPage } from './support';
  */
 
 /** Rounds to 1/100 px. */
-const px = (value: number) => Math.round(value * 100) / 100;
+// `+ 0` turns -0 (a tiny negative difference, rounded) into 0, which `toBe(0)` expects.
+const px = (value: number) => Math.round(value * 100) / 100 + 0;
 
 /** The computed width and height of the first element of `selector` in the main area. */
 async function size(page: Page, selector: string, pseudo?: string) {
@@ -102,7 +103,7 @@ test.describe('control sizes', () => {
         .first()
         .evaluate((node) => {
           const thumb = node.querySelector('.star-switch__thumb')!.getBoundingClientRect();
-          return Math.round((thumb.left - node.getBoundingClientRect().left) * 100) / 100;
+          return Math.round((thumb.left - node.getBoundingClientRect().left) * 100) / 100 + 0;
         });
     expect(await size(page, track('md'))).toEqual({ width: 40, height: 24 });
     expect(await size(page, track('sm'))).toEqual({ width: 32, height: 20 });
@@ -253,7 +254,8 @@ test.describe('control sizes', () => {
         };
         const fab = node.querySelector('.star-speed-dial__fab')!;
         const action = node.querySelector('.star-speed-dial__list li')!;
-        return Math.round((center(fab) - center(action)) * 100) / 100;
+        // `+ 0`: a tiny negative difference rounds to -0, which `toBe(0)` rejects.
+        return Math.round((center(fab) - center(action)) * 100) / 100 + 0;
       });
     expect(
       (await size(page, '.star-speed-dial:not(.star-speed-dial--sm) .star-speed-dial__fab')).width,
