@@ -47,7 +47,9 @@
 .star-date__input {
   flex: 1;
   min-width: 0;
-  padding: 0.85rem 0.25rem;
+  // The block padding of a text input (`.star-input`): with the same font and line height, the box
+  // of the picker is as high as a text input of its size.
+  padding: 0.625rem 0.25rem;
   border: 0;
   background: transparent;
   font: inherit;
