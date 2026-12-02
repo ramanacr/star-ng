@@ -952,6 +952,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarOptionListBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -1021,6 +1029,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -1449,6 +1465,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarOptionListBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -1518,6 +1542,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -2575,6 +2607,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "description": "Month grid used by `star-date-picker`, `star-date-range-picker`, or on its own as an inline calendar (PrimeNG `p-datepicker [inline]`). WAI-ARIA date grid keyboard model: arrows move by day / week, Home / End to week start / end, PageUp / PageDown by month, Shift + PageUp / PageDown by year, Enter / Space select. Month and year views for fast jumps.",
     "inputs": [
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "mode",
         "type": "'single' | 'range' | 'multiple'",
         "default": "'single'",
@@ -3073,6 +3112,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`."
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -3183,6 +3229,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -3739,7 +3792,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "string | null",
         "default": "null",
         "required": false,
-        "description": ""
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -4092,6 +4145,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "A color is needed (`aria-required` on the swatch group); also bound from Signal Forms `required()`."
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -4892,11 +4952,25 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`."
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "inputId",
@@ -5263,11 +5337,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -5712,11 +5802,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -7693,6 +7799,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Stores an image file that the user chose in the image panel and gives back its address. Without it, the file goes into the HTML as a `data:` address (large values)."
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -8923,6 +9036,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Width and height of the image thumbnails in pixels (with `thumbnails`)."
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -9579,6 +9699,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       }
     ],
     "models": [
@@ -10438,7 +10565,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "directive",
     "selector": "input[starInput], textarea[starInput]",
     "entry": "@star-ng/ui/field",
-    "description": "Applies StarNG input styling to a native `input` or `textarea` (PrimeNG `pInputText` / `pTextarea`). Inside `star-field` it links label, hint and error automatically. `autoResize` on a textarea grows it with its content (CSS `field-sizing: content`, with a script fallback for browsers without it).",
+    "description": "Applies StarNG input styling to a native `input` or `textarea` (PrimeNG `pInputText` / `pTextarea`). Inside `star-field` it links label, hint and error automatically. An `aria-describedby` attribute on the element, or the `ariaDescribedBy` input, comes first in the description, before the hint or the error of the field (see `starFieldDescribedBy`). `autoResize` on a textarea grows it with its content (CSS `field-sizing: content`, with a script fallback for browsers without it).",
     "inputs": [
       {
         "name": "size",
@@ -10481,6 +10608,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Explicit id of the control. Defaults to the id generated by the parent `star-field`."
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of the field. The `aria-describedby` attribute of the element comes first."
       }
     ],
     "models": [],
@@ -10612,6 +10746,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`."
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "showClear",
@@ -10914,6 +11055,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`."
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "inputId",
         "type": "string",
         "default": "(generated id)",
@@ -11043,6 +11191,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
+      {
         "name": "disabled",
         "type": "boolean",
         "default": "false",
@@ -11069,6 +11224,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -11123,6 +11285,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "entry": "@star-ng/ui/input-tags",
     "description": "Free-text tag field (PrimeNG `p-inputtags` / chips): type a value and press Enter, a separator (default comma) or Tab to add it as a chip. Pasting \"a, b; c\" adds several. Backspace in the empty field removes the last chip; each chip has a remove button. Optional `validate` (for example an e-mail check), duplicate prevention, `maxTags` count and per-tag `maxLength`. A live region announces added, removed and rejected tags.",
     "inputs": [
+      {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
       {
         "name": "placeholder",
         "type": "string | null",
@@ -11248,6 +11417,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -11666,6 +11842,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -11817,6 +12000,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarGaugeBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarGaugeBase"
       },
       {
@@ -12099,6 +12290,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -13425,6 +13623,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarOptionListBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -13494,6 +13700,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -13935,6 +14149,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarOptionListBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -14004,6 +14226,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -14371,11 +14601,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -14760,6 +15006,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarOptionListBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -14829,6 +15083,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -15203,6 +15465,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Size. `sm` is the compact control: the same height, font size and padding as `input starInput size=\"sm\"`, for dense form rows. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`."
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -15264,6 +15533,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       }
     ],
     "models": [],
@@ -16434,11 +16710,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -16731,6 +17023,20 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -17721,6 +18027,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarGaugeBase"
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
+        "inheritedFrom": "StarGaugeBase"
+      },
+      {
         "name": "pointer",
         "type": "StarGaugePointer",
         "default": "'needle'",
@@ -17937,6 +18251,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -18087,6 +18408,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Locks the high handle. PrimeNG `disabledMaxHandle`."
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -18224,6 +18552,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -19300,6 +19635,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarOptionListBase"
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`.",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -19369,6 +19712,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "''",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarOptionListBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`).",
         "inheritedFrom": "StarOptionListBase"
       },
       {
@@ -19619,6 +19970,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -19774,6 +20132,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -19974,6 +20339,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "(generated id)",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "invalid",
@@ -23082,6 +23454,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`."
       },
       {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -23136,6 +23515,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -23461,6 +23847,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "ariaLabel",
         "type": "string | null",
         "default": "null",
@@ -23588,7 +23981,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "directive",
     "selector": "[starTooltip]",
     "entry": "@star-ng/ui/tooltip",
-    "description": "Tooltip (PrimeNG `pTooltip`): shows on hover and keyboard focus, hides on Escape, links the host with `aria-describedby`. Rendered as a native popover so it appears above dialogs.",
+    "description": "Tooltip (PrimeNG `pTooltip`): shows on hover and keyboard focus, hides on Escape. Rendered as a native popover so it appears above dialogs.",
     "inputs": [
       {
         "name": "starTooltip",
@@ -23805,6 +24198,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Extra rule for drops (PrimeNG `validateDrop`); return false to refuse a drop."
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -23930,6 +24330,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "entry": "@star-ng/ui/tree",
     "description": "Tree select (PrimeNG `p-treeselect`): a select field whose panel is an `star-tree`. Value: selected node keys (one key in `single` mode).",
     "inputs": [
+      {
+        "name": "variant",
+        "type": "StarInputVariant",
+        "default": "'outlined'",
+        "required": false,
+        "description": "Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`."
+      },
       {
         "name": "nodes",
         "type": "readonly StarTreeNode[]",
@@ -24069,6 +24476,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Ids of more elements that describe the control (`aria-describedby`), before the hint or the error of a `star-field` (see `starFieldDescribedBy`)."
       },
       {
         "name": "pt",
@@ -24928,7 +25342,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "command-palette/basic": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"open.set(true)\">\n      Open command palette\n    </star-button>\n  </div>\n  <star-command-palette\n    [commands]=\"commands\"\n    [(visible)]=\"open\"\n    (commandRun)=\"last.set($event.label)\"\n  />\n  <p class=\"docs-output\" role=\"status\">Last command: {{ last() }}</p>\n</div>",
   "command-palette/templates": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"peopleOpen.set(true)\">\n      Find a person\n    </star-button>\n  </div>\n  <star-command-palette\n    [commands]=\"people\"\n    [(visible)]=\"peopleOpen\"\n    [hotkey]=\"null\"\n    [maxRecent]=\"0\"\n    placeholder=\"Search people\"\n    ariaLabel=\"Find a person\"\n    (commandRun)=\"person.set($event.label)\"\n  >\n    <ng-template starCommand let-command>\n      <i class=\"ph-bold ph-user-circle\" aria-hidden=\"true\"></i>\n      <span class=\"option\">\n        <span>{{ command.label }}</span>\n        <small>{{ command.group }} · {{ command.keywords?.[0] }}</small>\n      </span>\n    </ng-template>\n    <ng-template starEmpty let-query>No person matches “{{ query }}”.</ng-template>\n  </star-command-palette>\n  <p class=\"docs-output\" role=\"status\">Chosen: {{ person() }}</p>\n</div>",
   "configuration/copy": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button\n      variant=\"secondary\"\n      leadingIcon=\"ph-bold ph-copy\"\n      starCopy=\"ORD-1042\"\n      (copied)=\"copied.set($event ? 'copied' : 'failed')\"\n    >\n      Copy order id\n    </star-button>\n  </div>\n  <p class=\"docs-output\">Copy: {{ copied() }}</p>\n</div>",
-  "configuration/filled": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Project name\">\n    <input starInput variant=\"filled\" placeholder=\"North depot\" />\n  </star-field>\n</div>",
+  "configuration/filled": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Project name\">\n    <input starInput variant=\"filled\" placeholder=\"North depot\" />\n  </star-field>\n  <star-field label=\"Delivery\">\n    <star-select variant=\"filled\" [options]=\"deliveries\" placeholder=\"Choose a delivery\" />\n  </star-field>\n  <star-field label=\"Crates\">\n    <star-input-number variant=\"filled\" [min]=\"0\" />\n  </star-field>\n</div>",
   "configuration/fluid": "<form\n  starFluid\n  class=\"docs-stack\"\n  aria-label=\"Fluid form\"\n  (submit)=\"$event.preventDefault()\"\n>\n  <star-cascade-select ariaLabel=\"Region\" [options]=\"regions\" optionLabel=\"name\" />\n  <star-input-number ariaLabel=\"Quantity\" [value]=\"3\" />\n  <star-select-button ariaLabel=\"Delivery\" [options]=\"deliveries\" [value]=\"'Standard'\" />\n  <star-button type=\"submit\">Save order</star-button>\n  <div starFluid=\"false\">\n    <star-button variant=\"secondary\" type=\"button\">Cancel</star-button>\n    <star-cascade-select\n      fluid\n      ariaLabel=\"Warehouse\"\n      [options]=\"regions\"\n      optionLabel=\"name\"\n    />\n  </div>\n</form>",
   "configuration/key-filter": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Quantity\">\n    <input starInput starKeyFilter=\"int\" inputmode=\"numeric\" />\n  </star-field>\n  <star-field label=\"Color code (hex)\">\n    <input starInput starKeyFilter=\"hex\" maxlength=\"6\" />\n  </star-field>\n  <star-field\n    label=\"Reference\"\n    [error]=\"referenceValid() ? '' : 'Use letters, digits and the underscore only.'\"\n  >\n    <input\n      starInput\n      starKeyFilter=\"alphanum\"\n      validateOnly\n      (validChange)=\"referenceValid.set($event)\"\n    />\n  </star-field>\n</div>",
   "configuration/pipes": "<div class=\"docs-stack\">\n  <ul class=\"docs-output\">\n    @for (file of files; track file.name) {\n      <li>\n        <span [innerHTML]=\"file.name | starHighlight: 'report'\"></span>,\n        {{ file.bytes | starFileSize: 'en-US' }}, changed\n        {{ file.changed | starRelativeTime: clock.now() : 'en-US' }} by\n        <abbr [title]=\"file.owner\">{{ file.owner | starInitials }}</abbr>\n      </li>\n    }\n  </ul>\n</div>",
