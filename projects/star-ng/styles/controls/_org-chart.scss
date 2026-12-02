@@ -9,7 +9,11 @@
 }
 .star-org__level {
   display: flex;
+  // `safe`: a chart wider than its scroll area starts at its first branch, so the scroll range
+  // reaches every node (with plain `center` the overflow spilled out at the start, where the
+  // area cannot scroll). The plain value comes first for a browser without `safe`.
   justify-content: center;
+  justify-content: safe center;
   margin: 0;
   padding: 1.25rem 0 0;
   list-style: none;

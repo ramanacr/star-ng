@@ -460,3 +460,119 @@ test.describe('star-tab-nav scrollable', () => {
     await expect(nav.locator('.star-tabs__scroll--start')).toBeVisible();
   });
 });
+
+test.describe('alignment of an overflowing list', () => {
+  interface Reach {
+    combo: string;
+    overflowing: boolean;
+    /** How far the first tab starts before the list at the start of the scroll range. */
+    startCut: number;
+    /** How far the last tab ends after the list at the end of the scroll range. */
+    endCut: number;
+  }
+
+  /**
+   * Every `variant` × `alignment` × `scrollable` combination on the first `star-tabs` and the
+   * first `star-tab-nav` of the page: the host classes are set by hand and the host is made too
+   * narrow for its tabs, so the list overflows. At both ends of the scroll range the first and
+   * the last tab must be inside the list.
+   */
+  async function measureReach(page: Page, vertical: boolean): Promise<Reach[]> {
+    return page.evaluate((vertical) => {
+      const live = '.docs-example__live';
+      const hosts = vertical
+        ? [document.querySelector<HTMLElement>(`${live} star-tabs.star-tabs--vertical`)!]
+        : [
+            document.querySelector<HTMLElement>(
+              `${live} star-tabs:not(.star-tabs--vertical):not(.star-tabs--pill)`,
+            )!,
+            document.querySelector<HTMLElement>(`${live} star-tab-nav:not(.star-tabs--pill)`)!,
+          ];
+      const rows: Reach[] = [];
+      for (const host of hosts) {
+        const list = host.querySelector<HTMLElement>('.star-tabs__list')!;
+        const tabs = [...list.querySelectorAll<HTMLElement>('.star-tabs__tab')];
+        const keep = host.className;
+        const variants = vertical ? ['line'] : ['line', 'pill'];
+        const alignments = vertical ? ['center', 'end'] : ['start', 'center', 'end'];
+        for (const variant of variants) {
+          for (const alignment of alignments) {
+            for (const scrollable of [false, true]) {
+              host.className = keep.replace(/\bstar-tabs--(pill|scrollable|align-\w+)\b/g, '');
+              host.classList.toggle('star-tabs--pill', variant === 'pill');
+              host.classList.toggle('star-tabs--scrollable', scrollable);
+              if (alignment !== 'start') host.classList.add(`star-tabs--align-${alignment}`);
+              if (vertical) list.style.maxHeight = '4rem';
+              else host.style.width = '9rem';
+              const first = tabs[0];
+              const last = tabs[tabs.length - 1];
+              const box = list.getBoundingClientRect();
+              const rtl = !vertical && getComputedStyle(list).direction === 'rtl';
+              // The start of the scroll range is 0, in right-to-left too (the end is negative).
+              const scroll = vertical ? 'scrollTop' : 'scrollLeft';
+              const toEnd = rtl ? -1e6 : 1e6;
+              // How far a tab sticks out of the list at the start or at the end side.
+              const beforeStart = (tab: HTMLElement) => {
+                const rect = tab.getBoundingClientRect();
+                if (vertical) return box.top - rect.top;
+                return rtl ? rect.right - box.right : box.left - rect.left;
+              };
+              const afterEnd = (tab: HTMLElement) => {
+                const rect = tab.getBoundingClientRect();
+                if (vertical) return rect.bottom - box.bottom;
+                return rtl ? box.left - rect.left : rect.right - box.right;
+              };
+              list[scroll] = 0;
+              const startCut = beforeStart(first);
+              list[scroll] = toEnd;
+              const endCut = afterEnd(last);
+              list[scroll] = 0;
+              rows.push({
+                combo: `${host.localName} ${variant} ${alignment}${scrollable ? ' scrollable' : ''}${vertical ? ' vertical' : ''}`,
+                overflowing: vertical
+                  ? list.scrollHeight > list.clientHeight
+                  : list.scrollWidth > list.clientWidth,
+                startCut,
+                endCut,
+              });
+            }
+          }
+        }
+        host.className = keep;
+        host.style.width = '';
+        list.style.maxHeight = '';
+      }
+      return rows;
+    }, vertical);
+  }
+
+  function expectReachable(rows: Reach[], count: number): void {
+    expect(rows.length).toBe(count);
+    for (const row of rows) {
+      expect(row.overflowing, `${row.combo}: overflows`).toBe(true);
+      expect(px(row.startCut), `${row.combo}: first tab cut by`).toBeLessThan(1);
+      expect(px(row.endCut), `${row.combo}: last tab cut by`).toBeLessThan(1);
+    }
+  }
+
+  test('the first and the last tab can be scrolled to, in every combination @cross-browser', async ({
+    page,
+  }) => {
+    await openPage(page, PAGE, HEADING);
+    // 2 hosts × 2 variants × 3 alignments × 2 (scrollable or not).
+    expectReachable(await measureReach(page, false), 24);
+  });
+
+  test('right-to-left: the first and the last tab can be scrolled to', async ({ page }) => {
+    await openPage(page, PAGE, HEADING);
+    await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+    expectReachable(await measureReach(page, false), 24);
+  });
+
+  test('a vertical list that overflows reaches its first and last tab @cross-browser', async ({
+    page,
+  }) => {
+    await openPage(page, PAGE, HEADING);
+    expectReachable(await measureReach(page, true), 4);
+  });
+});
