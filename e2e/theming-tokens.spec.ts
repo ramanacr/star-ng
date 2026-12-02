@@ -69,12 +69,15 @@ test.describe('button tokens', () => {
   }) => {
     const settings = example(page, 'Icons').getByRole('button', { name: 'Settings' });
     expect(await size(settings)).toEqual({ width: 36, height: 36 });
-    // A theme that loads after the library and sets the padding of the medium size.
-    await theme(page, '.star-btn--md { padding: 0.6rem 1.2rem; }');
+    // A theme that loads after the library, in its cascade layer (`@layer starng`, where the
+    // generated themes are), and sets the padding of the medium size. The icon-only rule wins by
+    // specificity. (A rule outside a layer wins over every library rule, #210: a theme sets the
+    // size tokens instead, see the test below.)
+    await theme(page, '@layer starng { .star-btn--md { padding: 0.6rem 1.2rem; } }');
     expect(await size(settings)).toEqual({ width: 36, height: 36 });
     expect(await settings.evaluate((node) => getComputedStyle(node).paddingLeft)).toBe('0px');
     // The same for the other sizes and for a button of the library classes.
-    await theme(page, '.star-btn--sm, .star-btn--lg { padding: 1rem 2rem; }');
+    await theme(page, '@layer starng { .star-btn--sm, .star-btn--lg { padding: 1rem 2rem; } }');
     const row = await mount(
       page,
       'themed-sizes',

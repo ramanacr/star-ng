@@ -4,9 +4,11 @@ import { DOCS_PAGES } from './support';
 /**
  * A control that wraps a text field draws the focus ring on the wrapper. The docs application
  * has a global rule `:focus-visible { outline: … }`, as many applications do. That rule must
- * not add a second outline around the inner field (it has the same specificity as a plain
- * `outline: none`, so the library names `:focus-visible` in its own rule). A field with a shadow
- * ring has a transparent outline for forced colors, which draws nothing and does not count.
+ * not add a second outline around the inner field. The rule is in the layer `docs-base`, before
+ * the library layer `starng` (`_docs-layers.scss`), so every library rule wins over it; an
+ * application that keeps such a rule outside a layer wins over the library (#210, see the
+ * migration note). A field with a shadow ring has a transparent outline for forced colors, which
+ * draws nothing and does not count.
  */
 test('no text field of a control draws an outline of its own when focused', async ({ page }) => {
   test.slow();
