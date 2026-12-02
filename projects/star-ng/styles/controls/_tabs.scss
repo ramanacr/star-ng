@@ -51,6 +51,10 @@
   &:hover:not(:disabled) {
     color: star-state(tabs-tab, hover, color, var(--star-text-strong), $shared: false);
   }
+  // Pressed (`active` is the pressed state; the selected tab is `--active`).
+  &:active:not(:disabled, .star-tabs__tab--active) {
+    background: star-state(tabs-tab, active, bg, var(--star-surface-muted));
+  }
   &:focus-visible {
     outline: 2px solid var(--star-tabs-tab-focus-color, var(--star-accent));
     outline-offset: -2px;

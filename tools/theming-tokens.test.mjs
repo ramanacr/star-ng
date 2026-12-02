@@ -345,6 +345,55 @@ add('../guides/theming.guide.ts', {
   ],
 });
 
+// Pressed (#214): the `active` state over the shared `--star-state-active-*` tokens.
+add('button.page.ts', { '--star-button-active-scale': ['var(--star-state-active-scale, 0.97)'] });
+add('select-button.page.ts', {
+  '--star-select-button-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('select-button.page.ts', {
+  '--star-select-button-pill-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('select-button.page.ts', {
+  '--star-toggle-button-active-bg': ['var(--star-state-active-bg, var(--star-surface-muted))'],
+});
+add('menu.page.ts', {
+  '--star-menu-item-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('menubar.page.ts', {
+  '--star-menubar-item-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('panel-menu.page.ts', {
+  '--star-panel-menu-item-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('listbox.page.ts', {
+  '--star-listbox-option-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('tree.page.ts', {
+  '--star-tree-item-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('paginator.page.ts', {
+  '--star-paginator-button-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('calendar.page.ts', {
+  '--star-calendar-day-active-bg': ['var(--star-state-active-bg, var(--star-border))'],
+});
+add('tabs.page.ts', {
+  '--star-tabs-tab-active-bg': ['var(--star-state-active-bg, var(--star-surface-muted))'],
+});
+add('chip.page.ts', {
+  '--star-chip-active-bg': [
+    'var(--star-state-active-bg, color-mix(in srgb, currentColor 12%, transparent))',
+  ],
+});
+add('../guides/theming.guide.ts', {
+  '--star-state-active-bg': [
+    'var(--star-border)',
+    'var(--star-surface-muted)',
+    'color-mix(in srgb, currentColor 12%, transparent)',
+  ],
+  '--star-state-active-scale': ['0.97'],
+});
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
@@ -359,6 +408,7 @@ const FAMILIES = [
   /^--star-(slider|rating|paginator|stepper|otp|dock|scroll-top)-[a-z-]*(size|width|height)$/,
   /^--star-table-cell-/,
   /-disabled-opacity$/,
+  /^--star-(button|toggle-button|chip)-active-/,
   /^--star-(listbox-option|tree-item|menu-item|menubar-item|panel-menu-item|table-row|calendar-day|paginator-button|tabs-tab)-(hover|selected|focus|active)/,
   /^--star-state-/,
 ];
@@ -445,6 +495,7 @@ test('the select button has a pill token for every token of the segmented look',
     'selected-disabled-bg',
     'selected-disabled-color',
     'focus-ring',
+    'active-bg',
   ];
   for (const name of paired) {
     assert.ok(`${SB}${name}` in TOKENS, `${SB}${name} is not a token`);

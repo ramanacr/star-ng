@@ -226,6 +226,16 @@ export class ThemingGuide {
         'Text of the selected item of the same controls. The tabs and the menu bar mark the selected item with a color only and read only their own tokens.',
     },
     {
+      name: '--star-state-active-bg',
+      description:
+        'Fill of a pressed item (while the pointer or the key is down) of the select button, toggle button, menu, menu bar, panel menu, list box, tree, paginator, calendar, tabs and chips. Not declared: without it each control takes a fill a step darker than its hover. Each control reads its own --star-<control>-<part>-active-bg first.',
+    },
+    {
+      name: '--star-state-active-scale',
+      description:
+        'Scale of a pressed button (default 0.97); --star-button-active-scale first. Reduced motion keeps the size.',
+    },
+    {
       name: '--star-state-disabled-opacity',
       description:
         'Opacity of every disabled control (default 0.5). Not declared: set it on :root or a wrapper. Each control also reads its own --star-<control>-disabled-opacity first (listed on its page).',

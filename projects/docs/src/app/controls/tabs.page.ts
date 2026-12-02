@@ -451,6 +451,11 @@ readonly exactQuery = {
       name: '--star-tabs-tab-focus-color',
       description: 'Color of the focus outline of a tab. Default --star-accent.',
     },
+    {
+      name: '--star-tabs-tab-active-bg',
+      description:
+        'Fill of a pressed tab (not the selected one). Default --star-state-active-bg, else --star-surface-muted.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

@@ -404,6 +404,11 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
       name: '--star-calendar-day-focus-ring',
       description: 'Focus ring of a day (a box-shadow value). Default --star-focus-ring.',
     },
+    {
+      name: '--star-calendar-day-active-bg',
+      description:
+        'Fill of a pressed day (not the selected one). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow left / Arrow right', description: 'Previous or next day.' },

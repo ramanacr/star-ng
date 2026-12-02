@@ -405,6 +405,9 @@
   &:hover:not([aria-disabled='true']) {
     background: star-state(calendar-day, hover, bg, var(--star-surface-muted));
   }
+  &:active:not([aria-disabled='true'], .star-calendar__day--selected) {
+    background: star-state(calendar-day, active, bg, var(--star-border));
+  }
 }
 // A special date (specialDates) has a dot below the number. The accessible name of the day
 // names the kind and the label, so the dot is not the only sign.

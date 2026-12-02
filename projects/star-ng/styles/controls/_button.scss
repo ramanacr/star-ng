@@ -31,6 +31,15 @@
   &:focus-visible {
     @include star-focus-shadow(var(--star-focus-ring));
   }
+  // Pressed: a little smaller while the pointer or the key is down.
+  &:active:not(:disabled, [aria-disabled='true']) {
+    scale: star-state(button, active, scale, 0.97);
+  }
+}
+@include star-reduced-motion {
+  .star-btn:active {
+    scale: none;
+  }
 }
 
 // Size scale. Every value of a size is a token that a theme (on `:root`) or a wrapper can set; none

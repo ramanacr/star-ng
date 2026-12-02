@@ -289,6 +289,10 @@
 .star-select--multi .star-listbox__option--selected.star-listbox__option--active {
   background: star-state(listbox-option, hover, bg, var(--star-surface-muted));
 }
+// Pressed: a fill a step darker than hover, while the pointer is down (not on a selected option).
+.star-listbox__option:active:not([aria-disabled='true'], .star-listbox__option--selected) {
+  background: star-state(listbox-option, active, bg, var(--star-border));
+}
 .star-listbox__label {
   flex: 1;
   min-width: 0;

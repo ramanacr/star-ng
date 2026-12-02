@@ -169,3 +169,53 @@ test('the hover and selected states of the selection controls read their tokens'
   }
   assert.deepEqual(missing, []);
 });
+
+/** Pressed (#214): the `:active` rule of each control and the token it reads. */
+const PRESSED = {
+  '.star-btn': ['scale', '--star-button-active-scale'],
+  '.star-segmented .star-segmented__item': ['background', '--star-sb-active-bg'],
+  '.star-toggle-btn': ['background', '--star-toggle-button-active-bg'],
+  '.star-menu__item': ['background', '--star-menu-item-active-bg'],
+  '.star-menubar__item': ['background', '--star-menubar-item-active-bg'],
+  '.star-panel-menu__item': ['background', '--star-panel-menu-item-active-bg'],
+  '.star-listbox__option': ['background', '--star-listbox-option-active-bg'],
+  '.star-tree__item': ['background', '--star-tree-item-active-bg'],
+  '.star-paginator__btn': ['background', '--star-paginator-button-active-bg'],
+  '.star-calendar__day': ['background', '--star-calendar-day-active-bg'],
+  '.star-tabs__tab': ['background', '--star-tabs-tab-active-bg'],
+  '.star-chip__body': ['background', '--star-chip-active-bg'],
+};
+
+test('each button and selection control has a pressed state that reads its token', () => {
+  const missing = [];
+  for (const [element, [property, token]] of Object.entries(PRESSED)) {
+    const own = all.filter(
+      (rule) => !rule.media && rule.selector.startsWith(`${element}:active:not(`),
+    );
+    if (!own.length) {
+      missing.push(`${element}: no :active rule`);
+      continue;
+    }
+    for (const rule of own) {
+      // The pressed look is not for a disabled control.
+      if (!/disabled/.test(rule.selector)) missing.push(`${rule.selector}: not for disabled`);
+      if (
+        !/^var\(--[a-z-]+[,)]/.test(rule.declarations.get(property) ?? '') ||
+        !(rule.declarations.get(property) ?? '').startsWith(`var(${token}`)
+      ) {
+        missing.push(`${rule.selector}: ${property} does not read ${token}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('reduced motion keeps the size of a pressed button', () => {
+  const reduced = all.filter(
+    (rule) =>
+      /(prefers-reduced-motion|^)/.test(rule.media) &&
+      /:root(\[data-star-motion=reduced\])? \.star-btn:active$/.test(rule.selector),
+  );
+  assert.equal(reduced.length, 2);
+  assert.ok(reduced.every((rule) => rule.declarations.get('scale') === 'none'));
+});

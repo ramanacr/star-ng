@@ -33,6 +33,9 @@
   &:hover:not(:disabled) {
     background: star-state(paginator-button, hover, bg, var(--star-surface-muted));
   }
+  &:active:not(:disabled, .star-paginator__page--active) {
+    background: star-state(paginator-button, active, bg, var(--star-border));
+  }
   &:focus-visible {
     @include star-focus-shadow(var(--star-paginator-button-focus-ring, var(--star-focus-ring)));
   }

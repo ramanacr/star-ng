@@ -31,6 +31,9 @@
   &:hover {
     background: star-state(tree-item, hover, bg, var(--star-surface-muted));
   }
+  &:active:not([aria-disabled='true'], .star-tree__item--selected) {
+    background: star-state(tree-item, active, bg, var(--star-border));
+  }
   &:focus-visible {
     @include star-focus-shadow(
       var(--star-tree-item-focus-ring, inset 0 0 0 2px var(--star-accent)),

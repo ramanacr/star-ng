@@ -183,6 +183,11 @@ removeFilter(key: string): void {
       description:
         'Opacity of a chip of the chips area. Default --star-state-disabled-opacity, else 0.5.',
     },
+    {
+      name: '--star-chip-active-bg',
+      description:
+        'Fill of the pressed body of a clickable chip. Default --star-state-active-bg, else the text color at 12%.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

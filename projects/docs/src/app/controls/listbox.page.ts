@@ -592,6 +592,11 @@ readonly alert = form(this.alertModel, (path) => {
       description:
         'Text color of the selected option. Default --star-state-selected-color, else --star-primary-text.',
     },
+    {
+      name: '--star-listbox-option-active-bg',
+      description:
+        'Fill of a pressed option (not a selected one). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

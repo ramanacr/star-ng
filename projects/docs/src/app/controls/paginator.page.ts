@@ -175,6 +175,11 @@ readonly shown = computed(
       name: '--star-paginator-button-focus-ring',
       description: 'Focus ring of a page button (a box-shadow value). Default --star-focus-ring.',
     },
+    {
+      name: '--star-paginator-button-active-bg',
+      description:
+        'Fill of a pressed page button (not the current page). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

@@ -150,6 +150,10 @@ $star-disabled-opacity: 0.5;
   );
 }
 
+// Pressed (`:active`, #214) is the state `active`: `--star-<control>-<part>-active-bg` over
+// `--star-state-active-bg` (a fill a step darker than hover), and `--star-button-active-scale`
+// over `--star-state-active-scale` for a button. It shows only while the pointer or the key is
+// down; reduced motion drops the scale; forced colors drop the fill and keep the scale.
 // State of an item of a selection control (#216): the token of the control,
 // `--star-<control>-<part>-<state>-<property>`, then the shared `--star-state-<state>-<property>`
 // (`$shared: false` skips it: a control that marks the state with a color only, the tabs, would

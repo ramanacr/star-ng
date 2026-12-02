@@ -129,6 +129,11 @@ readonly sections: readonly StarMenuItem[] = [
       description:
         'Text color of the selected item (the current page). Default --star-state-selected-color, else --star-text-strong.',
     },
+    {
+      name: '--star-panel-menu-item-active-bg',
+      description:
+        'Fill of a pressed item (not the current page). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab / Shift+Tab', description: 'Moves through the visible items.' },

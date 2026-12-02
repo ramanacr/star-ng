@@ -149,6 +149,11 @@ readonly nav: readonly StarMenuItem[] = [
       description:
         'Focus ring of a menu bar item (a box-shadow value). Default inset 0 0 0 2px --star-accent.',
     },
+    {
+      name: '--star-menubar-item-active-bg',
+      description:
+        'Fill of a pressed menu bar item. Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow left / Arrow right', description: 'Moves between the top-level items.' },

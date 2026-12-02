@@ -112,6 +112,10 @@
       -2px
     );
   }
+  // Pressed: a fill a step darker than hover, while the pointer or the key is down.
+  &:active:not([aria-disabled='true']) {
+    background: star-state(menu-item, active, bg, var(--star-border));
+  }
   &[aria-disabled='true'] {
     @include star-disabled-opacity(menu);
     cursor: not-allowed;
@@ -202,6 +206,9 @@
 
   &:hover {
     background: star-state(panel-menu-item, hover, bg, var(--star-surface-muted));
+  }
+  &:active:not(:disabled, [aria-disabled='true'], .star-panel-menu__item--active) {
+    background: star-state(panel-menu-item, active, bg, var(--star-border));
   }
   &:focus-visible {
     outline: 2px solid var(--star-accent);
@@ -315,6 +322,9 @@
       var(--star-menubar-item-focus-ring, inset 0 0 0 2px var(--star-accent)),
       -2px
     );
+  }
+  &:active:not([aria-disabled='true']) {
+    background: star-state(menubar-item, active, bg, var(--star-border));
   }
 }
 // The item of the current page: a color only, so the shared tokens (a fill and its text) do not

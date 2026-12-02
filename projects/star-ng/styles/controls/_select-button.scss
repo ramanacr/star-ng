@@ -65,6 +65,10 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
   --star-sb-font: var(--star-select-button-item-font, 600 14px/22px var(--star-font-sans));
   --star-sb-hover-bg: var(--star-select-button-hover-bg, transparent);
   --star-sb-hover-color: var(--star-select-button-hover-color, var(--star-text-strong));
+  --star-sb-active-bg: var(
+    --star-select-button-active-bg,
+    var(--star-state-active-bg, var(--star-border))
+  );
   --star-sb-on-bg: var(--star-select-button-selected-bg, var(--star-surface));
   --star-sb-on-color: var(--star-select-button-selected-color, var(--star-primary-text));
   --star-sb-on-shadow: var(--star-select-button-selected-shadow, var(--star-shadow-sm));
@@ -103,6 +107,10 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
   --star-sb-font: var(--star-select-button-pill-item-font, 600 12.5px/16px var(--star-font-sans));
   --star-sb-hover-bg: var(--star-select-button-pill-hover-bg, var(--star-surface-muted));
   --star-sb-hover-color: var(--star-select-button-pill-hover-color, var(--star-text-strong));
+  --star-sb-active-bg: var(
+    --star-select-button-pill-active-bg,
+    var(--star-state-active-bg, var(--star-border))
+  );
   --star-sb-on-bg: var(--star-select-button-pill-selected-bg, var(--star-primary-fill));
   --star-sb-on-color: var(--star-select-button-pill-selected-color, var(--star-on-tone));
   --star-sb-on-shadow: var(--star-select-button-pill-selected-shadow, none);
@@ -158,6 +166,10 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
   &:focus-visible {
     @include star-focus-shadow(var(--star-sb-focus));
   }
+  // Pressed: a fill a step darker than hover, while the pointer or the key is down.
+  &:active:not(:disabled, .star-segmented__item--on) {
+    background: var(--star-sb-active-bg);
+  }
   &:disabled {
     opacity: var(
       --star-select-button-disabled-opacity,
@@ -196,6 +208,9 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
   }
   &:focus-visible {
     @include star-focus-shadow(var(--star-focus-ring));
+  }
+  &:active:not(:disabled, .star-segmented__item--on) {
+    background: star-state(toggle-button, active, bg, var(--star-surface-muted));
   }
   &:disabled {
     @include star-disabled-opacity(toggle-button);

@@ -335,6 +335,11 @@ readonly fileItems: readonly StarMenuItem[] = [
       description:
         'Focus ring of a menu item (a box-shadow value). Default inset 0 0 0 2px --star-accent.',
     },
+    {
+      name: '--star-menu-item-active-bg',
+      description:
+        'Fill of a pressed menu item. Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space / Arrow down', description: 'On the trigger: opens the menu.' },

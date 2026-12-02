@@ -85,6 +85,10 @@
   &:hover:not(:disabled) .star-chip__text {
     text-decoration: underline;
   }
+  // Pressed: the tone of the chip a step darker, while the pointer or the key is down.
+  &:active:not(:disabled) {
+    background: star-state(chip, active, bg, color-mix(in srgb, currentColor 12%, transparent));
+  }
   &:focus-visible {
     outline: 2px solid var(--star-accent);
     outline-offset: 2px;
