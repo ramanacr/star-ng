@@ -3,7 +3,7 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1372,
+      "uses": 1375,
       "files": 131
     },
     "inputRequired": {
@@ -43,7 +43,7 @@ export const FEATURE_COUNTS = {
       "files": 93
     },
     "computed": {
-      "uses": 882,
+      "uses": 883,
       "files": 111
     },
     "linkedSignal": {
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1037,
+      "uses": 1039,
       "files": 128
     },
     "computed": {
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 274,
+  "specFiles": 276,
   "pages": 148
 } as const;

@@ -62,6 +62,28 @@ export class ToggleSwitchPage {
     { name: '(default)', description: 'The label. Without it, set ariaLabel.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-switch-track-width-md',
+      description:
+        'Width of the track. Default 2.5rem. The thumb moves by the width minus the height.',
+    },
+    { name: '--star-switch-track-height-md', description: 'Height of the track. Default 1.5rem.' },
+    {
+      name: '--star-switch-thumb-md',
+      description: 'Width and height of the thumb. Default 1.0625rem.',
+    },
+    {
+      name: '--star-switch-track-width-sm',
+      description: 'Width of the track at size sm. Default 2rem.',
+    },
+    {
+      name: '--star-switch-track-height-sm',
+      description: 'Height of the track at size sm. Default 1.25rem.',
+    },
+    {
+      name: '--star-switch-thumb-sm',
+      description: 'Width and height of the thumb at size sm. Default 0.8125rem.',
+    },
     { name: '--star-primary', description: 'Track color when on.' },
     { name: '--star-border-strong', description: 'Track color when off.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring (box-shadow).' },

@@ -37,17 +37,23 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: var(--star-checkbox-box-md, 1.25rem);
+  height: var(--star-checkbox-box-md, 1.25rem);
   border: 1.5px solid var(--star-border-strong);
   border-radius: var(--star-radius-xs);
   background: var(--star-surface);
   color: var(--star-on-tone);
-  font-size: 0.8rem;
+  font-size: var(--star-checkbox-icon-md, 0.8rem);
   transition:
     background-color var(--star-duration-fast) ease,
     border-color var(--star-duration-fast) ease,
     box-shadow var(--star-duration-fast) ease;
+}
+// Small (`size="sm"`): a box of 16px. The rule comes after the default one, so it wins.
+.star-check--sm .star-check__box {
+  width: var(--star-checkbox-box-sm, 1rem);
+  height: var(--star-checkbox-box-sm, 1rem);
+  font-size: var(--star-checkbox-icon-sm, 0.65rem);
 }
 .star-check__input:checked + .star-check__box,
 .star-check__input:indeterminate + .star-check__box,
@@ -79,8 +85,8 @@
 }
 .star-radio__dot {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: var(--star-radio-box-md, 1.25rem);
+  height: var(--star-radio-box-md, 1.25rem);
   border: 1.5px solid var(--star-border-strong);
   border-radius: 50%;
   background: var(--star-surface);
@@ -89,7 +95,15 @@
     box-shadow var(--star-duration-fast) ease;
 }
 .star-radio__input:checked + .star-radio__dot {
-  border: 6px solid var(--star-primary);
+  border: var(--star-radio-checked-border-md, 6px) solid var(--star-primary);
+}
+// Small (`size="sm"`): a box of 16px. The rules come after the default ones, so they win.
+.star-radio--sm .star-radio__dot {
+  width: var(--star-radio-box-sm, 1rem);
+  height: var(--star-radio-box-sm, 1rem);
+}
+.star-radio--sm .star-radio__input:checked + .star-radio__dot {
+  border-width: var(--star-radio-checked-border-sm, 5px);
 }
 .star-radio-group[aria-invalid='true'] .star-radio__dot {
   border-color: var(--star-danger);
@@ -98,8 +112,8 @@
 .star-switch__track {
   position: relative;
   flex: none;
-  width: 2.5rem;
-  height: 1.5rem;
+  width: var(--star-switch-track-width-md, 2.5rem);
+  height: var(--star-switch-track-height-md, 1.5rem);
   border: 1px solid transparent;
   border-radius: var(--star-radius-pill);
   background: var(--star-border-strong);
@@ -109,8 +123,8 @@
   position: absolute;
   top: 0.1875rem;
   inset-inline-start: 0.1875rem;
-  width: 1.0625rem;
-  height: 1.0625rem;
+  width: var(--star-switch-thumb-md, 1.0625rem);
+  height: var(--star-switch-thumb-md, 1.0625rem);
   border-radius: 50%;
   background: #fff;
   box-shadow: var(--star-shadow-sm);
@@ -119,27 +133,37 @@
 .star-switch__input:checked + .star-switch__track {
   background: var(--star-primary);
 }
+// The thumb moves along the inline axis by the width of the track minus its height (1rem, small
+// 0.75rem), so it follows the size tokens. It starts at the inline-start edge, so it moves the
+// other way in right-to-left.
 .star-switch__input:checked + .star-switch__track .star-switch__thumb {
-  translate: 1rem 0;
+  translate: calc(
+    var(--star-switch-track-width-md, 2.5rem) - var(--star-switch-track-height-md, 1.5rem)
+  );
 
-  // The thumb starts at the inline-start edge, so it moves the other way in right-to-left.
   &:dir(rtl) {
-    translate: -1rem 0;
+    translate: calc(
+      var(--star-switch-track-height-md, 1.5rem) - var(--star-switch-track-width-md, 2.5rem)
+    );
   }
 }
 .star-switch--sm .star-switch__track {
-  width: 2rem;
-  height: 1.25rem;
+  width: var(--star-switch-track-width-sm, 2rem);
+  height: var(--star-switch-track-height-sm, 1.25rem);
 }
 .star-switch--sm .star-switch__thumb {
-  width: 0.8125rem;
-  height: 0.8125rem;
+  width: var(--star-switch-thumb-sm, 0.8125rem);
+  height: var(--star-switch-thumb-sm, 0.8125rem);
 }
 .star-switch--sm .star-switch__input:checked + .star-switch__track .star-switch__thumb {
-  translate: 0.75rem 0;
+  translate: calc(
+    var(--star-switch-track-width-sm, 2rem) - var(--star-switch-track-height-sm, 1.25rem)
+  );
 
   &:dir(rtl) {
-    translate: -0.75rem 0;
+    translate: calc(
+      var(--star-switch-track-height-sm, 1.25rem) - var(--star-switch-track-width-sm, 2rem)
+    );
   }
 }
 .star-check--disabled,

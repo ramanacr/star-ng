@@ -12,7 +12,8 @@
   }
   th,
   td {
-    padding: 0.875rem 1rem;
+    padding: var(--star-table-cell-padding-block-md, 0.875rem)
+      var(--star-table-cell-padding-inline-md, 1rem);
     border-bottom: 1px solid var(--star-border);
     text-align: start;
     vertical-align: middle;
@@ -106,7 +107,8 @@ star-select.star-table__filter {
 .star-table--sm {
   th,
   td {
-    padding: 0.5rem 0.75rem;
+    padding: var(--star-table-cell-padding-block-sm, 0.5rem)
+      var(--star-table-cell-padding-inline-sm, 0.75rem);
   }
 }
 .star-table--striped .star-table__row--alt {

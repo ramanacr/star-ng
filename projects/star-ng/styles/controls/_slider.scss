@@ -16,7 +16,7 @@
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {
-    height: 0.375rem;
+    height: var(--star-slider-track-size, 0.375rem);
     border-radius: var(--star-radius-pill);
     background: linear-gradient(
       to right,
@@ -33,28 +33,33 @@
     );
   }
   &::-moz-range-track {
-    height: 0.375rem;
+    height: var(--star-slider-track-size, 0.375rem);
     border-radius: var(--star-radius-pill);
     background: var(--star-border);
   }
   &::-moz-range-progress {
-    height: 0.375rem;
+    height: var(--star-slider-track-size, 0.375rem);
     border-radius: var(--star-radius-pill);
     background: var(--star-primary);
   }
+  // The thumb is centred on the track: half the difference of their sizes (-0.4375rem).
   &::-webkit-slider-thumb {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: -0.4375rem;
+    width: var(--star-slider-thumb-size, 1.25rem);
+    height: var(--star-slider-thumb-size, 1.25rem);
+    margin-top: calc(
+      (var(--star-slider-track-size, 0.375rem) - var(--star-slider-thumb-size, 1.25rem)) / 2
+    );
     border: 3px solid var(--star-primary);
     border-radius: 50%;
     background: var(--star-surface);
     box-shadow: var(--star-shadow-sm);
     appearance: none;
   }
+  // The size includes the 3px border, as in Chromium (0.875rem of content).
   &::-moz-range-thumb {
-    width: 0.875rem;
-    height: 0.875rem;
+    box-sizing: border-box;
+    width: var(--star-slider-thumb-size, 1.25rem);
+    height: var(--star-slider-thumb-size, 1.25rem);
     border: 3px solid var(--star-primary);
     border-radius: 50%;
     background: var(--star-surface);
@@ -91,8 +96,8 @@
   &::after {
     content: '';
     position: absolute;
-    top: calc(50% - 0.1875rem);
-    height: 0.375rem;
+    top: calc(50% - var(--star-slider-track-size, 0.375rem) / 2);
+    height: var(--star-slider-track-size, 0.375rem);
     border-radius: var(--star-radius-pill);
   }
   &::before {
@@ -134,11 +139,11 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--star-rating-star-size, 1.75rem);
+  height: var(--star-rating-star-size, 1.75rem);
   border-radius: 4px;
   color: var(--star-border-strong);
-  font-size: 1.375rem;
+  font-size: var(--star-rating-icon-size, 1.375rem);
   cursor: pointer;
   transition:
     color var(--star-duration-fast) ease,
@@ -174,7 +179,7 @@
     direction: rtl;
 
     &::-webkit-slider-runnable-track {
-      width: 0.375rem;
+      width: var(--star-slider-track-size, 0.375rem);
       height: 100%;
       background: linear-gradient(
         to top,
@@ -183,7 +188,7 @@
       );
     }
     &::-moz-range-track {
-      width: 0.375rem;
+      width: var(--star-slider-track-size, 0.375rem);
       height: 100%;
       background: linear-gradient(
         to top,

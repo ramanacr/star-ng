@@ -94,6 +94,14 @@ readonly name = signal('');`;
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-stepper-number-size',
+      description: 'Width and height of the number circle. Default 2rem.',
+    },
+    {
+      name: '--star-stepper-number-font-size',
+      description: 'Font size of the number. Default 13px.',
+    },
     { name: '--star-success', description: 'Fill of the number and the line of a done step.' },
     { name: '--star-primary-fill', description: 'Fill of the number of the current step.' },
     { name: '--star-border', description: 'Color of the line between the steps.' },

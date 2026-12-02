@@ -31,6 +31,22 @@ import { DOCS, DocsRow } from '../shared/docs';
         </star-radio-group>
       </docs-example>
 
+      <docs-example
+        heading="Small"
+        source="radio/size"
+        note="size sm on the group draws circles of 16px instead of 20px, for dense tables and compact form rows. A star-radio with its own size keeps it."
+      >
+        <star-radio-group
+          [(value)]="density"
+          size="sm"
+          orientation="horizontal"
+          ariaLabel="Density"
+        >
+          <star-radio value="compact">Compact</star-radio>
+          <star-radio value="comfortable">Comfortable</star-radio>
+        </star-radio-group>
+      </docs-example>
+
       <docs-example heading="Disabled option" source="radio/disabled">
         <star-radio-group [(value)]="delivery" ariaLabel="Delivery">
           <star-radio value="standard">Standard</star-radio>
@@ -52,6 +68,7 @@ export class RadioPage {
   protected readonly plan = signal<string | null>('team');
   protected readonly size = signal<string | null>('m');
   protected readonly delivery = signal<string | null>('standard');
+  protected readonly density = signal<string | null>('compact');
 
   protected readonly basicScript = `readonly plan = signal<string | null>('team');`;
 
@@ -60,6 +77,22 @@ export class RadioPage {
     { name: 'star-radio (default)', description: 'The label of the option.' },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-radio-box-md',
+      description: 'Width and height of the circle. Default 1.25rem (20px).',
+    },
+    {
+      name: '--star-radio-box-sm',
+      description: 'Width and height of the circle at size sm. Default 1rem (16px).',
+    },
+    {
+      name: '--star-radio-checked-border-md',
+      description: 'Width of the ring of the selected option. Default 6px.',
+    },
+    {
+      name: '--star-radio-checked-border-sm',
+      description: 'Width of the ring of the selected option at size sm. Default 5px.',
+    },
     { name: '--star-primary', description: 'Ring color of the selected option.' },
     { name: '--star-border-strong', description: 'Border of an unselected option.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring (box-shadow).' },

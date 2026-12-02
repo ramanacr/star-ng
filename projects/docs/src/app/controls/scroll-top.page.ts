@@ -73,6 +73,10 @@ export class ScrollTopPageContent {
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-scroll-top-size',
+      description: 'Width and height of the button. Default 2.75rem.',
+    },
     { name: '--star-text-strong', description: 'Background of the button.' },
     { name: '--star-on-tone', description: 'Color of the arrow.' },
     { name: '--star-shadow-float', description: 'Shadow of the button.' },

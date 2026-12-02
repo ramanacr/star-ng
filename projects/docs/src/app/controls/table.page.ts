@@ -489,6 +489,22 @@ readonly slotLoading = signal(false);`;
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-table-cell-padding-block-md',
+      description: 'Block padding of a cell. Default 0.875rem.',
+    },
+    {
+      name: '--star-table-cell-padding-inline-md',
+      description: 'Inline padding of a cell. Default 1rem.',
+    },
+    {
+      name: '--star-table-cell-padding-block-sm',
+      description: 'Block padding of a cell at size sm. Default 0.5rem.',
+    },
+    {
+      name: '--star-table-cell-padding-inline-sm',
+      description: 'Inline padding of a cell at size sm. Default 0.75rem.',
+    },
     { name: '--star-surface', description: 'Background of the table area and of frozen cells.' },
     {
       name: '--star-surface-muted',

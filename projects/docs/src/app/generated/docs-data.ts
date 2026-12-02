@@ -3707,6 +3707,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "size",
+        "type": "'sm' | 'md'",
+        "default": "'md'",
+        "required": false,
+        "description": "Size of the box: `'md'` (20px) or `'sm'` (16px, for dense tables and compact form rows). The tokens `--star-checkbox-box-<size>` and `--star-checkbox-icon-<size>` change each size."
+      },
+      {
         "name": "inputId",
         "type": "string",
         "default": "(generated id)",
@@ -17813,6 +17820,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "size",
+        "type": "'sm' | 'md' | null",
+        "default": "null",
+        "required": false,
+        "description": "Size of this radio: `'md'` or `'sm'`. `null` (the default) takes the `size` of the group."
+      },
+      {
         "name": "inputId",
         "type": "string",
         "default": "(generated id)",
@@ -17900,6 +17914,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "'vertical'",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md'",
+        "default": "'md'",
+        "required": false,
+        "description": "Size of the radios of the group: `'md'` (20px) or `'sm'` (16px, for dense tables and compact form rows). A `star-radio` with its own `size` keeps it. The tokens `--star-radio-box-<size>` and `--star-radio-checked-border-<size>` change each size."
       },
       {
         "name": "ariaLabel",
@@ -24893,6 +24914,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "checkbox/form": "<star-checkbox [formField]=\"terms.accept\">I accept the terms</star-checkbox>\n<p class=\"docs-output\" role=\"status\">Valid: {{ terms().valid() }}</p>",
   "checkbox/icon": "<star-checkbox [(checked)]=\"iconChecked\">\n  Send a copy\n  <ng-template starIcon=\"check\" let-checked>\n    <i [class]=\"checked ? 'ph-bold ph-heart' : 'ph-bold ph-minus'\"></i>\n  </ng-template>\n</star-checkbox>",
   "checkbox/indeterminate": "<star-checkbox [(checked)]=\"all\" [(indeterminate)]=\"some\">All regions</star-checkbox>",
+  "checkbox/size": "<star-checkbox size=\"sm\" [(checked)]=\"compact\">Compact row</star-checkbox>\n<star-checkbox size=\"sm\" [checked]=\"true\" [indeterminate]=\"true\"\n  >Some selected</star-checkbox\n>",
   "checkbox/states": "<star-checkbox [checked]=\"true\" disabled>Disabled</star-checkbox>\n<star-checkbox [checked]=\"true\" readonly>Read-only</star-checkbox>",
   "chip/area": "<div class=\"docs-stack\">\n  <star-chips-area ariaLabel=\"Sort order\" [(items)]=\"sortOrder\" removable />\n  <p class=\"docs-output\" role=\"status\">Sort by: {{ sortOrder().join(', ') || 'none' }}</p>\n</div>",
   "chip/basic": "<star-chip label=\"Design\" />\n<star-chip label=\"Travel\" icon=\"ph-bold ph-airplane\" />\n<star-chip label=\"Team\">(4)</star-chip>",
@@ -25202,6 +25224,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "radio/basic": "<star-radio-group [(value)]=\"plan\" ariaLabel=\"Plan\">\n  <star-radio value=\"starter\">Starter</star-radio>\n  <star-radio value=\"team\">Team</star-radio>\n  <star-radio value=\"business\">Business</star-radio>\n</star-radio-group>\n<p class=\"docs-output\" role=\"status\">Plan: {{ plan() }}</p>",
   "radio/disabled": "<star-radio-group [(value)]=\"delivery\" ariaLabel=\"Delivery\">\n  <star-radio value=\"standard\">Standard</star-radio>\n  <star-radio value=\"express\">Express</star-radio>\n  <star-radio value=\"pickup\" disabled>Pick-up (not available)</star-radio>\n</star-radio-group>",
   "radio/horizontal": "<star-radio-group [(value)]=\"size\" orientation=\"horizontal\" ariaLabel=\"Size\">\n  <star-radio value=\"s\">Small</star-radio>\n  <star-radio value=\"m\">Medium</star-radio>\n  <star-radio value=\"l\">Large</star-radio>\n</star-radio-group>",
+  "radio/size": "<star-radio-group\n  [(value)]=\"density\"\n  size=\"sm\"\n  orientation=\"horizontal\"\n  ariaLabel=\"Density\"\n>\n  <star-radio value=\"compact\">Compact</star-radio>\n  <star-radio value=\"comfortable\">Comfortable</star-radio>\n</star-radio-group>",
   "rating/basic": "<star-rating [(value)]=\"score\" ariaLabel=\"Service rating\" />\n<p class=\"docs-output\" role=\"status\">Rating: {{ score() ?? 'none' }}</p>",
   "rating/cancel": "<star-rating [(value)]=\"hearts\" cancel ariaLabel=\"Delivery\">\n  <ng-template starIcon=\"on\"><i class=\"ph-fill ph-heart\"></i></ng-template>\n  <ng-template starIcon=\"off\"><i class=\"ph-bold ph-heart\"></i></ng-template>\n</star-rating>\n<p class=\"docs-output\" role=\"status\">Rating: {{ hearts() ?? 'none' }}</p>",
   "rating/count": "<star-rating [(value)]=\"detail\" [count]=\"10\" ariaLabel=\"Detailed rating\" />",

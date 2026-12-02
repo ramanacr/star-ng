@@ -46,6 +46,38 @@ import { DOCS, DocsRow } from '../shared/docs';
 })
 export class AvatarPage {
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-avatar-size-sm',
+      description: 'Width and height of a sm avatar. Default 2rem.',
+    },
+    {
+      name: '--star-avatar-size-md',
+      description: 'Width and height of a md avatar. Default 2.5rem.',
+    },
+    {
+      name: '--star-avatar-size-lg',
+      description: 'Width and height of a lg avatar. Default 3rem.',
+    },
+    {
+      name: '--star-avatar-size-xl',
+      description: 'Width and height of a xl avatar. Default 4rem.',
+    },
+    {
+      name: '--star-avatar-font-size-sm',
+      description: 'Font size of the initials of a sm avatar. Default 0.75rem.',
+    },
+    {
+      name: '--star-avatar-font-size-md',
+      description: 'Font size of the initials of a md avatar. Default 0.875rem.',
+    },
+    {
+      name: '--star-avatar-font-size-lg',
+      description: 'Font size of the initials of a lg avatar. Default 1rem.',
+    },
+    {
+      name: '--star-avatar-font-size-xl',
+      description: 'Font size of the initials of a xl avatar. Default 1.25rem.',
+    },
     { name: '--star-text-strong', description: 'Background of the avatar.' },
     { name: '--star-on-tone', description: 'Color of the initials and the icon.' },
     { name: '--star-radius-md', description: 'Corner radius of a square avatar.' },

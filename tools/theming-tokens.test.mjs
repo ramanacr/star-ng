@@ -1,6 +1,8 @@
-// Guard of the theming tokens of the button, the field minimum width, the select button and the
+// Guard of the theming tokens of the button, the field minimum width, the select button, the
 // sizes of the overlays (popover, tooltip, toast, mention, command palette, menus, dropdown,
-// calendar, color panel, dialog and drawer).
+// calendar, color panel, dialog and drawer) and the sizes of the controls (choice controls,
+// avatar, badge, slider, rating, paginator, stepper, one-time code, speed dial, dock, scroll top,
+// progress bar and table cells).
 //
 // Like the compact tokens (`compact-tokens.test.mjs`), these tokens are not declared on `:root`.
 // Every rule that reads one carries the value that the control had before the token as the
@@ -162,6 +164,63 @@ add('dialog.page.ts', {
 });
 add('drawer.page.ts', { '--star-drawer-size': ['28rem'] });
 
+// Control sizes: the boxes of the choice controls, avatar, badge, slider, rating, paginator,
+// stepper, one-time code, speed dial, dock, scroll top, progress bar and the table cells. Each size
+// of a control (sm, md, lg, xl) has its own token; the fallback is the size before the token.
+const PER_SIZE = (page, prefix, values) => {
+  const entries = {};
+  for (const [size, value] of Object.entries(values)) entries[`${prefix}-${size}`] = [value];
+  add(page, entries);
+};
+PER_SIZE('checkbox.page.ts', '--star-checkbox-box', { md: '1.25rem', sm: '1rem' });
+PER_SIZE('checkbox.page.ts', '--star-checkbox-icon', { md: '0.8rem', sm: '0.65rem' });
+PER_SIZE('radio.page.ts', '--star-radio-box', { md: '1.25rem', sm: '1rem' });
+PER_SIZE('radio.page.ts', '--star-radio-checked-border', { md: '6px', sm: '5px' });
+PER_SIZE('toggle-switch.page.ts', '--star-switch-track-width', { md: '2.5rem', sm: '2rem' });
+PER_SIZE('toggle-switch.page.ts', '--star-switch-track-height', { md: '1.5rem', sm: '1.25rem' });
+PER_SIZE('toggle-switch.page.ts', '--star-switch-thumb', { md: '1.0625rem', sm: '0.8125rem' });
+PER_SIZE('avatar.page.ts', '--star-avatar-size', {
+  sm: '2rem',
+  md: '2.5rem',
+  lg: '3rem',
+  xl: '4rem',
+});
+PER_SIZE('avatar.page.ts', '--star-avatar-font-size', {
+  sm: '0.75rem',
+  md: '0.875rem',
+  lg: '1rem',
+  xl: '1.25rem',
+});
+PER_SIZE('badge.page.ts', '--star-badge-size', { sm: '1.125rem', md: '1.375rem', lg: '1.75rem' });
+PER_SIZE('badge.page.ts', '--star-badge-font-size', { sm: '10px', md: '11px', lg: '13px' });
+add('badge.page.ts', { '--star-badge-dot-size': ['0.5rem'] });
+add('slider.page.ts', {
+  '--star-slider-track-size': ['0.375rem'],
+  '--star-slider-thumb-size': ['1.25rem'],
+});
+add('rating.page.ts', {
+  '--star-rating-star-size': ['1.75rem'],
+  '--star-rating-icon-size': ['1.375rem'],
+});
+add('paginator.page.ts', { '--star-paginator-button-size': ['2.25rem'] });
+add('stepper.page.ts', {
+  '--star-stepper-number-size': ['2rem'],
+  '--star-stepper-number-font-size': ['13px'],
+});
+add('input-otp.page.ts', {
+  '--star-otp-box-width': ['2.75rem'],
+  '--star-otp-box-height': ['3.25rem'],
+  '--star-otp-font-size': ['1.25rem'],
+});
+PER_SIZE('speed-dial.page.ts', '--star-speed-dial-button-size', { md: '3rem', sm: '2.25rem' });
+PER_SIZE('speed-dial.page.ts', '--star-speed-dial-icon-size', { md: '1.25rem', sm: '1rem' });
+add('speed-dial.page.ts', { '--star-speed-dial-action-size': ['2.25rem'] });
+add('dock.page.ts', { '--star-dock-item-size': ['2.75rem'], '--star-dock-icon-size': ['1.25rem'] });
+add('scroll-top.page.ts', { '--star-scroll-top-size': ['2.75rem'] });
+PER_SIZE('progress-bar.page.ts', '--star-progress-bar-height', { md: '0.5rem', sm: '0.25rem' });
+PER_SIZE('table.page.ts', '--star-table-cell-padding-block', { md: '0.875rem', sm: '0.5rem' });
+PER_SIZE('table.page.ts', '--star-table-cell-padding-inline', { md: '1rem', sm: '0.75rem' });
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
@@ -172,6 +231,9 @@ const FAMILIES = [
   /^--star-calendar-day-size$/,
   /^--star-dialog-width-/,
   /^--star-drawer-size$/,
+  /^--star-(checkbox|radio|switch|avatar|badge|speed-dial|progress-bar)-[a-z-]*(size|box|icon|border|track|thumb|height)/,
+  /^--star-(slider|rating|paginator|stepper|otp|dock|scroll-top)-[a-z-]*(size|width|height)$/,
+  /^--star-table-cell-/,
 ];
 
 /** The text between the parentheses that start at `open` (the index of the `(`). */

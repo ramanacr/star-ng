@@ -121,6 +121,11 @@ export class SliderPage {
 readonly percent = (value: number) => \`\${value} %\`;`;
 
   protected readonly cssVars: readonly DocsRow[] = [
+    { name: '--star-slider-track-size', description: 'Thickness of the track. Default 0.375rem.' },
+    {
+      name: '--star-slider-thumb-size',
+      description: 'Width and height of the thumb, border included. Default 1.25rem.',
+    },
     { name: '--star-primary', description: 'Color of the filled part of the track and the thumb.' },
     { name: '--star-border', description: 'Color of the empty part of the track.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring of the thumb.' },

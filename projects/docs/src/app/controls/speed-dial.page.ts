@@ -192,6 +192,27 @@ readonly sortItems: readonly StarMenuItem[] = [
 ];`;
 
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-speed-dial-button-size-md',
+      description: 'Width and height of the main button. Default 3rem.',
+    },
+    {
+      name: '--star-speed-dial-button-size-sm',
+      description: 'Width and height of the main button at size sm. Default 2.25rem.',
+    },
+    {
+      name: '--star-speed-dial-icon-size-md',
+      description: 'Size of the icon of the main button. Default 1.25rem.',
+    },
+    {
+      name: '--star-speed-dial-icon-size-sm',
+      description: 'Size of the icon of the main button at size sm. Default 1rem.',
+    },
+    {
+      name: '--star-speed-dial-action-size',
+      description:
+        'Width and height of an action. Default 2.25rem. The actions stay centred on the main button.',
+    },
     { name: '--star-primary-fill', description: 'Background of the main button.' },
     { name: '--star-shadow-glow-primary', description: 'Shadow of the main button.' },
     { name: '--star-surface', description: 'Background of an action.' },

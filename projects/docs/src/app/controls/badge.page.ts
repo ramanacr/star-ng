@@ -44,6 +44,25 @@ import { DOCS, DocsRow } from '../shared/docs';
 })
 export class BadgePage {
   protected readonly cssVars: readonly DocsRow[] = [
+    {
+      name: '--star-badge-size-sm',
+      description: 'Height and minimum width of a sm badge. Default 1.125rem.',
+    },
+    {
+      name: '--star-badge-size-md',
+      description: 'Height and minimum width of a md badge. Default 1.375rem.',
+    },
+    {
+      name: '--star-badge-size-lg',
+      description: 'Height and minimum width of a lg badge. Default 1.75rem.',
+    },
+    { name: '--star-badge-font-size-sm', description: 'Font size of a sm badge. Default 10px.' },
+    { name: '--star-badge-font-size-md', description: 'Font size of a md badge. Default 11px.' },
+    { name: '--star-badge-font-size-lg', description: 'Font size of a lg badge. Default 13px.' },
+    {
+      name: '--star-badge-dot-size',
+      description: 'Width and height of a dot badge. Default 0.5rem.',
+    },
     { name: '--star-tone', description: 'Fill of the badge. Set by the severity.' },
     { name: '--star-on-tone', description: 'Text color on the fill.' },
   ];
