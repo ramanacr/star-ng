@@ -96,6 +96,10 @@ export class RadioPage {
     { name: '--star-primary', description: 'Ring color of the selected option.' },
     { name: '--star-border-strong', description: 'Border of an unselected option.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring (box-shadow).' },
+    {
+      name: '--star-radio-disabled-opacity',
+      description: 'Opacity of a disabled radio. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Moves focus into and out of the group.' },

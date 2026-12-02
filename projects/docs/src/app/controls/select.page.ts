@@ -686,6 +686,10 @@ readonly office = form(this.officeModel, (path) => {
     { name: '--star-focus-ring', description: 'Focus ring (box-shadow).' },
     { name: '--star-danger', description: 'Border of an invalid control.' },
     { name: '--star-primary', description: 'Check mark of the chosen option.' },
+    {
+      name: '--star-select-disabled-opacity',
+      description: 'Opacity of a disabled select. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space / Arrow down', description: 'On the trigger: opens the panel.' },

@@ -222,6 +222,11 @@ readonly sortItems: readonly StarMenuItem[] = [
       description: 'Color of an action on hover and of the current choice.',
     },
     { name: '--star-duration-base', description: 'Duration of the open and close motion.' },
+    {
+      name: '--star-speed-dial-disabled-opacity',
+      description:
+        'Opacity of a disabled speed dial. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

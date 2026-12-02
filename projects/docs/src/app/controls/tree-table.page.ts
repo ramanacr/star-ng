@@ -646,6 +646,11 @@ onRowAction(event: StarTreeTableContextMenuEvent): void {
       description: 'Set on the first cell of each row: the depth that sets the indent.',
     },
     { name: '--star-accent', description: 'Focus ring of a row.' },
+    {
+      name: '--star-tree-table-disabled-opacity',
+      description:
+        'Opacity of a disabled check box and move button of the tree table. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

@@ -427,6 +427,35 @@ readonly exactQuery = {
       name: '--star-surface-muted',
       description: 'Background of the tab list in the pill variant.',
     },
+    {
+      name: '--star-tabs-disabled-opacity',
+      description: 'Opacity of a disabled tabs. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-tabs-tab-hover-color',
+      description: 'Text color of a tab under the pointer. Default --star-text-strong.',
+    },
+    {
+      name: '--star-tabs-tab-selected-color',
+      description: 'Text color of the selected tab. Default --star-primary-text.',
+    },
+    {
+      name: '--star-tabs-tab-selected-indicator',
+      description: 'Color of the line under the selected tab. Default --star-primary.',
+    },
+    {
+      name: '--star-tabs-tab-selected-bg',
+      description: 'Fill of the selected tab in the pill look. Default --star-surface.',
+    },
+    {
+      name: '--star-tabs-tab-focus-color',
+      description: 'Color of the focus outline of a tab. Default --star-accent.',
+    },
+    {
+      name: '--star-tabs-tab-active-bg',
+      description:
+        'Fill of a pressed tab (not the selected one). Default --star-state-active-bg, else --star-surface-muted.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

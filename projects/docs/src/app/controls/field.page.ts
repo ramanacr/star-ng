@@ -421,5 +421,10 @@ readonly account = form(this.model, (path) => {
       name: '--star-field-pending-color',
       description: 'Color of the busy icon while an async validator runs. Default: --star-accent.',
     },
+    {
+      name: '--star-input-disabled-opacity',
+      description:
+        'Opacity of a disabled input starInput. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
 }

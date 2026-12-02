@@ -146,6 +146,40 @@ readonly shown = computed(
     { name: '--star-primary-hover', description: 'Fill of the active page on hover.' },
     { name: '--star-surface-muted', description: 'Fill of a button on hover.' },
     { name: '--star-text-muted', description: 'Color of the report and the rows label.' },
+    {
+      name: '--star-paginator-disabled-opacity',
+      description:
+        'Opacity of a disabled paginator. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-paginator-button-hover-bg',
+      description:
+        'Fill of a page button under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-paginator-button-selected-bg',
+      description:
+        'Fill of the selected page (the current page button). Default --star-state-selected-bg, else --star-primary-fill.',
+    },
+    {
+      name: '--star-paginator-button-selected-color',
+      description:
+        'Text color of the selected page (the current page button). Default --star-state-selected-color, else --star-on-tone.',
+    },
+    {
+      name: '--star-paginator-button-selected-hover-bg',
+      description:
+        'Fill of the current page button under the pointer. Default --star-primary-hover.',
+    },
+    {
+      name: '--star-paginator-button-focus-ring',
+      description: 'Focus ring of a page button (a box-shadow value). Default --star-focus-ring.',
+    },
+    {
+      name: '--star-paginator-button-active-bg',
+      description:
+        'Fill of a pressed page button (not the current page). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

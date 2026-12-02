@@ -66,7 +66,7 @@
     outline-offset: -2px;
   }
   &[aria-disabled='true'] {
-    opacity: 0.45;
+    @include star-disabled-opacity(file-manager);
     cursor: not-allowed;
   }
   &[aria-pressed='true'] {

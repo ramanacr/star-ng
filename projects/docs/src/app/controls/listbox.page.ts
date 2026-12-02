@@ -572,6 +572,31 @@ readonly alert = form(this.alertModel, (path) => {
       description:
         'Row height with virtualScroll. Set by virtualItemSize (in px); do not set it yourself.',
     },
+    {
+      name: '--star-listbox-disabled-opacity',
+      description:
+        'Opacity of a disabled listbox. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-listbox-option-hover-bg',
+      description:
+        'Fill of an option under the pointer or the keyboard (the active option). Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-listbox-option-selected-bg',
+      description:
+        'Fill of the selected option. Default --star-state-selected-bg, else --star-primary-soft.',
+    },
+    {
+      name: '--star-listbox-option-selected-color',
+      description:
+        'Text color of the selected option. Default --star-state-selected-color, else --star-primary-text.',
+    },
+    {
+      name: '--star-listbox-option-active-bg',
+      description:
+        'Fill of a pressed option (not a selected one). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

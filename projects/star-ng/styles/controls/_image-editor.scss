@@ -26,8 +26,8 @@
     background: var(--star-primary-soft);
     color: var(--star-text-strong);
   }
+  // The opacity is the one of a disabled button.
   .star-btn[aria-disabled='true'] {
-    opacity: 0.45;
     cursor: default;
   }
 }

@@ -129,6 +129,10 @@ readonly percent = (value: number) => \`\${value} %\`;`;
     { name: '--star-primary', description: 'Color of the filled part of the track and the thumb.' },
     { name: '--star-border', description: 'Color of the empty part of the track.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring of the thumb.' },
+    {
+      name: '--star-slider-disabled-opacity',
+      description: 'Opacity of a disabled slider. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow keys', description: 'Change the value by one step.' },

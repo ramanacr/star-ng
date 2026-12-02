@@ -82,7 +82,7 @@ button.star-list__main {
   }
 }
 .star-list__item--disabled .star-list__main {
-  opacity: 0.55;
+  @include star-disabled-opacity(list);
   cursor: not-allowed;
 }
 .star-list__text {

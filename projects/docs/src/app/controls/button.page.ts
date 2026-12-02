@@ -304,6 +304,15 @@ save(): void {
     { name: '--star-button-letter-spacing', description: 'Letter spacing of the text.' },
     { name: '--star-shadow-glow-primary', description: 'Shadow under the primary variant.' },
     { name: '--star-focus-ring', description: 'Focus ring (box-shadow).' },
+    {
+      name: '--star-button-disabled-opacity',
+      description: 'Opacity of a disabled button. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-button-active-scale',
+      description:
+        'Scale of a pressed button (while the pointer or the key is down; none with reduced motion). Default --star-state-active-scale, else 0.97.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space', description: 'Activates the button (native button behavior).' },

@@ -304,3 +304,48 @@ test.describe('filled variant of the text-like controls (#208)', () => {
     });
   }
 });
+
+test.describe('date and time pickers', () => {
+  /** Rounds to 1/100 px; `+ 0` turns -0 into 0. */
+  const round = (value: number) => Math.round(value * 100) / 100 + 0;
+
+  for (const [path, heading, host] of [
+    ['/controls/date-picker', 'Date picker', 'star-date-picker'],
+    ['/controls/time-picker', 'Time picker', 'star-time-picker'],
+  ] as const) {
+    test(`a ${host} is as high as a text input at sm and md @cross-browser`, async ({ page }) => {
+      await openPage(page, path, heading);
+      // Text inputs of each size next to the examples, with the font of the page.
+      await page.locator('#main').evaluate((main) => {
+        for (const size of ['sm', 'md']) {
+          const input = document.createElement('input');
+          input.className = size === 'md' ? 'star-input' : 'star-input star-input--sm';
+          input.dataset['size'] = size;
+          input.setAttribute('aria-label', `text ${size}`);
+          main.prepend(input);
+        }
+      });
+      const heights = await page.locator('#main').evaluate((main, host) => {
+        const out: Record<string, { input: number; picker: number }> = {};
+        for (const size of ['sm', 'md']) {
+          const input = main.querySelector<HTMLElement>(`input[data-size="${size}"]`)!;
+          const picker = [...main.querySelectorAll<HTMLElement>(`${host}:not(.star-date--range)`)]
+            .filter((node) => node.classList.contains('star-date--sm') === (size === 'sm'))
+            .map((node) => node.querySelector('.star-date__control')!)[0];
+          out[size] = {
+            input: input.getBoundingClientRect().height,
+            picker: picker.getBoundingClientRect().height,
+          };
+        }
+        return out;
+      }, host);
+      for (const [size, { input, picker }] of Object.entries(heights)) {
+        expect(round(input), size).toBeGreaterThan(30);
+        expect(
+          Math.abs(round(picker) - round(input)),
+          `${host} at ${size}: ${round(picker)} against ${round(input)}`,
+        ).toBeLessThanOrEqual(0.5);
+      }
+    });
+  }
+});

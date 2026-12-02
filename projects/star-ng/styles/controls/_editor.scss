@@ -1,4 +1,6 @@
 // Editor
+@use '../shared' as *;
+
 .star-editor {
   display: block;
   overflow: hidden;
@@ -8,7 +10,7 @@
 
   &:has(.star-editor__area:focus) {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-editor--invalid {
@@ -163,12 +165,12 @@ ul.star-checklist {
     outline-offset: 1px;
   }
   &:disabled {
-    opacity: 0.45;
+    @include star-disabled-opacity(editor);
     cursor: not-allowed;
   }
 }
 .star-editor__btn:disabled {
-  opacity: 0.45;
+  @include star-disabled-opacity(editor);
   cursor: not-allowed;
 }
 // The start and end alignment icons point to the start and the end of the line.

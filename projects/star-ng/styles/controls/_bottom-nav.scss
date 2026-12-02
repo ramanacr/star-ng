@@ -55,7 +55,7 @@
     outline-offset: -2px;
   }
   &:disabled {
-    opacity: 0.45;
+    @include star-disabled-opacity(bottom-nav);
     cursor: not-allowed;
   }
 }

@@ -168,6 +168,10 @@ readonly model = form(this.settings, (path) => {
       description:
         'Colour of one range, set from its color: --star-chart-1…8, --star-success, --star-warning or --star-danger.',
     },
+    {
+      name: '--star-gauge-disabled-opacity',
+      description: 'Opacity of a disabled gauge. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
 
   protected readonly keyboard: readonly DocsRow[] = [

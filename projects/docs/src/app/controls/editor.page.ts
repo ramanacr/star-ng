@@ -541,6 +541,10 @@ readonly selection = signal<StarEditorSelectionChange | null>(null);`;
     },
     { name: '--star-primary-soft', description: 'Background of a pressed toolbar button.' },
     { name: '--star-danger', description: 'Border when the control is invalid and touched.' },
+    {
+      name: '--star-editor-disabled-opacity',
+      description: 'Opacity of a disabled editor. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

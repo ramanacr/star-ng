@@ -3,6 +3,7 @@
 // `--star-description-list-value-color`, `--star-description-list-gap` (between the pairs),
 // `--star-description-list-label-width` (inline layout) and `--star-description-list-columns`
 // (columns layout, set by the `columns` input).
+@use '../shared' as *;
 
 .star-description-list {
   --star-description-list-label-color: var(--star-text-muted);
@@ -88,8 +89,7 @@
   overflow-wrap: normal;
 
   &:focus-visible {
-    outline: none;
     border-radius: var(--star-radius-xs);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }

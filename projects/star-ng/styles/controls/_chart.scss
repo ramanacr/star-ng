@@ -311,6 +311,6 @@
 .star-chart__svg--zoom .star-chart__axis {
   font-size: calc(12px * min(var(--star-chart-zoom, 1), 1.35));
 }
-.star-chart__svg--zoom .star-chart__axis--category {
+.star-chart__svg--zoom .star-chart__axis.star-chart__axis--category {
   font-size: calc(12px * var(--star-chart-zoom, 1));
 }

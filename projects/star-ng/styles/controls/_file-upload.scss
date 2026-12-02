@@ -1,4 +1,6 @@
 // File upload
+@use '../shared' as *;
+
 .star-upload {
   display: block;
 }
@@ -18,7 +20,7 @@
 
   &:has(input:focus-visible) {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   .star-upload--dragging & {
     border-color: var(--star-primary);
@@ -28,7 +30,7 @@
     border-color: var(--star-danger);
   }
   .star-upload--disabled & {
-    opacity: 0.6;
+    @include star-disabled-opacity(file-upload);
   }
 }
 .star-upload__toolbar {
@@ -43,7 +45,7 @@
   display: inline-flex;
 }
 .star-upload__choose--disabled {
-  opacity: 0.55;
+  @include star-disabled-opacity(file-upload);
   pointer-events: none;
 }
 .star-upload__icon {
@@ -90,7 +92,8 @@
   border-color: var(--star-primary);
   box-shadow: var(--star-focus-ring-primary);
 }
-.star-upload__file--error {
+// Two classes: an invalid file keeps its border while a file is dragged over it.
+.star-upload__file.star-upload__file--error {
   border-color: color-mix(in srgb, var(--star-danger) 45%, var(--star-border));
 }
 .star-upload__thumb {

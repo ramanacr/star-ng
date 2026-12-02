@@ -380,6 +380,35 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
       description: "Dot of a special date of the kind 'holiday'. Default: --star-warning.",
     },
     { name: '--star-border', description: 'Border of the inline calendar.' },
+    {
+      name: '--star-calendar-disabled-opacity',
+      description:
+        'Opacity of a disabled calendar. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-calendar-day-hover-bg',
+      description:
+        'Fill of a day under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-calendar-day-selected-bg',
+      description:
+        'Fill of the selected day. Default --star-state-selected-bg, else --star-primary-fill.',
+    },
+    {
+      name: '--star-calendar-day-selected-color',
+      description:
+        'Text color of the selected day. Default --star-state-selected-color, else --star-on-tone.',
+    },
+    {
+      name: '--star-calendar-day-focus-ring',
+      description: 'Focus ring of a day (a box-shadow value). Default --star-focus-ring.',
+    },
+    {
+      name: '--star-calendar-day-active-bg',
+      description:
+        'Fill of a pressed day (not the selected one). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow left / Arrow right', description: 'Previous or next day.' },

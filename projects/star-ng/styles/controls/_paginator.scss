@@ -1,4 +1,6 @@
 // Paginator.
+@use '../shared' as *;
+
 .star-paginator {
   display: flex;
   flex-wrap: wrap;
@@ -29,23 +31,26 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--star-surface-muted);
+    background: star-state(paginator-button, hover, bg, var(--star-surface-muted));
+  }
+  &:active:not(:disabled, .star-paginator__page--active) {
+    background: star-state(paginator-button, active, bg, var(--star-border));
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-paginator-button-focus-ring, var(--star-focus-ring)));
   }
   &:disabled {
-    opacity: 0.4;
+    @include star-disabled-opacity(paginator);
     cursor: not-allowed;
   }
 }
+// The current page: the selected state. On hover it keeps its own (darker) fill.
 .star-paginator__page--active {
-  background: var(--star-primary-fill);
-  color: var(--star-on-tone);
+  background: star-state(paginator-button, selected, bg, var(--star-primary-fill));
+  color: star-state(paginator-button, selected, color, var(--star-on-tone));
 
   &:hover:not(:disabled) {
-    background: var(--star-primary-hover);
+    background: var(--star-paginator-button-selected-hover-bg, var(--star-primary-hover));
   }
 }
 .star-paginator__icon {

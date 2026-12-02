@@ -105,6 +105,11 @@ readonly name = signal('');`;
     { name: '--star-success', description: 'Fill of the number and the line of a done step.' },
     { name: '--star-primary-fill', description: 'Fill of the number of the current step.' },
     { name: '--star-border', description: 'Color of the line between the steps.' },
+    {
+      name: '--star-stepper-disabled-opacity',
+      description:
+        'Opacity of a disabled stepper. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

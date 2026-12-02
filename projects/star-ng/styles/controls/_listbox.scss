@@ -13,14 +13,14 @@
   }
   &:has(.star-listbox:focus-visible) {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-listbox-box--invalid {
   border-color: var(--star-danger);
 }
 .star-listbox-box--disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(listbox);
 }
 
 // Virtual scroll: the CDK viewport is the list. Rows have one height (`--star-item-size`) and are

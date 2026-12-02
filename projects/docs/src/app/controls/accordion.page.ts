@@ -101,6 +101,11 @@ export class AccordionPage {
     { name: '--star-border', description: 'Outline and the lines between the panels.' },
     { name: '--star-radius-lg', description: 'Corner radius of the accordion.' },
     { name: '--star-duration-base', description: 'Time of the open and close animation.' },
+    {
+      name: '--star-accordion-disabled-opacity',
+      description:
+        'Opacity of a disabled accordion. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space', description: 'Opens or closes the section of the focused header.' },

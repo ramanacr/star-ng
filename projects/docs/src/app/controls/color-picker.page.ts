@@ -99,6 +99,11 @@ export class ColorPickerPage {
     { name: '--star-focus-ring', description: 'Focus ring of the area and the hue slider.' },
     { name: '--star-text-strong', description: 'Ring of the selected swatch.' },
     { name: '--star-accent', description: 'Focus outline of a swatch.' },
+    {
+      name: '--star-color-disabled-opacity',
+      description:
+        'Opacity of a disabled swatch button of the color panel. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Moves through the swatches, the custom tile and the hex field.' },

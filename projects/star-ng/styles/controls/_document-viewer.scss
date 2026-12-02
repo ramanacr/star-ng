@@ -38,8 +38,7 @@
 
   &:focus-visible {
     border-color: var(--star-accent);
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-document-viewer__count {
@@ -82,8 +81,7 @@
 
   &:focus-visible {
     border-color: var(--star-accent);
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-document-viewer__search-status {
@@ -104,6 +102,8 @@
   // height of the body, and the viewer grew far past its `height`.
   contain: size;
   overflow-y: auto;
+  // A thumbnail that takes the focus scrolls in with room for its focus ring.
+  scroll-padding-block: 0.5rem;
   border-inline-end: 1px solid var(--star-border);
   background: var(--star-surface-muted);
 }

@@ -37,7 +37,7 @@
   &:has(.star-select__trigger:focus-visible),
   .star-select--open & {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     background: var(--star-surface);
   }
 }
@@ -45,7 +45,7 @@
   border-color: var(--star-danger);
 }
 .star-select--disabled .star-select__control {
-  opacity: 0.6;
+  @include star-disabled-opacity(select);
   cursor: not-allowed;
 }
 .star-select__trigger {
@@ -252,7 +252,7 @@
   user-select: none;
 
   &[aria-disabled='true'] {
-    opacity: 0.45;
+    @include star-disabled-opacity(listbox);
     cursor: not-allowed;
   }
 }
@@ -272,20 +272,26 @@
   width: 60%;
   height: 0.75rem;
 }
+// The active option is the one under the pointer or the keyboard: its fill is the hover state.
 .star-listbox__option--active {
-  background: var(--star-surface-muted);
+  background: star-state(listbox-option, hover, bg, var(--star-surface-muted));
   outline: 1px solid var(--star-border);
 }
-.star-listbox__option--selected {
-  color: var(--star-primary-text);
-  background: var(--star-primary-soft);
+// Two classes: the selected fill wins over the fill of the active (keyboard) option.
+.star-listbox__option.star-listbox__option--selected {
+  color: star-state(listbox-option, selected, color, var(--star-primary-text));
+  background: star-state(listbox-option, selected, bg, var(--star-primary-soft));
 }
 .star-select--multi .star-listbox__option--selected {
   color: var(--star-text);
   background: transparent;
 }
 .star-select--multi .star-listbox__option--selected.star-listbox__option--active {
-  background: var(--star-surface-muted);
+  background: star-state(listbox-option, hover, bg, var(--star-surface-muted));
+}
+// Pressed: a fill a step darker than hover, while the pointer is down (not on a selected option).
+.star-listbox__option:active:not([aria-disabled='true'], .star-listbox__option--selected) {
+  background: star-state(listbox-option, active, bg, var(--star-border));
 }
 .star-listbox__label {
   flex: 1;

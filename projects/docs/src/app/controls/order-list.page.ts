@@ -210,6 +210,11 @@ readonly playlist = signal<readonly Task[]>([ /* as above */ ]);`;
     { name: '--star-surface', description: 'Background of the list.' },
     { name: '--star-text-soft', description: 'Color of the grip icon.' },
     { name: '--star-accent', description: 'Focus ring of an item.' },
+    {
+      name: '--star-order-list-disabled-opacity',
+      description:
+        'Opacity of a disabled order list. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

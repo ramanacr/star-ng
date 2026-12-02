@@ -1,4 +1,5 @@
 // Query builder (StarQueryBuilder): nested groups of filter rules.
+@use '../shared' as *;
 
 .star-query {
   display: block;
@@ -74,7 +75,7 @@
   margin-inline-start: auto;
 }
 .star-query--disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(query-builder);
 }
 .star-query--invalid > .star-query__group {
   border-color: var(--star-danger);

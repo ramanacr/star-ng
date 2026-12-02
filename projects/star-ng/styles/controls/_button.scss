@@ -1,4 +1,6 @@
 // Button (StarButton).
+@use '../shared' as *;
+
 .star-btn {
   display: inline-flex;
   align-items: center;
@@ -21,14 +23,22 @@
 
   &:disabled,
   &[aria-disabled='true'] {
-    opacity: 0.55;
+    @include star-disabled-opacity(button);
     cursor: not-allowed;
     pointer-events: none;
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
+  }
+  // Pressed: a little smaller while the pointer or the key is down.
+  &:active:not(:disabled, [aria-disabled='true']) {
+    scale: star-state(button, active, scale, 0.97);
+  }
+}
+@include star-reduced-motion {
+  .star-btn:active {
+    scale: none;
   }
 }
 

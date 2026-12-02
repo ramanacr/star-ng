@@ -177,8 +177,7 @@
     color: var(--star-text-strong);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-pivot__icon-button--active {
@@ -267,9 +266,8 @@
   font: var(--star-type-body-sm);
 
   &:focus-visible {
-    outline: none;
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-pivot-config__empty {

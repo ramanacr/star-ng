@@ -109,6 +109,31 @@ readonly sections: readonly StarMenuItem[] = [
     { name: '--star-primary-soft', description: 'Background of the active router link item.' },
     { name: '--star-text-strong', description: 'Text color of a top-level section.' },
     { name: '--star-accent', description: 'Focus ring of an item.' },
+    {
+      name: '--star-panel-menu-disabled-opacity',
+      description:
+        'Opacity of a disabled panel menu. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-panel-menu-item-hover-bg',
+      description:
+        'Fill of an item under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-panel-menu-item-selected-bg',
+      description:
+        'Fill of the selected item (the current page). Default --star-state-selected-bg, else --star-primary-soft.',
+    },
+    {
+      name: '--star-panel-menu-item-selected-color',
+      description:
+        'Text color of the selected item (the current page). Default --star-state-selected-color, else --star-text-strong.',
+    },
+    {
+      name: '--star-panel-menu-item-active-bg',
+      description:
+        'Fill of a pressed item (not the current page). Default --star-state-active-bg, else --star-border.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab / Shift+Tab', description: 'Moves through the visible items.' },

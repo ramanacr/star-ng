@@ -44,7 +44,7 @@ const BOXES = {
   '.star-badge': ['min-width', 'height', 'font'],
   '.star-badge--sm': ['min-width', 'height', 'font-size'],
   '.star-badge--lg': ['min-width', 'height', 'font-size'],
-  '.star-badge--dot': ['min-width', ...BOX],
+  '.star-badge.star-badge--dot': ['min-width', ...BOX],
   '.star-slider__input::-webkit-slider-thumb': [...BOX, 'margin-top'],
   '.star-slider__input::-moz-range-thumb': BOX,
   '.star-slider__input::-webkit-slider-runnable-track': ['height'],

@@ -213,6 +213,11 @@ openAt(index: number): void {
     { name: '--star-text-strong', description: 'Background behind the large image.' },
     { name: '--star-primary', description: 'Border of the active thumbnail.' },
     { name: '--star-focus-ring', description: 'Focus ring of the large image.' },
+    {
+      name: '--star-galleria-disabled-opacity',
+      description:
+        'Opacity of a disabled galleria. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'ArrowLeft', description: 'On the large image: shows the previous image.' },

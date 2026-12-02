@@ -174,6 +174,20 @@ removeFilter(key: string): void {
       name: '--star-chip-remove-surface',
       description: 'Fill of the remove button on hover. Default: none.',
     },
+    {
+      name: '--star-chip-disabled-opacity',
+      description: 'Opacity of a disabled chip. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-chips-area-disabled-opacity',
+      description:
+        'Opacity of a chip of the chips area. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-chip-active-bg',
+      description:
+        'Fill of the pressed body of a clickable chip. Default --star-state-active-bg, else the text color at 12%.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

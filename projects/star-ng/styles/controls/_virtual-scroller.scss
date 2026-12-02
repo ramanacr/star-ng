@@ -1,4 +1,6 @@
 // Virtual scroller (StarVirtualScroller): a CDK viewport whose items all have one size.
+@use '../shared' as *;
+
 .star-scroller {
   position: relative;
   display: block;
@@ -11,9 +13,8 @@
   background: var(--star-surface);
 
   &:focus-visible {
-    outline: none;
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-scroller__item {

@@ -68,7 +68,8 @@
   flex-direction: column-reverse;
 }
 // Narrow window (breakpoints input): full width at the bottom, newest message at the bottom.
-.star-toast-stack--narrow {
+// Two classes: it wins over the position classes, also over a theme rule on them loaded later.
+.star-toast-stack.star-toast-stack--narrow {
   inset: auto 0.75rem 0.75rem;
   width: auto;
   translate: none;

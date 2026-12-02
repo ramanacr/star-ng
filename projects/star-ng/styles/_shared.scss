@@ -123,6 +123,52 @@ $sm-row: calc(
   }
 }
 
+// Focus ring drawn with a box shadow (`--star-focus-ring`, `--star-focus-ring-primary`, or an
+// inset ring of `--star-accent`). Forced colors drop every box shadow, so the ring would vanish
+// there (WCAG 2.4.7): the mixin also sets a transparent outline. It draws nothing in the normal
+// look and takes no room, and forced colors paint it in the system color. `$offset` places it:
+// `2px` outside the element by default (inside the shadow ring), `-2px` inside it for an inset
+// ring, so it is not cut by a scrolling or clipping container. The outline also replaces an
+// outline that an application sets on `:focus-visible`, so it does not double the ring.
+// `tools/focus-rings.test.mjs` checks that every focus rule with a box shadow sets an outline.
+@mixin star-focus-shadow($shadow, $offset: 2px) {
+  outline: 2px solid transparent;
+  outline-offset: $offset;
+  box-shadow: $shadow;
+}
+
+// Disabled look: one opacity for every control. `--star-<control>-disabled-opacity` sets it for one
+// control, `--star-state-disabled-opacity` for every control; neither is declared anywhere, so the
+// default below applies without them. A disabled control is exempt from the contrast minimum
+// (WCAG 1.4.3); in forced colors it also takes GrayText (`_base.scss`).
+// `tools/theming-tokens.test.mjs` lists the tokens.
+$star-disabled-opacity: 0.5;
+@mixin star-disabled-opacity($control) {
+  opacity: var(
+    --star-#{$control}-disabled-opacity,
+    var(--star-state-disabled-opacity, #{$star-disabled-opacity})
+  );
+}
+
+// Pressed (`:active`, #214) is the state `active`: `--star-<control>-<part>-active-bg` over
+// `--star-state-active-bg` (a fill a step darker than hover), and `--star-button-active-scale`
+// over `--star-state-active-scale` for a button. It shows only while the pointer or the key is
+// down; reduced motion drops the scale; forced colors drop the fill and keep the scale.
+// State of an item of a selection control (#216): the token of the control,
+// `--star-<control>-<part>-<state>-<property>`, then the shared `--star-state-<state>-<property>`
+// (`$shared: false` skips it: a control that marks the state with a color only, the tabs, would
+// take a text color that the shared tokens pair with a fill), then the value before. None is
+// declared anywhere. `tools/theming-tokens.test.mjs` lists the tokens.
+@function star-state($token, $state, $property, $fallback, $shared: true) {
+  @if $shared {
+    @return var(
+      --star-#{$token}-#{$state}-#{$property},
+      var(--star-state-#{$state}-#{$property}, #{$fallback})
+    );
+  }
+  @return var(--star-#{$token}-#{$state}-#{$property}, #{$fallback});
+}
+
 // Reduced motion: the rules inside apply when the system asks for it (`prefers-reduced-motion`)
 // and when `provideStarNg({ reducedMotion: 'always' })` sets `data-star-motion="reduced"` on <html>.
 // Both forms put `:root` in front of the selectors, so a rule here is one class stronger than the

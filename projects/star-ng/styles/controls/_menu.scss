@@ -103,14 +103,21 @@
   &:hover,
   &:focus,
   &[aria-expanded='true'] {
-    background: var(--star-surface-muted);
+    background: star-state(menu-item, hover, bg, var(--star-surface-muted));
     outline: none;
   }
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--star-accent);
+    @include star-focus-shadow(
+      var(--star-menu-item-focus-ring, inset 0 0 0 2px var(--star-accent)),
+      -2px
+    );
+  }
+  // Pressed: a fill a step darker than hover, while the pointer or the key is down.
+  &:active:not([aria-disabled='true']) {
+    background: star-state(menu-item, active, bg, var(--star-border));
   }
   &[aria-disabled='true'] {
-    opacity: 0.45;
+    @include star-disabled-opacity(menu);
     cursor: not-allowed;
   }
 }
@@ -198,7 +205,10 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--star-surface-muted);
+    background: star-state(panel-menu-item, hover, bg, var(--star-surface-muted));
+  }
+  &:active:not(:disabled, [aria-disabled='true'], .star-panel-menu__item--active) {
+    background: star-state(panel-menu-item, active, bg, var(--star-border));
   }
   &:focus-visible {
     outline: 2px solid var(--star-accent);
@@ -206,19 +216,21 @@
   }
   &:disabled,
   &[aria-disabled='true'] {
-    opacity: 0.45;
+    @include star-disabled-opacity(panel-menu);
     cursor: not-allowed;
   }
 }
-.star-panel-menu__item--root {
+// A root item that is not the current page (selected color) or a danger item (danger color).
+.star-panel-menu__item--root:not(.star-panel-menu__item--active, .star-panel-menu__item--danger) {
   font-weight: 600;
   color: var(--star-text-strong);
 }
 .star-panel-menu__item--active {
-  background: var(--star-primary-soft);
-  color: var(--star-text-strong);
+  background: star-state(panel-menu-item, selected, bg, var(--star-primary-soft));
+  color: star-state(panel-menu-item, selected, color, var(--star-text-strong));
 }
-.star-panel-menu__item--danger {
+// Two classes: a danger item keeps its color when it is a root or the active item.
+.star-panel-menu__item.star-panel-menu__item--danger {
   color: var(--star-danger);
 }
 .star-panel-menu__icon {
@@ -302,15 +314,23 @@
   &:hover,
   &:focus,
   &[aria-expanded='true'] {
-    background: var(--star-surface-muted);
+    background: star-state(menubar-item, hover, bg, var(--star-surface-muted));
     outline: none;
   }
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--star-accent);
+    @include star-focus-shadow(
+      var(--star-menubar-item-focus-ring, inset 0 0 0 2px var(--star-accent)),
+      -2px
+    );
+  }
+  &:active:not([aria-disabled='true']) {
+    background: star-state(menubar-item, active, bg, var(--star-border));
   }
 }
+// The item of the current page: a color only, so the shared tokens (a fill and its text) do not
+// apply.
 .star-menubar__item--active {
-  color: var(--star-primary-text);
+  color: star-state(menubar-item, selected, color, var(--star-primary-text), $shared: false);
 }
 .star-menubar__caret {
   font-size: 0.7rem;

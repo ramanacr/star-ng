@@ -41,7 +41,7 @@
     outline-offset: -2px;
   }
   &[aria-disabled='true'] {
-    opacity: 0.45;
+    @include star-disabled-opacity(diagram);
     cursor: not-allowed;
   }
 }

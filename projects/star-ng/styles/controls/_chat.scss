@@ -60,10 +60,11 @@
   overscroll-behavior: contain;
   // The component keeps the place itself (bottom while streaming, top when older messages come).
   overflow-anchor: none;
+  // A link or button that takes the focus scrolls in with the room of the padding for its ring.
+  scroll-padding-block: 0.75rem;
 
   &:focus-visible {
-    outline: none;
-    box-shadow: inset var(--star-focus-ring);
+    @include star-focus-shadow(inset var(--star-focus-ring), -2px);
   }
 }
 .star-chat__loading,
@@ -254,11 +255,10 @@
     border-color: var(--star-accent);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
-    opacity: 0.6;
+    @include star-disabled-opacity(chat);
     cursor: not-allowed;
   }
 }

@@ -151,6 +151,10 @@ readonly opened = signal<string | null>(null);`;
     { name: '--star-surface-muted', description: 'Background of a hovered link or button.' },
     { name: '--star-primary-soft', description: 'Background of the active item.' },
     { name: '--star-text-muted', description: 'Color of the subtitle, the icon and the end area.' },
+    {
+      name: '--star-list-disabled-opacity',
+      description: 'Opacity of a disabled list. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Moves the focus into the list (one Tab stop) and out of it.' },

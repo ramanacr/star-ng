@@ -66,6 +66,10 @@ export class KnobPage {
     { name: '--star-primary', description: 'Color of the value arc.' },
     { name: '--star-border', description: 'Color of the track.' },
     { name: '--star-text-strong', description: 'Color of the value text.' },
+    {
+      name: '--star-knob-disabled-opacity',
+      description: 'Opacity of a disabled knob. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow up / Arrow right', description: 'Adds one step.' },

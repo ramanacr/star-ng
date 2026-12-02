@@ -120,8 +120,9 @@
 .star-drawer:not(.star-dialog--modal) {
   z-index: calc(var(--star-z-index-base, 1000) - 1);
 }
-// Full screen: covers the window, slides in from the edge of its position.
-.star-drawer--full {
+// Full screen: covers the window, slides in from the edge of its position. Two classes: it wins
+// over the position classes, also over a theme rule on them loaded later.
+.star-drawer.star-drawer--full {
   inset: 0;
   width: 100vw;
   height: 100dvh;

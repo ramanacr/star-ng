@@ -85,6 +85,10 @@
   &:hover:not(:disabled) .star-chip__text {
     text-decoration: underline;
   }
+  // Pressed: the tone of the chip a step darker, while the pointer or the key is down.
+  &:active:not(:disabled) {
+    background: star-state(chip, active, bg, color-mix(in srgb, currentColor 12%, transparent));
+  }
   &:focus-visible {
     outline: 2px solid var(--star-accent);
     outline-offset: 2px;
@@ -94,7 +98,7 @@
   }
 }
 .star-chip--disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(chip);
 }
 .star-chip--sm {
   padding: 0.125rem 0.5rem;
@@ -127,6 +131,13 @@
   min-height: var(--star-chip-remove-size, 1.5rem);
   margin: -0.25rem;
 
+  // Inside the target: the target reaches the edges of the chip, and a field that holds chips
+  // (a select trigger) clips an outer ring.
+  &:focus-visible {
+    outline: 2px solid var(--star-accent);
+    outline-offset: -2px;
+    opacity: 1;
+  }
   &:hover {
     opacity: 1;
     // A round fill in the square target: a radius would cut the corners of the 24 px target.
@@ -162,8 +173,9 @@
 // Invalid chip of the tags field (`keepInvalid`). Tokens: `--star-tags-invalid-color`,
 // `--star-tags-invalid-surface` and `--star-tags-invalid-border`. Set them on `star-input-tags`
 // or a parent. The danger color alone is under 4.5:1 on its soft fill: the text mixes it toward
-// the strong text color, as `.star-tag--danger` does.
-.star-chip--invalid {
+// the strong text color, as `.star-tag--danger` does. Two classes: it wins over the tone classes
+// (`--tone`, `--neutral`, ...), also over a theme rule on them loaded later.
+.star-chip.star-chip--invalid {
   background: var(--star-tags-invalid-surface, var(--star-danger-soft));
   color: var(
     --star-tags-invalid-color,
@@ -224,7 +236,7 @@
   }
   &:disabled {
     cursor: default;
-    opacity: 0.6;
+    @include star-disabled-opacity(chips-area);
   }
 }
 .star-chips-area__item.cdk-drag-preview {

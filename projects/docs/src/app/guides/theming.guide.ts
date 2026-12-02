@@ -210,6 +210,36 @@ export class ThemingGuide {
       description: 'Radius, weight, letter spacing and text transform of buttons, labels, inputs.',
     },
     { name: '--star-duration-fast, -base, -slow', description: 'Motion durations.' },
+    {
+      name: '--star-state-hover-bg',
+      description:
+        'Hover fill of the items of the selection controls: list box and select options, tree, menu, menu bar, panel menu, table rows, calendar days and paginator. Not declared: without it each control keeps its look. Each control reads its own token first (--star-<control>-<part>-<state>-<property>, listed on its page).',
+    },
+    {
+      name: '--star-state-selected-bg',
+      description:
+        'Fill of the selected item of the same controls (a soft fill for a list, a solid fill for a day or a page without it). Set it with --star-state-selected-color.',
+    },
+    {
+      name: '--star-state-selected-color',
+      description:
+        'Text of the selected item of the same controls. The tabs and the menu bar mark the selected item with a color only and read only their own tokens.',
+    },
+    {
+      name: '--star-state-active-bg',
+      description:
+        'Fill of a pressed item (while the pointer or the key is down) of the select button, toggle button, menu, menu bar, panel menu, list box, tree, paginator, calendar, tabs and chips. Not declared: without it each control takes a fill a step darker than its hover. Each control reads its own --star-<control>-<part>-active-bg first.',
+    },
+    {
+      name: '--star-state-active-scale',
+      description:
+        'Scale of a pressed button (default 0.97); --star-button-active-scale first. Reduced motion keeps the size.',
+    },
+    {
+      name: '--star-state-disabled-opacity',
+      description:
+        'Opacity of every disabled control (default 0.5). Not declared: set it on :root or a wrapper. Each control also reads its own --star-<control>-disabled-opacity first (listed on its page).',
+    },
     { name: '--star-blur-xs … --star-blur-3xl', description: 'Backdrop blur radii.' },
     {
       name: '--star-glass-*, --star-scrim, --star-scrim-modal, --star-tooltip-surface',

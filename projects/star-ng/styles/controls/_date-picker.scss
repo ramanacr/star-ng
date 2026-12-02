@@ -34,20 +34,22 @@
   &:has(.star-date__input:focus-visible),
   .star-date--open & {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     background: var(--star-surface);
   }
   .star-date--invalid & {
     border-color: var(--star-danger);
   }
   .star-date--disabled & {
-    opacity: 0.6;
+    @include star-disabled-opacity(date);
   }
 }
 .star-date__input {
   flex: 1;
   min-width: 0;
-  padding: 0.85rem 0.25rem;
+  // The block padding of a text input (`.star-input`): with the same font and line height, the box
+  // of the picker is as high as a text input of its size.
+  padding: 0.625rem 0.25rem;
   border: 0;
   background: transparent;
   font: inherit;
@@ -252,7 +254,7 @@
     box-shadow: var(--star-shadow-xs);
   }
   &:has(:focus-visible) {
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   // Forced colors drop the background: a border marks the chosen precision.
   @media (forced-colors: active) {
@@ -401,18 +403,10 @@
   cursor: pointer;
 
   &:hover:not([aria-disabled='true']) {
-    background: var(--star-surface-muted);
+    background: star-state(calendar-day, hover, bg, var(--star-surface-muted));
   }
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
-    border-color: var(--star-accent);
-  }
-  &[aria-disabled='true'] {
-    color: var(--star-text-soft);
-    text-decoration: line-through;
-    cursor: not-allowed;
-    opacity: 0.6;
+  &:active:not([aria-disabled='true'], .star-calendar__day--selected) {
+    background: star-state(calendar-day, active, bg, var(--star-border));
   }
 }
 // A special date (specialDates) has a dot below the number. The accessible name of the day
@@ -442,16 +436,30 @@
 .star-calendar__day--outside {
   color: var(--star-text-muted);
 }
-.star-calendar__day--today {
+// The state classes of a day win in one order by specificity, not by source order, so a theme rule
+// on one of them loaded later does not undo it: outside (one class) < today and selected (two
+// classes; the today rule skips a selected day). Focus and disabled come after them and win over
+// both, as before.
+.star-calendar__day--today:not(.star-calendar__day--selected) {
   border-color: var(--star-primary);
   color: var(--star-primary-text);
   font-weight: 600;
 }
-.star-calendar__day--selected,
+.star-calendar__day.star-calendar__day--selected,
 .star-calendar__day--selected:hover:not([aria-disabled='true']) {
-  background: var(--star-primary-fill);
-  border-color: var(--star-primary-fill);
-  color: var(--star-on-tone);
+  background: star-state(calendar-day, selected, bg, var(--star-primary-fill));
+  border-color: star-state(calendar-day, selected, bg, var(--star-primary-fill));
+  color: star-state(calendar-day, selected, color, var(--star-on-tone));
+}
+.star-calendar__day:focus-visible {
+  @include star-focus-shadow(var(--star-calendar-day-focus-ring, var(--star-focus-ring)));
+  border-color: var(--star-accent);
+}
+.star-calendar__day[aria-disabled='true'] {
+  color: var(--star-text-soft);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  @include star-disabled-opacity(calendar);
 }
 .star-calendar__picker {
   display: grid;
@@ -472,11 +480,10 @@
     background: var(--star-surface-muted);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
-    opacity: 0.4;
+    @include star-disabled-opacity(calendar);
     cursor: not-allowed;
   }
 }
@@ -545,15 +552,14 @@
     background: var(--star-surface-muted);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     border-color: var(--star-accent);
   }
   &[aria-disabled='true'] {
     color: var(--star-text-soft);
     text-decoration: line-through;
     cursor: not-allowed;
-    opacity: 0.6;
+    @include star-disabled-opacity(time);
   }
 }
 .star-time__cell--selected,

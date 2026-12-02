@@ -45,7 +45,7 @@
   cursor: default;
 
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--star-accent);
+    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
   }
 }
 .star-gantt__row--head {

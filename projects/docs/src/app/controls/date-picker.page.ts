@@ -1117,6 +1117,11 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
       name: '--star-calendar-holiday',
       description: 'Dot of a holiday (special date). Default: --star-warning.',
     },
+    {
+      name: '--star-date-disabled-opacity',
+      description:
+        'Opacity of the box of a disabled date or time picker. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow down / Alt + Arrow down', description: 'In the field: opens the popup.' },

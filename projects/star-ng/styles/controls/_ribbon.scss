@@ -199,7 +199,7 @@
     outline-offset: -2px;
   }
   &:disabled {
-    opacity: 0.45;
+    @include star-disabled-opacity(ribbon);
     cursor: not-allowed;
   }
 }

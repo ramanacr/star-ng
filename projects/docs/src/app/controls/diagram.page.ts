@@ -216,6 +216,11 @@ layoutTree(): void {
     { name: '--star-primary', description: 'Outline of selected nodes and connections.' },
     { name: '--star-primary-soft', description: 'Fill of selected nodes and of the marquee.' },
     { name: '--star-accent', description: 'Focus ring, ports and the connection that is drawn.' },
+    {
+      name: '--star-diagram-disabled-opacity',
+      description:
+        'Opacity of a disabled diagram. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

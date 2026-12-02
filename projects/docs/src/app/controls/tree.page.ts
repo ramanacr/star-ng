@@ -647,6 +647,35 @@ readonly share = form(this.shareModel, (path) => {
       name: '--star-tree-drop-color',
       description: 'Drop line and drop box while a node is dragged (default --star-primary).',
     },
+    {
+      name: '--star-tree-disabled-opacity',
+      description: 'Opacity of a disabled tree. Default --star-state-disabled-opacity, else 0.5.',
+    },
+    {
+      name: '--star-tree-item-hover-bg',
+      description:
+        'Fill of a tree item under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-tree-item-selected-bg',
+      description:
+        'Fill of the selected item. Default --star-state-selected-bg, else --star-primary-soft.',
+    },
+    {
+      name: '--star-tree-item-selected-color',
+      description:
+        'Text color of the selected item. Default --star-state-selected-color, else --star-primary-text.',
+    },
+    {
+      name: '--star-tree-item-focus-ring',
+      description:
+        'Focus ring of a tree item (a box-shadow value). Default inset 0 0 0 2px --star-accent.',
+    },
+    {
+      name: '--star-tree-item-active-bg',
+      description:
+        'Fill of a pressed tree item (not the selected one). Default --star-state-active-bg, else --star-border.',
+    },
   ];
 
   protected readonly keyboard: readonly DocsRow[] = [
