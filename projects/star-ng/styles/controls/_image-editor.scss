@@ -123,6 +123,8 @@
   flex: 1 1 12rem;
   max-block-size: 8rem;
   overflow-y: auto;
+  // Text or content of the application can be wider than the list: it stays reachable (#207).
+  overflow-x: auto;
   padding: 0.25rem;
   border: 1px solid var(--star-border-strong);
   border-radius: var(--star-radius-sm);

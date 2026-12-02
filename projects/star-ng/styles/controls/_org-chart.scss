@@ -5,6 +5,8 @@
 }
 .star-org__scroll {
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
   padding: 0.25rem;
 }
 .star-org__level {

@@ -846,6 +846,8 @@ td.star-table__cell--changed {
   // A menu with several rules scrolls inside, so Apply stays reachable on a short screen.
   max-block-size: calc(100dvh - 8rem);
   overflow-y: auto;
+  // Text or content of the application can be wider than the list: it stays reachable (#207).
+  overflow-x: auto;
   // Room for the focus outlines of the fields at the edges of the scroll area.
   margin: -0.25rem;
   padding: 0.25rem;
@@ -882,6 +884,8 @@ td.star-table__cell--changed {
   gap: 0.25rem;
   max-block-size: 12rem;
   overflow-y: auto;
+  // Text or content of the application can be wider than the list: it stays reachable (#207).
+  overflow-x: auto;
 }
 .star-table-filter__choice {
   display: flex;

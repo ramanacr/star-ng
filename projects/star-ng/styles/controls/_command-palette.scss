@@ -49,6 +49,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  // Text or content of the application can be wider than the list: it stays reachable (#207).
+  overflow-x: auto;
   padding: 0.375rem;
 }
 .star-command-palette__heading {

@@ -89,6 +89,8 @@ html:has(dialog.star-bottom-sheet--modal[open]) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  // Text or content of the application can be wider than the list: it stays reachable (#207).
+  overflow-x: auto;
   padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
   font: var(--star-type-body-lg);
 }

@@ -267,6 +267,8 @@
   border-block-start: 1px solid var(--star-border);
   background: var(--star-surface-muted);
   overflow-x: auto;
+  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+  overflow-y: hidden;
 }
 .star-spreadsheet__tab {
   padding: 0.25rem 0.75rem;

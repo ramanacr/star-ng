@@ -102,6 +102,8 @@
   // height of the body, and the viewer grew far past its `height`.
   contain: size;
   overflow-y: auto;
+  // Scrolls down only: the items have a fixed width, so nothing is cut (#207).
+  overflow-x: hidden;
   // A thumbnail that takes the focus scrolls in with room for its focus ring.
   scroll-padding-block: 0.5rem;
   border-inline-end: 1px solid var(--star-border);
