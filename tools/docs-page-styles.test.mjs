@@ -95,7 +95,7 @@ test('the route component of each page loads its stylesheet without encapsulatio
 });
 
 test('the shell loads the partials of the header, the toast and the confirm dialog', () => {
-  for (const name of ['button', 'dialog', 'popover', 'toast', 'utility']) {
+  for (const name of ['button', 'dialog', 'popover', 'toast', 'speed-dial']) {
     assert.ok(shell.includes(`controls/${name}`), name);
   }
   // A control that only a page renders stays out of the critical CSS.

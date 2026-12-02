@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
 import { StarButton } from '@star-ng/ui/button';
 import { StarTerminal } from '@star-ng/ui/utility';
 import { DOCS, DocsRow } from '../shared/docs';
 
 @Component({
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: './terminal.page.scss',
   selector: 'docs-terminal-page',
   imports: [DOCS, StarTerminal, StarButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +21,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         [script]="script"
         note="The handler returns a string or a promise of a string. A thrown error prints its message in red. The terminal runs nothing by itself and prints the response as plain text. Try: help, status, date, reboot."
       >
-        <div class="docs-stack docs-terminal">
+        <div class="docs-stack" style="max-width: 40rem">
           <star-terminal
             #terminal
             ariaLabel="Diagnostics"
@@ -42,11 +44,6 @@ import { DOCS, DocsRow } from '../shared/docs';
 
       <docs-api [of]="['StarTerminal']" [cssVars]="cssVars" [keyboard]="keyboard" />
     </docs-page>
-  `,
-  styles: `
-    .docs-terminal {
-      max-width: 40rem;
-    }
   `,
 })
 export class TerminalPage {
