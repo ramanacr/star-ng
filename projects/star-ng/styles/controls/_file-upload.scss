@@ -1,4 +1,6 @@
 // File upload
+@use '../shared' as *;
+
 .star-upload {
   display: block;
 }
@@ -18,7 +20,7 @@
 
   &:has(input:focus-visible) {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   .star-upload--dragging & {
     border-color: var(--star-primary);

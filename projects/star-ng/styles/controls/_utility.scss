@@ -48,7 +48,7 @@
     background: var(--star-primary-soft);
   }
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--star-accent);
+    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
   }
 }
 .star-splitter__custom {
@@ -485,7 +485,7 @@ $speed-dial-offset: calc((var(--star-speed-dial-button-size-md, 3rem) - #{$speed
 }
 // Focus ring on the terminal while its input has keyboard focus.
 .star-terminal:has(.star-terminal__input:focus-visible) {
-  box-shadow: var(--star-focus-ring);
+  @include star-focus-shadow(var(--star-focus-ring));
 }
 .star-terminal__input {
   flex: 1;

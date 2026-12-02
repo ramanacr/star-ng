@@ -10,7 +10,7 @@
 
   &:has(.star-ac__input:focus-visible) {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     background: var(--star-surface);
   }
 }

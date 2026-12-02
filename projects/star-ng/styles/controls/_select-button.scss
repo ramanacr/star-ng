@@ -156,7 +156,7 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
     color: var(--star-sb-hover-color);
   }
   &:focus-visible {
-    box-shadow: var(--star-sb-focus);
+    @include star-focus-shadow(var(--star-sb-focus));
   }
   &:disabled {
     opacity: var(--star-select-button-disabled-opacity, 0.45);
@@ -192,7 +192,7 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
     color: var(--star-text-strong);
   }
   &:focus-visible {
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
     opacity: 0.45;

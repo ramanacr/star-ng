@@ -58,8 +58,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     border-radius: var(--star-radius-sm);
   }
 }

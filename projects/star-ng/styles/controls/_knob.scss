@@ -1,5 +1,7 @@
 // Knob and color picker.
 // Knob and color picker
+@use '../shared' as *;
+
 .star-knob {
   display: inline-block;
 
@@ -10,7 +12,14 @@
   }
   svg:focus-visible {
     border-radius: 50%;
-    box-shadow: var(--star-focus-ring-primary);
+    @include star-focus-shadow(var(--star-focus-ring-primary));
+  }
+}
+// An `svg` keeps its own colors in forced colors (`preserve-parent-color`), so the transparent
+// outline of `star-focus-shadow` stays transparent there: it takes the system color.
+@media (forced-colors: active) {
+  .star-knob svg:focus-visible {
+    outline-color: CanvasText;
   }
 }
 .star-knob__track,
@@ -98,9 +107,9 @@
   touch-action: none;
 
   &:focus-visible {
-    box-shadow:
-      inset 0 0 0 1px var(--star-border, currentColor),
-      var(--star-focus-ring);
+    @include star-focus-shadow(
+      (inset 0 0 0 1px var(--star-border, currentColor), var(--star-focus-ring))
+    );
   }
 }
 .star-color__area {

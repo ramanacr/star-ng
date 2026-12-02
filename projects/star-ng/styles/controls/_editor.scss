@@ -1,4 +1,6 @@
 // Editor
+@use '../shared' as *;
+
 .star-editor {
   display: block;
   overflow: hidden;
@@ -8,7 +10,7 @@
 
   &:has(.star-editor__area:focus) {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
 }
 .star-editor--invalid {

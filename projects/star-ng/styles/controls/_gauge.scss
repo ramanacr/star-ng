@@ -88,7 +88,7 @@
   border-radius: var(--star-radius-sm);
 
   &:focus-visible {
-    box-shadow: var(--star-focus-ring-primary);
+    @include star-focus-shadow(var(--star-focus-ring-primary));
   }
 }
 .star-gauge--disabled {

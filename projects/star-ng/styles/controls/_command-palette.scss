@@ -1,5 +1,6 @@
 // Command palette (StarCommandPalette): a modal search on the dialog surface (`.star-dialog`),
 // near the top of the screen, with a search field and a grouped listbox.
+@use '../shared' as *;
 
 .star-command-palette {
   width: min(var(--star-command-palette-width, 36rem), calc(100vw - 2rem));
@@ -42,7 +43,7 @@
 }
 // The field has no outline of its own: the search row shows the focus.
 .star-command-palette__search:focus-within {
-  box-shadow: inset 0 -2px 0 var(--star-accent);
+  @include star-focus-shadow(inset 0 -2px 0 var(--star-accent), -2px);
 }
 .star-command-palette__list {
   flex: 1;

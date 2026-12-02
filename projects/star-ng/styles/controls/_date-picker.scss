@@ -34,7 +34,7 @@
   &:has(.star-date__input:focus-visible),
   .star-date--open & {
     border-color: var(--star-accent);
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     background: var(--star-surface);
   }
   .star-date--invalid & {
@@ -252,7 +252,7 @@
     box-shadow: var(--star-shadow-xs);
   }
   &:has(:focus-visible) {
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   // Forced colors drop the background: a border marks the chosen precision.
   @media (forced-colors: active) {
@@ -447,8 +447,7 @@
   color: var(--star-on-tone);
 }
 .star-calendar__day:focus-visible {
-  outline: none;
-  box-shadow: var(--star-focus-ring);
+  @include star-focus-shadow(var(--star-focus-ring));
   border-color: var(--star-accent);
 }
 .star-calendar__day[aria-disabled='true'] {
@@ -476,8 +475,7 @@
     background: var(--star-surface-muted);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
     opacity: 0.4;
@@ -549,8 +547,7 @@
     background: var(--star-surface-muted);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
     border-color: var(--star-accent);
   }
   &[aria-disabled='true'] {

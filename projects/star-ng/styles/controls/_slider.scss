@@ -64,8 +64,11 @@
     border-radius: 50%;
     background: var(--star-surface);
   }
+  // The ring is on the thumb; forced colors drop it, so the input has a transparent outline that
+  // they paint (see `star-focus-shadow`).
   &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
   }
   &:focus-visible::-webkit-slider-thumb {
     box-shadow: var(--star-focus-ring-primary);

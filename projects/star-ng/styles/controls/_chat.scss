@@ -62,8 +62,7 @@
   overflow-anchor: none;
 
   &:focus-visible {
-    outline: none;
-    box-shadow: inset var(--star-focus-ring);
+    @include star-focus-shadow(inset var(--star-focus-ring), -2px);
   }
 }
 .star-chat__loading,
@@ -254,8 +253,7 @@
     border-color: var(--star-accent);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
     opacity: 0.6;

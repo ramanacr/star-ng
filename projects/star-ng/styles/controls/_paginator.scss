@@ -1,4 +1,6 @@
 // Paginator.
+@use '../shared' as *;
+
 .star-paginator {
   display: flex;
   flex-wrap: wrap;
@@ -32,8 +34,7 @@
     background: var(--star-surface-muted);
   }
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--star-focus-ring);
+    @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
     opacity: 0.4;
