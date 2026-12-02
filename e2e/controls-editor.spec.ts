@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, editorTool, example, openPage } from './support';
+import { collectErrors, editorTool, example, expectClose, openPage } from './support';
 
 /** Opens the editor page and waits until every editor is hydrated. */
 async function openEditor(page: Page): Promise<void> {
@@ -144,6 +144,57 @@ test.describe('editor images', () => {
     await page.mouse.move(box.x + box.width / 2 - 90, box.y + box.height / 2, { steps: 3 });
     await page.mouse.up();
     await expect(area.locator('figure img')).toHaveAttribute('width', '200');
+  });
+});
+
+test.describe('editor image frame in full screen', () => {
+  test('the frame follows its image, and the editor itself never scrolls', async ({ page }) => {
+    // The frame of a selected image is placed over the editor. In full screen the area scrolls:
+    // the frame stayed where the image was, and a frame that left the bottom of the editor made
+    // the editor (`overflow: hidden`) scroll its toolbar away when the handle took the focus.
+    await openEditor(page);
+    const live = example(page, 'Find, counts, full screen and shortcuts');
+    const area = live.getByRole('textbox', { name: 'Release notes' });
+    await area.evaluate((element) => {
+      const lines = (from: number) =>
+        Array.from({ length: 30 }, (_, i) => `<p>Line ${from + i}</p>`).join('');
+      element.insertAdjacentHTML(
+        'beforeend',
+        `${lines(0)}<figure><img alt="Chart" width="240" height="200" style="height: 200px" ` +
+          'src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk' +
+          `+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="></figure>${lines(30)}`,
+      );
+      element.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    });
+    await live.getByRole('button', { name: 'Full screen' }).click();
+    const host = live.locator('star-editor');
+    await expect(host).toHaveClass(/star-editor--full-screen/);
+    const image = area.getByRole('img', { name: 'Chart' });
+    // The image half in view at the bottom of the area.
+    await area.evaluate((element) => {
+      const picture = element.querySelector('figure img')!.getBoundingClientRect();
+      element.scrollTop += picture.top - element.getBoundingClientRect().bottom + 100;
+    });
+    const box = (await image.boundingBox())!;
+    await page.mouse.click(box.x + 20, box.y + 20);
+    const handle = live.getByRole('slider', { name: 'Image width' });
+    await expect(handle).toBeAttached();
+    await handle.focus();
+    expect(await host.evaluate((element) => element.scrollTop)).toBe(0);
+
+    // Scrolled out of view: no frame. Back in view: the frame is on the image again.
+    await area.evaluate((element) => (element.scrollTop += 2000));
+    await expect(handle).toHaveCount(0);
+    await area.evaluate((element) => {
+      const picture = element.querySelector('figure img')!.getBoundingClientRect();
+      element.scrollTop += picture.top - element.getBoundingClientRect().top - 50;
+    });
+    const frame = live.locator('.star-editor__image-frame');
+    await expect(frame).toBeVisible();
+    const [framed, pictured] = [(await frame.boundingBox())!, (await image.boundingBox())!];
+    expectClose(framed.y, pictured.y, 'top of the frame', 1);
+    expectClose(framed.x, pictured.x, 'start of the frame', 1);
+    expect(await host.evaluate((element) => element.scrollTop)).toBe(0);
   });
 });
 
