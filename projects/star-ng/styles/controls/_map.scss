@@ -63,29 +63,30 @@
   vector-effect: non-scaling-stroke;
   cursor: pointer;
   outline: none;
-
-  &:hover {
-    stroke: var(--star-text-muted);
-    stroke-width: 1.5;
-  }
-  &:focus-visible {
-    stroke: var(--star-accent);
-    stroke-width: 3;
-  }
 }
-.star-map__shape--empty {
+// The states of a shape win in one order by specificity, not by source order: empty < line <
+// selected (each rule skips the stronger states), then hover and focus (two classes, after them).
+.star-map__shape--empty:not(.star-map__shape--line, .star-map__shape--selected) {
   stroke: var(--star-border-strong);
 }
-.star-map__shape--line {
+.star-map__shape--line:not(.star-map__shape--selected) {
   stroke: var(--star-map-line);
   stroke-width: 2.5;
 }
 .star-map__shape--point {
   fill: var(--star-map-line);
 }
-.star-map__shape--selected {
+.star-map__shape.star-map__shape--selected {
   stroke: var(--star-text-strong);
   stroke-width: 2.5;
+}
+.star-map__shape:hover {
+  stroke: var(--star-text-muted);
+  stroke-width: 1.5;
+}
+.star-map__shape:focus-visible {
+  stroke: var(--star-accent);
+  stroke-width: 3;
 }
 .star-map__bubble {
   fill-opacity: 0.6;

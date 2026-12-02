@@ -162,8 +162,9 @@
 // Invalid chip of the tags field (`keepInvalid`). Tokens: `--star-tags-invalid-color`,
 // `--star-tags-invalid-surface` and `--star-tags-invalid-border`. Set them on `star-input-tags`
 // or a parent. The danger color alone is under 4.5:1 on its soft fill: the text mixes it toward
-// the strong text color, as `.star-tag--danger` does.
-.star-chip--invalid {
+// the strong text color, as `.star-tag--danger` does. Two classes: it wins over the tone classes
+// (`--tone`, `--neutral`, ...), also over a theme rule on them loaded later.
+.star-chip.star-chip--invalid {
   background: var(--star-tags-invalid-surface, var(--star-danger-soft));
   color: var(
     --star-tags-invalid-color,

@@ -199,50 +199,59 @@ html:has(dialog.star-dialog--block-scroll[open]) {
   touch-action: none;
   user-select: none;
 }
-// Position: 1rem from the chosen edges. Logical margins, so start and end mirror in RTL.
-.star-dialog--at-top:not(.star-dialog--placed, .star-dialog--maximized) {
+// Position: 1rem from the chosen edges. Logical margins, so start and end mirror in RTL. A side
+// sheet has its own margins (below): the positions skip it instead of tying with it.
+.star-dialog--at-top:not(.star-dialog--placed, .star-dialog--maximized, .star-dialog--sheet) {
   position: fixed;
   inset: 0;
   margin-block: 1rem auto;
   margin-inline: auto;
 }
-.star-dialog--at-bottom:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-bottom:not(.star-dialog--placed, .star-dialog--maximized, .star-dialog--sheet) {
   position: fixed;
   inset: 0;
   margin-block: auto 1rem;
   margin-inline: auto;
 }
-.star-dialog--at-start:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-start:not(.star-dialog--placed, .star-dialog--maximized, .star-dialog--sheet) {
   position: fixed;
   inset: 0;
   margin-block: auto;
   margin-inline: 1rem auto;
 }
-.star-dialog--at-end:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-end:not(.star-dialog--placed, .star-dialog--maximized, .star-dialog--sheet) {
   position: fixed;
   inset: 0;
   margin-block: auto;
   margin-inline: auto 1rem;
 }
-.star-dialog--at-top-start:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-top-start:not(.star-dialog--placed, .star-dialog--maximized, .star-dialog--sheet) {
   position: fixed;
   inset: 0;
   margin-block: 1rem auto;
   margin-inline: 1rem auto;
 }
-.star-dialog--at-top-end:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-top-end:not(.star-dialog--placed, .star-dialog--maximized, .star-dialog--sheet) {
   position: fixed;
   inset: 0;
   margin-block: 1rem auto;
   margin-inline: auto 1rem;
 }
-.star-dialog--at-bottom-start:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-bottom-start:not(
+  .star-dialog--placed,
+  .star-dialog--maximized,
+  .star-dialog--sheet
+) {
   position: fixed;
   inset: 0;
   margin-block: auto 1rem;
   margin-inline: 1rem auto;
 }
-.star-dialog--at-bottom-end:not(.star-dialog--placed, .star-dialog--maximized) {
+.star-dialog--at-bottom-end:not(
+  .star-dialog--placed,
+  .star-dialog--maximized,
+  .star-dialog--sheet
+) {
   position: fixed;
   inset: 0;
   margin-block: auto 1rem;
@@ -406,8 +415,9 @@ html:has(dialog.star-dialog--block-scroll[open]) {
   }
 }
 
-// Maximized: the dialog fills the window; drag and resize geometry is ignored.
-.star-dialog--maximized {
+// Maximized: the dialog fills the window; drag and resize geometry is ignored. Two classes: it wins
+// over the size steps, `--placed` and `--resized`, also over a theme rule on them loaded later.
+.star-dialog.star-dialog--maximized {
   position: fixed;
   inset: 0;
   width: 100vw;

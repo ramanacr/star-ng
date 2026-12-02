@@ -61,7 +61,9 @@
     cursor: not-allowed;
   }
 }
-.star-tabs__tab--active {
+// The active tab: two classes, so it wins over the tab class in every look (also the vertical
+// line, `.star-tabs--vertical .star-tabs__tab::after`) and over a theme rule on it loaded later.
+.star-tabs__tab.star-tabs__tab--active {
   color: var(--star-primary-text);
 
   &::after {
@@ -85,7 +87,7 @@
     display: none;
   }
 }
-.star-tabs--pill .star-tabs__tab--active {
+.star-tabs--pill .star-tabs__tab.star-tabs__tab--active {
   background: var(--star-surface);
   box-shadow: var(--star-shadow-sm);
 }
@@ -247,7 +249,7 @@
       scale: 1 0;
     }
   }
-  .star-tabs__tab--active::after {
+  .star-tabs__tab.star-tabs__tab--active::after {
     scale: 1 1;
   }
   > .star-tabs__panel {

@@ -167,8 +167,8 @@ star-select.star-table__filter {
 .star-table--striped .star-table__row--alt:hover {
   background: var(--star-surface-muted);
 }
-.star-table--striped .star-table__row--selected,
-.star-table--striped .star-table__row--selected:hover {
+.star-table--striped .star-table__row.star-table__row--selected,
+.star-table--striped .star-table__row.star-table__row--selected:hover {
   background: var(--star-primary-soft);
 }
 // Row selection without the selection column (`selectionColumn` off): a selected row also gets
@@ -790,8 +790,9 @@ star-select.star-table__editor {
   border-radius: var(--star-radius-sm);
   background: var(--star-surface);
 }
-// A pending change of batch edit: a mark at the inline start of the cell.
-.star-table__cell--changed {
+// A pending change of batch edit: a mark at the inline start of the cell. `td`: it wins over the
+// surface of a frozen or pinned cell (one class), also over a theme rule on it loaded later.
+td.star-table__cell--changed {
   box-shadow: inset 3px 0 0 var(--star-warning);
   background: var(--star-warning-soft);
 }

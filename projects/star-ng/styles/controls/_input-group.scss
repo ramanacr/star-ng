@@ -8,8 +8,9 @@
   .star-input {
     padding-inline-start: 2.75rem;
   }
-  // Small: the gutter, the icon and the 0.5rem space after it (2.25rem by default).
-  .star-input--sm {
+  // Small: the gutter, the icon and the 0.5rem space after it (2.25rem by default). Two classes:
+  // the small size wins over the rule above, also over a theme rule on it loaded later.
+  .star-input.star-input--sm {
     padding-inline-start: calc(#{$sm-padding-inline} + #{$sm-icon-size} + 0.5rem);
   }
   &:focus-within .star-icon-field__icon {
@@ -78,7 +79,7 @@
   .star-input {
     padding-inline: 1rem 2.75rem;
   }
-  .star-input--sm {
+  .star-input.star-input--sm {
     padding-inline: $sm-padding-inline calc(#{$sm-padding-inline} + #{$sm-icon-size} + 0.5rem);
   }
   .star-icon-field__icon {

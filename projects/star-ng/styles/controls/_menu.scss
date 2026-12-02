@@ -218,7 +218,8 @@
   background: var(--star-primary-soft);
   color: var(--star-text-strong);
 }
-.star-panel-menu__item--danger {
+// Two classes: a danger item keeps its color when it is a root or the active item.
+.star-panel-menu__item.star-panel-menu__item--danger {
   color: var(--star-danger);
 }
 .star-panel-menu__icon {

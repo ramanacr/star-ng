@@ -90,7 +90,8 @@
   border-color: var(--star-primary);
   box-shadow: var(--star-focus-ring-primary);
 }
-.star-upload__file--error {
+// Two classes: an invalid file keeps its border while a file is dragged over it.
+.star-upload__file.star-upload__file--error {
   border-color: color-mix(in srgb, var(--star-danger) 45%, var(--star-border));
 }
 .star-upload__thumb {

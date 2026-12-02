@@ -276,7 +276,8 @@
   background: var(--star-surface-muted);
   outline: 1px solid var(--star-border);
 }
-.star-listbox__option--selected {
+// Two classes: the selected fill wins over the fill of the active (keyboard) option.
+.star-listbox__option.star-listbox__option--selected {
   color: var(--star-primary-text);
   background: var(--star-primary-soft);
 }

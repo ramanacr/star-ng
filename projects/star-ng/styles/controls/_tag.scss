@@ -76,7 +76,9 @@
   height: var(--star-badge-size-lg, 1.75rem);
   font-size: var(--star-badge-font-size-lg, 13px);
 }
-.star-badge--dot {
+// A dot has no text: it wins over the size classes (two classes), so a theme rule on `--sm` or
+// `--lg` loaded later does not give it the box of a count.
+.star-badge.star-badge--dot {
   min-width: var(--star-badge-dot-size, 0.5rem);
   width: var(--star-badge-dot-size, 0.5rem);
   height: var(--star-badge-dot-size, 0.5rem);
