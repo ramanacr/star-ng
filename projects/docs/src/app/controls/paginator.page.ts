@@ -151,6 +151,30 @@ readonly shown = computed(
       description:
         'Opacity of a disabled paginator. Default --star-state-disabled-opacity, else 0.5.',
     },
+    {
+      name: '--star-paginator-button-hover-bg',
+      description:
+        'Fill of a page button under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-paginator-button-selected-bg',
+      description:
+        'Fill of the selected page (the current page button). Default --star-state-selected-bg, else --star-primary-fill.',
+    },
+    {
+      name: '--star-paginator-button-selected-color',
+      description:
+        'Text color of the selected page (the current page button). Default --star-state-selected-color, else --star-on-tone.',
+    },
+    {
+      name: '--star-paginator-button-selected-hover-bg',
+      description:
+        'Fill of the current page button under the pointer. Default --star-primary-hover.',
+    },
+    {
+      name: '--star-paginator-button-focus-ring',
+      description: 'Focus ring of a page button (a box-shadow value). Default --star-focus-ring.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

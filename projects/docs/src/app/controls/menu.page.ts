@@ -325,6 +325,16 @@ readonly fileItems: readonly StarMenuItem[] = [
       name: '--star-menu-disabled-opacity',
       description: 'Opacity of a disabled menu. Default --star-state-disabled-opacity, else 0.5.',
     },
+    {
+      name: '--star-menu-item-hover-bg',
+      description:
+        'Fill of a menu item under the pointer (also while focused or open). Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-menu-item-focus-ring',
+      description:
+        'Focus ring of a menu item (a box-shadow value). Default inset 0 0 0 2px --star-accent.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space / Arrow down', description: 'On the trigger: opens the menu.' },

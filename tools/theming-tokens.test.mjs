@@ -2,7 +2,8 @@
 // sizes of the overlays (popover, tooltip, toast, mention, command palette, menus, dropdown,
 // calendar, color panel, dialog and drawer), the sizes of the controls (choice controls,
 // avatar, badge, slider, rating, paginator, stepper, one-time code, speed dial, dock, scroll top,
-// progress bar and table cells) and the disabled opacity of every control.
+// progress bar and table cells), the disabled opacity of every control and the states of the
+// items of the selection controls.
 //
 // Like the compact tokens (`compact-tokens.test.mjs`), these tokens are not declared on `:root`.
 // Every rule that reads one carries the value that the control had before the token as the
@@ -274,6 +275,76 @@ for (const [control, page] of Object.entries(DISABLED)) {
 }
 add('../guides/theming.guide.ts', { '--star-state-disabled-opacity': ['0.5'] });
 
+// States of the items of the selection controls (#216): `--star-<control>-<part>-<state>-<property>`,
+// then the shared `--star-state-<state>-<property>` (not for the tabs and the menu bar color,
+// which mark the state with a color only), then the value before.
+add('listbox.page.ts', {
+  '--star-listbox-option-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-listbox-option-selected-bg': ['var(--star-state-selected-bg, var(--star-primary-soft))'],
+  '--star-listbox-option-selected-color': [
+    'var(--star-state-selected-color, var(--star-primary-text))',
+  ],
+});
+add('tree.page.ts', {
+  '--star-tree-item-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-tree-item-selected-bg': ['var(--star-state-selected-bg, var(--star-primary-soft))'],
+  '--star-tree-item-selected-color': ['var(--star-state-selected-color, var(--star-primary-text))'],
+  '--star-tree-item-focus-ring': ['inset 0 0 0 2px var(--star-accent)'],
+});
+add('menu.page.ts', {
+  '--star-menu-item-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-menu-item-focus-ring': ['inset 0 0 0 2px var(--star-accent)'],
+});
+add('menubar.page.ts', {
+  '--star-menubar-item-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-menubar-item-selected-color': ['var(--star-primary-text)'],
+  '--star-menubar-item-focus-ring': ['inset 0 0 0 2px var(--star-accent)'],
+});
+add('panel-menu.page.ts', {
+  '--star-panel-menu-item-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-panel-menu-item-selected-bg': ['var(--star-state-selected-bg, var(--star-primary-soft))'],
+  '--star-panel-menu-item-selected-color': [
+    'var(--star-state-selected-color, var(--star-text-strong))',
+  ],
+});
+add('table.page.ts', {
+  '--star-table-row-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-table-row-selected-bg': ['var(--star-state-selected-bg, var(--star-primary-soft))'],
+});
+add('calendar.page.ts', {
+  '--star-calendar-day-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-calendar-day-selected-bg': ['var(--star-state-selected-bg, var(--star-primary-fill))'],
+  '--star-calendar-day-selected-color': ['var(--star-state-selected-color, var(--star-on-tone))'],
+  '--star-calendar-day-focus-ring': ['var(--star-focus-ring)'],
+});
+add('paginator.page.ts', {
+  '--star-paginator-button-hover-bg': ['var(--star-state-hover-bg, var(--star-surface-muted))'],
+  '--star-paginator-button-selected-bg': [
+    'var(--star-state-selected-bg, var(--star-primary-fill))',
+  ],
+  '--star-paginator-button-selected-color': [
+    'var(--star-state-selected-color, var(--star-on-tone))',
+  ],
+  '--star-paginator-button-selected-hover-bg': ['var(--star-primary-hover)'],
+  '--star-paginator-button-focus-ring': ['var(--star-focus-ring)'],
+});
+add('tabs.page.ts', {
+  '--star-tabs-tab-hover-color': ['var(--star-text-strong)'],
+  '--star-tabs-tab-selected-color': ['var(--star-primary-text)'],
+  '--star-tabs-tab-selected-indicator': ['var(--star-primary)'],
+  '--star-tabs-tab-selected-bg': ['var(--star-surface)'],
+  '--star-tabs-tab-focus-color': ['var(--star-accent)'],
+});
+add('../guides/theming.guide.ts', {
+  '--star-state-hover-bg': ['var(--star-surface-muted)'],
+  '--star-state-selected-bg': ['var(--star-primary-soft)', 'var(--star-primary-fill)'],
+  '--star-state-selected-color': [
+    'var(--star-primary-text)',
+    'var(--star-text-strong)',
+    'var(--star-on-tone)',
+  ],
+});
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
@@ -288,6 +359,7 @@ const FAMILIES = [
   /^--star-(slider|rating|paginator|stepper|otp|dock|scroll-top)-[a-z-]*(size|width|height)$/,
   /^--star-table-cell-/,
   /-disabled-opacity$/,
+  /^--star-(listbox-option|tree-item|menu-item|menubar-item|panel-menu-item|table-row|calendar-day|paginator-button|tabs-tab)-(hover|selected|focus|active)/,
   /^--star-state-/,
 ];
 

@@ -5,6 +5,11 @@
 // the control, then `--star-state-disabled-opacity`, then the one default. A new rule with a
 // fixed opacity would bring back a control that looks more or less disabled than the others.
 // The tokens and their docs rows are checked by `theming-tokens.test.mjs`.
+//
+// Hover and selected (#216): the hover and selected rules of the items of the selection controls
+// read their state tokens (`--star-<control>-<part>-<state>-<property>`), so a theme changes them
+// without targeting internal classes. A rule that sets the fill or the text of one of these states
+// with a fixed value would undo a theme for that control.
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -103,4 +108,64 @@ test('forced colors give the disabled controls GrayText', () => {
   ]) {
     assert.ok(covered.includes(part), `${part} has no GrayText rule`);
   }
+});
+
+/** Rule -> the declarations that read a state token, as `property: token`. */
+const STATES = {
+  '.star-listbox__option--active': { background: '--star-listbox-option-hover-bg' },
+  '.star-listbox__option.star-listbox__option--selected': {
+    background: '--star-listbox-option-selected-bg',
+    color: '--star-listbox-option-selected-color',
+  },
+  '.star-tree__item:hover': { background: '--star-tree-item-hover-bg' },
+  ".star-tree__item--selected[aria-selected='true']": {
+    background: '--star-tree-item-selected-bg',
+    color: '--star-tree-item-selected-color',
+  },
+  '.star-menu__item:hover': { background: '--star-menu-item-hover-bg' },
+  '.star-menubar__item:hover': { background: '--star-menubar-item-hover-bg' },
+  '.star-menubar__item--active': { color: '--star-menubar-item-selected-color' },
+  '.star-panel-menu__item:hover': { background: '--star-panel-menu-item-hover-bg' },
+  '.star-panel-menu__item--active': {
+    background: '--star-panel-menu-item-selected-bg',
+    color: '--star-panel-menu-item-selected-color',
+  },
+  '.star-table__row:hover': { background: '--star-table-row-hover-bg' },
+  '.star-table__row--selected': { background: '--star-table-row-selected-bg' },
+  ".star-calendar__day:hover:not([aria-disabled='true'])": {
+    background: '--star-calendar-day-hover-bg',
+  },
+  '.star-calendar__day.star-calendar__day--selected': {
+    background: '--star-calendar-day-selected-bg',
+    'border-color': '--star-calendar-day-selected-bg',
+    color: '--star-calendar-day-selected-color',
+  },
+  '.star-paginator__btn:hover:not(:disabled)': { background: '--star-paginator-button-hover-bg' },
+  '.star-paginator__page--active': {
+    background: '--star-paginator-button-selected-bg',
+    color: '--star-paginator-button-selected-color',
+  },
+  '.star-tabs__tab:hover:not(:disabled)': { color: '--star-tabs-tab-hover-color' },
+  '.star-tabs__tab.star-tabs__tab--active': { color: '--star-tabs-tab-selected-color' },
+};
+
+test('the hover and selected states of the selection controls read their tokens', () => {
+  const quote = (selector) => selector.replace(/'/g, '');
+  const missing = [];
+  for (const [selector, reads] of Object.entries(STATES)) {
+    const own = all.filter(
+      (rule) => !rule.media && quote(rule.selector) === quote(selector).replace(/\s+/g, ' '),
+    );
+    if (!own.length) {
+      missing.push(`${selector}: no rule`);
+      continue;
+    }
+    for (const [property, token] of Object.entries(reads)) {
+      const values = own.map((rule) => rule.declarations.get(property)).filter(Boolean);
+      if (!values.length || !values.every((value) => value.startsWith(`var(${token},`))) {
+        missing.push(`${selector}: ${property} does not read ${token}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });

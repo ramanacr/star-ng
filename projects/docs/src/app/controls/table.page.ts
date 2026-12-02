@@ -544,6 +544,16 @@ readonly slotLoading = signal(false);`;
       description:
         'Opacity of the disabled buttons of the table (column move and pin, row reorder, row actions). Default --star-state-disabled-opacity, else 0.5.',
     },
+    {
+      name: '--star-table-row-hover-bg',
+      description:
+        'Fill of a row under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-table-row-selected-bg',
+      description:
+        'Fill of the selected row. Default --star-state-selected-bg, else --star-primary-soft.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

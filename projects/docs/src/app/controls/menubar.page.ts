@@ -134,6 +134,21 @@ readonly nav: readonly StarMenuItem[] = [
     { name: '--star-surface-muted', description: 'Background of the hovered or open item.' },
     { name: '--star-primary', description: 'Text color of an active router link item.' },
     { name: '--star-accent', description: 'Focus ring of an item.' },
+    {
+      name: '--star-menubar-item-hover-bg',
+      description:
+        'Fill of a menu bar item under the pointer (also while focused or open). Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-menubar-item-selected-color',
+      description:
+        'Text color of the selected item; the current page item in the menu bar has a color only. Default --star-primary-text.',
+    },
+    {
+      name: '--star-menubar-item-focus-ring',
+      description:
+        'Focus ring of a menu bar item (a box-shadow value). Default inset 0 0 0 2px --star-accent.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow left / Arrow right', description: 'Moves between the top-level items.' },

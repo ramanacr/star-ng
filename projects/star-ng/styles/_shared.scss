@@ -150,6 +150,21 @@ $star-disabled-opacity: 0.5;
   );
 }
 
+// State of an item of a selection control (#216): the token of the control,
+// `--star-<control>-<part>-<state>-<property>`, then the shared `--star-state-<state>-<property>`
+// (`$shared: false` skips it: a control that marks the state with a color only, the tabs, would
+// take a text color that the shared tokens pair with a fill), then the value before. None is
+// declared anywhere. `tools/theming-tokens.test.mjs` lists the tokens.
+@function star-state($token, $state, $property, $fallback, $shared: true) {
+  @if $shared {
+    @return var(
+      --star-#{$token}-#{$state}-#{$property},
+      var(--star-state-#{$state}-#{$property}, #{$fallback})
+    );
+  }
+  @return var(--star-#{$token}-#{$state}-#{$property}, #{$fallback});
+}
+
 // Reduced motion: the rules inside apply when the system asks for it (`prefers-reduced-motion`)
 // and when `provideStarNg({ reducedMotion: 'always' })` sets `data-star-motion="reduced"` on <html>.
 // Both forms put `:root` in front of the selectors, so a rule here is one class stronger than the

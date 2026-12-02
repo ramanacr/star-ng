@@ -114,6 +114,21 @@ readonly sections: readonly StarMenuItem[] = [
       description:
         'Opacity of a disabled panel menu. Default --star-state-disabled-opacity, else 0.5.',
     },
+    {
+      name: '--star-panel-menu-item-hover-bg',
+      description:
+        'Fill of an item under the pointer. Default --star-state-hover-bg, else --star-surface-muted.',
+    },
+    {
+      name: '--star-panel-menu-item-selected-bg',
+      description:
+        'Fill of the selected item (the current page). Default --star-state-selected-bg, else --star-primary-soft.',
+    },
+    {
+      name: '--star-panel-menu-item-selected-color',
+      description:
+        'Text color of the selected item (the current page). Default --star-state-selected-color, else --star-text-strong.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab / Shift+Tab', description: 'Moves through the visible items.' },

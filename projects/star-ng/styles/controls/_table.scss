@@ -118,7 +118,7 @@ star-select.star-table__filter {
   transition: background-color var(--star-duration-fast) ease;
 
   &:hover {
-    background: var(--star-surface-muted);
+    background: star-state(table-row, hover, bg, var(--star-surface-muted));
   }
 }
 .star-table__row--clickable {
@@ -135,7 +135,7 @@ star-select.star-table__filter {
 }
 .star-table__row--selected,
 .star-table__row--selected:hover {
-  background: var(--star-primary-soft);
+  background: star-state(table-row, selected, bg, var(--star-primary-soft));
 }
 // Cell navigation (`cellNavigation`): the focused cell has a ring inside its border. The ring is
 // an outline, so it stays apart from the fill of a selected cell or row.
@@ -165,11 +165,11 @@ star-select.star-table__filter {
 }
 // Striped rows have a stronger selector than the hover and selected rules: repeat those here.
 .star-table--striped .star-table__row--alt:hover {
-  background: var(--star-surface-muted);
+  background: star-state(table-row, hover, bg, var(--star-surface-muted));
 }
 .star-table--striped .star-table__row.star-table__row--selected,
 .star-table--striped .star-table__row.star-table__row--selected:hover {
-  background: var(--star-primary-soft);
+  background: star-state(table-row, selected, bg, var(--star-primary-soft));
 }
 // Row selection without the selection column (`selectionColumn` off): a selected row also gets
 // an edge on its start side, so the selection does not rest on the fill color only. The edge is
@@ -531,7 +531,7 @@ star-select.star-table__filter {
 .star-table__row:hover {
   .star-table__cell--frozen,
   .star-table__cell--pinned-end {
-    background: var(--star-surface-muted);
+    background: star-state(table-row, hover, bg, var(--star-surface-muted));
   }
 }
 // Also on a striped row: the striped rule above has a stronger selector.
@@ -539,7 +539,7 @@ star-select.star-table__filter {
 .star-table--striped .star-table__row--selected {
   .star-table__cell--frozen,
   .star-table__cell--pinned-end {
-    background: var(--star-primary-soft);
+    background: star-state(table-row, selected, bg, var(--star-primary-soft));
   }
 }
 // The separator shadow on the inner edge of the pinned area. It mirrors in right-to-left.

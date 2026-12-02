@@ -44,15 +44,15 @@
     inset: auto 0.5rem 0;
     height: 2px;
     border-radius: 2px;
-    background: var(--star-primary);
+    background: star-state(tabs-tab, selected, indicator, var(--star-primary), $shared: false);
     scale: 0 1;
     transition: scale var(--star-duration-base) $ease;
   }
   &:hover:not(:disabled) {
-    color: var(--star-text-strong);
+    color: star-state(tabs-tab, hover, color, var(--star-text-strong), $shared: false);
   }
   &:focus-visible {
-    outline: 2px solid var(--star-accent);
+    outline: 2px solid var(--star-tabs-tab-focus-color, var(--star-accent));
     outline-offset: -2px;
     border-radius: var(--star-radius-sm);
   }
@@ -64,7 +64,7 @@
 // The active tab: two classes, so it wins over the tab class in every look (also the vertical
 // line, `.star-tabs--vertical .star-tabs__tab::after`) and over a theme rule on it loaded later.
 .star-tabs__tab.star-tabs__tab--active {
-  color: var(--star-primary-text);
+  color: star-state(tabs-tab, selected, color, var(--star-primary-text), $shared: false);
 
   &::after {
     scale: 1 1;
@@ -88,7 +88,7 @@
   }
 }
 .star-tabs--pill .star-tabs__tab.star-tabs__tab--active {
-  background: var(--star-surface);
+  background: star-state(tabs-tab, selected, bg, var(--star-surface), $shared: false);
   box-shadow: var(--star-shadow-sm);
 }
 // The class sets `display`, which would beat the `hidden` attribute of an inactive panel.

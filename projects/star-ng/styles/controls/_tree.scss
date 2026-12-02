@@ -29,18 +29,21 @@
   outline: none;
 
   &:hover {
-    background: var(--star-surface-muted);
+    background: star-state(tree-item, hover, bg, var(--star-surface-muted));
   }
   &:focus-visible {
-    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+    @include star-focus-shadow(
+      var(--star-tree-item-focus-ring, inset 0 0 0 2px var(--star-accent)),
+      -2px
+    );
   }
   &[aria-disabled='true'] {
     @include star-disabled-opacity(tree);
   }
 }
 .star-tree__item--selected[aria-selected='true'] {
-  background: var(--star-primary-soft);
-  color: var(--star-primary-text);
+  background: star-state(tree-item, selected, bg, var(--star-primary-soft));
+  color: star-state(tree-item, selected, color, var(--star-primary-text));
   font-weight: 600;
 }
 .star-tree__toggle {
