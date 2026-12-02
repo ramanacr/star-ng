@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, editorTool, example, openPage } from './support';
+import { collectErrors, editorTool, example, expectClose, openPage } from './support';
 
 const pdf = (name: string, size = 1) => ({
   name,
@@ -483,6 +483,95 @@ test.describe('carousel', () => {
     await region.getByRole('button', { name: 'Pause slides' }).click();
     await expect(region.getByRole('button', { name: 'Play slides' })).toBeVisible();
     await expect(track).toHaveAttribute('aria-live', 'polite');
+  });
+
+  test('fade shows the next page in place without scrolling, and at once under reduced motion', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/carousel', 'Carousel');
+    const region = example(page, 'Fade').getByRole('region', { name: 'Faded photos' });
+    const track = region.locator('.star-carousel__track');
+    const slides = region.locator('.star-carousel__slide');
+    const look = (index: number) =>
+      slides.nth(index).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { opacity: style.opacity, visibility: style.visibility };
+      });
+
+    await expect(region).toHaveClass(/star-carousel--fade/);
+    await expect(track).not.toHaveAttribute('tabindex', /.*/);
+    expect(await look(0)).toEqual({ opacity: '1', visibility: 'visible' });
+    expect(await look(1)).toEqual({ opacity: '0', visibility: 'hidden' });
+    // Every slide sits in the same place.
+    const [first, second] = [
+      (await slides.nth(0).boundingBox())!,
+      (await slides.nth(1).boundingBox())!,
+    ];
+    expectClose(second.x, first.x, 'the second slide is where the first one is');
+    expectClose(second.y, first.y, 'the second slide is where the first one is');
+
+    await region.getByRole('button', { name: 'Next slides' }).click();
+    await expect.poll(() => look(1)).toEqual({ opacity: '1', visibility: 'visible' });
+    await expect.poll(() => look(0)).toEqual({ opacity: '0', visibility: 'hidden' });
+    expect(await track.evaluate((el) => el.scrollLeft)).toBe(0);
+    // A hidden slide is out of the accessibility tree.
+    await expect(region.getByRole('group', { name: '1 of 6' })).toHaveCount(0);
+    await expect(region.getByRole('group', { name: '2 of 6' })).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await region.getByRole('button', { name: 'Next slides' }).click();
+    // No cross-fade: the new page is there in the same frame.
+    expect(await look(2)).toEqual({ opacity: '1', visibility: 'visible' });
+    expect(await look(1)).toEqual({ opacity: '0', visibility: 'hidden' });
+  });
+
+  test('controls in the header drive the carousel and the dashes show the progress', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/carousel', 'Carousel');
+    const region = example(page, 'Controls in the header').getByRole('region', {
+      name: 'Featured photos',
+    });
+    const track = region.locator('.star-carousel__track');
+    const fill = (index: number) =>
+      region
+        .locator('.star-carousel__dot')
+        .nth(index)
+        .locator('[data-star-part=indicatorText] > span > span')
+        .evaluate((el) => el.getBoundingClientRect().width);
+
+    // No built-in buttons: the header has its own.
+    await expect(region.locator('.star-carousel__controls')).toHaveCount(0);
+    await expect(track).toHaveAttribute('aria-live', 'off');
+    // The dash of the current page fills up while the pages turn.
+    await expect.poll(() => fill(0)).toBeGreaterThan(2);
+    const before = await fill(0);
+    await expect.poll(() => fill(0)).toBeGreaterThan(before);
+    expect(await fill(1)).toBe(0);
+
+    await region.getByRole('button', { name: 'Pause' }).click();
+    await expect(region.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(track).toHaveAttribute('aria-live', 'polite');
+    await region.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(region.getByRole('button', { name: 'Page 2' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await region.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect(region.getByRole('button', { name: 'Page 1' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await region.getByRole('button', { name: 'Play' }).click();
+    await expect(region.getByRole('button', { name: 'Pause' })).toBeVisible();
+  });
+
+  test('under reduced motion autoplay starts paused and the region is polite', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPage(page, '/controls/carousel', 'Carousel');
+    const region = example(page, 'Autoplay').getByRole('region', { name: 'Automatic photos' });
+    await expect(region.getByRole('button', { name: 'Play slides' })).toBeVisible();
+    await expect(region.locator('.star-carousel__track')).toHaveAttribute('aria-live', 'polite');
   });
 
   test('has no console errors', async ({ page }) => {
