@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, expectClose, openPage, px } from './support';
 
 /**
  * Compact fields: the `--star-control-sm-*` custom properties make every control with `size="sm"`
@@ -52,8 +52,6 @@ const boxOf = (page: Page, entry: Entry): Locator => {
   const host = grid(page).locator(entry.host).first();
   return entry.box ? host.locator(entry.box).first() : host;
 };
-/** Rounds to 1/100 px: Firefox reports sub-pixel sizes such as 32.000244 for a 32px box. */
-const px = (value: number) => Math.round(value * 100) / 100;
 const height = async (locator: Locator) => px((await locator.boundingBox())!.height);
 
 /** Removes the tokens from the wrapper, so the fallbacks (the look before the tokens) apply. */
@@ -155,7 +153,7 @@ test.describe('Compact fields', () => {
       copy.remove();
       return heights;
     });
-    expect(time).toBe(text);
+    expectClose(time, text, 'time input against a text input');
     expect(time).toBe(30);
   });
 
@@ -177,7 +175,7 @@ test.describe('Compact fields', () => {
         copy.remove();
         return heights;
       });
-    expect(time).toBe(text);
+    expectClose(time, text, 'time input against a text input');
   });
 
   test('right-to-left: the same heights, the gutter and the icon move to the right', async ({

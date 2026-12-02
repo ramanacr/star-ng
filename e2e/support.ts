@@ -13,6 +13,62 @@ export const DOCS_PAGES: readonly string[] = [
 ].map((match) => match[1]);
 
 /**
+ * Sizes measured in different browsers. Chromium and WebKit place boxes on a grid of 1/64 px, and
+ * Firefox reports values such as 32.000244 for a 32px box, so an exact `toBe` on a
+ * `boundingBox()`, a `getBoundingClientRect()` or a computed length passes in one browser and
+ * fails in the next. A test that runs in every browser (`@cross-browser`) compares a measured
+ * value through these helpers; `tools/e2e-measure.test.mjs` checks that it does.
+ *
+ * - `px(value)`: rounds to 1/100 px, for a value that the layout makes a whole size (a 32px box).
+ * - `near(actual, expected)` and `expectClose(actual, expected)`: within a tolerance, for two
+ *   measurements that should match (each can sit on its own sub-pixel) or a size that a browser
+ *   may round.
+ */
+
+/** Rounds a length to 1/100 px. `+ 0` turns -0 (a tiny negative difference) into 0. */
+export const px = (value: number): number => Math.round(value * 100) / 100 + 0;
+
+/** The difference, in px, that is sub-pixel rounding of a browser and not a layout fault. */
+export const TOLERANCE = 0.5;
+
+/** `true` when `actual` is within `tolerance` px of `expected`. */
+export function near(actual: number, expected: number, tolerance = TOLERANCE): boolean {
+  return Math.abs(actual - expected) <= tolerance;
+}
+
+/** Expects `actual` within `tolerance` px of `expected`; the message shows both values. */
+export function expectClose(
+  actual: number,
+  expected: number,
+  message?: string,
+  tolerance = TOLERANCE,
+): void {
+  expect(
+    near(actual, expected, tolerance),
+    `${message ? `${message}: ` : ''}${px(actual)}px is within ${tolerance}px of ${px(expected)}px`,
+  ).toBe(true);
+}
+
+/**
+ * The `scrollbar-width` that this browser computes for an element that asks for `value`. Compare
+ * a computed `scrollbar-width` with it, not with the keyword: the test browser can override the
+ * scroll bars of the whole page (headless Firefox in Playwright reports `none` for every element).
+ */
+export async function scrollbarWidthOf(
+  page: Page,
+  value: 'auto' | 'thin' | 'none' = 'thin',
+): Promise<string> {
+  return page.evaluate((asked) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = `overflow: auto; scrollbar-width: ${asked}`;
+    document.body.append(probe);
+    const computed = getComputedStyle(probe).scrollbarWidth;
+    probe.remove();
+    return computed;
+  }, value);
+}
+
+/**
  * Tests that need a development build carry the tag `@dev` in the title and call this first.
  * The static run (E2E_STATIC_DIR, the production build) skips them; the CI job `e2e-dev` and a
  * normal local run (`ng serve`) execute them. Use it only for a check that a production build

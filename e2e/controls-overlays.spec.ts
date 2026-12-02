@@ -2,6 +2,7 @@ import { expect, Locator, Page, test } from '@playwright/test';
 import {
   collectErrors,
   example,
+  expectClose,
   openFromNav,
   openPage,
   pageTransitionDone,
@@ -512,10 +513,10 @@ test.describe('dialog side sheet', () => {
     await settled(sheet);
     const viewport = page.viewportSize()!;
     // Gap 12px (--star-dialog-sheet-gap) from the top, the end (right in LTR) and the bottom.
-    const box = await rounded(sheet);
-    expect(box.y).toBe(12);
-    expect(box.x + box.width).toBe(viewport.width - 12);
-    expect(box.height).toBe(viewport.height - 24);
+    const box = (await sheet.boundingBox())!;
+    expectClose(box.y, 12, 'gap at the top');
+    expectClose(box.x + box.width, viewport.width - 12, 'gap at the end');
+    expectClose(box.height, viewport.height - 24, 'height');
     const body = sheet.locator('.star-dialog__body');
     expect(
       await body.evaluate((el) => ({

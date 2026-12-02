@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { openPage } from './support';
+import { openPage, px } from './support';
 
 /**
  * Sizes of the controls and their theming tokens, measured in the browser. jsdom has no layout, so
@@ -9,10 +9,6 @@ import { openPage } from './support';
  * of the speed dial (scaled to 0.6) and the hover scale of the dock do not change them. Sizes are
  * rounded to 1/100 px: Firefox reports values such as 32.000244 for a 32px box.
  */
-
-/** Rounds to 1/100 px. */
-// `+ 0` turns -0 (a tiny negative difference, rounded) into 0, which `toBe(0)` expects.
-const px = (value: number) => Math.round(value * 100) / 100 + 0;
 
 /** The computed width and height of the first element of `selector` in the main area. */
 async function size(page: Page, selector: string, pseudo?: string) {

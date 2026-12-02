@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPage } from './support';
+import { openPage, px } from './support';
 
 /**
  * A modifier that must win over another modifier of the same element wins by specificity, not by
@@ -7,9 +7,6 @@ import { openPage } from './support';
  * undo it. Each test adds such a rule to the page and reads the computed style of the element
  * with both classes. `tools/modifier-specificity.test.mjs` checks every pair in the CSS.
  */
-
-/** Rounds to 1/100 px; `+ 0` turns -0 into 0. */
-const px = (value: number) => Math.round(value * 100) / 100 + 0;
 
 test('a dot badge keeps its size under a theme rule on the size classes', async ({ page }) => {
   await openPage(page, '/controls/badge', 'Badge');
