@@ -30,7 +30,7 @@
     border-color: var(--star-danger);
   }
   .star-upload--disabled & {
-    opacity: 0.6;
+    @include star-disabled-opacity(file-upload);
   }
 }
 .star-upload__toolbar {
@@ -45,7 +45,7 @@
   display: inline-flex;
 }
 .star-upload__choose--disabled {
-  opacity: 0.55;
+  @include star-disabled-opacity(file-upload);
   pointer-events: none;
 }
 .star-upload__icon {

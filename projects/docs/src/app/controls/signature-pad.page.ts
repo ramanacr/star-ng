@@ -112,6 +112,11 @@ export class SignaturePadPageContent {
     { name: '--star-signature-height', description: 'Height of the drawing area (10rem).' },
     { name: '--star-border-strong', description: 'Border of the pad and the signing line.' },
     { name: '--star-danger', description: 'Border color when invalid.' },
+    {
+      name: '--star-signature-pad-disabled-opacity',
+      description:
+        'Opacity of a disabled signature pad. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Moves to Draw, Type, the name field, Undo and Clear.' },

@@ -87,6 +87,11 @@ export class ToggleSwitchPage {
     { name: '--star-primary', description: 'Track color when on.' },
     { name: '--star-border-strong', description: 'Track color when off.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring (box-shadow).' },
+    {
+      name: '--star-switch-disabled-opacity',
+      description:
+        'Opacity of a disabled toggle switch. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Space', description: 'Toggles the switch.' },

@@ -105,6 +105,11 @@ readonly terms = form(this.model, (path) => {
     { name: '--star-on-tone', description: 'Color of the check mark.' },
     { name: '--star-border-strong', description: 'Border of the unchecked box.' },
     { name: '--star-focus-ring-primary', description: 'Focus ring (box-shadow).' },
+    {
+      name: '--star-checkbox-disabled-opacity',
+      description:
+        'Opacity of a disabled checkbox. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Space', description: 'Toggles the checkbox.' },

@@ -302,6 +302,10 @@ run(command: StarRibbonCommand): void {
     { name: '--star-primary', description: 'Line under the selected tab.' },
     { name: '--star-primary-soft', description: 'Background of a pressed toggle button.' },
     { name: '--star-accent', description: 'Focus ring.' },
+    {
+      name: '--star-ribbon-disabled-opacity',
+      description: 'Opacity of a disabled ribbon. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

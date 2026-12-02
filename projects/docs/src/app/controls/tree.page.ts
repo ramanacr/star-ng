@@ -647,6 +647,10 @@ readonly share = form(this.shareModel, (path) => {
       name: '--star-tree-drop-color',
       description: 'Drop line and drop box while a node is dragged (default --star-primary).',
     },
+    {
+      name: '--star-tree-disabled-opacity',
+      description: 'Opacity of a disabled tree. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
 
   protected readonly keyboard: readonly DocsRow[] = [

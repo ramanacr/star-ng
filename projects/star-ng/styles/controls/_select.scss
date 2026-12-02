@@ -45,7 +45,7 @@
   border-color: var(--star-danger);
 }
 .star-select--disabled .star-select__control {
-  opacity: 0.6;
+  @include star-disabled-opacity(select);
   cursor: not-allowed;
 }
 .star-select__trigger {
@@ -252,7 +252,7 @@
   user-select: none;
 
   &[aria-disabled='true'] {
-    opacity: 0.45;
+    @include star-disabled-opacity(listbox);
     cursor: not-allowed;
   }
 }

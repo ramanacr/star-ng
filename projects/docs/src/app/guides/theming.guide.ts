@@ -210,6 +210,11 @@ export class ThemingGuide {
       description: 'Radius, weight, letter spacing and text transform of buttons, labels, inputs.',
     },
     { name: '--star-duration-fast, -base, -slow', description: 'Motion durations.' },
+    {
+      name: '--star-state-disabled-opacity',
+      description:
+        'Opacity of every disabled control (default 0.5). Not declared: set it on :root or a wrapper. Each control also reads its own --star-<control>-disabled-opacity first (listed on its page).',
+    },
     { name: '--star-blur-xs … --star-blur-3xl', description: 'Backdrop blur radii.' },
     {
       name: '--star-glass-*, --star-scrim, --star-scrim-modal, --star-tooltip-surface',

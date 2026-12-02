@@ -1,8 +1,8 @@
 // Guard of the theming tokens of the button, the field minimum width, the select button, the
 // sizes of the overlays (popover, tooltip, toast, mention, command palette, menus, dropdown,
-// calendar, color panel, dialog and drawer) and the sizes of the controls (choice controls,
+// calendar, color panel, dialog and drawer), the sizes of the controls (choice controls,
 // avatar, badge, slider, rating, paginator, stepper, one-time code, speed dial, dock, scroll top,
-// progress bar and table cells).
+// progress bar and table cells) and the disabled opacity of every control.
 //
 // Like the compact tokens (`compact-tokens.test.mjs`), these tokens are not declared on `:root`.
 // Every rule that reads one carries the value that the control had before the token as the
@@ -127,7 +127,7 @@ add('select-button.page.ts', {
   [`${SB}pill-focus-ring`]: ['var(--star-focus-ring-primary)'],
   // Both looks.
   [`${SB}item-gap`]: ['0.375rem'],
-  [`${SB}disabled-opacity`]: ['0.45'],
+  [`${SB}disabled-opacity`]: ['var(--star-state-disabled-opacity, 0.5)'],
   [`${SB}count-color`]: ['var(--star-text-muted)'],
   [`${SB}count-selected-color`]: [COUNT_SELECTED],
 });
@@ -221,6 +221,59 @@ PER_SIZE('progress-bar.page.ts', '--star-progress-bar-height', { md: '0.5rem', s
 PER_SIZE('table.page.ts', '--star-table-cell-padding-block', { md: '0.875rem', sm: '0.5rem' });
 PER_SIZE('table.page.ts', '--star-table-cell-padding-inline', { md: '1rem', sm: '0.75rem' });
 
+// Disabled opacity (#215): one default for every control. Each control reads its own token, then
+// the shared one, then 0.5; the shared one is listed on the theming guide.
+const DISABLED = {
+  accordion: 'accordion',
+  'bottom-nav': 'bottom-nav',
+  button: 'button',
+  chat: 'chat',
+  chip: 'chip',
+  'chips-area': 'chip',
+  'tree-table': 'tree-table',
+  date: 'date-picker',
+  calendar: 'calendar',
+  time: 'time-picker',
+  diagram: 'diagram',
+  editor: 'editor',
+  input: 'field',
+  'file-manager': 'file-manager',
+  'file-upload': 'file-upload',
+  gauge: 'gauge',
+  otp: 'input-otp',
+  'input-number': 'input-number',
+  knob: 'knob',
+  color: 'color-picker',
+  list: 'list',
+  listbox: 'listbox',
+  galleria: 'galleria',
+  menu: 'menu',
+  'panel-menu': 'panel-menu',
+  paginator: 'paginator',
+  'query-builder': 'query-builder',
+  ribbon: 'ribbon',
+  'toggle-button': 'select-button',
+  select: 'select',
+  'signature-pad': 'signature-pad',
+  slider: 'slider',
+  stepper: 'stepper',
+  table: 'table',
+  tabs: 'tabs',
+  tree: 'tree',
+  'speed-dial': 'speed-dial',
+  checkbox: 'checkbox',
+  radio: 'radio',
+  switch: 'toggle-switch',
+  'order-list': 'order-list',
+  'pick-list': 'pick-list',
+};
+for (const [control, page] of Object.entries(DISABLED)) {
+  add(`${page}.page.ts`, {
+    [`--star-${control}-disabled-opacity`]: ['var(--star-state-disabled-opacity, 0.5)'],
+  });
+}
+add('../guides/theming.guide.ts', { '--star-state-disabled-opacity': ['0.5'] });
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
@@ -234,6 +287,8 @@ const FAMILIES = [
   /^--star-(checkbox|radio|switch|avatar|badge|speed-dial|progress-bar)-[a-z-]*(size|box|icon|border|track|thumb|height)/,
   /^--star-(slider|rating|paginator|stepper|otp|dock|scroll-top)-[a-z-]*(size|width|height)$/,
   /^--star-table-cell-/,
+  /-disabled-opacity$/,
+  /^--star-state-/,
 ];
 
 /** The text between the parentheses that start at `open` (the index of the `(`). */

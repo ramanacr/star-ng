@@ -279,6 +279,10 @@ ask(prompt: string) {
     { name: '--star-primary-soft', description: 'Bubble of your own messages.' },
     { name: '--star-surface-muted', description: 'Bubble of other messages, code background.' },
     { name: '--star-accent', description: 'Links and the avatar initials.' },
+    {
+      name: '--star-chat-disabled-opacity',
+      description: 'Opacity of a disabled chat. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter (composer)', description: 'Sends the message.' },

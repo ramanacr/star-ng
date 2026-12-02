@@ -1,5 +1,6 @@
 // Signature pad (StarSignaturePad): a canvas on the input surface, with a dashed signing line
 // and a bar with the Draw / Type switch, the typed name field, Undo and Clear.
+@use '../shared' as *;
 
 .star-signature {
   --star-signature-stroke: var(--star-text-strong);
@@ -69,7 +70,7 @@
   cursor: default;
 }
 .star-signature--disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(signature-pad);
 }
 .star-signature--invalid .star-signature__surface {
   border-color: var(--star-danger);

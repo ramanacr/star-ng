@@ -380,6 +380,11 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
       description: "Dot of a special date of the kind 'holiday'. Default: --star-warning.",
     },
     { name: '--star-border', description: 'Border of the inline calendar.' },
+    {
+      name: '--star-calendar-disabled-opacity',
+      description:
+        'Opacity of a disabled calendar. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow left / Arrow right', description: 'Previous or next day.' },

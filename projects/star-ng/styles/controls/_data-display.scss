@@ -40,7 +40,7 @@
 
   &[aria-disabled='true'] {
     cursor: not-allowed;
-    opacity: 0.5;
+    @include star-disabled-opacity(tree-table);
   }
 }
 .star-tree-table__move {
@@ -54,7 +54,7 @@
   }
   .star-table__toggle:disabled {
     cursor: default;
-    opacity: 0.4;
+    @include star-disabled-opacity(tree-table);
   }
 }
 .star-tree-table__loading td {
@@ -200,10 +200,12 @@
   .star-listbox__option {
     cursor: default;
   }
-  .star-order-list__list,
-  .star-pick-list__list {
-    opacity: 0.6;
-  }
+}
+.star-order-list--disabled .star-order-list__list {
+  @include star-disabled-opacity(order-list);
+}
+.star-pick-list--disabled .star-pick-list__list {
+  @include star-disabled-opacity(pick-list);
 }
 .star-order-list__buttons,
 .star-pick-list__buttons {

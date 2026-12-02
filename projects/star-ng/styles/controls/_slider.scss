@@ -1,5 +1,7 @@
 // Slider, range slider and rating.
 // Slider (native range input)
+@use '../shared' as *;
+
 .star-slider {
   display: flex;
   align-items: center;
@@ -77,7 +79,7 @@
     box-shadow: var(--star-focus-ring-primary);
   }
   &:disabled {
-    opacity: 0.5;
+    @include star-disabled-opacity(slider);
     cursor: not-allowed;
   }
 }

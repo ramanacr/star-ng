@@ -37,7 +37,7 @@
     @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
-    opacity: 0.4;
+    @include star-disabled-opacity(paginator);
     cursor: not-allowed;
   }
 }

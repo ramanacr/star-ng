@@ -572,6 +572,11 @@ readonly alert = form(this.alertModel, (path) => {
       description:
         'Row height with virtualScroll. Set by virtualItemSize (in px); do not set it yourself.',
     },
+    {
+      name: '--star-listbox-disabled-opacity',
+      description:
+        'Opacity of a disabled listbox. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

@@ -131,7 +131,7 @@ textarea.star-input--auto-resize {
   overflow: hidden;
 }
 .star-input:disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(input);
   cursor: not-allowed;
 }
 

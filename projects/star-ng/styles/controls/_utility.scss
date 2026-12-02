@@ -246,7 +246,7 @@ $speed-dial-offset: calc((var(--star-speed-dial-button-size-md, 3rem) - #{$speed
   position: absolute;
 }
 .star-speed-dial__fab:disabled {
-  opacity: 0.55;
+  @include star-disabled-opacity(speed-dial);
   cursor: not-allowed;
 }
 

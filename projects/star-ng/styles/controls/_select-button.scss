@@ -159,7 +159,10 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
     @include star-focus-shadow(var(--star-sb-focus));
   }
   &:disabled {
-    opacity: var(--star-select-button-disabled-opacity, 0.45);
+    opacity: var(
+      --star-select-button-disabled-opacity,
+      var(--star-state-disabled-opacity, $star-disabled-opacity)
+    );
   }
 }
 .star-segmented .star-segmented__item--on {
@@ -195,7 +198,7 @@ $seg: '.star-segmented:where(:not(.star-select-button--pills))';
     @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
-    opacity: 0.45;
+    @include star-disabled-opacity(toggle-button);
   }
   &.star-segmented__item--on {
     border-color: var(--star-primary);

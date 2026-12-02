@@ -183,6 +183,11 @@ readonly slot = form(this.slotModel, (path) => {
     { name: '--star-shadow-lg', description: 'Shadow of the panel.' },
     { name: '--star-radius-lg', description: 'Corner radius of the panel.' },
     { name: '--star-primary', description: 'Background of the chosen hour, minute and period.' },
+    {
+      name: '--star-time-disabled-opacity',
+      description:
+        'Opacity of a disabled cell of the time picker. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

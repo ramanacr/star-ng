@@ -60,6 +60,11 @@ export class InputOtpPage {
     { name: '--star-radius-md', description: 'Corner radius of a box.' },
     { name: '--star-accent', description: 'Border color of the focused box.' },
     { name: '--star-danger', description: 'Border color of the boxes when invalid.' },
+    {
+      name: '--star-otp-disabled-opacity',
+      description:
+        'Opacity of a disabled box of the one-time code. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Character', description: 'Fills the box and moves to the next box.' },

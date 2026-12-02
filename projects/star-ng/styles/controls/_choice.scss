@@ -166,11 +166,18 @@
     );
   }
 }
+.star-check--disabled {
+  @include star-disabled-opacity(checkbox);
+}
+.star-radio--disabled {
+  @include star-disabled-opacity(radio);
+}
+.star-switch--disabled {
+  @include star-disabled-opacity(switch);
+}
 .star-check--disabled,
 .star-radio--disabled,
 .star-switch--disabled {
-  opacity: 0.55;
-
   label {
     cursor: not-allowed;
   }

@@ -482,7 +482,7 @@ readonly filter = signal<string | readonly string[] | null>('');`;
     },
     {
       name: '--star-select-button-disabled-opacity',
-      default: '0.45',
+      default: '--star-state-disabled-opacity, else 0.5',
       description: 'Both looks: opacity of a disabled item.',
     },
     {
@@ -501,6 +501,11 @@ readonly filter = signal<string | readonly string[] | null>('');`;
     { name: '--star-surface', description: 'Fill of a selected segment.' },
     { name: '--star-primary', description: 'Text color of a selected segment.' },
     { name: '--star-primary-soft', description: 'Fill of a pressed toggle button.' },
+    {
+      name: '--star-toggle-button-disabled-opacity',
+      description:
+        'Opacity of a disabled toggle button (star-toggle-button). Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

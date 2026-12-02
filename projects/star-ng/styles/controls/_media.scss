@@ -203,7 +203,7 @@
   opacity: 1;
 }
 .star-galleria__nav:disabled {
-  opacity: 0.4;
+  @include star-disabled-opacity(galleria);
   cursor: default;
 }
 .star-galleria__main {

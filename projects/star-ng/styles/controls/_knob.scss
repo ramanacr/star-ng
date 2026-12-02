@@ -40,7 +40,7 @@
   font: 600 18px var(--star-font-sans);
 }
 .star-knob--disabled {
-  opacity: 0.5;
+  @include star-disabled-opacity(knob);
 }
 .star-color {
   display: flex;
@@ -86,7 +86,7 @@
     outline-offset: 2px;
   }
   &:disabled {
-    opacity: 0.5;
+    @include star-disabled-opacity(color);
     cursor: not-allowed;
   }
 }

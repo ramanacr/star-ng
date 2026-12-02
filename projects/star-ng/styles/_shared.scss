@@ -137,6 +137,19 @@ $sm-row: calc(
   box-shadow: $shadow;
 }
 
+// Disabled look: one opacity for every control. `--star-<control>-disabled-opacity` sets it for one
+// control, `--star-state-disabled-opacity` for every control; neither is declared anywhere, so the
+// default below applies without them. A disabled control is exempt from the contrast minimum
+// (WCAG 1.4.3); in forced colors it also takes GrayText (`_base.scss`).
+// `tools/theming-tokens.test.mjs` lists the tokens.
+$star-disabled-opacity: 0.5;
+@mixin star-disabled-opacity($control) {
+  opacity: var(
+    --star-#{$control}-disabled-opacity,
+    var(--star-state-disabled-opacity, #{$star-disabled-opacity})
+  );
+}
+
 // Reduced motion: the rules inside apply when the system asks for it (`prefers-reduced-motion`)
 // and when `provideStarNg({ reducedMotion: 'always' })` sets `data-star-motion="reduced"` on <html>.
 // Both forms put `:root` in front of the selectors, so a rule here is one class stronger than the

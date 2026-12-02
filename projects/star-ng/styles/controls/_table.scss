@@ -429,7 +429,7 @@ star-select.star-table__filter {
   display: inline-flex;
 
   button:disabled {
-    opacity: 0.35;
+    @include star-disabled-opacity(table);
     cursor: default;
   }
 }
@@ -574,7 +574,7 @@ star-select.star-table__filter {
     color: var(--star-primary);
   }
   .star-table__toggle[aria-disabled='true'] {
-    opacity: 0.35;
+    @include star-disabled-opacity(table);
     cursor: default;
   }
 }
@@ -717,7 +717,7 @@ star-select.star-table__editor {
   white-space: nowrap;
 
   .star-table__toggle:disabled {
-    opacity: 0.3;
+    @include star-disabled-opacity(table);
     cursor: default;
   }
 }
@@ -771,7 +771,7 @@ star-select.star-table__editor {
   text-align: end;
 
   .star-table__toggle[aria-disabled='true'] {
-    opacity: 0.4;
+    @include star-disabled-opacity(table);
     cursor: not-allowed;
   }
 }

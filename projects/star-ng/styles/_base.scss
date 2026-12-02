@@ -125,6 +125,43 @@ table.star-sr-only {
   }
 }
 
+// Forced colors: a control that is disabled with `aria-disabled` or a `--disabled` class takes
+// GrayText, as a native disabled control does in the browser (the opacity of
+// `star-disabled-opacity` stays). `:root` in front: it wins over the color rule of most controls;
+// where a control rule wins, forced colors give it the text color, as before.
+@media (forced-colors: active) {
+  :root
+    :is(
+      .star-btn,
+      .star-menu__item,
+      .star-panel-menu__item,
+      .star-listbox__option,
+      .star-tree__item,
+      .star-calendar__day,
+      .star-time__cell,
+      .star-tree-table__check,
+      .star-table__toggle,
+      .star-fm__tool,
+      .star-diagram__tool
+    )[aria-disabled='true'],
+  :root
+    :is(
+      .star-check--disabled,
+      .star-radio--disabled,
+      .star-switch--disabled,
+      .star-chip--disabled,
+      .star-tab-link--disabled,
+      .star-knob--disabled,
+      .star-gauge--disabled,
+      .star-list__item--disabled,
+      .star-upload__choose--disabled,
+      .star-query--disabled,
+      .star-signature--disabled
+    ) {
+    color: GrayText;
+  }
+}
+
 // Phosphor icons take size from their container.
 i[class^='ph-'],
 i[class*=' ph-'] {

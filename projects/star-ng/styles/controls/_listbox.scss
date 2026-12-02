@@ -20,7 +20,7 @@
   border-color: var(--star-danger);
 }
 .star-listbox-box--disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(listbox);
 }
 
 // Virtual scroll: the CDK viewport is the list. Rows have one height (`--star-item-size`) and are

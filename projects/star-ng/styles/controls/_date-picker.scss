@@ -41,7 +41,7 @@
     border-color: var(--star-danger);
   }
   .star-date--disabled & {
-    opacity: 0.6;
+    @include star-disabled-opacity(date);
   }
 }
 .star-date__input {
@@ -454,7 +454,7 @@
   color: var(--star-text-soft);
   text-decoration: line-through;
   cursor: not-allowed;
-  opacity: 0.6;
+  @include star-disabled-opacity(calendar);
 }
 .star-calendar__picker {
   display: grid;
@@ -478,7 +478,7 @@
     @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
-    opacity: 0.4;
+    @include star-disabled-opacity(calendar);
     cursor: not-allowed;
   }
 }
@@ -554,7 +554,7 @@
     color: var(--star-text-soft);
     text-decoration: line-through;
     cursor: not-allowed;
-    opacity: 0.6;
+    @include star-disabled-opacity(time);
   }
 }
 .star-time__cell--selected,

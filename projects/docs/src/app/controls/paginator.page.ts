@@ -146,6 +146,11 @@ readonly shown = computed(
     { name: '--star-primary-hover', description: 'Fill of the active page on hover.' },
     { name: '--star-surface-muted', description: 'Fill of a button on hover.' },
     { name: '--star-text-muted', description: 'Color of the report and the rows label.' },
+    {
+      name: '--star-paginator-disabled-opacity',
+      description:
+        'Opacity of a disabled paginator. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

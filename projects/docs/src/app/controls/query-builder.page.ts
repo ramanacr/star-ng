@@ -290,6 +290,11 @@ readonly filter = form(this.filterModel, (path) =>
     { name: '--star-border-strong', description: 'Start line of a nested group.' },
     { name: '--star-danger', description: 'Border of an incomplete rule after the focus left.' },
     { name: '--star-accent', description: 'Focus ring of a rule row.' },
+    {
+      name: '--star-query-builder-disabled-opacity',
+      description:
+        'Opacity of a disabled query builder. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Moves through the groups, rule rows and their controls.' },

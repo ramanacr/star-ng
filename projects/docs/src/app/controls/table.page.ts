@@ -539,6 +539,11 @@ readonly slotLoading = signal(false);`;
       description:
         'Set by the table from virtualRowHeight when virtualScroll is on (pixels). Cells use it as their height only with one fixed row height.',
     },
+    {
+      name: '--star-table-disabled-opacity',
+      description:
+        'Opacity of the disabled buttons of the table (column move and pin, row reorder, row actions). Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

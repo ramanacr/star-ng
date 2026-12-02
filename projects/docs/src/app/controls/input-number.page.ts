@@ -194,6 +194,11 @@ export class InputNumberPage {
       description:
         'Size of the step buttons (default 2rem) and the clear button (1.5rem) with size sm.',
     },
+    {
+      name: '--star-input-number-disabled-opacity',
+      description:
+        'Opacity of a disabled input number. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Arrow up / Arrow down', description: 'Adds or subtracts one step.' },

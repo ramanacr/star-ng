@@ -94,7 +94,7 @@
   }
 }
 .star-chip--disabled {
-  opacity: 0.6;
+  @include star-disabled-opacity(chip);
 }
 .star-chip--sm {
   padding: 0.125rem 0.5rem;
@@ -232,7 +232,7 @@
   }
   &:disabled {
     cursor: default;
-    opacity: 0.6;
+    @include star-disabled-opacity(chips-area);
   }
 }
 .star-chips-area__item.cdk-drag-preview {

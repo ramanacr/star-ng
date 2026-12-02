@@ -1,4 +1,6 @@
 // Stepper.
+@use '../shared' as *;
+
 .star-stepper {
   display: block;
 }
@@ -37,7 +39,7 @@
   }
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    @include star-disabled-opacity(stepper);
   }
 }
 .star-stepper__number {

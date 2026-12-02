@@ -92,7 +92,7 @@
   }
 }
 .star-gauge--disabled {
-  opacity: 0.5;
+  @include star-disabled-opacity(gauge);
 }
 
 @include star-reduced-motion {

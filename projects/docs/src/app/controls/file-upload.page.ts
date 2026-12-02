@@ -449,6 +449,11 @@ send(files: readonly File[]): void {
     },
     { name: '--star-danger', description: 'Error border, error messages and the error icon.' },
     { name: '--star-success', description: 'Icon of a finished upload.' },
+    {
+      name: '--star-file-upload-disabled-opacity',
+      description:
+        'Opacity of a disabled upload zone and choose button. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

@@ -321,6 +321,10 @@ readonly fileItems: readonly StarMenuItem[] = [
     { name: '--star-danger', description: 'Text color of a danger item.' },
     { name: '--star-text-muted', description: 'Text color of a header item and a group heading.' },
     { name: '--star-accent', description: 'Focus ring of an item.' },
+    {
+      name: '--star-menu-disabled-opacity',
+      description: 'Opacity of a disabled menu. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Enter / Space / Arrow down', description: 'On the trigger: opens the menu.' },

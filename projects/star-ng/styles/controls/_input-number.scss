@@ -71,7 +71,7 @@
   margin: 0 0.25rem;
 
   &:disabled {
-    opacity: 0.35;
+    @include star-disabled-opacity(input-number);
     cursor: not-allowed;
   }
 }

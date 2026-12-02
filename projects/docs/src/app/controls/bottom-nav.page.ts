@@ -99,6 +99,11 @@ export class BottomNavPageContent {
     { name: '--star-primary-text', description: 'Color of the active item.' },
     { name: '--star-primary-soft', description: 'Background of the icon of the active item.' },
     { name: '--star-text-muted', description: 'Color of the other items.' },
+    {
+      name: '--star-bottom-nav-disabled-opacity',
+      description:
+        'Opacity of a disabled bottom nav. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Moves the focus to the active item (one Tab stop) and out.' },

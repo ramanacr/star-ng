@@ -259,6 +259,11 @@ onMove({ items, targetId }: StarFileTransferEvent): void {
     { name: '--star-surface-muted', description: 'Background of the toolbar.' },
     { name: '--star-primary-soft', description: 'Background of selected icons and pressed tools.' },
     { name: '--star-accent', description: 'Focus ring and drop target outline.' },
+    {
+      name: '--star-file-manager-disabled-opacity',
+      description:
+        'Opacity of a disabled file manager. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

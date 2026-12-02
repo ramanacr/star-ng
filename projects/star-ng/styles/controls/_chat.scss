@@ -258,7 +258,7 @@
     @include star-focus-shadow(var(--star-focus-ring));
   }
   &:disabled {
-    opacity: 0.6;
+    @include star-disabled-opacity(chat);
     cursor: not-allowed;
   }
 }

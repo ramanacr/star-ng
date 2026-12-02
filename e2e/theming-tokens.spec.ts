@@ -454,7 +454,7 @@ test.describe('select button tokens', () => {
     const week = group.getByRole('radio', { name: 'Week' });
     await week.evaluate((node: HTMLButtonElement) => (node.disabled = true));
     const normal = await styles(week, ['opacity', 'background-color', 'color']);
-    expect(normal['opacity']).toBe('0.45');
+    expect(normal['opacity']).toBe('0.5');
     await group.evaluate((node) => {
       node.style.setProperty('--star-select-button-selected-disabled-bg', 'rgb(9, 9, 9)');
       node.style.setProperty('--star-select-button-disabled-opacity', '0.3');

@@ -427,6 +427,10 @@ readonly exactQuery = {
       name: '--star-surface-muted',
       description: 'Background of the tab list in the pill variant.',
     },
+    {
+      name: '--star-tabs-disabled-opacity',
+      description: 'Opacity of a disabled tabs. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     {

@@ -44,7 +44,7 @@
     background: var(--star-surface);
   }
   &:disabled {
-    opacity: 0.6;
+    @include star-disabled-opacity(otp);
     cursor: not-allowed;
   }
   .star-otp--invalid & {

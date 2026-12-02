@@ -233,6 +233,11 @@ readonly team = signal<readonly Member[]>([ /* as above */ ]);`;
     { name: '--star-surface', description: 'Background of a list.' },
     { name: '--star-text-muted', description: 'Color of a header.' },
     { name: '--star-accent', description: 'Focus ring of an item.' },
+    {
+      name: '--star-pick-list-disabled-opacity',
+      description:
+        'Opacity of a disabled pick list. Default --star-state-disabled-opacity, else 0.5.',
+    },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
     { name: 'Tab', description: 'Every item and every button is a tab stop.' },
