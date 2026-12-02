@@ -42,6 +42,7 @@ import {
   StarEmptyContext,
   starFilterMatch,
   starInlineKey,
+  StarInputVariant,
   starIsRtl,
   StarPart,
   starSlot,
@@ -1142,6 +1143,7 @@ const POSITIONS: ConnectedPosition[] = [
   host: {
     class: 'star-select star-tree-select',
     '[class.star-select--open]': 'open()',
+    '[class.star-select--filled]': "variant() === 'filled'",
     '[class.star-select--disabled]': 'disabled()',
     '[class.star-select--invalid]': 'showInvalid()',
   },
@@ -1267,6 +1269,8 @@ export class StarTreeSelect implements FormValueControl<readonly string[]> {
   protected readonly text = inject(STAR_UI_TEXT);
   private readonly defaults = injectStarControlDefaults([]);
   protected readonly inputId = inject(_IdGenerator).getId('star-tree-select-');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   /**
    * The parent `star-field` when it labels this control. A label `for` a button would click it
    * (and open the panel), so the trigger takes its name with aria-labelledby, and a click on the

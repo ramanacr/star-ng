@@ -3,6 +3,12 @@
 @use 'select';
 @use '../shared' as *;
 
+// `variant="filled"` of the password, as `.star-input--filled` (the number field has it in
+// `_field.scss`); before the focus and invalid rules, which win.
+.star-password--filled .star-password__control {
+  border-color: transparent;
+  border-block-end-color: var(--star-border-strong);
+}
 // Shared field shell used by number and password.
 .star-number__control,
 .star-password__control {

@@ -26,6 +26,7 @@ import {
   STAR_UI_TEXT,
   StarDirectionService,
   StarIconContext,
+  StarInputVariant,
   StarOptionKey,
   StarSlot,
   starSlot,
@@ -85,10 +86,10 @@ interface CascadeItem<TOption> extends StarMenuItem {
  * PrimeNG names that star-ng covers in another way: `optionGroupChildren` = `optionChildren`,
  * `dataKey` = `compareWith`, `id` = `inputId`, `onChange` = `valueChange` and `optionSelect`,
  * `onGroupChange` = `groupChange`,
- * `onFocus` and `onBlur` = the native `focusin` and `focusout` events of the host, `variant` =
- * `inputVariant` of `provideStarNg`, `panelStyle` and `panelStyleClass` = `pt` of the menu (the
- * minimum width: `panelMinWidth`). Not applicable: `appendTo`, `overlayOptions` and
- * `motionOptions` (the menu is a CDK overlay with theme motion), `searchLocale`, `searchMessage`,
+ * `onFocus` and `onBlur` = the native `focusin` and `focusout` events of the host, `panelStyle`
+ * and `panelStyleClass` = `pt` of the menu (the minimum width: `panelMinWidth`). Not applicable:
+ * `appendTo`, `overlayOptions` and `motionOptions` (the menu is a CDK overlay with theme motion),
+ * `searchLocale`, `searchMessage`,
  * `emptySearchMessage`, `focusOnHover`, `selectOnFocus` and `autoOptionFocus` (the menu has
  * typeahead and the keyboard model of the CDK menu, not a search field), `breakpoint`.
  */
@@ -106,6 +107,7 @@ interface CascadeItem<TOption> extends StarMenuItem {
     '[class.star-select--disabled]': 'disabled()',
     '[class.star-select--invalid]': 'showInvalid()',
     '[class.star-select--sm]': "size() === 'sm'",
+    '[class.star-select--filled]': "variant() === 'filled'",
   },
   template: `
     <div data-star-part="controlPanel" class="star-select__control">
@@ -239,6 +241,8 @@ export class StarCascadeSelect<
   readonly showClear = input(this.defaults.showClear ?? false, { transform: booleanAttribute });
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   /** Id of an element that names the control (in place of a `star-field` label or `ariaLabel`). */
   readonly ariaLabelledBy = input<string | null>(null);

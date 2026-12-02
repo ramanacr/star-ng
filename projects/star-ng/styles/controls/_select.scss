@@ -13,6 +13,13 @@
   display: block;
   min-width: var(--star-select-min-width, var(--star-field-min-width, 12rem));
 }
+// `variant="filled"` (or `inputVariant: 'filled'` in `provideStarNg`) of every control of the
+// family, as `.star-input--filled`: a line at the end of the block instead of a border on every
+// side. It comes before the open, focus and invalid rules, which win with the same weight or more.
+.star-select--filled .star-select__control {
+  border-color: transparent;
+  border-block-end-color: var(--star-border-strong);
+}
 .star-select__control {
   position: relative;
   display: flex;

@@ -12,7 +12,14 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { STAR_UI_TEXT, starInlineKey, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
+import {
+  injectStarControlDefaults,
+  STAR_UI_TEXT,
+  starInlineKey,
+  StarInputVariant,
+  StarStyled,
+  ɵSTAR_PART_HOST,
+} from '@star-ng/ui/core';
 import {
   injectStarFieldLink,
   starFieldDescribedBy,
@@ -34,6 +41,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'star-otp',
+    '[class.star-otp--filled]': "variant() === 'filled'",
     role: 'group',
     '[attr.aria-label]': 'labelledBy() ? null : (ariaLabel() ?? text.otpLabel)',
     '[attr.aria-labelledby]': 'labelledBy()',
@@ -72,6 +80,9 @@ export class StarInputOtp implements FormValueControl<string> {
   /** Hides characters like a password. */
   readonly mask = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string | null>(null);
+  private readonly defaults = injectStarControlDefaults([]);
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });

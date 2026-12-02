@@ -178,13 +178,12 @@ interface Place {
         The PrimeNG p-cascadeselect names that StarNG gives in another way: optionGroupChildren is
         optionChildren; dataKey is compareWith; id is inputId; onChange is valueChange and
         optionSelect; onGroupChange is groupChange; onClear is cleared; onFocus and onBlur are the
-        native focusin and focusout events; variant is inputVariant of provideStarNg; the value
-        template is starSelected and the option template starCascadeOption; panelStyle and
-        panelStyleClass are the pass-through pt. Not needed: appendTo, overlayOptions and
-        motionOptions (the menu is an overlay of the Angular CDK with theme motion) and the search
-        options (searchLocale, searchMessage, emptySearchMessage, focusOnHover, selectOnFocus,
-        autoOptionFocus: the menu has typeahead and the keyboard model of the CDK menu, not a search
-        field).
+        native focusin and focusout events; the value template is starSelected and the option
+        template starCascadeOption; panelStyle and panelStyleClass are the pass-through pt. Not
+        needed: appendTo, overlayOptions and motionOptions (the menu is an overlay of the Angular
+        CDK with theme motion) and the search options (searchLocale, searchMessage,
+        emptySearchMessage, focusOnHover, selectOnFocus, autoOptionFocus: the menu has typeahead and
+        the keyboard model of the CDK menu, not a search field).
       </p>
 
       <h2>Right-to-left</h2>

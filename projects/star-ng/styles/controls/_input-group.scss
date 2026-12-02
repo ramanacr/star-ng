@@ -135,6 +135,12 @@
     }
   }
 }
+// An addon next to a filled control is filled too, so the group reads as one field.
+.star-input-group:has(> .star-input--filled, > .star-mask--filled, > .star-number--filled)
+  > .star-input-group__addon {
+  border-color: transparent;
+  border-block-end-color: var(--star-border-strong);
+}
 .star-input-group__addon {
   display: inline-flex;
   align-items: center;

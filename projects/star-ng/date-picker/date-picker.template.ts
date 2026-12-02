@@ -197,4 +197,5 @@ export const STAR_DATE_HOST = {
   '[class.star-date--disabled]': 'disabled()',
   '[class.star-date--invalid]': 'showInvalid()',
   '[class.star-date--sm]': "size() === 'sm'",
+  '[class.star-date--filled]': "variant() === 'filled'",
 };

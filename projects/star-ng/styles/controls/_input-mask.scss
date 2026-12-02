@@ -12,6 +12,11 @@
   gap: 0.5rem;
   max-width: 100%;
 }
+// `variant="filled"`, as `.star-input--filled`; before the focus and invalid rules, which win.
+.star-otp--filled .star-otp__box {
+  border-color: transparent;
+  border-block-end-color: var(--star-border-strong);
+}
 .star-otp__box {
   flex: 0 1 var(--star-otp-box-width, 2.75rem);
   min-width: 0;

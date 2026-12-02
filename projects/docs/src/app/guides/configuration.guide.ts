@@ -47,6 +47,7 @@ export class DocsCompactSelect {
     StarFluid,
     StarCascadeSelect,
     StarInputNumber,
+    StarSelect,
     StarSelectButton,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,11 +109,17 @@ export class DocsCompactSelect {
       <docs-example
         heading="Filled input"
         source="configuration/filled"
-        note="inputVariant: 'filled' in provideStarNg gives every starInput and star-input-number this look. Here the variant input sets it on one field."
+        note="inputVariant: 'filled' in provideStarNg gives every text-like control this look: starInput, the input mask, number, password and one-time code fields, the select family (select, multi-select, cascade select, tree select, autocomplete, multi-column combobox, input tags) and the date and time pickers. Here the variant input sets it on each field."
       >
         <div class="docs-stack docs-stack--narrow">
           <star-field label="Project name">
             <input starInput variant="filled" placeholder="North depot" />
+          </star-field>
+          <star-field label="Delivery">
+            <star-select variant="filled" [options]="deliveries" placeholder="Choose a delivery" />
+          </star-field>
+          <star-field label="Crates">
+            <star-input-number variant="filled" [min]="0" />
           </star-field>
         </div>
       </docs-example>
@@ -453,7 +460,7 @@ readonly files = [
     {
       name: 'inputVariant',
       description:
-        "'outlined' (default) or 'filled'. The default variant of starInput and star-input-number.",
+        "'outlined' (default) or 'filled'. The default variant of every text-like control: starInput, input mask, input number, password, input OTP, the select family and the date and time pickers.",
     },
     {
       name: 'size',

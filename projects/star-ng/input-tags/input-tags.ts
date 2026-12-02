@@ -18,9 +18,11 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
+  injectStarControlDefaults,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarIconContext,
+  StarInputVariant,
   StarSlot,
   starSlot,
   starSlotMap,
@@ -118,6 +120,7 @@ export class StarInputTagsActionTemplate extends StarSlot<StarInputTagsActionCon
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'star-select star-tags',
+    '[class.star-select--filled]': "variant() === 'filled'",
     '[class.star-select--disabled]': 'disabled()',
     '[class.star-select--invalid]': 'showInvalid()',
   },
@@ -242,6 +245,9 @@ export class StarInputTagsActionTemplate extends StarSlot<StarInputTagsActionCon
 export class StarInputTags implements FormValueControl<readonly string[]> {
   protected readonly text = inject(STAR_UI_TEXT);
   private readonly ids = inject(_IdGenerator);
+  private readonly defaults = injectStarControlDefaults([]);
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   private readonly field = injectStarFieldLink(() => this.inputId());
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);

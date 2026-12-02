@@ -27,6 +27,7 @@ import {
   STAR_UI_TEXT,
   StarAnnouncer,
   StarDirectionService,
+  StarInputVariant,
   StarPart,
   StarSlot,
   starSlot,
@@ -258,6 +259,8 @@ export abstract class StarDateInputBase<TValue> {
   readonly readonlyInput = input(false, { transform: booleanAttribute });
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   /**
    * Ids of more elements that describe the control (`aria-describedby`), before the hint or the

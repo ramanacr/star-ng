@@ -24,6 +24,7 @@ import {
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarDirectionService,
+  StarInputVariant,
   StarPart,
   StarSlot,
   starSlot,
@@ -69,6 +70,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
     '[class.star-date--disabled]': 'disabled()',
     '[class.star-date--invalid]': 'showInvalid()',
     '[class.star-date--sm]': "size() === 'sm'",
+    '[class.star-date--filled]': "variant() === 'filled'",
   },
   template: `
     <div
@@ -207,6 +209,8 @@ export class StarTimePicker implements FormValueControl<string | null> {
   readonly hourFormat = input<'12' | '24' | undefined>(undefined);
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   readonly inputId = input(this.ids.getId('star-time-'));
   readonly name = input('');

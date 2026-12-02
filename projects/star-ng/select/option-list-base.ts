@@ -34,6 +34,7 @@ import {
   starFilterTexts,
   StarGroupContext,
   StarIconSlotName,
+  StarInputVariant,
   StarLazyRequests,
   starListKeyboardTarget,
   starListLayout,
@@ -248,6 +249,8 @@ export abstract class StarOptionListBase<TOption, TValue> {
    * (`small` or `medium`), else `md`.
    */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   readonly ariaLabelledBy = input<string | null>(null);
   readonly inputId = input(this.ids.getId('star-select-'));

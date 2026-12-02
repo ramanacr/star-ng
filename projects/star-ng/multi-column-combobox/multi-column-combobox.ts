@@ -110,6 +110,7 @@ const ROW_GUESS = 40;
     '[class.star-select--disabled]': 'disabled()',
     '[class.star-select--invalid]': 'showInvalid()',
     '[class.star-select--sm]': "size() === 'sm'",
+    '[class.star-select--filled]': "variant() === 'filled'",
   },
   template: `
     <div
