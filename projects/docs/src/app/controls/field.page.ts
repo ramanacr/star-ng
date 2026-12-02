@@ -158,6 +158,15 @@ import { DOCS, DocsRow } from '../shared/docs';
           <input starInput size="lg" aria-label="Large" placeholder="Large" />
         </div>
       </docs-example>
+      <p>
+        <code>starInput</code> styles every text box type of a native input: text, email, password,
+        search, tel, url, number, date, time, datetime-local, month, week and file, and a native
+        <code>select</code> with the class <code>star-input</code>. Each one is as high as a text
+        input of the same size: the browser's own padding of the date parts, the spin buttons of a
+        number, the cancel button of a search and the margin of the file button are reset.
+        <code>color</code> and <code>range</code> are not text boxes and are not supported: use the
+        color picker and the slider.
+      </p>
 
       <docs-example
         heading="Textarea"

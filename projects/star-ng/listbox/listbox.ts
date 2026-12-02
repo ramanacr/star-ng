@@ -63,7 +63,12 @@ import {
   StarWindowRow,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import {
+  injectStarFieldLink,
+  starFieldDescribedBy,
+  starFieldLabelledBy,
+  starJoinIds,
+} from '@star-ng/ui/field';
 import {
   STAR_SELECT_DEFAULTS,
   StarOptionTemplate,
@@ -525,7 +530,14 @@ export class StarListbox<TOption = unknown, TValue = TOption> implements FormVal
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
   protected readonly labelledBy = computed(() => starFieldLabelledBy(this.field, this.ariaLabel()));
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   private readonly injector = inject(Injector);
   protected readonly query = signal('');
   /** Live text after a keyboard move (`dragdrop`). */

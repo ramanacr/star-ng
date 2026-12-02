@@ -24,6 +24,7 @@ import {
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarDirectionService,
+  StarInputVariant,
   StarPart,
   StarSlot,
   starSlot,
@@ -31,7 +32,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 import type { StarTimeCellContext } from './date-slots';
 import { StarTimeColumns } from './time-columns';
 
@@ -69,6 +70,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
     '[class.star-date--disabled]': 'disabled()',
     '[class.star-date--invalid]': 'showInvalid()',
     '[class.star-date--sm]': "size() === 'sm'",
+    '[class.star-date--filled]': "variant() === 'filled'",
   },
   template: `
     <div
@@ -207,6 +209,8 @@ export class StarTimePicker implements FormValueControl<string | null> {
   readonly hourFormat = input<'12' | '24' | undefined>(undefined);
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   readonly inputId = input(this.ids.getId('star-time-'));
   readonly name = input('');
@@ -230,7 +234,14 @@ export class StarTimePicker implements FormValueControl<string | null> {
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   /** Step of the native field, in seconds. */
   protected readonly step = computed(() =>
     this.showSeconds() ? Math.max(1, Math.floor(this.stepSecond())) : this.minuteStep() * 60,

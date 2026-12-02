@@ -1,12 +1,13 @@
 // Sass values shared by the control partials. This file emits no CSS.
+@use 'sass:list';
 $ease: cubic-bezier(0.2, 0, 0, 1);
 
 // Compact `sm` size of the form controls (`input starInput`, select, multi-select, cascade select,
 // autocomplete, date, time and partial date picker, number field, icon field). One set of custom
 // properties that a theme or a wrapper sets once; each `sm` rule reads them with the fallback
 // below, so a page without them keeps the look of `sm` as it was. `sm` always sets a line height
-// through its own token (the fallback is the inherited one, or the native `normal` of a control
-// that never inherited it), so a theme that wants a fixed height sets all of them.
+// through its own token (the fallback is the inherited one), so a theme that wants a fixed height
+// sets all of them.
 //
 //   --star-control-sm-padding-block   top and bottom padding of the text box (0.5rem)
 //   --star-control-sm-padding-inline  gutter at the start of the text (0.75rem)
@@ -24,7 +25,7 @@ $sm-font-size: var(--star-control-sm-font-size, 0.8125rem);
 $sm-icon-size: var(--star-control-sm-icon-size, 1rem);
 
 // The line height of `sm`: `$fallback` is what the element used before the token existed
-// (`inherit` for an element that takes the line height of the page, `normal` for a native button).
+// (`inherit`: the line height of the page; a textarea keeps its own).
 @function sm-line-height($fallback: inherit) {
   @return var(--star-control-sm-line-height, #{$fallback});
 }
@@ -39,6 +40,88 @@ $sm-icon-size: var(--star-control-sm-icon-size, 1rem);
 $sm-row: calc(
   2 * var(--star-control-sm-padding-block, 0.5rem) + var(--star-control-sm-line-height, 1.375rem)
 );
+
+// Native text box of a field (`input`, `button`, `select`): what the browsers give a native
+// control and a text input does not have, so every type is as high as a text input of the same
+// size (#203). Include it in the base rule of the element (`&` is the element).
+//
+// - The font family and the line height of the field: the browsers give a native `input`,
+//   `button` and `select` their own font and `line-height: normal`, not those around them. (A native select draws its text with
+//   `normal` whatever its line height: its minimum height is set in `_field.scss`.)
+// - `$types`, the input types whose native parts the element can have (`datetime`, `file`,
+//   `number`, `search`):
+//   - `datetime` (date, time, datetime-local, month and week): Chromium gives
+//     `::-webkit-datetime-edit-fields-wrapper` 1px of block padding (2px taller), Safari
+//     `::-webkit-datetime-edit` and each field 1px (4px taller), and the calendar or clock icon
+//     has block padding too. The inline padding stays, so the highlight of the focused field
+//     keeps its shape.
+//   - `file`: the button of a file input is taller than one line at the large size; its margin
+//     takes back its border, so it does not make the field taller.
+//   - `number`: no spin buttons (`star-input-number` has its own); they took the room of the
+//     digits in a narrow input.
+//   - `search`: no native cancel button or decoration (the controls have their own clear
+//     buttons).
+// One rule per pseudo-element: a browser drops a whole selector list when it does not know one of
+// its pseudo-elements.
+@mixin star-native-field-reset($types: ()) {
+  font-family: inherit;
+  line-height: inherit;
+
+  @if list.index($types, datetime) {
+    @each $part
+      in (
+        'datetime-edit',
+        'datetime-edit-fields-wrapper',
+        'datetime-edit-year-field',
+        'datetime-edit-month-field',
+        'datetime-edit-week-field',
+        'datetime-edit-day-field',
+        'datetime-edit-hour-field',
+        'datetime-edit-minute-field',
+        'datetime-edit-second-field',
+        'datetime-edit-millisecond-field',
+        'datetime-edit-meridiem-field'
+      )
+    {
+      &::-webkit-#{$part} {
+        padding-block: 0;
+      }
+    }
+    &::-webkit-calendar-picker-indicator {
+      padding-block: 0;
+      margin-block: 0;
+    }
+  }
+  @if list.index($types, file) {
+    &::file-selector-button {
+      margin-block: -2px;
+    }
+  }
+  @if list.index($types, number) {
+    &[type='number'] {
+      appearance: textfield;
+    }
+    &::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+  @if list.index($types, search) {
+    &[type='search'] {
+      appearance: textfield;
+    }
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+    &::-webkit-search-decoration {
+      appearance: none;
+    }
+  }
+}
 
 // Reduced motion: the rules inside apply when the system asks for it (`prefers-reduced-motion`)
 // and when `provideStarNg({ reducedMotion: 'always' })` sets `data-star-motion="reduced"` on <html>.

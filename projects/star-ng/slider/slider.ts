@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   ElementRef,
+  HostAttributeToken,
   inject,
   input,
   model,
@@ -13,7 +14,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { STAR_UI_TEXT, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 /**
  * Slider (PrimeNG `p-slider`) on native `<input type="range">`: full keyboard and screen-reader
@@ -96,7 +97,14 @@ export class StarSlider implements FormValueControl<number> {
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   /** The value is not valid; it shows after `touched` (also bound from Signal Forms). */
   readonly invalid = input(false, { transform: booleanAttribute });
   /** The user has visited the control (Signal Forms binds it). */
@@ -134,8 +142,8 @@ export class StarSlider implements FormValueControl<number> {
     '[class.star-slider--disabled]': 'disabled()',
     '[class.star-slider--vertical]': "orientation() === 'vertical'",
     '[class.star-slider--invalid]': 'showInvalid()',
-    '[attr.role]': "ariaLabelledBy() ? 'group' : null",
-    '[attr.aria-labelledby]': 'ariaLabelledBy()',
+    '[attr.role]': "labelledBy() ? 'group' : null",
+    '[attr.aria-labelledby]': 'labelledBy()',
   },
   template: `
     <div
@@ -205,6 +213,12 @@ export class StarRangeSlider implements FormValueControl<readonly [number, numbe
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that labels the control (`aria-labelledby`). PrimeNG `ariaLabelledBy`. */
   readonly ariaLabelledBy = input<string | null>(null);
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
+  /** `ariaLabelledBy`, else the `aria-labelledby` attribute of the host. */
+  protected readonly labelledBy = computed(() => this.ariaLabelledBy() ?? this.hostLabelledBy);
   /** A value is needed; feeds Signal Forms `required()` (the slider role takes no `aria-required`). */
   readonly required = input(false, { transform: booleanAttribute });
   /** The value is not valid; it shows after `touched` (also bound from Signal Forms). */
@@ -241,7 +255,14 @@ export class StarRangeSlider implements FormValueControl<readonly [number, numbe
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
 
   /** Focuses the handle of the low value. */
   focus(options?: FocusOptions): void {

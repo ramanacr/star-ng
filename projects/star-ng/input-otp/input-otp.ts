@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   ElementRef,
+  HostAttributeToken,
   inject,
   input,
   model,
@@ -11,8 +12,20 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { STAR_UI_TEXT, starInlineKey, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import {
+  injectStarControlDefaults,
+  STAR_UI_TEXT,
+  starInlineKey,
+  StarInputVariant,
+  StarStyled,
+  ɵSTAR_PART_HOST,
+} from '@star-ng/ui/core';
+import {
+  injectStarFieldLink,
+  starFieldDescribedBy,
+  starFieldLabelledBy,
+  starJoinIds,
+} from '@star-ng/ui/field';
 
 /**
  * One-time code field (PrimeNG `p-inputotp`): one box per character, auto-advance, Backspace
@@ -28,6 +41,7 @@ import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'star-otp',
+    '[class.star-otp--filled]': "variant() === 'filled'",
     role: 'group',
     '[attr.aria-label]': 'labelledBy() ? null : (ariaLabel() ?? text.otpLabel)',
     '[attr.aria-labelledby]': 'labelledBy()',
@@ -66,6 +80,9 @@ export class StarInputOtp implements FormValueControl<string> {
   /** Hides characters like a password. */
   readonly mask = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string | null>(null);
+  private readonly defaults = injectStarControlDefaults([]);
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
@@ -77,8 +94,25 @@ export class StarInputOtp implements FormValueControl<string> {
   protected readonly field = injectStarFieldLink(null, () => this.focus());
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
-  protected readonly labelledBy = computed(() => starFieldLabelledBy(this.field, this.ariaLabel()));
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
+  protected readonly labelledBy = computed(() =>
+    starFieldLabelledBy(this.field, this.ariaLabel(), this.hostLabelledBy),
+  );
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, starJoinIds(this.hostDescribedBy, this.ariaDescribedBy())),
+  );
 
   private readonly boxes = viewChildren<ElementRef<HTMLInputElement>>('box');
   protected readonly slots = computed(() => Array.from({ length: this.length() }, (_, i) => i));

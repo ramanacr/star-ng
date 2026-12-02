@@ -53,7 +53,14 @@ export interface StarOverlayConfig {
  * the controls (in dev mode it logs a warning); use a per-control token there.
  */
 export interface StarConfig {
-  /** Default look of `starInput` and `star-input-number`. PrimeNG `inputVariant`; Material `appearance` of `MAT_FORM_FIELD_DEFAULT_OPTIONS`. */
+  /**
+   * Default look (`variant`) of every text-like control: `starInput`, `star-input-mask`,
+   * `star-input-number`, `star-password`, `star-input-otp`, the select family (`star-select`,
+   * `star-multi-select`, `star-cascade-select`, `star-tree-select`, `star-autocomplete`,
+   * `star-multi-autocomplete`, `star-multi-column-combobox`, `star-input-tags`) and the date and
+   * time pickers. PrimeNG `inputVariant`; Material `appearance` of
+   * `MAT_FORM_FIELD_DEFAULT_OPTIONS`.
+   */
   readonly inputVariant?: StarInputVariant;
   /**
    * Default size of `starInput`, the select family, cascade select, date and time pickers and the

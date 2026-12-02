@@ -26,6 +26,7 @@ import {
   STAR_UI_TEXT,
   StarDirectionService,
   StarIconContext,
+  StarInputVariant,
   StarOptionKey,
   StarSlot,
   starSlot,
@@ -33,7 +34,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { STAR_MENU_POSITIONS, StarMenu, StarMenuInDialog, StarMenuItem } from '@star-ng/ui/menu';
 import { STAR_SELECT_DEFAULTS } from './select-defaults';
 import type { StarCascadeOptionContext, StarSelectedContext } from './select-slots';
@@ -85,10 +86,10 @@ interface CascadeItem<TOption> extends StarMenuItem {
  * PrimeNG names that star-ng covers in another way: `optionGroupChildren` = `optionChildren`,
  * `dataKey` = `compareWith`, `id` = `inputId`, `onChange` = `valueChange` and `optionSelect`,
  * `onGroupChange` = `groupChange`,
- * `onFocus` and `onBlur` = the native `focusin` and `focusout` events of the host, `variant` =
- * `inputVariant` of `provideStarNg`, `panelStyle` and `panelStyleClass` = `pt` of the menu (the
- * minimum width: `panelMinWidth`). Not applicable: `appendTo`, `overlayOptions` and
- * `motionOptions` (the menu is a CDK overlay with theme motion), `searchLocale`, `searchMessage`,
+ * `onFocus` and `onBlur` = the native `focusin` and `focusout` events of the host, `panelStyle`
+ * and `panelStyleClass` = `pt` of the menu (the minimum width: `panelMinWidth`). Not applicable:
+ * `appendTo`, `overlayOptions` and `motionOptions` (the menu is a CDK overlay with theme motion),
+ * `searchLocale`, `searchMessage`,
  * `emptySearchMessage`, `focusOnHover`, `selectOnFocus` and `autoOptionFocus` (the menu has
  * typeahead and the keyboard model of the CDK menu, not a search field), `breakpoint`.
  */
@@ -106,6 +107,7 @@ interface CascadeItem<TOption> extends StarMenuItem {
     '[class.star-select--disabled]': 'disabled()',
     '[class.star-select--invalid]': 'showInvalid()',
     '[class.star-select--sm]': "size() === 'sm'",
+    '[class.star-select--filled]': "variant() === 'filled'",
   },
   template: `
     <div data-star-part="controlPanel" class="star-select__control">
@@ -239,6 +241,8 @@ export class StarCascadeSelect<
   readonly showClear = input(this.defaults.showClear ?? false, { transform: booleanAttribute });
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   /** Id of an element that names the control (in place of a `star-field` label or `ariaLabel`). */
   readonly ariaLabelledBy = input<string | null>(null);
@@ -319,7 +323,14 @@ export class StarCascadeSelect<
     const label = starFieldLabelledBy(this.field, this.ariaLabel());
     return label ? `${label} ${this.inputId()}` : null;
   });
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
 
   constructor() {
     afterNextRender(() => {

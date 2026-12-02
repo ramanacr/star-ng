@@ -9,6 +9,7 @@ import {
   contentChildren,
   ElementRef,
   forwardRef,
+  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -27,7 +28,7 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starJoinIds } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy, starJoinIds } from '@star-ng/ui/field';
 import { starParseIso } from './date-format';
 import type { StarDateContext, StarDecadeContext } from './date-slots';
 import {
@@ -356,8 +357,25 @@ export class StarCalendar {
   private readonly field = injectStarFieldLink(null, () => this.focusActive());
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
-  protected readonly labelledBy = computed(() => this.field?.labelledBy() ?? null);
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
+  protected readonly labelledBy = computed(
+    () => this.hostLabelledBy ?? this.field?.labelledBy() ?? null,
+  );
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, starJoinIds(this.hostDescribedBy, this.ariaDescribedBy())),
+  );
   protected readonly sameDay = sameDay;
 
   readonly mode = input<'single' | 'range' | 'multiple'>('single');

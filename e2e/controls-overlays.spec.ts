@@ -1178,18 +1178,22 @@ test.describe('tooltip', () => {
   }) => {
     await openPage(page, '/controls/tooltip', 'Tooltip');
     const host = example(page, 'Positions').locator('star-button', { hasText: 'Top' });
+    // The description goes to the native button that takes the focus, not to the host (#200).
+    const button = host.getByRole('button');
     await expect(tooltip(page)).toHaveCount(0);
-    await expect(host).not.toHaveAttribute('aria-describedby', /.+/);
+    await expect(button).not.toHaveAttribute('aria-describedby', /.+/);
 
     await host.hover();
     await expect(tooltip(page)).toHaveText('Shown on hover and focus');
     const id = await tooltip(page).getAttribute('id');
     expect(id).toBeTruthy();
-    await expect(host).toHaveAttribute('aria-describedby', id!);
+    await expect(button).toHaveAttribute('aria-describedby', id!);
+    await expect(button).toHaveAccessibleDescription('Shown on hover and focus');
+    await expect(host).not.toHaveAttribute('aria-describedby', /.+/);
 
     await page.mouse.move(0, 0);
     await expect(tooltip(page)).toHaveCount(0);
-    await expect(host).not.toHaveAttribute('aria-describedby', /.+/);
+    await expect(button).not.toHaveAttribute('aria-describedby', /.+/);
   });
 
   test('shows on keyboard focus and hides on Escape while the focus stays @cross-browser', async ({

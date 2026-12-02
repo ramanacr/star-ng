@@ -9,6 +9,7 @@ import {
   DestroyRef,
   effect,
   ElementRef,
+  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -23,7 +24,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { STAR_UI_TEXT, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import {
+  injectStarFieldLink,
+  starFieldDescribedBy,
+  starFieldLabelledBy,
+  starJoinIds,
+} from '@star-ng/ui/field';
 
 /** One sampled point of a stroke, in CSS pixels of the drawing area. */
 export interface StarSignaturePoint {
@@ -312,10 +318,29 @@ export class StarSignaturePad implements FormValueControl<string> {
   protected readonly field = injectStarFieldLink(null, () => this.focus());
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
-  protected readonly labelledBy = computed(() => starFieldLabelledBy(this.field, this.ariaLabel()));
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
+  protected readonly labelledBy = computed(() =>
+    starFieldLabelledBy(this.field, this.ariaLabel(), this.hostLabelledBy),
+  );
   protected readonly hintId = inject(_IdGenerator).getId('star-signature-hint-');
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
   protected readonly describedBy = computed(() =>
-    starJoinIds(this.hintId, this.field?.describedBy()),
+    starFieldDescribedBy(
+      this.field,
+      starJoinIds(this.hostDescribedBy, this.ariaDescribedBy()),
+      this.hintId,
+    ),
   );
   protected readonly interactive = computed(() => !this.disabled() && !this.readonly());
 

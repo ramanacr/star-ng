@@ -8,6 +8,7 @@ import {
   Directive,
   ElementRef,
   forwardRef,
+  HostAttributeToken,
   inject,
   input,
   model,
@@ -27,7 +28,12 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import {
+  injectStarFieldLink,
+  starFieldDescribedBy,
+  starFieldLabelledBy,
+  starJoinIds,
+} from '@star-ng/ui/field';
 
 /**
  * Segmented choice (PrimeNG `p-selectbutton`). Single mode is a radio group (Arrow keys move and
@@ -128,10 +134,25 @@ export class StarSelectButton<TOption = unknown, TValue = TOption> implements Fo
   readonly touched = input(false, { transform: booleanAttribute });
   readonly touch = output<void>();
 
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   protected readonly labelledBy = computed(() =>
-    starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy()),
+    starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy() ?? this.hostLabelledBy),
   );
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** The `aria-describedby` attribute that the template wrote on the host, kept first. */
+  private readonly hostDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, starJoinIds(this.hostDescribedBy, this.ariaDescribedBy())),
+  );
 
   /** Focuses the button in the tab order (the chosen one, else the first). */
   focus(options?: FocusOptions): void {

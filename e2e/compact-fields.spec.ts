@@ -247,16 +247,15 @@ test.describe('Compact fields', () => {
       });
     }
 
-    test('the cascade select keeps the normal line height of its native button', async ({
+    test('the cascade select takes the line height of the page, as a text input (#203)', async ({
       page,
     }) => {
       await open(page);
       await withoutTokens(page);
       const entry = CONTROLS.find((item) => item.name === 'cascade select')!;
-      const total = await height(boxOf(page, entry));
-      // 2px border + 16px padding + a normal line (about 15 to 18px), not the 22px of the page.
-      expect(total).toBeGreaterThanOrEqual(33);
-      expect(total).toBeLessThanOrEqual(37);
+      // 2px border + 16px padding + the 22px line of the page. Its native button had the
+      // `line-height: normal` of the browser (34px) before #203.
+      expect(await height(boxOf(page, entry))).toBe(40);
     });
 
     test('the buttons keep their sizes: date toggle 36px, number step 32px, clear 24px', async ({

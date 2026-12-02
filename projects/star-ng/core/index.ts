@@ -2,6 +2,8 @@
 // docs build keep every file of this entry point in the initial bundle. Each file exports only its
 // public symbols and its `ɵ` (internal) helpers.
 export * from './announcer';
+// Id lists of `aria-describedby` and `aria-labelledby`: shared by the entry points, not public API.
+export * from './aria-ids';
 export * from './breakpoints';
 export * from './clipboard';
 export * from './clock';

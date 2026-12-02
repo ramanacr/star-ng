@@ -6,6 +6,7 @@ import {
   computed,
   contentChildren,
   forwardRef,
+  HostAttributeToken,
   inject,
   input,
   model,
@@ -22,12 +23,16 @@ import { STAR_UI_TEXT, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
     class: 'star-stepper__panel',
     role: 'region',
     '[id]': 'panelId',
-    '[attr.aria-labelledby]': 'headerId',
+    '[attr.aria-labelledby]': 'hostLabelledBy ?? headerId',
     '[hidden]': '!active()',
   },
   template: `<ng-content />`,
 })
 export class StarStep {
+  /** The `aria-labelledby` attribute that the template wrote on the host: it wins. */
+  protected readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   private readonly stepper = inject(forwardRef(() => StarStepper));
   private readonly ids = inject(_IdGenerator);
 

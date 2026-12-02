@@ -18,9 +18,11 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
+  injectStarControlDefaults,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarIconContext,
+  StarInputVariant,
   StarSlot,
   starSlot,
   starSlotMap,
@@ -28,7 +30,7 @@ import {
   ɵSTAR_PART_HOST,
   ɵstarKeyed,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 export type StarTagRejection = 'invalid' | 'duplicate' | 'limit';
 
@@ -118,6 +120,7 @@ export class StarInputTagsActionTemplate extends StarSlot<StarInputTagsActionCon
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'star-select star-tags',
+    '[class.star-select--filled]': "variant() === 'filled'",
     '[class.star-select--disabled]': 'disabled()',
     '[class.star-select--invalid]': 'showInvalid()',
   },
@@ -242,6 +245,9 @@ export class StarInputTagsActionTemplate extends StarSlot<StarInputTagsActionCon
 export class StarInputTags implements FormValueControl<readonly string[]> {
   protected readonly text = inject(STAR_UI_TEXT);
   private readonly ids = inject(_IdGenerator);
+  private readonly defaults = injectStarControlDefaults([]);
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   private readonly field = injectStarFieldLink(() => this.inputId());
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
@@ -302,9 +308,14 @@ export class StarInputTags implements FormValueControl<readonly string[]> {
   }));
   private readonly actionPanel = viewChild<ElementRef<HTMLElement>>('actionPanel');
   protected readonly noState: StarIconContext = {};
-  /** The hint of the keys, and the hint or error of a parent `star-field`. */
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** `ariaDescribedBy`, the hint or error of a parent `star-field`, then the hint of the keys. */
   protected readonly describedBy = computed(() =>
-    [this.hintId, this.field?.describedBy()].filter(Boolean).join(' '),
+    starFieldDescribedBy(this.field, this.ariaDescribedBy(), this.hintId),
   );
   /** `@for` entries: a repeated tag (`allowDuplicates`) gets its own key. */
   protected readonly tagEntries = computed(() => ɵstarKeyed(this.value()));

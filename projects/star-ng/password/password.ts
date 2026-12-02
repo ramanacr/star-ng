@@ -17,9 +17,11 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
+  injectStarControlDefaults,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarIconContext,
+  StarInputVariant,
   StarSlot,
   starSlot,
   starSlotMap,
@@ -27,7 +29,7 @@ import {
   StarUiText,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
-import { injectStarFieldLink } from '@star-ng/ui/field';
+import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 export interface StarPasswordRule {
   readonly label: string;
@@ -68,6 +70,7 @@ export function starPasswordRules(text: StarUiText, minLength = 12): readonly St
   host: {
     class: 'star-password',
     '[class.star-password--invalid]': 'showInvalid()',
+    '[class.star-password--filled]': "variant() === 'filled'",
   },
   template: `
     <div data-star-part="controlPanel" class="star-password__control">
@@ -200,17 +203,26 @@ export class StarPassword implements FormValueControl<string> {
   readonly name = input('');
   readonly touch = output<void>();
 
+  private readonly defaults = injectStarControlDefaults([]);
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   protected readonly feedbackId = this.ids.getId('star-password-feedback-');
   /** Invalid after touch, or while the parent `star-field` shows an error. */
   protected readonly showInvalid = computed(
     () => (this.invalid() && this.touched()) || !!this.field?.errorText(),
   );
-  /** Field error or hint, then the strength feedback. */
-  protected readonly describedBy = computed(
-    () =>
-      [this.field?.describedBy(), this.feedback() ? this.feedbackId : null]
-        .filter(Boolean)
-        .join(' ') || null,
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /** `ariaDescribedBy`, the field error or hint, then the strength feedback. */
+  protected readonly describedBy = computed(() =>
+    starFieldDescribedBy(
+      this.field,
+      this.ariaDescribedBy(),
+      this.feedback() ? this.feedbackId : null,
+    ),
   );
 
   protected readonly masked = signal(true);

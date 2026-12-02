@@ -674,6 +674,7 @@ const HOST = {
   // family, `star-ac--sm` is the hook of the autocomplete-only rules (input, chips, icon field).
   '[class.star-select--sm]': "size() === 'sm'",
   '[class.star-ac--sm]': "size() === 'sm'",
+  '[class.star-select--filled]': "variant() === 'filled'",
 };
 
 /**

@@ -34,6 +34,7 @@ import {
   starFilterTexts,
   StarGroupContext,
   StarIconSlotName,
+  StarInputVariant,
   StarLazyRequests,
   starListKeyboardTarget,
   starListLayout,
@@ -49,7 +50,7 @@ import {
   starSlotMap,
   StarWindowRow,
 } from '@star-ng/ui/core';
-import { StarField, starFieldLabelledBy, starJoinIds } from '@star-ng/ui/field';
+import { StarField, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { STAR_SELECT_DEFAULTS } from './select-defaults';
 
 /** Context of the custom option template: `<ng-template starOption let-option let-selected="selected">`. */
@@ -248,6 +249,8 @@ export abstract class StarOptionListBase<TOption, TValue> {
    * (`small` or `medium`), else `md`.
    */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
+  /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
+  readonly variant = input<StarInputVariant>(this.defaults.inputVariant ?? 'outlined');
   readonly ariaLabel = input<string | null>(null);
   readonly ariaLabelledBy = input<string | null>(null);
   readonly inputId = input(this.ids.getId('star-select-'));
@@ -333,7 +336,14 @@ export abstract class StarOptionListBase<TOption, TValue> {
     starFieldLabelledBy(this.field, this.ariaLabel(), this.ariaLabelledBy()),
   );
   /** `aria-describedby` of the trigger: the hint or error of the parent `star-field`. */
-  protected readonly fieldDescribedBy = computed(() => starJoinIds(this.field?.describedBy()));
+  /**
+   * Ids of more elements that describe the control (`aria-describedby`), before the hint or the
+   * error of a `star-field` (see `starFieldDescribedBy`).
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  protected readonly fieldDescribedBy = computed(() =>
+    starFieldDescribedBy(this.field, this.ariaDescribedBy()),
+  );
   /** `aria-busy` of the control while an async validator of the parent `star-field` runs. */
   protected readonly fieldBusy = computed(() => this.field?.pending() || null);
   protected readonly interactive = computed(() => !this.disabled() && !this.readonly());
