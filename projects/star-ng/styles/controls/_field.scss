@@ -102,16 +102,30 @@
 }
 // A native select draws its text with `line-height: normal` whatever its line height (Chromium,
 // Safari), so it was lower than a text input of the same size (41px against 44px at `md`). Its
-// minimum height is that of a text input: one line, the block padding of the size and the border.
-// A list box (`multiple` or `size`) keeps its height.
+// height is that of a text input: one line, the block padding of the size and the border. A
+// height, not a minimum: Safari draws a small native select taller than a text input (43px
+// against 40px), and a minimum does not lower it. The browsers size a select with
+// `box-sizing: border-box`. A list box (`multiple` or `size`) keeps its height. A file input has
+// the same height: Safari draws its file button taller than the line at `lg` (58px against 56px).
 select.star-input:not([multiple], [size]) {
-  min-block-size: calc(1lh + 2 * 0.625rem + 2px);
+  block-size: calc(1lh + 2 * 0.625rem + 2px);
+}
+input.star-input[type='file'] {
+  // An input sizes with `content-box` by default; the height includes the padding and the border.
+  box-sizing: border-box;
+  block-size: calc(1lh + 2 * 0.625rem + 2px);
 }
 select.star-input--sm:not([multiple], [size]) {
-  min-block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
+  block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
+}
+input.star-input--sm[type='file'] {
+  block-size: calc(1lh + 2 * #{$sm-padding-block} + 2px);
 }
 select.star-input--lg:not([multiple], [size]) {
-  min-block-size: calc(1lh + 2rem + 2px);
+  block-size: calc(1lh + 2rem + 2px);
+}
+input.star-input--lg[type='file'] {
+  block-size: calc(1lh + 2rem + 2px);
 }
 textarea.star-input {
   min-height: 5.5rem;
