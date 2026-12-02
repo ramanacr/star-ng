@@ -92,4 +92,47 @@ test.describe('spreadsheet', () => {
     await expect(live.getByRole('tab', { name: 'Costs' })).toHaveAttribute('aria-selected', 'true');
     await expect(cell(grid, 'A2')).toHaveText('Rent');
   });
+
+  test('at the last cell the viewport ends with the grid, and the handles stay whole', async ({
+    page,
+  }) => {
+    // The resize handles and the fill handle straddle the lines of the grid. At its end they made
+    // the viewport scroll 2-3px past the grid, and the fill handle was cut (#207).
+    const grid = await openPage(page);
+    const viewport = example(page, 'Budget').locator('.star-spreadsheet__viewport');
+    await grid.focus();
+    // The last row, then the last column: the cell at the end corner of the grid.
+    await page.keyboard.press('Control+ArrowDown');
+    await page.keyboard.press('Control+ArrowRight');
+    await expect(page.locator('.cdk-live-announcer-element')).toContainText(/^[A-Z]+200, /);
+    await viewport.evaluate((element) => element.scrollTo(99_999, 99_999));
+    await expect
+      .poll(() =>
+        viewport.evaluate((element) => {
+          const sheet = element.querySelector<HTMLElement>('.star-spreadsheet__grid')!;
+          return {
+            across: element.scrollWidth - sheet.offsetWidth,
+            down: element.scrollHeight - sheet.offsetHeight,
+          };
+        }),
+      )
+      .toEqual({ across: 0, down: 0 });
+    const inside = await grid.evaluate((sheet) => {
+      const box = sheet.getBoundingClientRect();
+      const handles = [
+        sheet.querySelector('.star-spreadsheet__fill')!,
+        ...sheet.querySelectorAll('.star-spreadsheet__resizer--last'),
+      ];
+      return handles.map((handle) => {
+        const rect = handle.getBoundingClientRect();
+        return {
+          name: handle.className,
+          inside: rect.right <= box.right + 0.5 && rect.bottom <= box.bottom + 0.5,
+        };
+      });
+    });
+    // The fill handle and the resize handles of the last column and the last row.
+    expect(inside).toHaveLength(3);
+    expect(inside.filter((item) => !item.inside)).toEqual([]);
+  });
 });

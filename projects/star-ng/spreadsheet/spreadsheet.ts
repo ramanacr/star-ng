@@ -404,6 +404,7 @@ const BACKGROUNDS: readonly StarCellBackground[] = [
                   <span
                     data-star-part="resizerText"
                     class="star-spreadsheet__resizer star-spreadsheet__resizer--col"
+                    [class.star-spreadsheet__resizer--last]="col === columns() - 1"
                     aria-hidden="true"
                     (pointerdown)="startResize($event, 'col', col)"
                     (pointermove)="onResizeMove($event)"
@@ -444,6 +445,7 @@ const BACKGROUNDS: readonly StarCellBackground[] = [
                     <span
                       data-star-part="resizerText"
                       class="star-spreadsheet__resizer star-spreadsheet__resizer--row"
+                      [class.star-spreadsheet__resizer--last]="row === rows() - 1"
                       aria-hidden="true"
                       (pointerdown)="startResize($event, 'row', row)"
                       (pointermove)="onResizeMove($event)"
@@ -488,6 +490,8 @@ const BACKGROUNDS: readonly StarCellBackground[] = [
           <div
             data-star-part="selectionPanel"
             class="star-spreadsheet__selection"
+            [class.star-spreadsheet__selection--last-column]="selection().right === columns() - 1"
+            [class.star-spreadsheet__selection--last-row]="selection().bottom === rows() - 1"
             aria-hidden="true"
             [style.left.px]="rangeBox(selection()).left"
             [style.top.px]="rangeBox(selection()).top"
