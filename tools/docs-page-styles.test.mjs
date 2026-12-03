@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, sep } from 'node:path';
 import { test } from 'node:test';
 import * as sass from 'sass';
 import {
@@ -157,7 +157,7 @@ test('a page stylesheet loads only library partials, so it is all in the layer s
     if (!text) continue;
     for (const [, target] of text.matchAll(/^@use '([^']+)';$/gm)) {
       const path = join(dirname(file), target);
-      assert.ok(path.startsWith(`${library}/`), `${basename(file)}: ${target}`);
+      assert.ok(path.startsWith(library + sep), `${basename(file)}: ${target}`);
     }
   }
 });
