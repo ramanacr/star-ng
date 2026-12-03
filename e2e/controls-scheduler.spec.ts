@@ -171,10 +171,12 @@ test.describe('scheduler', () => {
 
   test('keeps the slot height without a global border-box reset', async ({ page }) => {
     await openPage(page, '/controls/scheduler', 'Scheduler');
-    // `revert-layer` outside a layer drops the unlayered docs reset and keeps the value of the
-    // library layer, else the browser default (content-box): the cascade of such an application.
-    // An unlayered `content-box` rule would also beat the library rules (see the cascade layer).
-    await page.addStyleTag({ content: '*, ::before, ::after { box-sizing: revert-layer; }' });
+    // The docs reset is in the layer `docs-base`, before `starng`: a later rule in that layer undoes
+    // it, and the library layer still wins, as in an application without a reset. An unlayered
+    // `content-box` rule would also beat the library rules (see the cascade layer).
+    await page.addStyleTag({
+      content: '@layer docs-base { *, ::before, ::after { box-sizing: content-box; } }',
+    });
     const area = example(page, 'Team calendar');
     const slot = area.locator('[data-cell="20:1"]');
     const height = await slot.evaluate((element) =>
