@@ -4,6 +4,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-03
+
 ### Added
 
 #### Avatar
@@ -211,7 +213,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Migrating from 0.11
 
-Read this list when you update from `0.11.x` to the next version. Each item is a change that can break styles. The items are in the `Changed` section above.
+Read this list when you update from `0.11.x` to `0.12.0`. Each item is a change that can break styles. The items are in the `Changed` section above.
 
 1. Styles: the StarNG CSS is in the cascade layer `starng`. Every rule of your application outside a layer now wins over every StarNG rule, also when it loads before the StarNG CSS or has a lower specificity. Check the rules that you wrote to lose to StarNG: element defaults and resets (`a { color }`, `button { padding }`, `* { box-sizing }`, `kbd`, `:focus-visible`) and the rules of a CSS framework without layers now restyle the controls too. Move them into a layer that you declare before `starng`, for example `@layer reset, starng;` as the first rule of your global stylesheet, or narrow their selectors. Rules that win over StarNG today keep winning; a token override on `:root` no longer needs to load after the StarNG CSS.
 2. Styles: with other cascade layers (a utility CSS framework, your own layers), declare the order before the StarNG CSS loads. The browser takes the order from the first stylesheet that names a layer, and `star-ng.css` names `starng` first when it loads first, which puts it before every layer of your application. Put `starng` after your resets and element defaults and before your components and utilities: `@layer theme, base, starng, components, utilities;`.
