@@ -287,4 +287,31 @@ test.describe('Compact fields', () => {
       expect(style).toEqual(['8px', '12px', '13px', body]);
     });
   });
+
+  // #229: a small field had a fixed radius (`--star-radius-md`), so a theme that set
+  // `--star-input-radius` changed only the default size.
+  test('every small field follows the input radius, and its own token wins @cross-browser', async ({
+    page,
+  }) => {
+    await open(page);
+    const radii = async () => {
+      const out: Record<string, string> = {};
+      for (const entry of CONTROLS) {
+        out[entry.name] = await boxOf(page, entry).evaluate(
+          (node) => getComputedStyle(node).borderTopLeftRadius,
+        );
+      }
+      return out;
+    };
+    const every = (value: string) =>
+      Object.fromEntries(CONTROLS.map((entry) => [entry.name, value]));
+    // The default radius is unchanged: `--star-input-radius` is `--star-radius-md`, 8px.
+    expect(await radii()).toEqual(every('8px'));
+    await grid(page).evaluate((element) => element.style.setProperty('--star-input-radius', '3px'));
+    expect(await radii()).toEqual(every('3px'));
+    await grid(page).evaluate((element) =>
+      element.style.setProperty('--star-control-sm-radius', '5px'),
+    );
+    expect(await radii()).toEqual(every('5px'));
+  });
 });

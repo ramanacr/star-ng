@@ -16,6 +16,7 @@ $ease: cubic-bezier(0.2, 0, 0, 1);
 //   --star-control-sm-toggle-size     square trailing buttons: date toggle (2.25rem), number step
 //                                     buttons (2rem), clear button (1.5rem)
 //   --star-control-sm-icon-size       leading icon of `star-icon-field` (1rem)
+//   --star-control-sm-radius          corner radius of the field (`--star-input-radius`)
 //
 // Total height = 2 x border (1px) + 2 x padding block + line height. A line of 20px with a block
 // padding of 5px gives 32px.
@@ -23,6 +24,9 @@ $sm-padding-block: var(--star-control-sm-padding-block, 0.5rem);
 $sm-padding-inline: var(--star-control-sm-padding-inline, 0.75rem);
 $sm-font-size: var(--star-control-sm-font-size, 0.8125rem);
 $sm-icon-size: var(--star-control-sm-icon-size, 1rem);
+// The radius of a small field: its own token, else the radius of every field (the default size
+// reads `--star-input-radius`), so a theme that sets the input radius sets both sizes.
+$sm-radius: var(--star-control-sm-radius, var(--star-input-radius));
 
 // The line height of `sm`: `$fallback` is what the element used before the token existed
 // (`inherit`: the line height of the page; a textarea keeps its own).

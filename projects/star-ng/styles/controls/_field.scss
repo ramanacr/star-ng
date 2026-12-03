@@ -94,7 +94,7 @@
   // `_shared.scss`), so a theme sets a compact height once.
   .star-input--sm {
     padding: $sm-padding-block $sm-padding-inline;
-    border-radius: var(--star-radius-md);
+    border-radius: $sm-radius;
     font-size: $sm-font-size;
     line-height: sm-line-height(inherit);
   }

@@ -81,7 +81,7 @@
   // controls. The step and clear buttons take the toggle size; stacked, each of the two takes half.
   .star-number--sm {
     .star-number__control {
-      border-radius: var(--star-radius-md);
+      border-radius: $sm-radius;
     }
     .star-number__input {
       padding: $sm-padding-block $sm-padding-inline;

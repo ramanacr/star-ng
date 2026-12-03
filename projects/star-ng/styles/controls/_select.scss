@@ -114,7 +114,7 @@
   .star-select--sm .star-select__control {
     box-sizing: border-box;
     min-block-size: var(--star-control-sm-min-height, 0);
-    border-radius: var(--star-radius-md);
+    border-radius: $sm-radius;
     padding-inline-end: $sm-padding-inline;
   }
   .star-select--sm .star-select__trigger {
