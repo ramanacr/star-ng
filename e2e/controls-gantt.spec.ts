@@ -74,7 +74,10 @@ test.describe('gantt', () => {
   test('keeps the row height without a global border-box reset', async ({ page }) => {
     await openPage(page, '/controls/gantt', 'Gantt chart');
     // An application without the docs reset: every element is content-box.
-    await page.addStyleTag({ content: '*, ::before, ::after { box-sizing: content-box; }' });
+    // `revert-layer` outside a layer drops the unlayered docs reset and keeps the value of the
+    // library layer, else the browser default (content-box): the cascade of such an application.
+    // An unlayered `content-box` rule would also beat the library rules (see the cascade layer).
+    await page.addStyleTag({ content: '*, ::before, ::after { box-sizing: revert-layer; }' });
     const area = example(page, 'Product launch plan');
     const row = area.locator('[role="row"][data-task-id="design"]');
     expect(await row.evaluate((element) => element.offsetHeight)).toBe(36);
