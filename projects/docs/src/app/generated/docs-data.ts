@@ -3527,10 +3527,73 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       },
       {
         "name": "legendPosition",
-        "type": "'top' | 'bottom' | 'start' | 'end'",
-        "default": "'top'",
+        "type": "'top' | 'bottom' | 'start' | 'end' | undefined",
+        "default": "undefined",
         "required": false,
-        "description": "Where the legend is: above, below, or at the start or the end of the plot."
+        "description": "Where the legend is: above, below, or at the start or the end of the plot. Short for `[legend]=\"{ position }\"`. Default `'top'` (doughnut and pie: `'end'`)."
+      },
+      {
+        "name": "options",
+        "type": "StarChartOptions | null",
+        "default": "null",
+        "required": false,
+        "description": "All the options in one object (`StarChartOptions`). It merges over `provideStarCharts` and the `theme`; the single inputs below (`arc`, `bar`, `line`, `legend`, `palette`, `colorMap`, `maxSlices`) merge over it."
+      },
+      {
+        "name": "theme",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Name of a theme of `provideStarCharts({ themes })`: a set of options. The host also gets the class `star-chart-theme-<name>`, for CSS tokens."
+      },
+      {
+        "name": "palette",
+        "type": "StarChartPalette | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Colors: `'categorical'`, `'status'`, a palette name of `provideStarCharts`, or CSS colors."
+      },
+      {
+        "name": "colorMap",
+        "type": "Readonly<Record<string, string>> | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "A color per category label (doughnut, pie, polar area) or per series id or label."
+      },
+      {
+        "name": "arc",
+        "type": "StarChartArcOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Doughnut and pie slices: hole, rounded corners, gaps, angles, hover offset."
+      },
+      {
+        "name": "bar",
+        "type": "StarChartBarOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Bars: rounded end, widest bar, share of the band, gap."
+      },
+      {
+        "name": "line",
+        "type": "StarChartLineOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Lines: width, curve, dash."
+      },
+      {
+        "name": "legend",
+        "type": "boolean | StarChartLegendDisplay | StarChartLegendOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "The legend: `false` hides it, `true` shows it, a display mode (`'label'`, `'value'`, `'percent'`, `'detail'`) or `StarChartLegendOptions`."
+      },
+      {
+        "name": "maxSlices",
+        "type": "number | null | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Doughnut and pie: the most slices drawn; the smallest categories join into \"Other\". `null` draws every category. Default 4."
       },
       {
         "name": "plugins",
@@ -3563,6 +3626,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "[]",
         "required": false,
         "description": "Positions in `series` of the series that are hidden. A click on a legend item adds or removes its series (Chart.js legend `onClick`, PrimeNG through the Chart.js options). The table keeps every series."
+      },
+      {
+        "name": "highlighted",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Index of the highlighted category, slice or point: the one under the pointer or the focus. The marks, the legend and the tooltip follow it; set it to highlight one from outside, `null` clears it."
       }
     ],
     "outputs": [
@@ -3585,15 +3655,21 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "legend",
       "legendRow",
       "legendItem",
+      "swatchText",
+      "legendLabel",
+      "legendValueText",
+      "legendShareText",
+      "sharePanel",
+      "shareTrack",
       "swatchIcon",
       "markerItem",
-      "swatchText",
       "frame",
       "plot",
       "graphic",
       "sliceItem",
       "totalText",
       "totalLabel",
+      "centerPanel",
       "tipPanel",
       "tipText",
       "ringItem",
@@ -3619,6 +3695,24 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "targetText",
       "tablePanel"
     ]
+  },
+  "StarChartCenter": {
+    "kind": "directive",
+    "selector": "ng-template[starChartCenter]",
+    "entry": "@star-ng/ui/chart",
+    "description": "Content of the hole of a doughnut: `<ng-template starChartCenter let-total>`. It replaces the total and its label. It is drawn over the plot, so it is for the eye only: the table and the points carry the values for assistive technology.",
+    "inputs": [],
+    "models": [],
+    "outputs": []
+  },
+  "StarChartLegendItem": {
+    "kind": "directive",
+    "selector": "ng-template[starChartLegendItem]",
+    "entry": "@star-ng/ui/chart",
+    "description": "Content of a legend item: `<ng-template starChartLegendItem let-item>`. The chart keeps the button around it, with its keyboard, toggle and highlight behaviour; the template only sets what the button shows. Keep text in it: the text is the name of the button.",
+    "inputs": [],
+    "models": [],
+    "outputs": []
   },
   "StarChartTooltip": {
     "kind": "directive",
@@ -25407,6 +25501,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chart/area": "<star-chart\n  type=\"area\"\n  title=\"Orders per month, area\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
   "chart/bar": "<star-chart\n  type=\"bar\"\n  title=\"Orders per month\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  categoryLabel=\"Month\"\n/>",
   "chart/combo": "<star-chart type=\"bar\" title=\"Orders and return rate\" [labels]=\"months\" [series]=\"combo\" />",
+  "chart/custom-doughnut": "<star-chart\n  type=\"doughnut\"\n  title=\"Cases by status\"\n  [labels]=\"statuses\"\n  [series]=\"cases\"\n  palette=\"status\"\n  [colorMap]=\"statusColors\"\n  [arc]=\"{ innerRadius: '62%', cornerRadius: 6, padAngle: 1.5, hoverOffset: 8 }\"\n  [maxSlices]=\"null\"\n  [(highlighted)]=\"focusedStatus\"\n>\n  <ng-template starChartCenter let-total let-highlighted=\"highlighted\">\n    <span>{{ highlighted?.value ?? total }}</span>\n    <small>{{ highlighted?.label ?? 'cases' }}</small>\n  </ng-template>\n</star-chart>\n<p>Highlighted: {{ focusedStatus() === null ? 'none' : statuses[focusedStatus()!] }}</p>",
   "chart/doughnut": "<star-chart\n  type=\"doughnut\"\n  title=\"Traffic by channel\"\n  [labels]=\"channels\"\n  [series]=\"traffic\"\n/>",
   "chart/export": "<div class=\"docs-stack\">\n  <star-chart\n    #exported\n    type=\"bar\"\n    title=\"Orders per month, export\"\n    [labels]=\"months\"\n    [series]=\"orders\"\n  />\n  <div class=\"docs-row\">\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadSvg(exported)\"\n    >\n      Download SVG\n    </button>\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadPng(exported)\"\n    >\n      Download PNG\n    </button>\n  </div>\n</div>",
   "chart/horizontal": "<star-chart\n  type=\"bar\"\n  horizontal\n  title=\"Orders per region\"\n  [labels]=\"longRegions\"\n  [series]=\"regionChannels\"\n/>",
@@ -25414,6 +25509,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chart/legend": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders by channel\"\n    [labels]=\"months\"\n    [series]=\"channelOrders\"\n    [(hiddenSeries)]=\"hiddenChannels\"\n    legendPosition=\"end\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Hidden series: {{ hiddenChannels().join(', ') || 'none' }}\n  </p>\n</div>",
   "chart/line": "<star-chart\n  type=\"line\"\n  title=\"Orders per month, line\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
   "chart/long-labels": "<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"stacked-bar\"\n    title=\"Orders by region\"\n    [labels]=\"longRegions\"\n    [series]=\"regionChannels\"\n  />\n</div>\n<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"radar\"\n    title=\"Detailed ratings\"\n    [labels]=\"longCriteria\"\n    [series]=\"ratings\"\n  />\n</div>",
+  "chart/options": "<star-chart\n  type=\"bar\"\n  title=\"Orders per month, rounded\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  [options]=\"barOptions\"\n/>\n<star-chart\n  type=\"line\"\n  title=\"Orders per month, smooth\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  [line]=\"{ curve: 'monotone', width: 3 }\"\n/>",
   "chart/pie": "<star-chart type=\"pie\" title=\"Revenue by region\" [labels]=\"regions\" [series]=\"revenue\" />",
   "chart/polar-area": "<star-chart\n  type=\"polar-area\"\n  title=\"Visits by weekday\"\n  [labels]=\"weekdays\"\n  [series]=\"weekdayVisits\"\n  categoryLabel=\"Weekday\"\n/>",
   "chart/radar": "<star-chart\n  type=\"radar\"\n  title=\"Product ratings by criterion\"\n  [labels]=\"criteria\"\n  [series]=\"ratings\"\n  categoryLabel=\"Criterion\"\n/>",

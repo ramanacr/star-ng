@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
 import {
   StarChart,
+  StarChartCenter,
+  StarChartOptions,
   StarChartPointSelectEvent,
   StarChartPointSeries,
   StarChartSeries,
@@ -12,7 +14,7 @@ import { DOCS, DocsRow } from '../shared/docs';
   encapsulation: ViewEncapsulation.None,
   styleUrl: './chart.page.scss',
   selector: 'docs-chart-page',
-  imports: [DOCS, StarChart, StarChartTooltip],
+  imports: [DOCS, StarChart, StarChartCenter, StarChartTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <docs-page
@@ -59,7 +61,7 @@ import { DOCS, DocsRow } from '../shared/docs';
       <docs-example
         heading="Doughnut chart"
         source="chart/doughnut"
-        note="One series as parts of a whole. A doughnut shows the three largest categories and groups the rest as Other."
+        note="One series as parts of a whole, with rounded slices, a small gap between them, and a legend row per slice with its value, share and a bar. Hover or focus a row to highlight its slice. With more than maxSlices categories (default 4) the largest stay and the rest become Other."
       >
         <star-chart
           type="doughnut"
@@ -75,6 +77,53 @@ import { DOCS, DocsRow } from '../shared/docs';
         note="A pie chart is a doughnut without the hole and the total."
       >
         <star-chart type="pie" title="Revenue by region" [labels]="regions" [series]="revenue" />
+      </docs-example>
+
+      <docs-example
+        heading="Your own colors, slices and center"
+        source="chart/custom-doughnut"
+        [script]="customScript"
+        note="palette='status' and colorMap give each category its own color, kept when the data changes. arc shapes the slices; maxSlices null draws every category. The starChartCenter template fills the hole and gets the highlighted slice; highlighted is a two-way model that the legend, the slices and your code share."
+      >
+        <star-chart
+          type="doughnut"
+          title="Cases by status"
+          [labels]="statuses"
+          [series]="cases"
+          palette="status"
+          [colorMap]="statusColors"
+          [arc]="{ innerRadius: '62%', cornerRadius: 6, padAngle: 1.5, hoverOffset: 8 }"
+          [maxSlices]="null"
+          [(highlighted)]="focusedStatus"
+        >
+          <ng-template starChartCenter let-total let-highlighted="highlighted">
+            <span>{{ highlighted?.value ?? total }}</span>
+            <small>{{ highlighted?.label ?? 'cases' }}</small>
+          </ng-template>
+        </star-chart>
+        <p>Highlighted: {{ focusedStatus() === null ? 'none' : statuses[focusedStatus()!] }}</p>
+      </docs-example>
+
+      <docs-example
+        heading="Options for the whole app"
+        source="chart/options"
+        [script]="optionsScript"
+        note="Every option can be set once for the app with provideStarCharts, per chart type, in a named theme, in one options object, or in a single input; each layer merges over the one before. A minimalist chart needs only type, title, labels and series."
+      >
+        <star-chart
+          type="bar"
+          title="Orders per month, rounded"
+          [labels]="months"
+          [series]="orders"
+          [options]="barOptions"
+        />
+        <star-chart
+          type="line"
+          title="Orders per month, smooth"
+          [labels]="months"
+          [series]="orders"
+          [line]="{ curve: 'monotone', width: 3 }"
+        />
       </docs-example>
 
       <docs-example
@@ -399,10 +448,29 @@ import { DOCS, DocsRow } from '../shared/docs';
 
       <h2>Series colors and themes</h2>
       <p>
-        Series use the tokens <code>--star-chart-1</code> to <code>--star-chart-8</code> in a fixed
-        order. They have separate values for the light and the dark theme, so a chart follows the
-        theme without a change in the template. Override a token to change a series color. A chart
-        shows at most eight series. Colors follow the series position, not its value.
+        By default series use the tokens <code>--star-chart-1</code> to
+        <code>--star-chart-8</code> in a fixed order. They have separate values for the light and
+        the dark theme, so a chart follows the theme without a change in the template. Override a
+        token to change a series color everywhere. A chart shows at most eight series; in
+        development mode it warns when it gets more.
+      </p>
+      <p>
+        To choose colors per chart, set <code>palette</code> (<code>'categorical'</code>,
+        <code>'status'</code>, a palette of <code>provideStarCharts</code>, or a list of colors),
+        <code>colorMap</code> (a color per category or series name, kept when the data changes), or
+        <code>color</code> and <code>colors</code> on a series. A series <code>color</code> can be a
+        function of the point, for example to color negative bars. The order of strength is: point,
+        <code>colorMap</code>, series, palette.
+      </p>
+      <h2>Options, from minimal to full control</h2>
+      <p>
+        A chart needs only <code>type</code>, <code>title</code>, <code>labels</code> and
+        <code>series</code>. Everything else is optional and merges in layers: the library defaults,
+        <code>provideStarCharts({{ '{' }} defaults {{ '}' }})</code>, its <code>types</code> entry
+        for the chart type, the named <code>theme</code>, the <code>options</code> input, then the
+        single inputs <code>palette</code>, <code>colorMap</code>, <code>arc</code>,
+        <code>bar</code>, <code>line</code>, <code>legend</code> and <code>maxSlices</code>. Objects
+        merge key by key; a later layer wins.
       </p>
       <p>
         Some colors have less than 3:1 contrast with the background. Meaning is therefore never
@@ -417,7 +485,7 @@ import { DOCS, DocsRow } from '../shared/docs';
       </p>
 
       <docs-api
-        [of]="['StarChart', 'StarChartTooltip']"
+        [of]="['StarChart', 'StarChartTooltip', 'StarChartCenter', 'StarChartLegendItem']"
         [slots]="slots"
         [cssVars]="cssVars"
         [keyboard]="keyboard"
@@ -473,6 +541,46 @@ export class ChartPage {
   protected readonly legendScript = `readonly hiddenChannels = signal<readonly number[]>([2]);`;
   protected readonly picked = signal<StarChartPointSelectEvent | null>(null);
   protected readonly interactionScript = `readonly picked = signal<StarChartPointSelectEvent | null>(null);`;
+  protected readonly statuses = ['Open', 'In progress', 'On hold', 'Resolved', 'Closed'];
+  protected readonly cases: StarChartSeries[] = [{ label: 'Cases', data: [20, 9, 15, 7, 10] }];
+  protected readonly statusColors = {
+    Open: 'info',
+    'In progress': 'accent',
+    'On hold': 'warning',
+    Resolved: 'success',
+    Closed: 'neutral',
+  };
+  protected readonly focusedStatus = signal<number | null>(null);
+  protected readonly customScript = `readonly statuses = ['Open', 'In progress', 'On hold', 'Resolved', 'Closed'];
+readonly cases: StarChartSeries[] = [{ label: 'Cases', data: [20, 9, 15, 7, 10] }];
+// Status keys map to the --star-chart-status-* tokens; any CSS color works too.
+readonly statusColors = {
+  Open: 'info',
+  'In progress': 'accent',
+  'On hold': 'warning',
+  Resolved: 'success',
+  Closed: 'neutral',
+};
+readonly focusedStatus = signal<number | null>(null);`;
+  protected readonly barOptions: StarChartOptions = {
+    bar: { cornerRadius: 8, maxWidth: 20 },
+    legend: { position: 'bottom' },
+  };
+  protected readonly optionsScript = `// app.config.ts: every chart of the app
+providers: [
+  provideStarCharts({
+    defaults: { bar: { cornerRadius: 6 } },
+    types: { doughnut: { arc: { cornerRadius: 6 } } },
+    themes: { compact: { legend: { display: 'label' } } },
+    palettes: { brand: ['#0f6cbd', '#c2410c', '#15803d'] },
+  }),
+],
+
+// One chart: an options object, or single inputs over it.
+readonly barOptions: StarChartOptions = {
+  bar: { cornerRadius: 8, maxWidth: 20 },
+  legend: { position: 'bottom' },
+};`;
   protected readonly slots: readonly DocsRow[] = [
     {
       name: 'plugins input',
@@ -483,6 +591,16 @@ export class ChartPage {
       name: 'ng-template starChartTooltip',
       description:
         'Content of the tooltip. Context: $implicit and points (seriesIndex, index, value, series, label of each point at the hover position), label (the category, or the series for scatter).',
+    },
+    {
+      name: 'ng-template starChartCenter',
+      description:
+        'Doughnut only: content of the hole, in place of the total. Context: $implicit and total, highlighted (the highlighted slice: index, label, value, percent, color; or null).',
+    },
+    {
+      name: 'ng-template starChartLegendItem',
+      description:
+        'Content of a legend item. The chart keeps the button, its name, toggle and highlight. Context: $implicit and item (index, label, color, value, percent, hidden, active).',
     },
   ];
   protected readonly months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -585,6 +703,15 @@ export class ChartPage {
 
   protected readonly cssVars: readonly DocsRow[] = [
     { name: '--star-chart-1 … --star-chart-8', description: 'Series colors, in fixed order.' },
+    {
+      name: '--star-chart-status-info, -success, -warning, -danger, -neutral, -accent',
+      description:
+        'The status palette (palette="status", and status keys in colorMap or a series color). Each is at least 4.7:1 on the surface in both themes.',
+    },
+    {
+      name: '--star-chart-legend-bar-height',
+      description: 'Height of the share bar in a detail legend row. Default 4px.',
+    },
     { name: '--star-border', description: 'Color of the grid lines.' },
     {
       name: '--star-border-strong',

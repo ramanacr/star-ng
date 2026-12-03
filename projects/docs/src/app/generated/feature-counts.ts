@@ -3,7 +3,7 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1423,
+      "uses": 1432,
       "files": 131
     },
     "inputRequired": {
@@ -11,7 +11,7 @@ export const FEATURE_COUNTS = {
       "files": 46
     },
     "model": {
-      "uses": 148,
+      "uses": 149,
       "files": 69
     },
     "modelRequired": {
@@ -31,7 +31,7 @@ export const FEATURE_COUNTS = {
       "files": 3
     },
     "contentChild": {
-      "uses": 25,
+      "uses": 27,
       "files": 19
     },
     "contentChildren": {
@@ -39,11 +39,11 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 343,
+      "uses": 342,
       "files": 94
     },
     "computed": {
-      "uses": 906,
+      "uses": 915,
       "files": 111
     },
     "linkedSignal": {
@@ -59,12 +59,12 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "untracked": {
-      "uses": 91,
+      "uses": 92,
       "files": 36
     },
     "effect": {
-      "uses": 74,
-      "files": 43
+      "uses": 75,
+      "files": 44
     },
     "afterRenderEffect": {
       "uses": 33,
@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 620,
+      "uses": 623,
       "files": 137
     },
     "takeUntilDestroyed": {
@@ -107,7 +107,7 @@ export const FEATURE_COUNTS = {
       "files": 28
     },
     "if": {
-      "uses": 848,
+      "uses": 854,
       "files": 110
     },
     "for": {
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1041,
+      "uses": 1043,
       "files": 128
     },
     "computed": {
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 285,
+  "specFiles": 287,
   "pages": 148
 } as const;

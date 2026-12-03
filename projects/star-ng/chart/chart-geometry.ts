@@ -297,6 +297,124 @@ export function sectorPath(inner: number, outer: number, a0: number, a1: number)
     : `M0,0L${p(ro, a0)}A${n(ro)},${n(ro)} 0 ${large} 1 ${p(ro, a1)}Z`;
 }
 
+/**
+ * A sector like `sectorPath`, with its corners rounded by `corner` (each corner is an arc that
+ * touches the curved edge and the straight edge). The corners shrink to fit a thin or narrow
+ * sector, so the shape never folds over. A wedge (inner 0) keeps a sharp tip at the center.
+ */
+export function roundedSectorPath(
+  inner: number,
+  outer: number,
+  a0: number,
+  a1: number,
+  corner: number,
+): string {
+  const sweep = a1 - a0;
+  const ro = Math.max(0, outer);
+  const ri = Math.max(0, Math.min(inner, ro));
+  const r = Math.max(0, toFinite(corner));
+  if (!(r > 0) || sweep >= TWO_PI - 1e-6) return sectorPath(inner, outer, a0, a1);
+  if (!(ro > 0) || !(sweep > 0) || ro === ri) return '';
+  const half = Math.min(Math.PI / 2, sweep / 2);
+  const s = Math.sin(half);
+  // Corner radius at the outer edge: fits the ring width and the angle of the sector.
+  const rOut = Math.min(r, (ro - ri) / 2, (ro * s) / (1 + s));
+  // At the inner edge (doughnut only): the corner sits between the hole and the straight edge.
+  const rIn = ri > 0 ? Math.min(r, (ro - ri) / 2, s < 1 ? (ri * s) / (1 - s) : r) : 0;
+  const pt = (radius: number, angle: number) => {
+    const { x, y } = polarPoint(radius, angle);
+    return `${n(x)},${n(y)}`;
+  };
+  // Outer corners: the circle of radius rOut has its center at ro - rOut from the origin.
+  const dOut = rOut > 0 ? Math.asin(rOut / (ro - rOut)) : 0;
+  const edgeOut = Math.sqrt(Math.max(0, (ro - rOut) ** 2 - rOut ** 2));
+  const outerSweep = sweep - 2 * dOut;
+  const largeOut = outerSweep > Math.PI ? 1 : 0;
+  let d =
+    rOut > 0
+      ? `M${pt(edgeOut, a0)}A${n(rOut)},${n(rOut)} 0 0 1 ${pt(ro, a0 + dOut)}`
+      : `M${pt(ro, a0)}`;
+  d += `A${n(ro)},${n(ro)} 0 ${largeOut} 1 ${pt(ro, a1 - dOut)}`;
+  if (rOut > 0) d += `A${n(rOut)},${n(rOut)} 0 0 1 ${pt(edgeOut, a1)}`;
+  if (ri > 0) {
+    const dIn = rIn > 0 ? Math.asin(rIn / (ri + rIn)) : 0;
+    const edgeIn = Math.sqrt(Math.max(0, (ri + rIn) ** 2 - rIn ** 2));
+    const innerSweep = sweep - 2 * dIn;
+    const largeIn = innerSweep > Math.PI ? 1 : 0;
+    d +=
+      rIn > 0
+        ? `L${pt(edgeIn, a1)}A${n(rIn)},${n(rIn)} 0 0 1 ${pt(ri, a1 - dIn)}`
+        : `L${pt(ri, a1)}`;
+    d += `A${n(ri)},${n(ri)} 0 ${largeIn} 0 ${pt(ri, a0 + dIn)}`;
+    if (rIn > 0) d += `A${n(rIn)},${n(rIn)} 0 0 1 ${pt(edgeIn, a0)}`;
+  } else {
+    d += 'L0,0';
+  }
+  return `${d}Z`;
+}
+
+/**
+ * Path through points. `'linear'`: straight segments. `'step'`: each value holds until the next
+ * point, with the step halfway between them. `'monotone'`: a smooth cubic curve that keeps the
+ * direction of the data between two points (Fritsch–Carlson), so it never shows a peak or a dip
+ * that is not in the data. The x values must increase.
+ */
+export function linePath(
+  points: readonly { x: number; y: number }[],
+  curve: 'linear' | 'monotone' | 'step' = 'linear',
+): string {
+  if (!points.length) return '';
+  const p = points.map((q) => ({ x: n(q.x), y: n(q.y) }));
+  if (curve === 'step') {
+    let d = `M${p[0].x},${p[0].y}`;
+    for (let i = 1; i < p.length; i++) {
+      const mid = n((p[i - 1].x + p[i].x) / 2);
+      d += `H${mid}V${p[i].y}H${p[i].x}`;
+    }
+    return d;
+  }
+  if (curve !== 'monotone' || p.length < 3) {
+    return p.map((q, i) => `${i ? 'L' : 'M'}${q.x},${q.y}`).join('');
+  }
+  const count = p.length;
+  const dx: number[] = [];
+  const slope: number[] = [];
+  for (let i = 0; i < count - 1; i++) {
+    dx.push(p[i + 1].x - p[i].x);
+    slope.push(dx[i] ? (p[i + 1].y - p[i].y) / dx[i] : 0);
+  }
+  // Tangents: 0 at a peak or a dip, else the mean of the two slopes, limited so the curve keeps
+  // between the points.
+  const t: number[] = [slope[0]];
+  for (let i = 1; i < count - 1; i++) {
+    t.push(slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2);
+  }
+  t.push(slope[count - 2]);
+  for (let i = 0; i < count - 1; i++) {
+    if (slope[i] === 0) {
+      t[i] = 0;
+      t[i + 1] = 0;
+      continue;
+    }
+    const a = t[i] / slope[i];
+    const b = t[i + 1] / slope[i];
+    const h = a * a + b * b;
+    if (h > 9) {
+      const k = 3 / Math.sqrt(h);
+      t[i] = k * a * slope[i];
+      t[i + 1] = k * b * slope[i];
+    }
+  }
+  let d = `M${p[0].x},${p[0].y}`;
+  for (let i = 0; i < count - 1; i++) {
+    const third = dx[i] / 3;
+    d +=
+      `C${n(p[i].x + third)},${n(p[i].y + t[i] * third)} ` +
+      `${n(p[i + 1].x - third)},${n(p[i + 1].y - t[i + 1] * third)} ${p[i + 1].x},${p[i + 1].y}`;
+  }
+  return d;
+}
+
 /** Radar radius of `value`: 0 at the low end of the scale and `radius` at the high end. */
 export function linearRadius(value: number, scale: StarChartScale, radius: number): number {
   const span = scale.max - scale.min;

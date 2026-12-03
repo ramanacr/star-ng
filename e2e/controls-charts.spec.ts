@@ -51,13 +51,97 @@ test.describe('chart', () => {
     await openPage(page, PATH, 'Chart');
     const live = example(page, 'Doughnut chart');
     await expect(live.locator('.star-chart__slice')).toHaveCount(4);
-    await expect(live.locator('.star-chart__legend li')).toHaveText([
+    await expect(live.locator('.star-chart__legend-label')).toHaveText([
       'Search',
       'Direct',
       'Referral',
       'Other',
     ]);
     await expect(live.locator('.star-chart__total')).toHaveText('11,200');
+  });
+
+  test('a doughnut legend row names the slice with its value and share, and highlights it @cross-browser', async ({
+    page,
+  }) => {
+    await openPage(page, PATH, 'Chart');
+    const live = example(page, 'Doughnut chart');
+    const legend = live.getByRole('list', { name: 'Legend: highlight or select a slice' });
+    const rows = legend.getByRole('button');
+    await expect(rows).toHaveCount(4);
+    // The name has spaces between the parts, so a screen reader reads them apart.
+    await expect(rows.first()).toHaveAccessibleName(/^Search [\d,]+ [\d.]+%$/);
+    await rows.nth(1).hover();
+    await expect(live.locator('.star-chart__slice').nth(1)).toHaveClass(
+      /star-chart__slice--active/,
+    );
+    await expect(live.locator('.star-chart__slice').first()).toHaveClass(/star-chart__mark--dim/);
+    await expect(rows.nth(1)).toHaveClass(/star-chart__legend-row--active/);
+  });
+
+  test('a custom doughnut uses its own colors, draws every slice and fills the hole @cross-browser', async ({
+    page,
+  }) => {
+    await openPage(page, PATH, 'Chart');
+    const live = example(page, 'Your own colors, slices and center');
+    const slices = live.locator('.star-chart__slice');
+    await expect(slices).toHaveCount(5);
+    const fills = await slices.evaluateAll((els) => els.map((el) => getComputedStyle(el).fill));
+    expect(fills).toEqual([
+      await tokenColor(page, '--star-chart-status-info'),
+      await tokenColor(page, '--star-chart-status-accent'),
+      await tokenColor(page, '--star-chart-status-warning'),
+      await tokenColor(page, '--star-chart-status-success'),
+      await tokenColor(page, '--star-chart-status-neutral'),
+    ]);
+    const center = live.locator('.star-chart__center');
+    await expect(center).toHaveText(/61\s*cases/);
+    // Keyboard: Tab to a legend row highlights its slice, moves it out and updates the center
+    // and the two-way model.
+    const row = live.getByRole('button', { name: /^On hold 15/ });
+    await row.focus();
+    await expect(center).toHaveText(/15\s*On hold/);
+    await expect(live.getByText('Highlighted: On hold')).toBeVisible();
+    await expect(slices.nth(2)).toHaveCSS('transform', /matrix/);
+    await row.blur();
+    await expect(live.getByText('Highlighted: none')).toBeVisible();
+  });
+
+  test('every status color has 3:1 contrast with the surface in both themes', async ({ page }) => {
+    await openPage(page, PATH, 'Chart');
+    const ratio = (a: string, b: string) =>
+      page.evaluate(
+        ([x, y]) => {
+          const lum = (c: string) => {
+            const [r, g, b] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+              const s = Number(v) / 255;
+              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p);
+          return (hi + 0.05) / (lo + 0.05);
+        },
+        [a, b] as const,
+      );
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+      const surface = await tokenColor(page, '--star-surface');
+      for (const key of ['info', 'success', 'warning', 'danger', 'neutral', 'accent']) {
+        const color = await tokenColor(page, `--star-chart-status-${key}`);
+        expect(await ratio(color, surface), `${theme} ${key}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  test('chart options shape bars and smooth lines', async ({ page }) => {
+    await openPage(page, PATH, 'Chart');
+    const live = example(page, 'Options for the whole app');
+    await expect(live.locator('.star-chart__line').first()).toHaveAttribute('d', /C/);
+    await expect(live.locator('.star-chart--legend-bottom')).toHaveCount(1);
+    const widths = await live
+      .locator('.star-chart__bar')
+      .evaluateAll((els) => els.map((el) => (el as SVGGraphicsElement).getBBox().width));
+    expect(Math.max(...widths)).toBeLessThanOrEqual(20.01);
   });
 
   test('a pie chart draws wedges without a hole or a total', async ({ page }) => {

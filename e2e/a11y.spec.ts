@@ -2075,6 +2075,16 @@ const STATES: readonly State[] = [
     },
   },
   {
+    name: 'chart doughnut legend row focused, slice highlighted',
+    path: 'controls/chart',
+    open: async (page) => {
+      const live = example(page, 'Your own colors, slices and center');
+      const row = live.getByRole('button', { name: /^On hold 15/ });
+      await row.focus();
+      await expect(live.locator('.star-chart__legend-row--active')).toHaveCount(1);
+    },
+  },
+  {
     name: 'chart tooltip shown on a focused data point',
     path: 'controls/chart',
     open: async (page) => {

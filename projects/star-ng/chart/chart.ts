@@ -9,6 +9,7 @@ import {
   computed,
   contentChild,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
@@ -26,6 +27,20 @@ import {
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
+import {
+  STAR_CHART_CONFIG,
+  StarChartArcOptions,
+  StarChartBarOptions,
+  starChartColor,
+  StarChartLegendDisplay,
+  StarChartLegendOptions,
+  starChartLibraryDefaults,
+  StarChartLineOptions,
+  StarChartOptions,
+  StarChartPalette,
+  starMergeChartOptions,
+  starPaletteColor,
+} from './chart-config';
 import { starChartPng, starChartSvgDocument, starChartViewBox } from './chart-export';
 import {
   areaRadius,
@@ -35,12 +50,14 @@ import {
   labelAnchor,
   labelOffset,
   linearRadius,
+  linePath,
   markerPath,
   niceScale,
   polarPoint,
   polarSectors,
   polygonPath,
   ringPath,
+  roundedSectorPath,
   scalePosition,
   scatterScales,
   sectorPath,
@@ -53,7 +70,12 @@ import {
   truncateLabel,
 } from './chart-geometry';
 import {
+  StarChartCenter,
+  StarChartCenterContext,
   starChartClampCursor,
+  StarChartLegendItem,
+  StarChartLegendItemContext,
+  StarChartLegendItemInfo,
   starChartMoveCursor,
   StarChartPointCursor,
   StarChartPointInfo,
@@ -65,8 +87,24 @@ import {
 } from './chart-interaction';
 
 export interface StarChartSeries {
+  /**
+   * Key of the series in `colorMap` (and later of its selection and animation). Default: the
+   * label.
+   */
+  readonly id?: string;
   readonly label: string;
   readonly data: readonly number[];
+  /**
+   * Color of the series: a CSS color, a status key (`'success'`…), or a function that picks a
+   * color per point (for example by value; return nothing to keep the series color). Default: the
+   * palette color at the position of the series.
+   */
+  readonly color?: string | StarChartColorFn;
+  /**
+   * A color per point, by position in `data` (bars, slices, sectors, segments). An empty entry
+   * keeps the series color.
+   */
+  readonly colors?: readonly (string | null | undefined)[];
   /**
    * Bar, line and area charts: draw this series as bars or as a line, for a combo chart (Chart.js
    * dataset `type`). Default: the chart type.
@@ -79,6 +117,21 @@ export interface StarChartSeries {
   readonly axis?: 'primary' | 'secondary';
 }
 
+/** What a color function of a series gets, per point. */
+export interface StarChartColorContext {
+  /** Position of the point in `data` (the category). */
+  readonly index: number;
+  /** Category label of the point. */
+  readonly label: string;
+  readonly value: number;
+  /** Position of the series in `series`. */
+  readonly seriesIndex: number;
+  readonly seriesLabel: string;
+}
+
+/** Picks the color of a point; nothing keeps the series color. */
+export type StarChartColorFn = (context: StarChartColorContext) => string | null | undefined;
+
 /** One point of a scatter series. */
 export interface StarChartPoint {
   readonly x: number;
@@ -90,7 +143,9 @@ export interface StarChartPoint {
  * `y` are left out of the plot and the table.
  */
 export interface StarChartPointSeries {
+  readonly id?: string;
   readonly label: string;
+  readonly color?: string;
   readonly data: readonly StarChartPoint[];
 }
 
@@ -104,8 +159,6 @@ export type StarChartType =
  * Defined as design tokens `--star-chart-1…8` in `styles/_tokens.scss`.
  */
 export const STAR_CHART_SLOTS = 8;
-/** Doughnut slices compare every pair: the first 4 slots pass all-pairs; the rest fold into "Other". */
-const DOUGHNUT_SLOTS = 4;
 
 const W = 640;
 const H = 280;
@@ -191,9 +244,10 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
   host: {
     class: 'star-chart',
     '(click)': 'onPlotClick($event)',
-    '[class.star-chart--legend-bottom]': "legendPosition() === 'bottom'",
-    '[class.star-chart--legend-start]': "legendPosition() === 'start'",
-    '[class.star-chart--legend-end]': "legendPosition() === 'end'",
+    '[class.star-chart--legend-bottom]': "legendAt() === 'bottom'",
+    '[class.star-chart--legend-start]': "legendAt() === 'start'",
+    '[class.star-chart--legend-end]': "legendAt() === 'end'",
+    '[class]': 'themeClass()',
   },
   template: `
     <figure
@@ -226,15 +280,79 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
       <p class="star-sr-only" [id]="descriptionId">{{ description() }}</p>
 
       <div data-star-part="body" class="star-chart__body">
-        @if (legend().length > 1 && !showTable()) {
-          @if (toggleLegend()) {
+        @if (legendShown()) {
+          @if (round()) {
+            <!-- Doughnut and pie: one row per slice. A row highlights its slice on hover and
+                 focus (and the slice its row); a click or Enter selects the slice. -->
+            <ul
+              data-star-part="legend"
+              class="star-chart__legend star-chart__legend--rows"
+              [class.star-chart__legend--detail]="legendDisplay() === 'detail'"
+              [attr.aria-label]="text.chartSliceLegend"
+            >
+              @for (item of legendItems(); track $index; let i = $index) {
+                <li data-star-part="legendRow">
+                  <button
+                    data-star-part="legendItem"
+                    type="button"
+                    class="star-chart__legend-item star-chart__legend-row"
+                    [class.star-chart__legend-row--active]="hover() === i"
+                    (mouseenter)="hover.set(i)"
+                    (mouseleave)="hover.set(null)"
+                    (focus)="hover.set(i)"
+                    (blur)="hover.set(null)"
+                    (click)="selectSlice(i)"
+                  >
+                    @if (legendTemplate(); as custom) {
+                      <ng-container
+                        *ngTemplateOutlet="custom.template; context: legendContext(item, i)"
+                      />
+                    } @else {
+                      <span
+                        data-star-part="swatchText"
+                        class="star-chart__swatch"
+                        [style.background]="item.color"
+                      ></span>
+                      <!-- &ngsp; keeps a space between the parts in the name of the button. -->
+                      <span data-star-part="legendLabel" class="star-chart__legend-label">{{
+                        item.label
+                      }}</span>&ngsp;
+                      @if (legendDisplay() === 'value' || legendDisplay() === 'detail') {
+                        <span data-star-part="legendValueText" class="star-chart__legend-value">{{
+                          format(item.value ?? 0)
+                        }}</span>&ngsp;
+                      }
+                      @if (legendDisplay() === 'percent' || legendDisplay() === 'detail') {
+                        <span data-star-part="legendShareText" class="star-chart__legend-percent"
+                          >{{ item.percent }}%</span
+                        >
+                      }
+                      @if (legendDisplay() === 'detail') {
+                        <span
+                          data-star-part="sharePanel"
+                          class="star-chart__legend-bar"
+                          aria-hidden="true"
+                          ><span
+                            data-star-part="shareTrack"
+                            class="star-chart__legend-fill"
+                            [style.width.%]="item.percent"
+                            [style.background]="item.color"
+                          ></span
+                        ></span>
+                      }
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
             <!-- Each series name is a toggle button: pressed while the series is shown. -->
             <ul
               data-star-part="legend"
               class="star-chart__legend star-chart__legend--toggle"
               [attr.aria-label]="text.chartLegend"
             >
-              @for (item of legend(); track item.slot) {
+              @for (item of legendItems(); track item.slot; let i = $index) {
                 <li data-star-part="legendRow">
                   <button
                     data-star-part="legendItem"
@@ -243,56 +361,34 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                     [attr.aria-pressed]="!item.hidden"
                     (click)="toggleSeries(item.slot)"
                   >
-                    @if (item.shape) {
-                      <svg
-                        data-star-part="swatchIcon"
-                        class="star-chart__swatch-shape"
-                        viewBox="-6 -6 12 12"
-                      >
-                        <path
-                          data-star-part="markerItem"
-                          class="star-chart__mark star-chart__marker"
-                          [attr.d]="item.shape"
-                          [style.--mark]="item.color"
-                        />
-                      </svg>
-                    } @else {
-                      <span
-                        data-star-part="swatchText"
-                        class="star-chart__swatch"
-                        [style.background]="item.color"
-                      ></span>
-                    }
-                    {{ item.label }}
-                  </button>
-                </li>
-              }
-            </ul>
-          } @else {
-            <ul data-star-part="legend" class="star-chart__legend" aria-hidden="true">
-              @for (item of legend(); track item.label) {
-                <li data-star-part="legendRow">
-                  @if (item.shape) {
-                    <svg
-                      data-star-part="swatchIcon"
-                      class="star-chart__swatch-shape"
-                      viewBox="-6 -6 12 12"
-                    >
-                      <path
-                        data-star-part="markerItem"
-                        class="star-chart__mark star-chart__marker"
-                        [attr.d]="item.shape"
-                        [style.--mark]="item.color"
+                    @if (legendTemplate(); as custom) {
+                      <ng-container
+                        *ngTemplateOutlet="custom.template; context: legendContext(item, i)"
                       />
-                    </svg>
-                  } @else {
-                    <span
-                      data-star-part="swatchText"
-                      class="star-chart__swatch"
-                      [style.background]="item.color"
-                    ></span>
-                  }
-                  {{ item.label }}
+                    } @else {
+                      @if (item.shape) {
+                        <svg
+                          data-star-part="swatchIcon"
+                          class="star-chart__swatch-shape"
+                          viewBox="-6 -6 12 12"
+                        >
+                          <path
+                            data-star-part="markerItem"
+                            class="star-chart__mark star-chart__marker"
+                            [attr.d]="item.shape"
+                            [style.--mark]="item.color"
+                          />
+                        </svg>
+                      } @else {
+                        <span
+                          data-star-part="swatchText"
+                          class="star-chart__swatch"
+                          [style.background]="item.color"
+                        ></span>
+                      }
+                      {{ item.label }}
+                    }
+                  </button>
                 </li>
               }
             </ul>
@@ -314,17 +410,25 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                   class="star-chart__svg"
                 >
                   <g [attr.transform]="'translate(' + W / 2 + ',' + H / 2 + ')'">
-                    @for (slice of slices(); track slice.label; let i = $index) {
-                      <path
-                        data-star-part="sliceItem"
-                        class="star-chart__slice"
-                        [attr.d]="slice.path"
-                        [style.fill]="slice.color"
-                        [class.star-chart__mark--dim]="hover() !== null && hover() !== i"
-                        (mouseenter)="hover.set(i)"
-                      />
+                    @for (slice of slices(); track $index; let i = $index) {
+                      @if (slice.path) {
+                        <path
+                          data-star-part="sliceItem"
+                          class="star-chart__slice"
+                          [attr.d]="slice.path"
+                          [style.fill]="slice.color"
+                          [style.transform]="
+                            hover() === i && (slice.dx || slice.dy)
+                              ? 'translate(' + slice.dx + 'px, ' + slice.dy + 'px)'
+                              : null
+                          "
+                          [class.star-chart__mark--dim]="hover() !== null && hover() !== i"
+                          [class.star-chart__slice--active]="hover() === i"
+                          (mouseenter)="hover.set(i)"
+                        />
+                      }
                     }
-                    @if (type() === 'doughnut') {
+                    @if (type() === 'doughnut' && !centerTemplate()) {
                       <text
                         data-star-part="totalText"
                         class="star-chart__total"
@@ -344,6 +448,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                     }
                   </g>
                 </svg>
+                @if (type() === 'doughnut' && centerTemplate(); as custom) {
+                  <div data-star-part="centerPanel" class="star-chart__center">
+                    <ng-container *ngTemplateOutlet="custom.template; context: centerContext()" />
+                  </div>
+                }
                 @if (hover() !== null) {
                   @let slice = slices()[hover()!];
                   @if (slice) {
@@ -502,7 +611,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                           data-star-part="sectorItem"
                           class="star-chart__mark star-chart__sector"
                           [attr.d]="sector.path"
-                          [style.--mark]="color(0)"
+                          [style.--mark]="sector.color"
                           [class.star-chart__mark--dim]="
                             hover() !== null && hover() !== sector.index
                           "
@@ -828,6 +937,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                         class="star-chart__line"
                         [attr.d]="line.path"
                         [style.stroke]="line.color"
+                        [style.stroke-width]="lineWidth()"
+                        [style.stroke-dasharray]="lineDash()"
                       />
                       @if (hover() !== null) {
                         <circle
@@ -1112,8 +1223,88 @@ export class StarChart {
    * table keeps every series.
    */
   readonly hiddenSeries = model<readonly number[]>([]);
-  /** Where the legend is: above, below, or at the start or the end of the plot. */
-  readonly legendPosition = input<'top' | 'bottom' | 'start' | 'end'>('top');
+  /**
+   * Where the legend is: above, below, or at the start or the end of the plot. Short for
+   * `[legend]="{ position }"`. Default `'top'` (doughnut and pie: `'end'`).
+   */
+  readonly legendPosition = input<'top' | 'bottom' | 'start' | 'end' | undefined>(undefined);
+
+  /**
+   * All the options in one object (`StarChartOptions`). It merges over `provideStarCharts` and the
+   * `theme`; the single inputs below (`arc`, `bar`, `line`, `legend`, `palette`, `colorMap`,
+   * `maxSlices`) merge over it.
+   */
+  readonly options = input<StarChartOptions | null>(null);
+  /**
+   * Name of a theme of `provideStarCharts({ themes })`: a set of options. The host also gets the
+   * class `star-chart-theme-<name>`, for CSS tokens.
+   */
+  readonly theme = input<string | null>(null);
+  /** Colors: `'categorical'`, `'status'`, a palette name of `provideStarCharts`, or CSS colors. */
+  readonly palette = input<StarChartPalette | undefined>(undefined);
+  /** A color per category label (doughnut, pie, polar area) or per series id or label. */
+  readonly colorMap = input<Readonly<Record<string, string>> | undefined>(undefined);
+  /** Doughnut and pie slices: hole, rounded corners, gaps, angles, hover offset. */
+  readonly arc = input<StarChartArcOptions | undefined>(undefined);
+  /** Bars: rounded end, widest bar, share of the band, gap. */
+  readonly bar = input<StarChartBarOptions | undefined>(undefined);
+  /** Lines: width, curve, dash. */
+  readonly line = input<StarChartLineOptions | undefined>(undefined);
+  /**
+   * The legend: `false` hides it, `true` shows it, a display mode (`'label'`, `'value'`,
+   * `'percent'`, `'detail'`) or `StarChartLegendOptions`.
+   */
+  readonly legend = input<boolean | StarChartLegendDisplay | StarChartLegendOptions | undefined>(
+    undefined,
+  );
+  /**
+   * Doughnut and pie: the most slices drawn; the smallest categories join into "Other". `null`
+   * draws every category. Default 4.
+   */
+  readonly maxSlices = input<number | null | undefined>(undefined);
+  /**
+   * Index of the highlighted category, slice or point: the one under the pointer or the focus.
+   * The marks, the legend and the tooltip follow it; set it to highlight one from outside, `null`
+   * clears it.
+   */
+  readonly highlighted = model<number | null>(null);
+
+  private readonly config = inject(STAR_CHART_CONFIG);
+  /** The options of every layer, merged. */
+  protected readonly resolved = computed(() => {
+    const type = this.type();
+    const legend = this.legend();
+    const legendLayer: StarChartLegendOptions = {
+      ...(typeof legend === 'boolean'
+        ? { show: legend }
+        : typeof legend === 'string'
+          ? { display: legend }
+          : legend),
+      ...(this.legendPosition() ? { position: this.legendPosition() } : {}),
+    };
+    const theme = this.theme();
+    return starMergeChartOptions(
+      starChartLibraryDefaults(type),
+      this.config.defaults,
+      this.config.types?.[type],
+      theme ? this.config.themes?.[theme] : undefined,
+      this.options(),
+      {
+        palette: this.palette(),
+        colorMap: this.colorMap(),
+        arc: this.arc(),
+        bar: this.bar(),
+        line: this.line(),
+        legend: legendLayer,
+        maxSlices: this.maxSlices(),
+      },
+    );
+  });
+  protected readonly legendAt = computed(() => this.resolved().legend?.position ?? 'top');
+  protected readonly themeClass = computed(() => {
+    const theme = this.theme();
+    return theme ? `star-chart-theme-${theme.replace(/[^\w-]/g, '-')}` : '';
+  });
 
   /**
    * A data point was clicked, or Enter or Space was pressed on a focused one. PrimeNG
@@ -1139,7 +1330,8 @@ export class StarChart {
   }
 
   protected readonly showTable = linkedSignal(() => this.table());
-  protected readonly hover = signal<number | null>(null);
+  /** The highlighted index (`highlighted`): set by hover and focus, read by marks and legend. */
+  protected readonly hover = this.highlighted;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly pointsHintId = this.ids.getId('star-chart-points-hint-');
   /** Custom tooltip content (`ng-template starChartTooltip`). */
@@ -1180,8 +1372,68 @@ export class StarChart {
     return (value) => formatter.format(value) + suffix;
   }
 
+  /** Palette color at a position (series slot, or slice). */
   protected color(index: number): string {
-    return `var(--star-chart-${(index % STAR_CHART_SLOTS) + 1})`;
+    return starPaletteColor(this.resolved().palette, index, this.config.palettes);
+  }
+
+  /** Color from `colorMap` for a key (category label, series id or label), if any. */
+  private mapped(...keys: readonly (string | undefined)[]): string | null {
+    const map = this.resolved().colorMap;
+    if (!map) return null;
+    for (const key of keys) {
+      if (key !== undefined && Object.prototype.hasOwnProperty.call(map, key)) {
+        const value = map[key];
+        if (typeof value === 'string' && value) return starChartColor(value);
+      }
+    }
+    return null;
+  }
+
+  /** Color of a series (legend swatch, line, area, radar polygon, scatter points). */
+  protected seriesColor(slot: number): string {
+    const s = this.series()[slot] as (StarChartSeries | StarChartPointSeries) | undefined;
+    if (s && typeof s.color === 'string' && s.color) return starChartColor(s.color);
+    return this.mapped(s?.id, s?.label) ?? this.color(slot);
+  }
+
+  /**
+   * Color of one point of a series (bar, stacked segment): `colors[index]`, then the color
+   * function of the series, then the series color.
+   */
+  protected pointColor(slot: number, index: number, value: number): string {
+    const s = this.series()[slot] as StarChartSeries | undefined;
+    const own = s?.colors?.[index];
+    if (typeof own === 'string' && own) return starChartColor(own);
+    if (s && typeof s.color === 'function') {
+      const picked = s.color({
+        index,
+        label: this.labels()[index] ?? '',
+        value,
+        seriesIndex: slot,
+        seriesLabel: s.label,
+      });
+      if (typeof picked === 'string' && picked) return starChartColor(picked);
+      return this.mapped(s.id, s.label) ?? this.color(slot);
+    }
+    return this.seriesColor(slot);
+  }
+
+  /**
+   * Color of a category of the first series (slice, polar sector): `colorMap[label]`, then the
+   * point color of the first series, then the palette at `fallback`.
+   */
+  protected categoryColor(index: number, label: string, value: number, fallback: number): string {
+    const fromMap = this.mapped(label);
+    if (fromMap) return fromMap;
+    const s = this.series()[0] as StarChartSeries | undefined;
+    const own = s?.colors?.[index];
+    if (typeof own === 'string' && own) return starChartColor(own);
+    if (s && typeof s.color === 'function') {
+      const picked = s.color({ index, label, value, seriesIndex: 0, seriesLabel: s.label });
+      if (typeof picked === 'string' && picked) return starChartColor(picked);
+    }
+    return this.color(fallback);
   }
 
   /** The series as numbers: a point of a scatter series counts as its y value. */
@@ -1234,7 +1486,7 @@ export class StarChart {
     () => this.valueLabel() ?? this.series()[0]?.label ?? this.text.chartValue,
   );
 
-  protected readonly legend = computed(() => {
+  protected readonly legendItems = computed(() => {
     if (this.round())
       return this.slices().map((s, i) => ({
         label: s.label,
@@ -1242,6 +1494,8 @@ export class StarChart {
         hidden: false,
         color: s.color,
         shape: '',
+        value: s.value as number | null,
+        percent: s.percent as number | null,
       }));
     // Polar area has one color: the categories are named at the axis, not in a legend.
     if (this.kind() === 'polar') return [];
@@ -1254,10 +1508,82 @@ export class StarChart {
         : s.label,
       slot: i,
       hidden: hidden.has(i),
-      color: this.color(i),
+      color: this.seriesColor(i),
       shape: marked ? markerPath(i, 0, 0, MARKER_RADIUS) : '',
+      value: null as number | null,
+      percent: null as number | null,
     }));
   });
+
+  /** What a doughnut or pie legend row shows. */
+  protected readonly legendDisplay = computed(() => this.resolved().legend?.display ?? 'label');
+  /**
+   * The legend shows with 2 items or more, unless `show` is `false`; `show: true` also shows a
+   * single item. Never in the table view.
+   */
+  protected readonly legendShown = computed(() => {
+    const show = this.resolved().legend?.show;
+    const count = this.legendItems().length;
+    return !this.showTable() && show !== false && (count > 1 || (show === true && count > 0));
+  });
+  /** Custom legend item content (`ng-template starChartLegendItem`). */
+  protected readonly legendTemplate = contentChild(StarChartLegendItem);
+  /** Custom doughnut center (`ng-template starChartCenter`). */
+  protected readonly centerTemplate = contentChild(StarChartCenter);
+
+  protected legendContext(
+    item: {
+      label: string;
+      slot: number;
+      hidden: boolean;
+      color: string;
+      value: number | null;
+      percent: number | null;
+    },
+    index: number,
+  ): StarChartLegendItemContext {
+    const info: StarChartLegendItemInfo = {
+      index: item.slot,
+      label: item.label,
+      color: item.color,
+      value: item.value,
+      percent: item.percent,
+      hidden: item.hidden,
+      active: this.round() ? this.hover() === index : false,
+    };
+    return { $implicit: info, item: info };
+  }
+
+  protected readonly centerContext = computed<StarChartCenterContext>(() => {
+    const total = this.slices().reduce((sum, slice) => sum + slice.value, 0);
+    const at = this.hover();
+    const slice = at === null ? undefined : this.slices()[at];
+    return {
+      $implicit: total,
+      total,
+      highlighted: slice
+        ? {
+            index: at!,
+            label: slice.label,
+            value: slice.value,
+            percent: slice.percent,
+            color: slice.color,
+          }
+        : null,
+    };
+  });
+
+  /** A doughnut or pie legend row was pressed: select its slice. */
+  protected selectSlice(index: number): void {
+    const point = this.pointRows()[0]?.[index];
+    if (point) this.selectPoint(point);
+  }
+
+  protected readonly lineWidth = computed(() => {
+    const width = this.resolved().line?.width;
+    return width === undefined || width === 2 ? null : Math.max(0, toFinite(width, 2));
+  });
+  protected readonly lineDash = computed(() => this.resolved().line?.dash || null);
 
   /** Text of the accessible description: the kind of chart, its size and the range of values. */
   protected readonly description = computed(() => {
@@ -1502,31 +1828,41 @@ export class StarChart {
       : { left: (this.x(hover) / W) * 100, top: 6 };
   });
 
-  /** Grouped bars: 2px gap between neighbours, 4px rounded end, square base. */
+  /** Grouped bars: a gap between neighbours, a rounded end and a square base (`bar` options). */
   protected readonly bars = computed(() => {
     const series = this.drawn().filter((s) => this.seriesKind(s) === 'bar');
     const horizontal = this.isHorizontal();
+    const options = this.resolved().bar ?? {};
+    const gap = Math.max(0, toFinite(options.gap, 2));
+    const widest = Math.max(1, toFinite(options.maxWidth, 28));
+    const ratio = Math.min(1, Math.max(0.05, toFinite(options.widthRatio, 0.7)));
+    const radius = Math.max(0, toFinite(options.cornerRadius, 4));
     const count = Math.max(1, series.length);
-    const group = Math.min(this.band() * 0.7, 28 * count + 2 * (count - 1));
-    const thickness = (group - 2 * (count - 1)) / count;
+    const group = Math.min(this.band() * ratio, widest * count + gap * (count - 1));
+    const thickness = Math.max(0.5, (group - gap * (count - 1)) / count);
     return this.labels().flatMap((_, i) =>
       series.map((s, si) => {
         const secondary = this.onSecondary(s);
         const base = this.y(0, secondary);
         const end = this.y(toFinite(s.data[i]), secondary);
-        const start = this.x(i) - group / 2 + si * (thickness + 2);
+        const value = toFinite(s.data[i]);
+        const start = this.x(i) - group / 2 + si * (thickness + gap);
         let path: string;
         if (horizontal) {
-          const r = Math.min(4, thickness / 2, Math.max(0, end - base));
+          const r = Math.min(radius, thickness / 2, Math.max(0, end - base));
           path =
-            `M${base},${start}H${end - r}Q${end},${start} ${end},${start + r}` +
-            `V${start + thickness - r}Q${end},${start + thickness} ${end - r},${start + thickness}` +
-            `H${base}Z`;
+            r > 0
+              ? `M${base},${start}H${end - r}Q${end},${start} ${end},${start + r}` +
+                `V${start + thickness - r}Q${end},${start + thickness} ${end - r},${start + thickness}` +
+                `H${base}Z`
+              : `M${base},${start}H${end}V${start + thickness}H${base}Z`;
         } else {
-          const r = Math.min(4, thickness / 2, Math.max(0, base - end));
+          const r = Math.min(radius, thickness / 2, Math.max(0, base - end));
           path =
-            `M${start},${base}V${end + r}Q${start},${end} ${start + r},${end}` +
-            `H${start + thickness - r}Q${start + thickness},${end} ${start + thickness},${end + r}V${base}Z`;
+            r > 0
+              ? `M${start},${base}V${end + r}Q${start},${end} ${start + r},${end}` +
+                `H${start + thickness - r}Q${start + thickness},${end} ${start + thickness},${end + r}V${base}Z`
+              : `M${start},${base}V${end}H${start + thickness}V${base}Z`;
         }
         return {
           key: `${i}-${s.slot}`,
@@ -1535,7 +1871,7 @@ export class StarChart {
           center: start + thickness / 2,
           end,
           path,
-          color: this.color(s.slot),
+          color: this.pointColor(s.slot, i, value),
         };
       }),
     );
@@ -1559,7 +1895,11 @@ export class StarChart {
             y: horizontal ? across : Math.min(a, b),
             width: horizontal ? Math.abs(a - b) : thickness,
             height: horizontal ? thickness : Math.abs(a - b),
-            color: this.color(this.drawn()[segment.series]?.slot ?? segment.series),
+            color: this.pointColor(
+              this.drawn()[segment.series]?.slot ?? segment.series,
+              i,
+              toFinite(this.drawn()[segment.series]?.data[i]),
+            ),
           };
         }),
     );
@@ -1589,16 +1929,17 @@ export class StarChart {
       .filter((s) => this.seriesKind(s) === 'line')
       .map((s) => {
         const secondary = this.onSecondary(s);
-        const path = s.data
-          .map((v, i) => `${i ? 'L' : 'M'}${this.x(i)},${this.y(v, secondary)}`)
-          .join('');
+        const path = linePath(
+          s.data.map((v, i) => ({ x: this.x(i), y: this.y(v, secondary) })),
+          this.resolved().line?.curve ?? 'linear',
+        );
         const base = this.y(0, secondary);
         return {
           label: s.label,
           slot: s.slot,
           secondary,
           data: s.data,
-          color: this.color(s.slot),
+          color: this.seriesColor(s.slot),
           path,
           // Area: the line, then down to the baseline and back to the first point.
           area: s.data.length
@@ -1614,49 +1955,66 @@ export class StarChart {
     (this.numeric()[0]?.data ?? []).reduce((a, b) => a + b, 0),
   );
 
-  /** Doughnut: top 3 categories + "Other" (4 slots validated for all-pairs comparison). */
+  /**
+   * Doughnut and pie slices. With more than `maxSlices` categories, the largest `maxSlices - 1`
+   * and an "Other" slice. The `arc` options shape them: hole, rounded corners, gaps, angles.
+   */
   protected readonly slices = computed(() => {
     const data = this.numeric()[0]?.data ?? [];
-    let items = this.labels().map((label, i) => ({ label, value: data[i] ?? 0 }));
-    if (items.length > DOUGHNUT_SLOTS) {
+    const options = this.resolved();
+    const arc = options.arc ?? {};
+    const limit = options.maxSlices;
+    let items = this.labels().map((label, index) => ({
+      label,
+      index,
+      value: Math.max(0, toFinite(data[index])),
+    }));
+    if (limit !== null && limit !== undefined && items.length > Math.max(1, Math.floor(limit))) {
+      const keep = Math.max(1, Math.floor(limit)) - 1;
       const sorted = [...items].sort((a, b) => b.value - a.value);
-      const rest = sorted.slice(DOUGHNUT_SLOTS - 1).reduce((sum, item) => sum + item.value, 0);
-      items = [
-        ...sorted.slice(0, DOUGHNUT_SLOTS - 1),
-        { label: this.text.chartOther, value: rest },
-      ];
+      const rest = sorted.slice(keep).reduce((sum, item) => sum + item.value, 0);
+      items = [...sorted.slice(0, keep), { label: this.text.chartOther, index: -1, value: rest }];
     }
-    const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+    const sum = items.reduce((total, item) => total + item.value, 0);
+    const total = sum || 1;
     const outer = 110;
-    const inner = this.type() === 'pie' ? 0 : 70;
-    let angle = -Math.PI / 2;
+    const holeOption = arc.innerRadius ?? '64%';
+    const hole =
+      typeof holeOption === 'string'
+        ? (outer * toFinite(parseFloat(holeOption), 64)) / 100
+        : toFinite(holeOption, 70);
+    const inner = this.type() === 'pie' ? 0 : Math.max(0, Math.min(outer - 4, hole));
+    const rad = (deg: number | undefined, fallback: number) =>
+      (toFinite(deg, fallback) * Math.PI) / 180 - Math.PI / 2;
+    const from = rad(arc.startAngle, 0);
+    const to = rad(arc.endAngle, 360);
+    const span = Math.max(0, Math.min(Math.PI * 2, to - from));
+    const pad = items.length > 1 ? Math.max(0, (toFinite(arc.padAngle, 1.2) * Math.PI) / 180) : 0;
+    const corner = Math.max(0, toFinite(arc.cornerRadius, 0));
+    const offset = Math.max(0, Math.min(20, toFinite(arc.hoverOffset, 0)));
+    let angle = from;
     return items.map((item, i) => {
-      const sweep = (item.value / total) * Math.PI * 2;
-      const gap = items.length > 1 ? 0.02 : 0; // 2px-ish surface gap between slices
+      const sweep = (item.value / total) * span;
+      const gap = Math.min(pad, sweep * 0.5);
       const a0 = angle + gap / 2;
       const a1 = angle + sweep - gap / 2;
       angle += sweep;
-      const large = a1 - a0 > Math.PI ? 1 : 0;
-      const p = (r: number, a: number) =>
-        `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
-      const full = sweep >= Math.PI * 2 - 0.001;
-      const ring = full
-        ? `M0,-${outer}A${outer},${outer} 0 1 1 -0.01,-${outer}ZM0,-${inner}A${inner},${inner} 0 1 0 0.01,-${inner}Z`
-        : `M${p(outer, a0)}A${outer},${outer} 0 ${large} 1 ${p(outer, a1)}L${p(inner, a1)}A${inner},${inner} 0 ${large} 0 ${p(inner, a0)}Z`;
-      const wedge = full
-        ? `M0,-${outer}A${outer},${outer} 0 1 1 -0.01,-${outer}Z`
-        : `M0,0L${p(outer, a0)}A${outer},${outer} 0 ${large} 1 ${p(outer, a1)}Z`;
-      const path = inner ? ring : wedge;
       const mid = a0 + (a1 - a0) / 2;
       const at = (outer + inner) / 2;
       return {
         label: item.label,
+        index: item.index,
         value: item.value,
-        percent: Math.round((item.value / total) * 1000) / 10,
-        color: this.color(i),
-        path,
+        percent: sum ? Math.round((item.value / sum) * 1000) / 10 : 0,
+        color:
+          item.index < 0
+            ? (this.mapped(item.label) ?? this.color(i))
+            : this.categoryColor(item.index, item.label, item.value, i),
+        path: sweep > 0 ? roundedSectorPath(inner, outer, a0, a1, corner) : '',
         x: at * Math.cos(mid),
         y: at * Math.sin(mid),
+        dx: +(offset * Math.cos(mid)).toFixed(2),
+        dy: +(offset * Math.sin(mid)).toFixed(2),
       };
     });
   });
@@ -1703,7 +2061,7 @@ export class StarChart {
         return {
           label: s.label,
           slot: s.slot,
-          color: this.color(s.slot),
+          color: this.seriesColor(s.slot),
           path: polygonPath(points),
           vertices: points.map((p, index) => ({
             index,
@@ -1715,6 +2073,13 @@ export class StarChart {
       }),
     };
   });
+
+  /** Polar area: gap between the sectors (`arc.padAngle`, default 0), in radians. */
+  private readonly polarPad = computed(() =>
+    this.labels().length > 1
+      ? (Math.max(0, toFinite(this.resolved().arc?.padAngle, 0)) * Math.PI) / 180
+      : 0,
+  );
 
   /**
    * Polar area: equal angles, and the area of a sector in proportion to its value, so the radius
@@ -1737,7 +2102,14 @@ export class StarChart {
         }),
       sectors: polarSectors(data, scale.max, RADIAL).map((s) => ({
         ...s,
-        path: sectorPath(0, s.radius, s.start, s.end),
+        path: roundedSectorPath(
+          0,
+          s.radius,
+          s.start + this.polarPad() / 2,
+          s.end - this.polarPad() / 2,
+          Math.max(0, toFinite(this.resolved().arc?.cornerRadius, 0)),
+        ),
+        color: this.categoryColor(s.index, this.labels()[s.index] ?? '', s.value, 0),
         hit: sectorPath(0, RADIAL, s.start, s.end),
         label: this.axisLabel(this.labels()[s.index], s.mid),
       })),
@@ -1794,7 +2166,7 @@ export class StarChart {
             local,
             series: s.slot,
             seriesLabel: s.label,
-            color: this.color(s.slot),
+            color: this.seriesColor(s.slot),
             x: p.x,
             y: p.y,
             px,
@@ -1820,6 +2192,7 @@ export class StarChart {
         this.plotWidth();
         this.horizontal();
         this.percent();
+        this.resolved();
         const context = { type: this.type(), labels: this.labels(), series: this.series() };
         const svg = this.plotSvg();
         if (!svg) return;
@@ -1870,6 +2243,36 @@ export class StarChart {
       if (plot) observer.observe(plot);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+    // Development mode: say what the chart cannot show as asked, instead of failing silently.
+    if (isDevMode()) {
+      const warned = new Set<string>();
+      const warn = (key: string, message: string) => {
+        if (warned.has(key)) return;
+        warned.add(key);
+        console.warn(`StarNG chart "${untracked(this.title)}": ${message}`);
+      };
+      effect(() => {
+        const count = this.series().length;
+        if (count > STAR_CHART_SLOTS)
+          warn(
+            'series',
+            `${count} series, but only the first ${STAR_CHART_SLOTS} are drawn. Group the rest into ` +
+              'fewer series, or use several charts.',
+          );
+        const palette = this.resolved().palette;
+        if (
+          typeof palette === 'string' &&
+          palette !== 'categorical' &&
+          palette !== 'status' &&
+          !this.config.palettes?.[palette]
+        )
+          warn(
+            `palette:${palette}`,
+            `palette "${palette}" is not in provideStarCharts({ palettes }); the categorical ` +
+              'colors are used.',
+          );
+      });
+    }
   }
 
   // ---------- Export ----------
