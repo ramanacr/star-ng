@@ -443,6 +443,13 @@
   // A narrow chart: the view box shrinks, so the axis text grows back by --star-chart-zoom (at most 2)
   // and stays about 12px on the screen. The category labels thin out to make room.
   // The value ticks grow less: they must fit in the room at the start of the plot.
+  // Doughnut and pie: a square box, as wide as the plot up to `--star-chart-round-size`.
+  // The frame holds the point targets, so it takes the size and the svg fills it.
+  .star-chart__frame.star-chart__frame--round {
+    inline-size: 100%;
+    max-inline-size: var(--star-chart-round-size, 16rem);
+    margin-inline: auto;
+  }
   .star-chart__svg--zoom .star-chart__axis {
     font-size: calc(12px * min(var(--star-chart-zoom, 1), 1.35));
   }

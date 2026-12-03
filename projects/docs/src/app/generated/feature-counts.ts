@@ -43,7 +43,7 @@ export const FEATURE_COUNTS = {
       "files": 94
     },
     "computed": {
-      "uses": 932,
+      "uses": 933,
       "files": 111
     },
     "linkedSignal": {

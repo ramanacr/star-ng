@@ -72,6 +72,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: a side legend (`legendPosition` `'start'` or `'end'`) now wraps over or under the plot when the chart is too narrow for both.
 - Chart: a negative value in a doughnut or pie counts as 0. It used to bend the slices.
 - Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
+- Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
 
 ## [0.12.0] - 2026-12-03
 

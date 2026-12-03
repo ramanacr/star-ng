@@ -836,6 +836,10 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
       description: 'Opacity of an annotation band. Default 0.12.',
     },
     {
+      name: '--star-chart-round-size',
+      description: 'Largest width of a doughnut or pie chart. It shrinks to fit a narrow chart. Default 16rem.',
+    },
+    {
       name: '--star-chart-legend-bar-height',
       description: 'Height of the share bar in a detail legend row. Default 4px.',
     },

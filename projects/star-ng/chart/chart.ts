@@ -426,7 +426,12 @@ interface AnnotationMark {
           }
         }
 
-        <div data-star-part="frame" class="star-chart__frame" [hidden]="showTable()">
+        <div
+          data-star-part="frame"
+          class="star-chart__frame"
+          [class.star-chart__frame--round]="kind() === 'round'"
+          [hidden]="showTable()"
+        >
           <div
             data-star-part="plot"
             class="star-chart__plot"
@@ -437,10 +442,12 @@ interface AnnotationMark {
               @case ('round') {
                 <svg
                   data-star-part="graphic"
-                  [attr.viewBox]="'0 0 ' + W + ' ' + H"
-                  class="star-chart__svg"
+                  [attr.viewBox]="
+                    roundBox().x + ' ' + roundBox().y + ' ' + roundBox().w + ' ' + roundBox().h
+                  "
+                  class="star-chart__svg star-chart__svg--round"
                 >
-                  <g [attr.transform]="'translate(' + W / 2 + ',' + H / 2 + ')'">
+                  <g>
                     @for (slice of slices(); track $index; let i = $index) {
                       @if (slice.path) {
                         <path
@@ -2458,6 +2465,20 @@ export class StarChart {
     return items;
   });
 
+  /**
+   * View box of a doughnut or pie, centered on 0,0: the circle and the room a highlighted slice
+   * moves out, and on the sides the room of outside data labels. Square, so the chart fills a
+   * narrow container instead of keeping the wide box of the axis charts.
+   */
+  protected readonly roundBox = computed(() => {
+    const options = this.resolved();
+    const offset = Math.max(0, Math.min(20, toFinite(options.arc?.hoverOffset, 0)));
+    const outside = !!options.dataLabels?.show && options.dataLabels.position === 'outside';
+    const r = 110 + Math.max(4, offset + 2) + (outside ? 16 : 0);
+    const side = outside ? 56 : 0;
+    return { x: -r - side, y: -r, w: 2 * (r + side), h: 2 * r };
+  });
+
   /** Data labels of doughnut and pie slices: in the slice, or outside with `'outside'`. */
   protected readonly sliceLabels = computed(() => {
     const options = this.resolved().dataLabels;
@@ -3049,8 +3070,8 @@ export class StarChart {
               i,
               s.label,
               s.value,
-              ((W / 2 + s.x) / W) * 100,
-              ((H / 2 + s.y) / H) * 100,
+              ((s.x - this.roundBox().x) / this.roundBox().w) * 100,
+              ((s.y - this.roundBox().y) / this.roundBox().h) * 100,
               i,
             ),
           ),
