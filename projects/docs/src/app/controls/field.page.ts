@@ -367,7 +367,11 @@ readonly account = form(this.model, (path) => {
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
-    { name: '--star-input-radius', description: 'Corner radius of the input.' },
+    {
+      name: '--star-input-radius',
+      description:
+        'Corner radius of the input, at every size (also of the select, date, time and partial date picker and number field). Default: --star-radius-md.',
+    },
     { name: '--star-input-font-weight', description: 'Font weight of the typed text.' },
     { name: '--star-label-font-weight', description: 'Font weight of the label.' },
     { name: '--star-label-text-transform', description: 'For example uppercase.' },
@@ -411,6 +415,11 @@ readonly account = form(this.model, (path) => {
       name: '--star-control-sm-icon-size',
       description:
         'Size of the icon of star-icon-field around a control with size sm. The text starts after the gutter, the icon and 0.5rem. Default: 1rem.',
+    },
+    {
+      name: '--star-control-sm-radius',
+      description:
+        'Corner radius of a control with size sm, for a compact field with its own radius. Default: --star-input-radius.',
     },
     {
       name: '--star-control-sm-min-height',
