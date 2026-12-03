@@ -1917,6 +1917,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Shows a dismiss button."
       },
       {
+        "name": "role",
+        "type": "StarBannerRole | null",
+        "default": "null",
+        "required": false,
+        "description": "Role of the host. `'status'` and `'alert'` are live regions: a screen reader reads a banner that appears or changes. `'note'` is a static note and `'none'` renders no role attribute (not `role=\"none\"`): use one of them for a notice that is on the page from the start. Default `null`: `'alert'` for the `danger` severity, else `'status'`."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -2519,6 +2526,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Focuses the button once, after the first render (browser only). PrimeNG `autofocus`."
       },
       {
+        "name": "href",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "URL of a link that looks like a button: with a value (`''` included) the button renders an `<a href>` instead of a `<button>`, with the same classes, variants, sizes, icons, badge and focus ring. `type` does not apply to a link. A disabled or loading link has no `href` (it does not navigate and leaves the tab order, as a disabled button does), `role=\"link\"` and `aria-disabled=\"true\"`. For a route of the Angular router, put `routerLink` on an `<a class=\"star-btn star-btn--primary star-btn--md\">`. Default `null`: a `<button>`."
+      },
+      {
+        "name": "target",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "`target` of the link (`href`), for example `'_blank'`. Default `null`: none."
+      },
+      {
+        "name": "rel",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "`rel` of the link (`href`). Default `null`: `'noopener noreferrer'` with `target=\"_blank\"`, else none. Any value you set, `''` included, is used as it is."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -2870,7 +2898,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "component",
     "selector": "star-carousel",
     "entry": "@star-ng/ui/media",
-    "description": "Carousel (PrimeNG `p-carousel`) on CSS scroll snap: swipe and trackpad work natively, previous / next buttons, page dots, `numVisible` items per page, optional autoplay with a pause button (WCAG 2.2.2) that also pauses on hover and focus.",
+    "description": "Carousel (PrimeNG `p-carousel`) on CSS scroll snap: swipe and trackpad work natively, previous / next buttons, page dots, `numVisible` items per page, optional autoplay with a pause button (WCAG 2.2.2) that also pauses on hover and focus. `transition=\"fade\"` cross-fades the pages in place instead of scrolling. The public methods (`next()`, `previous()`, `goTo()`, `play()`, `pause()`) and signals (`page`, `playing`) drive it from controls of the application.",
     "inputs": [
       {
         "name": "items",
@@ -2940,7 +2968,42 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "number",
         "default": "0",
         "required": false,
-        "description": "Autoplay interval in milliseconds (0 = off). It does not advance while motion is reduced (system setting or `reducedMotion: 'always'`)."
+        "description": "Autoplay interval in milliseconds (0 = off). PrimeNG `autoplayInterval`. While motion is reduced (system setting or `reducedMotion: 'always'`) autoplay starts paused, unless `autoplayReducedMotion` is set; the Play button (or `play()`) still starts it."
+      },
+      {
+        "name": "autoplayReducedMotion",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Autoplay also starts while motion is reduced. Default `false` (WCAG 2.2.2, 2.3.3)."
+      },
+      {
+        "name": "pauseOnHover",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Autoplay waits while the pointer is over the carousel. Default `true` (WCAG 2.2.2)."
+      },
+      {
+        "name": "pauseOnFocus",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Autoplay waits while the keyboard focus is inside the carousel (its own controls, the slides, the header and footer). Default `true` (WCAG 2.2.2)."
+      },
+      {
+        "name": "showAutoplayButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the built-in Pause / Play button with autoplay (default `true`). WCAG 2.2.2: with `false`, the application must show its own pause control that calls `pause()` and `play()` and reads `playing()`."
+      },
+      {
+        "name": "transition",
+        "type": "StarCarouselTransition",
+        "default": "'slide'",
+        "required": false,
+        "description": "`'slide'` (default) scrolls the track sideways (or down). `'fade'` stacks the slides in place and cross-fades the pages (no motion under reduced motion: the page changes at once); a fade carousel has no swipe, so keep the navigators or provide controls. The duration is the token `--star-carousel-fade-duration`."
       },
       {
         "name": "ariaLabel",
@@ -13228,6 +13291,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Milliseconds before the message hides itself (0 = stays)."
       },
       {
+        "name": "role",
+        "type": "StarMessageRole | null",
+        "default": "null",
+        "required": false,
+        "description": "Role of the host. `'status'` and `'alert'` are live regions: a screen reader reads a message that appears or changes. `'note'` is a static note and `'none'` renders no role attribute (not `role=\"none\"`): use one of them for a notice that is on the page from the start. Default `null`: `'alert'` for the `error` severity, else `'status'`. PrimeNG: none."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -13266,7 +13336,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "directive",
     "selector": "ng-template[starMessageContainer]",
     "entry": "@star-ng/ui/message",
-    "description": "Replaces the whole content of `star-message` (icon, text and close button). `let-close` closes the message. PrimeNG `#container`. The host keeps its `status` or `alert` role.",
+    "description": "Replaces the whole content of `star-message` (icon, text and close button). `let-close` closes the message. PrimeNG `#container`. The host keeps its role (`role`).",
     "inputs": [],
     "models": [],
     "outputs": []
@@ -25287,7 +25357,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "badge/severities": "<star-badge [value]=\"1\" />\n<star-badge [value]=\"2\" severity=\"secondary\" />\n<star-badge [value]=\"3\" severity=\"success\" />\n<star-badge [value]=\"4\" severity=\"info\" />\n<star-badge [value]=\"5\" severity=\"warn\" />\n<star-badge [value]=\"6\" severity=\"danger\" />",
   "badge/sizes": "<star-badge [value]=\"7\" size=\"sm\" />\n<star-badge [value]=\"7\" />\n<star-badge [value]=\"7\" size=\"lg\" />\n<star-badge severity=\"success\" ariaLabel=\"online\" />",
   "banner/basic": "<div class=\"docs-stack\">\n  <star-banner severity=\"warn\" dismissible [(open)]=\"open\">\n    Invoice export is slow today. Large exports can take up to ten minutes.\n    <star-button starBannerActions variant=\"ghost\" size=\"sm\">Status page</star-button>\n  </star-banner>\n  @if (!open()) {\n    <div class=\"docs-row\">\n      <star-button size=\"sm\" variant=\"secondary\" (pressed)=\"open.set(true)\">\n        Show the banner again\n      </star-button>\n    </div>\n  }\n</div>",
-  "banner/severity": "<div class=\"docs-stack\">\n  <star-banner>Projects can now have more than one owner.</star-banner>\n  <star-banner severity=\"success\">All orders of March are invoiced.</star-banner>\n  <star-banner severity=\"warn\" icon=\"ph-fill ph-cloud-warning\">\n    Some cities report slow deliveries.\n  </star-banner>\n  <star-banner severity=\"danger\">The order service is not available.</star-banner>\n  <star-banner icon=\"\">A banner without an icon.</star-banner>\n</div>",
+  "banner/severity": "<div class=\"docs-stack\">\n  <star-banner>Projects can now have more than one owner.</star-banner>\n  <star-banner severity=\"success\">All orders of March are invoiced.</star-banner>\n  <star-banner severity=\"warn\" icon=\"ph-fill ph-cloud-warning\">\n    Some cities report slow deliveries.\n  </star-banner>\n  <star-banner severity=\"danger\">The order service is not available.</star-banner>\n  <star-banner icon=\"\">A banner without an icon.</star-banner>\n  <star-banner role=\"note\">Maintenance is planned for Sunday night.</star-banner>\n</div>",
   "barcode/code128": "<star-barcode value=\"ORDER-2026-00418\" />",
   "barcode/error": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-select\n      [options]=\"types\"\n      optionLabel=\"label\"\n      optionValue=\"value\"\n      [(value)]=\"type\"\n      ariaLabel=\"Barcode type\"\n      [style.width.rem]=\"10\"\n    />\n    <input\n      starInput\n      aria-label=\"Barcode value\"\n      [value]=\"value()\"\n      (input)=\"value.set($any($event.target).value)\"\n    />\n  </div>\n  <star-barcode\n    [value]=\"value()\"\n    [type]=\"type() ?? 'code128'\"\n    (invalid)=\"invalid.set($event)\"\n  />\n  <p>Valid: {{ invalid() ? 'no' : 'yes' }}</p>\n</div>",
   "barcode/product": "<div class=\"docs-row\">\n  <star-barcode value=\"5901234123457\" type=\"ean13\" />\n  <star-barcode value=\"036000291452\" type=\"upca\" />\n  <star-barcode value=\"PART-42\" type=\"code39\" [moduleWidth]=\"1\" />\n</div>",
@@ -25309,6 +25379,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "button/full": "<div class=\"docs-stack\">\n  <star-button fullWidth>Continue</star-button>\n</div>",
   "button/icon-tokens": "<div\n  class=\"docs-row\"\n  style=\"\n    --star-button-icon-box-md: 38px;\n    --star-button-icon-glyph-md: 20px;\n    --star-button-icon-box-sm: 34px;\n    --star-button-icon-glyph-sm: 18px;\n  \"\n>\n  <star-button\n    variant=\"ghost\"\n    iconOnly\n    leadingIcon=\"ph-bold ph-clock-counter-clockwise\"\n    ariaLabel=\"History\"\n  />\n  <star-button\n    variant=\"ghost\"\n    size=\"sm\"\n    iconOnly\n    leadingIcon=\"ph-bold ph-clock-counter-clockwise\"\n    ariaLabel=\"History, small\"\n  />\n</div>",
   "button/icons": "<star-button leadingIcon=\"ph-bold ph-plus\">New order</star-button>\n<star-button variant=\"secondary\" trailingIcon=\"ph-bold ph-arrow-right star-icon-mirror\"\n  >Next</star-button\n>\n<star-button variant=\"ghost\" iconOnly leadingIcon=\"ph-bold ph-gear\" ariaLabel=\"Settings\" />",
+  "button/link": "<div class=\"docs-row\">\n  <star-button\n    href=\"guides/getting-started\"\n    trailingIcon=\"ph-bold ph-arrow-right star-icon-mirror\"\n    >Get started</star-button\n  >\n  <star-button\n    href=\"https://github.com/ramanacr/star-ng/blob/main/CHANGELOG.md\"\n    target=\"_blank\"\n    variant=\"secondary\"\n    leadingIcon=\"ph-bold ph-book-open\"\n    >Release notes</star-button\n  >\n  <star-button href=\"guides/getting-started\" appearance=\"outlined\" disabled\n    >Archived</star-button\n  >\n</div>",
   "button/sizes": "<star-button size=\"sm\">Small</star-button>\n<star-button size=\"md\">Medium</star-button>\n<star-button size=\"lg\">Large</star-button>",
   "button/states": "<star-button [loading]=\"saving()\" (pressed)=\"save()\">Save changes</star-button>\n<star-button variant=\"secondary\" disabled>Disabled</star-button>\n<p class=\"docs-output\" role=\"status\">Saved {{ saves() }} times</p>",
   "button/variants": "<star-button variant=\"primary\">Save</star-button>\n<star-button variant=\"secondary\">Cancel</star-button>\n<star-button variant=\"ghost\">Skip</star-button>\n<star-button variant=\"success\">Approve</star-button>\n<star-button variant=\"warning\">Hold</star-button>\n<star-button variant=\"danger\">Delete</star-button>\n<star-button variant=\"ghost-danger\">Remove</star-button>\n<star-button variant=\"info\">Details</star-button>\n<star-button variant=\"help\">Help</star-button>\n<star-button variant=\"contrast\">Publish</star-button>",
@@ -25324,6 +25395,8 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "card/plain": "<div class=\"docs-stack\">\n  <star-card>\n    <p>A card with only a body.</p>\n  </star-card>\n</div>",
   "carousel/autoplay": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  [autoplay]=\"4000\"\n  ariaLabel=\"Automatic photos\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n</star-carousel>",
   "carousel/basic": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  ariaLabel=\"Warehouse photos\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n</star-carousel>",
+  "carousel/external": "<star-carousel\n  #featured\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  [autoplay]=\"5000\"\n  [showNavigators]=\"false\"\n  [showAutoplayButton]=\"false\"\n  transition=\"fade\"\n  ariaLabel=\"Featured photos\"\n>\n  <ng-template starHeader>\n    <div style=\"display: flex; align-items: center; justify-content: space-between\">\n      <strong>Featured</strong>\n      <div style=\"display: flex; gap: 0.25rem\">\n        <star-button\n          variant=\"ghost\"\n          size=\"sm\"\n          iconOnly\n          leadingIcon=\"ph-bold ph-caret-left star-icon-mirror\"\n          ariaLabel=\"Previous\"\n          (pressed)=\"featured.previous()\"\n        />\n        <star-button\n          variant=\"ghost\"\n          size=\"sm\"\n          iconOnly\n          [leadingIcon]=\"featured.playing() ? 'ph-bold ph-pause' : 'ph-bold ph-play'\"\n          [ariaLabel]=\"featured.playing() ? 'Pause' : 'Play'\"\n          (pressed)=\"featured.playing() ? featured.pause() : featured.play()\"\n        />\n        <star-button\n          variant=\"ghost\"\n          size=\"sm\"\n          iconOnly\n          leadingIcon=\"ph-bold ph-caret-right star-icon-mirror\"\n          ariaLabel=\"Next\"\n          (pressed)=\"featured.next()\"\n        />\n      </div>\n    </div>\n  </ng-template>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n  <ng-template starCarouselIndicator let-active=\"active\" let-progress=\"progress\">\n    <span\n      style=\"\n        display: block;\n        width: 2rem;\n        height: 4px;\n        border-radius: 2px;\n        overflow: hidden;\n        background: var(--star-border-strong);\n      \"\n    >\n      <span\n        style=\"display: block; height: 100%; background: var(--star-primary)\"\n        [style.width.%]=\"active ? (featured.playing() ? progress * 100 : 100) : 0\"\n      ></span>\n    </span>\n  </ng-template>\n</star-carousel>",
+  "carousel/fade": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  transition=\"fade\"\n  circular\n  ariaLabel=\"Faded photos\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n</star-carousel>",
   "carousel/visible": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  [numVisible]=\"3\"\n  ariaLabel=\"Warehouse photo pages\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo let-index=\"index\">\n    <figure style=\"margin: 0\">\n      <img\n        style=\"display: block; width: 100%; height: auto\"\n        [src]=\"photo.src\"\n        [alt]=\"photo.label\"\n      />\n      <figcaption>Slide {{ index + 1 }}</figcaption>\n    </figure>\n  </ng-template>\n</star-carousel>",
   "cascade-select/basic": "<div class=\"docs-stack\">\n  <star-cascade-select\n    [options]=\"places\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"place\"\n    placeholder=\"Choose a city\"\n    ariaLabel=\"City\"\n  />\n  <p class=\"docs-output\" role=\"status\">Value: {{ place() ?? 'none' }}</p>\n</div>",
   "cascade-select/events": "<div class=\"docs-stack\">\n  <star-cascade-select\n    [options]=\"loadingPlaces() ? [] : places\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"eventPlace\"\n    [loading]=\"loadingPlaces()\"\n    emptyMessage=\"The places are loading\"\n    ariaLabel=\"City while loading\"\n    showClear\n    fluid\n    (show)=\"menuLog.set('menu open')\"\n    (hide)=\"menuLog.set('menu closed')\"\n    (cleared)=\"menuLog.set('cleared')\"\n  />\n  <div class=\"docs-row\">\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary star-btn--sm\"\n      (click)=\"loadingPlaces.set(!loadingPlaces())\"\n    >\n      {{ loadingPlaces() ? 'Finish loading' : 'Load again' }}\n    </button>\n    <span class=\"docs-output\" role=\"status\">{{ menuLog() || 'No event yet' }}</span>\n  </div>\n</div>",
@@ -25595,6 +25668,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "message/closable": "<div class=\"docs-stack\">\n  @if (!gone()) {\n    <star-message severity=\"warn\" closable (closed)=\"closedCount.set(closedCount() + 1)\">\n      Draft not saved.\n    </star-message>\n  }\n  <p class=\"docs-output\" role=\"status\">Closed: {{ closedCount() }}</p>\n  <div class=\"docs-row\">\n    <star-button size=\"sm\" variant=\"secondary\" (pressed)=\"reset()\">Show again</star-button>\n  </div>\n</div>",
   "message/outlined": "<div class=\"docs-stack\">\n  <star-message variant=\"outlined\" severity=\"info\">Orders close at 17:00.</star-message>\n  <star-message variant=\"outlined\" severity=\"warn\"\n    >Two items are low in stock.</star-message\n  >\n</div>",
   "message/severities": "<div class=\"docs-stack\">\n  <star-message>Your changes are saved as a draft.</star-message>\n  <star-message severity=\"success\">The invoice was sent.</star-message>\n  <star-message severity=\"warn\">The card expires next month.</star-message>\n  <star-message severity=\"error\">The payment was declined.</star-message>\n</div>",
+  "message/static": "<div class=\"docs-stack\">\n  <star-message role=\"note\" severity=\"info\"\n    >Use the email address of your work account.</star-message\n  >\n  <star-message role=\"none\" variant=\"outlined\" severity=\"warn\"\n    >Sessions end after 30 minutes without activity.</star-message\n  >\n</div>",
   "meter-group/basic": "<div class=\"docs-stack\">\n  <star-meter-group [items]=\"storage\" [max]=\"100\" unit=\"GB\" ariaLabel=\"Storage used\" />\n</div>",
   "meter-group/sum": "<div class=\"docs-stack\">\n  <star-meter-group [items]=\"regions\" ariaLabel=\"Orders by region\" />\n</div>",
   "multi-column-combobox/basic": "<div class=\"docs-stack\">\n  <star-multi-column-combobox\n    [options]=\"products\"\n    [columns]=\"columns\"\n    optionLabel=\"name\"\n    optionValue=\"sku\"\n    [(value)]=\"sku\"\n    placeholder=\"Find a product\"\n    ariaLabel=\"Product\"\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">Value: {{ sku() ?? 'none' }}</p>\n</div>",

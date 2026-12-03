@@ -188,6 +188,20 @@ test.describe('message', () => {
     await live.getByRole('button', { name: 'Show again' }).click();
     await expect(live.locator('star-message')).toBeVisible();
   });
+
+  test('a static notice is not a live region', async ({ page }) => {
+    await openPage(page, '/controls/message', 'Message');
+    const live = example(page, 'Static notice');
+    const [note, plain] = [
+      live.locator('star-message').nth(0),
+      live.locator('star-message').nth(1),
+    ];
+    await expect(note).toHaveAttribute('role', 'note');
+    await expect(plain).not.toHaveAttribute('role', /.*/);
+    await expect(live.getByRole('status')).toHaveCount(0);
+    await expect(live.getByRole('alert')).toHaveCount(0);
+    await expect(live.getByText('Sessions end after 30 minutes without activity.')).toBeVisible();
+  });
 });
 
 test.describe('progress bar', () => {

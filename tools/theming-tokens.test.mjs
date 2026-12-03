@@ -2,8 +2,8 @@
 // sizes of the overlays (popover, tooltip, toast, mention, command palette, menus, dropdown,
 // calendar, color panel, dialog and drawer), the sizes of the controls (choice controls,
 // avatar, badge, slider, rating, paginator, stepper, one-time code, speed dial, dock, scroll top,
-// progress bar and table cells), the disabled opacity of every control and the states of the
-// items of the selection controls.
+// progress bar and table cells), the fade of the carousel, the disabled opacity of every control
+// and the states of the items of the selection controls.
 //
 // Like the compact tokens (`compact-tokens.test.mjs`), these tokens are not declared on `:root`.
 // Every rule that reads one carries the value that the control had before the token as the
@@ -394,6 +394,13 @@ add('../guides/theming.guide.ts', {
   '--star-state-active-scale': ['0.97'],
 });
 
+// Carousel: the fade duration (a token), and the cell of a slide in a fade carousel (set on each
+// slide by the component; the fallback is the first cell).
+add('carousel.page.ts', {
+  '--star-carousel-fade-duration': ['var(--star-duration-slow)'],
+  '--star-carousel-slot': ['1'],
+});
+
 /** Families: a token of these in the CSS must be listed above. */
 const FAMILIES = [
   /^--star-button-(height|padding-block|padding-inline|gap|font-size|icon-)/,
@@ -411,6 +418,7 @@ const FAMILIES = [
   /^--star-(button|toggle-button|chip)-active-/,
   /^--star-(listbox-option|tree-item|menu-item|menubar-item|panel-menu-item|table-row|calendar-day|paginator-button|tabs-tab)-(hover|selected|focus|active)/,
   /^--star-state-/,
+  /^--star-carousel-/,
 ];
 
 /** The text between the parentheses that start at `open` (the index of the `(`). */

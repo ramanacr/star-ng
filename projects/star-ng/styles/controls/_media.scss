@@ -97,6 +97,48 @@
   outline-offset: 2px;
 }
 
+// Fade (StarCarousel `transition="fade"`): the track does not scroll. Every slide sits in one row
+// of `--star-visible` cells (`--star-carousel-slot`, set by the component, is its cell), so the
+// slides of every page overlap and the track is as tall as the tallest one. The slides of the
+// current page (`--on`) fade in; the others fade out and then hide (`visibility`), so they leave
+// the tab order and the accessibility tree. Duration: `--star-carousel-fade-duration`.
+.star-carousel--fade .star-carousel__track {
+  grid-template-columns: repeat(var(--star-visible), minmax(0, 1fr));
+  grid-auto-flow: row;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+.star-carousel--fade .star-carousel__slide {
+  grid-row: 1;
+  grid-column: var(--star-carousel-slot, 1);
+  transition:
+    opacity var(--star-carousel-fade-duration, var(--star-duration-slow)) ease-in-out,
+    visibility 0s linear var(--star-carousel-fade-duration, var(--star-duration-slow));
+}
+.star-carousel--fade .star-carousel__slide:not(.star-carousel__slide--on) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+// Shows at once and fades in; a slide that leaves hides after its fade.
+.star-carousel--fade .star-carousel__slide--on {
+  transition-delay: 0s;
+}
+.star-carousel--vertical.star-carousel--fade .star-carousel__track {
+  grid-template-columns: none;
+  grid-template-rows: repeat(var(--star-visible), minmax(0, 1fr));
+}
+.star-carousel--vertical.star-carousel--fade .star-carousel__slide {
+  grid-row: var(--star-carousel-slot, 1);
+  grid-column: 1;
+}
+// Reduced motion: the page changes at once.
+@include star-reduced-motion {
+  .star-carousel--fade .star-carousel__slide {
+    transition: none;
+  }
+}
+
 // Galleria and image
 .star-galleria {
   display: grid;
