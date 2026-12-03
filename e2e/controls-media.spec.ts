@@ -520,7 +520,12 @@ test.describe('carousel', () => {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await region.getByRole('button', { name: 'Next slides' }).click();
-    // No cross-fade: the new page is there in the same frame.
+    // The page changes on the next render after the click, not inside it, so wait for the class of
+    // the current page; then there is no cross-fade: the new page is there in the same frame.
+    await expect(slides.nth(2)).toHaveClass(/star-carousel__slide--on/);
+    expect(await slides.nth(2).evaluate((el) => getComputedStyle(el).transitionProperty)).toBe(
+      'none',
+    );
     expect(await look(2)).toEqual({ opacity: '1', visibility: 'visible' });
     expect(await look(1)).toEqual({ opacity: '0', visibility: 'hidden' });
   });
