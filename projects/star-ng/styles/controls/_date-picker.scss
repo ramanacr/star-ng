@@ -75,7 +75,7 @@
   // Small: the `--star-control-sm-*` tokens (see `_shared.scss`). The toggle button below has its own
   // size rule after its base rule.
   .star-date--sm .star-date__control {
-    border-radius: var(--star-radius-md);
+    border-radius: $sm-radius;
     padding-inline-start: $sm-padding-inline;
   }
   .star-date--sm .star-date__input {
