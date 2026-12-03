@@ -108,6 +108,15 @@
 .star-radio-group[aria-invalid='true'] .star-radio__dot {
   border-color: var(--star-danger);
 }
+// Linked radios (`group` on `star-radio`, one per table row) are not inside the group element,
+// which then has no `aria-invalid`: the input of each radio carries it.
+.star-radio__input[aria-invalid='true'] + .star-radio__dot {
+  border-color: var(--star-danger);
+}
+// The element of a group whose radios are all linked holds nothing and takes no room.
+.star-radio-group--linked:empty {
+  display: none;
+}
 
 .star-switch__track {
   position: relative;

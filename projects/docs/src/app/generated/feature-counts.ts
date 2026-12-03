@@ -3,7 +3,7 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1419,
+      "uses": 1423,
       "files": 131
     },
     "inputRequired": {
@@ -23,8 +23,8 @@ export const FEATURE_COUNTS = {
       "files": 93
     },
     "viewChild": {
-      "uses": 98,
-      "files": 56
+      "uses": 99,
+      "files": 57
     },
     "viewChildren": {
       "uses": 3,
@@ -39,11 +39,11 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 341,
-      "files": 93
+      "uses": 343,
+      "files": 94
     },
     "computed": {
-      "uses": 900,
+      "uses": 906,
       "files": 111
     },
     "linkedSignal": {
@@ -63,8 +63,8 @@ export const FEATURE_COUNTS = {
       "files": 36
     },
     "effect": {
-      "uses": 73,
-      "files": 42
+      "uses": 74,
+      "files": 43
     },
     "afterRenderEffect": {
       "uses": 33,
@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 616,
+      "uses": 620,
       "files": 137
     },
     "takeUntilDestroyed": {
@@ -131,8 +131,8 @@ export const FEATURE_COUNTS = {
       "files": 125
     },
     "destroyRef": {
-      "uses": 123,
-      "files": 51
+      "uses": 125,
+      "files": 52
     },
     "booleanAttribute": {
       "uses": 556,
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1039,
+      "uses": 1041,
       "files": 128
     },
     "computed": {
@@ -253,8 +253,8 @@ export const FEATURE_COUNTS = {
       "files": 26
     },
     "for": {
-      "uses": 70,
-      "files": 35
+      "uses": 71,
+      "files": 36
     },
     "switch": {
       "uses": 0,
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 284,
+  "specFiles": 285,
   "pages": 148
 } as const;
