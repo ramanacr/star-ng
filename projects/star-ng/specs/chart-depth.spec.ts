@@ -191,7 +191,7 @@ describe('StarChart legend', () => {
     expect(fixture.componentInstance.hidden()).toEqual([]);
   });
 
-  it('places the legend and keeps a doughnut legend static', async () => {
+  it('places the legend, and a doughnut legend has a row per slice that highlights it', async () => {
     const fixture = TestBed.createComponent(LegendHost);
     fixture.componentInstance.position.set('end');
     await fixture.whenStable();
@@ -199,8 +199,21 @@ describe('StarChart legend', () => {
     expect(el.querySelector('star-chart')!.classList).toContain('star-chart--legend-end');
     fixture.componentInstance.type.set('doughnut');
     await fixture.whenStable();
-    expect(el.querySelector('.star-chart__legend')!.getAttribute('aria-hidden')).toBe('true');
-    expect(el.querySelector('.star-chart__legend button')).toBeNull();
+    const legend = el.querySelector('.star-chart__legend')!;
+    // The rows are real buttons in the accessibility tree; they select, they do not toggle.
+    expect(legend.getAttribute('aria-hidden')).toBeNull();
+    const rows = Array.from(legend.querySelectorAll<HTMLButtonElement>('button'));
+    expect(rows.length).toBe(2);
+    expect(rows[0].getAttribute('aria-pressed')).toBeNull();
+    // Detail rows by default: label, value, share and a bar.
+    expect(rows[0].textContent!.replace(/\s+/g, ' ').trim()).toBe('Jan 10 33.3%');
+    expect(rows[0].querySelector('.star-chart__legend-bar')).not.toBeNull();
+    rows[1].dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    const slices = el.querySelectorAll('.star-chart__slice');
+    expect(slices[1].classList).toContain('star-chart__slice--active');
+    expect(slices[0].classList).toContain('star-chart__mark--dim');
+    expect(rows[1].classList).toContain('star-chart__legend-row--active');
   });
 });
 

@@ -4,6 +4,52 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+#### Chart
+
+- Chart: options for every layer, from zero configuration to full control. A chart still needs only `type`, `title`, `labels` and `series`. Everything else merges in layers, later over earlier, objects key by key:
+  1. The library defaults.
+  2. `provideStarCharts({ defaults, types, themes, palettes })`: new, through DI.
+  3. Its `types[type]` entry.
+  4. The named `theme`: a new input, which also adds the host class `star-chart-theme-<name>`.
+  5. The new `options` input (`StarChartOptions`).
+  6. The new single inputs `palette`, `colorMap`, `arc`, `bar`, `line`, `legend` and `maxSlices`.
+
+  `legendPosition` stays, as a short form of `legend.position`. New exports: `provideStarCharts`, `STAR_CHART_CONFIG`, `StarChartOptions` and its option types, `starMergeChartOptions`, `starPaletteColor` and `starChartColor`.
+
+- Chart: colors per chart, per series and per point.
+  - `palette`: `'categorical'` (the default, `--star-chart-1…8`), `'status'`, a palette of `provideStarCharts`, or a list of CSS colors.
+  - `colorMap`: a color per category label, or per series `id` or label, so a category keeps its color when the data is filtered or sorted.
+  - A series has new fields `id`, `color` and `colors`. `color` is a CSS color, a status key, or a function of the point (`StarChartColorFn`), for example to color negative bars. `colors` sets one color per point.
+  - Order of strength: point, `colorMap`, series, palette.
+  - New tokens `--star-chart-status-info`, `-success`, `-warning`, `-danger`, `-neutral` and `-accent` in both themes, each at least 4.7:1 on the surface. Status keys (`'success'`…) in `colorMap` and in series colors resolve to them.
+- Chart: shapes.
+  - `arc`, for doughnut and pie: `innerRadius` (plot units, or `'64%'`), `cornerRadius`, `padAngle`, `startAngle`, `endAngle` and `hoverOffset`. Polar area takes `cornerRadius` and `padAngle`.
+  - `bar`: `cornerRadius`, `maxWidth`, `widthRatio` and `gap`.
+  - `line`: `width`, `dash` and `curve`. `curve` is `'linear'`, `'monotone'` (a smooth curve that never overshoots the data) or `'step'`.
+  - `maxSlices`: the number of slices before "Other". The default is 4, as before; `null` draws every category.
+- Chart: a doughnut and pie legend with a row per slice, and a highlight shared with the slices.
+  - `legend` takes `true`, `false`, a display mode or `StarChartLegendOptions`. The display mode is `'label'`, `'value'`, `'percent'` or `'detail'`: label, value, share and a bar of the share.
+  - Each row is a button in a list named "Legend: highlight or select a slice" (new UI text `chartSliceLegend`, in German and Spanish too).
+  - Hover or focus on a row highlights its slice, and the reverse. Enter or a click selects the slice (`pointSelect`).
+  - The new two-way model `highlighted` holds the highlighted category, slice or point, so code can read or set it.
+- Chart: two new templates.
+  - `ng-template starChartCenter` fills the hole of a doughnut. It gets the total and the highlighted slice.
+  - `ng-template starChartLegendItem` fills a legend item. The chart keeps the button, its name, toggle and highlight.
+- Chart: in development mode, a warning instead of silence. It fires for more than 8 series, of which only 8 are drawn, and for a palette name that `provideStarCharts` does not have.
+- The Chart page has the examples "Your own colors, slices and center" and "Options for the whole app", and a section on options from minimal to full control.
+
+### Changed
+
+- Chart: doughnut and pie charts have a new default look.
+  - Slices have 4px rounded corners, a 1.2° gap and move out 6 units when highlighted.
+  - The legend sits at the end of the plot with detail rows, and wraps under the plot in a narrow chart.
+  - The doughnut legend used to be a static list hidden from assistive technology; its rows are now buttons.
+  - To keep the old look: `provideStarCharts({ types: { doughnut: { arc: { cornerRadius: 0, padAngle: 1.15, hoverOffset: 0 }, legend: { display: 'label', position: 'top' } }, pie: { … } } })`.
+- Chart: a side legend (`legendPosition` `'start'` or `'end'`) now wraps over or under the plot when the chart is too narrow for both.
+- Chart: a negative value in a doughnut or pie counts as 0. It used to bend the slices.
+
 ## [0.12.0] - 2026-12-03
 
 ### Added

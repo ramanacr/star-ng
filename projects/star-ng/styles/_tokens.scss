@@ -96,6 +96,16 @@
     --star-chart-6: #008300;
     --star-chart-7: #6250d6;
     --star-chart-8: #e34948;
+
+    // Chart status palette (palette="status", colorMap values 'info', 'success'…). Every color is at
+    // least 4.7:1 on the surface, so marks and their text pass the 3:1 graphics contrast. Kept apart
+    // from the categorical slots: a status color means the status.
+    --star-chart-status-info: #0f6cbd;
+    --star-chart-status-success: #15803d;
+    --star-chart-status-warning: #a16207;
+    --star-chart-status-danger: #c62828;
+    --star-chart-status-neutral: #64748b;
+    --star-chart-status-accent: #c2410c;
   }
 
   [data-theme='dark'] {
@@ -141,6 +151,13 @@
     --star-chart-6: #008300;
     --star-chart-7: #9085e9;
     --star-chart-8: #e66767;
+
+    --star-chart-status-info: #4aa3f0;
+    --star-chart-status-success: #3fb96b;
+    --star-chart-status-warning: #e0a800;
+    --star-chart-status-danger: #f26b6b;
+    --star-chart-status-neutral: #94a3b8;
+    --star-chart-status-accent: #f08a4b;
   }
 
   :root {

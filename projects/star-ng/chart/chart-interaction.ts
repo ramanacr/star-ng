@@ -107,3 +107,78 @@ export class StarChartTooltip {
     return true;
   }
 }
+
+/** A slice of a doughnut or pie, as the center and the legend templates get it. */
+export interface StarChartSliceInfo {
+  /** Position of the slice (the "Other" slice is last). */
+  readonly index: number;
+  readonly label: string;
+  readonly value: number;
+  /** Share of the total, in percent, with one decimal. */
+  readonly percent: number;
+  readonly color: string;
+}
+
+/** Context of the `starChartCenter` template. */
+export interface StarChartCenterContext {
+  /** Sum of the values (`let-total`). */
+  readonly $implicit: number;
+  readonly total: number;
+  /** The highlighted slice, or `null`: show its value instead of the total if you like. */
+  readonly highlighted: StarChartSliceInfo | null;
+}
+
+/**
+ * Content of the hole of a doughnut: `<ng-template starChartCenter let-total>`. It replaces the
+ * total and its label. It is drawn over the plot, so it is for the eye only: the table and the
+ * points carry the values for assistive technology.
+ */
+@Directive({ selector: 'ng-template[starChartCenter]' })
+export class StarChartCenter {
+  readonly template = inject<TemplateRef<StarChartCenterContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _dir: StarChartCenter,
+    _ctx: unknown,
+  ): _ctx is StarChartCenterContext {
+    return true;
+  }
+}
+
+/** One item of the legend, as the `starChartLegendItem` template gets it. */
+export interface StarChartLegendItemInfo {
+  /** Position: the series slot, or the slice. */
+  readonly index: number;
+  readonly label: string;
+  readonly color: string;
+  /** Doughnut and pie: the value and the share of the slice. Else `null`. */
+  readonly value: number | null;
+  readonly percent: number | null;
+  /** The series is hidden (legend toggles). */
+  readonly hidden: boolean;
+  /** The item is highlighted (hover or focus on it or on its mark). */
+  readonly active: boolean;
+}
+
+/** Context of the `starChartLegendItem` template. */
+export interface StarChartLegendItemContext {
+  readonly $implicit: StarChartLegendItemInfo;
+  readonly item: StarChartLegendItemInfo;
+}
+
+/**
+ * Content of a legend item: `<ng-template starChartLegendItem let-item>`. The chart keeps the
+ * button around it, with its keyboard, toggle and highlight behaviour; the template only sets
+ * what the button shows. Keep text in it: the text is the name of the button.
+ */
+@Directive({ selector: 'ng-template[starChartLegendItem]' })
+export class StarChartLegendItem {
+  readonly template = inject<TemplateRef<StarChartLegendItemContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _dir: StarChartLegendItem,
+    _ctx: unknown,
+  ): _ctx is StarChartLegendItemContext {
+    return true;
+  }
+}

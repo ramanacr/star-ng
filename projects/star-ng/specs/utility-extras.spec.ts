@@ -149,13 +149,14 @@ describe('pie and area charts, ripple, animate on scroll, float label placeholde
     const paths = () =>
       [...el.querySelectorAll('.star-chart__slice')].map((p) => p.getAttribute('d'));
     expect(paths().length).toBe(3);
-    expect(paths().every((d) => d?.startsWith('M0,0L'))).toBe(true);
+    // Each wedge runs to the centre (rounded corners at the rim, a sharp tip at the centre).
+    expect(paths().every((d) => /L0,0Z$|^M0,0L/.test(d ?? ''))).toBe(true);
     expect(el.querySelector('.star-chart__total')).toBeNull();
     expect(el.querySelectorAll('.star-chart__table tbody tr').length).toBe(3);
 
     host.type.set('doughnut');
     await fixture.whenStable();
-    expect(paths().every((d) => !d?.startsWith('M0,0L'))).toBe(true);
+    expect(paths().every((d) => !/L0,0Z$|^M0,0L/.test(d ?? ''))).toBe(true);
     expect(el.querySelector('.star-chart__total')?.textContent?.trim()).toBe('100');
   });
 

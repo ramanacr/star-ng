@@ -7,6 +7,7 @@ import {
   labelAnchor,
   labelOffset,
   linearRadius,
+  linePath,
   markerPath,
   niceScale,
   niceTicks,
@@ -14,6 +15,7 @@ import {
   polarSectors,
   polygonPath,
   ringPath,
+  roundedSectorPath,
   scalePosition,
   scatterScales,
   sectorPath,
@@ -497,5 +499,82 @@ describe('boundedScale', () => {
     const scale = boundedScale(0, 1000, { stepSize: 1 });
     expect(scale.ticks.length).toBeLessThan(10);
     expect(scale.max).toBe(1000);
+  });
+});
+
+describe('roundedSectorPath', () => {
+  const nums = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  it('is the plain sector without a corner radius or for a full turn', () => {
+    expect(roundedSectorPath(70, 110, 0, 1, 0)).toBe(sectorPath(70, 110, 0, 1));
+    expect(roundedSectorPath(70, 110, 0, Math.PI * 2, 6)).toBe(sectorPath(70, 110, 0, Math.PI * 2));
+    expect(roundedSectorPath(70, 110, 1, 1, 6)).toBe('');
+  });
+
+  it('adds four corner arcs to a ring segment and one tip at the center of a wedge', () => {
+    const ring = roundedSectorPath(70, 110, 0, 1, 6);
+    expect(ring.match(/A/g)!.length).toBe(6);
+    expect(ring.endsWith('Z')).toBe(true);
+    const wedge = roundedSectorPath(0, 110, 0, 1, 6);
+    expect(wedge.match(/A/g)!.length).toBe(3);
+    expect(wedge).toContain('L0,0');
+  });
+
+  it('keeps every point inside the outer radius and outside the hole', () => {
+    const d = roundedSectorPath(70, 110, 0.3, 2.1, 8);
+    const values = nums(d);
+    // Points follow each command; check the end points of the arcs and lines.
+    const points = d
+      .split(/[MAL]/)
+      .filter(Boolean)
+      .map((part) => {
+        const n = nums(part);
+        return { x: n[n.length - 2], y: n[n.length - 1] };
+      });
+    for (const p of points) {
+      const r = Math.hypot(p.x, p.y);
+      expect(r).toBeLessThanOrEqual(110.01);
+      expect(r).toBeGreaterThanOrEqual(69.99);
+    }
+    expect(values.every(Number.isFinite)).toBe(true);
+  });
+
+  it('shrinks the corners to fit a thin slice, so the path stays finite', () => {
+    const d = roundedSectorPath(70, 110, 0, 0.01, 20);
+    expect(nums(d).every(Number.isFinite)).toBe(true);
+    const radii = (d.match(/A(-?[\d.]+)/g) ?? []).map((a) => Number(a.slice(1)));
+    // The corner radii are smaller than the 20 asked for.
+    expect(Math.min(...radii)).toBeLessThan(1);
+  });
+});
+
+describe('linePath', () => {
+  const pts = [
+    { x: 0, y: 10 },
+    { x: 10, y: 0 },
+    { x: 20, y: 5 },
+    { x: 30, y: 5 },
+  ];
+  it('joins points with lines by default and holds values with step', () => {
+    expect(linePath(pts)).toBe('M0,10L10,0L20,5L30,5');
+    expect(linePath(pts, 'step')).toBe('M0,10H5V0H10H15V5H20H25V5H30');
+    expect(linePath([])).toBe('');
+  });
+
+  it('draws a monotone curve that never leaves the range of its two points', () => {
+    const d = linePath(pts, 'monotone');
+    const curves = d.match(/C[^C]+/g)!;
+    expect(curves.length).toBe(3);
+    curves.forEach((c, i) => {
+      const n = (c.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+      const lo = Math.min(pts[i].y, pts[i + 1].y);
+      const hi = Math.max(pts[i].y, pts[i + 1].y);
+      // Control points stay within the y range of the segment: no overshoot.
+      expect(n[1]).toBeGreaterThanOrEqual(lo - 1e-9);
+      expect(n[1]).toBeLessThanOrEqual(hi + 1e-9);
+      expect(n[3]).toBeGreaterThanOrEqual(lo - 1e-9);
+      expect(n[3]).toBeLessThanOrEqual(hi + 1e-9);
+    });
+    // A flat segment stays flat.
+    expect(curves[2]).toContain(',5 ');
   });
 });

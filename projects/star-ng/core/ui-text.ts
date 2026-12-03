@@ -453,6 +453,8 @@ export interface StarUiText {
   readonly chartPointsHint: string;
   readonly chartPointLabel: (series: string, label: string, value: string) => string;
   readonly chartLegend: string;
+  /** Name of the doughnut and pie legend, whose rows highlight and select a slice. */
+  readonly chartSliceLegend: string;
   readonly chartSecondaryAxis: (label: string) => string;
   // Navigation and layout
   readonly breadcrumb: string;
@@ -1351,6 +1353,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   chartPointsHint: 'Arrow keys move between the points and the series. Enter selects a point.',
   chartPointLabel: (series, label, value) => `${series}, ${label}: ${value}`,
   chartLegend: 'Legend: show or hide a series',
+  chartSliceLegend: 'Legend: highlight or select a slice',
   chartSecondaryAxis: (label) => `${label} (right axis)`,
   breadcrumb: 'Breadcrumb',
   stepperLabel: 'Progress',
