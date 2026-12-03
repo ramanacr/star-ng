@@ -18218,6 +18218,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "group",
+        "type": "StarRadioGroup<T> | string | null",
+        "default": "null",
+        "required": false,
+        "description": "The group of a radio that is not inside it, as the `form` attribute of a native input: the id of a `star-radio-group` (`group=\"primary-doc\"`) or the group itself (`[group]=\"primaryGroup\"`). Use it for one radio per table row. The id is looked up in the application, also when the group comes after the radio. `null` (default): the `star-radio-group` that contains the radio."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Name of the radio when it has no visible text, for example in a table cell."
+      },
+      {
+        "name": "ariaLabelledBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Id of the element that names the radio (`aria-labelledby`), for example the row header cell of a table. PrimeNG `ariaLabelledBy`."
+      },
+      {
         "name": "pt",
         "type": "StarPassThrough | null",
         "default": "null",
@@ -18319,6 +18340,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": ""
+      },
+      {
+        "name": "id",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Id of the group element. A `star-radio` outside the group joins it with `group` set to this id. Without it a group has no id, as before."
       },
       {
         "name": "ariaDescribedBy",
@@ -25713,6 +25741,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "radio/disabled": "<star-radio-group [(value)]=\"delivery\" ariaLabel=\"Delivery\">\n  <star-radio value=\"standard\">Standard</star-radio>\n  <star-radio value=\"express\">Express</star-radio>\n  <star-radio value=\"pickup\" disabled>Pick-up (not available)</star-radio>\n</star-radio-group>",
   "radio/horizontal": "<star-radio-group [(value)]=\"size\" orientation=\"horizontal\" ariaLabel=\"Size\">\n  <star-radio value=\"s\">Small</star-radio>\n  <star-radio value=\"m\">Medium</star-radio>\n  <star-radio value=\"l\">Large</star-radio>\n</star-radio-group>",
   "radio/size": "<star-radio-group\n  [(value)]=\"density\"\n  size=\"sm\"\n  orientation=\"horizontal\"\n  ariaLabel=\"Density\"\n>\n  <star-radio value=\"compact\">Compact</star-radio>\n  <star-radio value=\"comfortable\">Comfortable</star-radio>\n</star-radio-group>",
+  "radio/table": "<star-field label=\"Primary document\">\n  <star-radio-group id=\"primary-doc\" [(value)]=\"primary\" />\n  <div class=\"docs-table-wrap\">\n    <table class=\"docs-table\">\n      <caption>\n        Documents\n      </caption>\n      <thead>\n        <tr>\n          <th scope=\"col\">Name</th>\n          <th scope=\"col\">Type</th>\n          <th scope=\"col\">Primary</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (doc of documents; track doc.id) {\n          <tr>\n            <th scope=\"row\" [id]=\"'doc-name-' + doc.id\">{{ doc.name }}</th>\n            <td>{{ doc.type }}</td>\n            <td>\n              <star-radio\n                group=\"primary-doc\"\n                [value]=\"doc.id\"\n                [ariaLabelledBy]=\"'doc-name-' + doc.id\"\n              />\n            </td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  </div>\n</star-field>\n<p class=\"docs-output\" role=\"status\">Primary: {{ primary() }}</p>",
   "rating/basic": "<star-rating [(value)]=\"score\" ariaLabel=\"Service rating\" />\n<p class=\"docs-output\" role=\"status\">Rating: {{ score() ?? 'none' }}</p>",
   "rating/cancel": "<star-rating [(value)]=\"hearts\" cancel ariaLabel=\"Delivery\">\n  <ng-template starIcon=\"on\"><i class=\"ph-fill ph-heart\"></i></ng-template>\n  <ng-template starIcon=\"off\"><i class=\"ph-bold ph-heart\"></i></ng-template>\n</star-rating>\n<p class=\"docs-output\" role=\"status\">Rating: {{ hearts() ?? 'none' }}</p>",
   "rating/count": "<star-rating [(value)]=\"detail\" [count]=\"10\" ariaLabel=\"Detailed rating\" />",
