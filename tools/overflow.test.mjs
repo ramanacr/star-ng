@@ -138,7 +138,9 @@ export function rules(text) {
             declarations.set(item.slice(0, colon).trim(), item.slice(colon + 1).trim());
           }
         }
-        found.push({ selectors: splitTop(head), context: stack.join(' '), declarations });
+        // The cascade layer of the library (`@layer starng`) is not a condition: left out.
+        const context = stack.filter((at) => !at.startsWith('@layer')).join(' ');
+        found.push({ selectors: splitTop(head), context, declarations });
         i = close;
       } else {
         stack.push(head);

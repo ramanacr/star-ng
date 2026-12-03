@@ -1,348 +1,351 @@
 // Tabs: line and pill variants.
 @use '../shared' as *;
+@use '../layer';
 
-.star-tabs {
-  display: block;
-}
-.star-tabs__nav {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-}
-.star-tabs__list {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 0.25rem;
-  // Scrolls along the row only. `overflow-x: auto` alone computes `overflow-y` to `auto` too, so
-  // a sub-pixel of height (or a line that leaves the box) would draw a vertical scroll bar.
-  overflow: auto hidden;
-  border-bottom: 1px solid var(--star-border);
-  scrollbar-width: thin;
-}
-.star-tabs__tab {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border: 0;
-  background: transparent;
-  color: var(--star-text-muted);
-  font: var(--star-type-body-lg);
-  font-weight: 700;
-  cursor: pointer;
-  transition: color var(--star-duration-fast) ease;
-
-  // The line of the selected tab sits at the bottom edge of the tab, inside the list box: a line
-  // that left the box (`bottom: -1px` to cover the list border) made the list 1px taller than
-  // its box, and the list draws a vertical scroll bar for it.
-  &::after {
-    content: '';
-    position: absolute;
-    inset: auto 0.5rem 0;
-    height: 2px;
-    border-radius: 2px;
-    background: star-state(tabs-tab, selected, indicator, var(--star-primary), $shared: false);
-    scale: 0 1;
-    transition: scale var(--star-duration-base) $ease;
+@include layer.wrap {
+  .star-tabs {
+    display: block;
   }
-  &:hover:not(:disabled) {
-    color: star-state(tabs-tab, hover, color, var(--star-text-strong), $shared: false);
-  }
-  // Pressed (`active` is the pressed state; the selected tab is `--active`).
-  &:active:not(:disabled, .star-tabs__tab--active) {
-    background: star-state(tabs-tab, active, bg, var(--star-surface-muted));
-  }
-  &:focus-visible {
-    outline: 2px solid var(--star-tabs-tab-focus-color, var(--star-accent));
-    outline-offset: -2px;
-    border-radius: var(--star-radius-sm);
-  }
-  &:disabled {
-    @include star-disabled-opacity(tabs);
-    cursor: not-allowed;
-  }
-}
-// The active tab: two classes, so it wins over the tab class in every look (also the vertical
-// line, `.star-tabs--vertical .star-tabs__tab::after`) and over a theme rule on it loaded later.
-.star-tabs__tab.star-tabs__tab--active {
-  color: star-state(tabs-tab, selected, color, var(--star-primary-text), $shared: false);
-
-  &::after {
-    scale: 1 1;
-  }
-}
-.star-tabs--pill .star-tabs__list {
-  flex: 0 1 auto;
-  gap: 0.375rem;
-  padding: 0.25rem;
-  border: 0;
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface-muted);
-  width: fit-content;
-}
-.star-tabs--pill .star-tabs__tab {
-  padding: 0.5rem 1rem;
-  border-radius: var(--star-radius-md);
-
-  &::after {
-    display: none;
-  }
-}
-.star-tabs--pill .star-tabs__tab.star-tabs__tab--active {
-  background: star-state(tabs-tab, selected, bg, var(--star-surface), $shared: false);
-  box-shadow: var(--star-shadow-sm);
-}
-// The class sets `display`, which would beat the `hidden` attribute of an inactive panel.
-.star-tabs__panel[hidden] {
-  display: none;
-}
-.star-tabs__panel {
-  display: block;
-  padding-top: 1.25rem;
-  outline: none;
-
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 4px;
-    border-radius: var(--star-radius-sm);
-  }
-}
-
-// Tab nav: router links that look like tabs, and their panel.
-.star-tab-link {
-  text-decoration: none;
-}
-.star-tab-link--disabled {
-  @include star-disabled-opacity(tabs);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-.star-tab-nav-panel {
-  display: block;
-  padding-top: 1.25rem;
-  outline: none;
-
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 4px;
-    border-radius: var(--star-radius-sm);
-  }
-}
-
-// Scrollable: one line of tabs, no scroll bar, scroll buttons at both ends when they overflow.
-.star-tabs--scrollable .star-tabs__list {
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-.star-tabs__scroll {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--star-border);
-  background: var(--star-surface);
-  color: var(--star-text-muted);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--star-text-strong);
-  }
-  &[hidden] {
-    display: none;
-  }
-}
-.star-tabs--pill .star-tabs__scroll {
-  border: 0;
-  border-radius: var(--star-radius-md);
-  background: transparent;
-}
-// The caret points to the start or the end of the line, so it turns over in right-to-left.
-.star-tabs__scroll i:dir(rtl) {
-  scale: -1 1;
-}
-// A tab and its close button.
-.star-tabs__item {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-}
-.star-tabs__item--closable .star-tabs__tab {
-  padding-inline-end: 2.25rem;
-}
-.star-tabs__close {
-  position: absolute;
-  inset-inline-end: 0.5rem;
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--star-radius-sm);
-  background: transparent;
-  color: var(--star-text-muted);
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--star-surface-muted);
-    color: var(--star-text-strong);
-  }
-  &:disabled {
-    @include star-disabled-opacity(tabs);
-    cursor: not-allowed;
-  }
-}
-// Alignment of the tabs along the list. `safe`: a list that overflows aligns its tabs at the
-// start, so the scroll range reaches the first tab (with plain `center` or `flex-end` the overflow
-// spills out at the start, where a scroll container cannot scroll). The plain value comes first
-// for a browser without `safe`.
-.star-tabs--align-center .star-tabs__list {
-  justify-content: center;
-  justify-content: safe center;
-}
-.star-tabs--align-end .star-tabs__list {
-  justify-content: flex-end;
-  justify-content: safe flex-end;
-}
-// The links of `star-tab-nav` are children of the list, without an item around them.
-.star-tabs--align-stretch .star-tabs__item,
-.star-tabs--align-stretch .star-tabs__list > .star-tabs__item > .star-tabs__tab,
-.star-tabs--align-stretch .star-tabs__list > .star-tabs__tab {
-  flex: 1 1 0;
-  justify-content: center;
-}
-// Vertical: the tabs form a column at the start of the panels.
-.star-tabs--vertical {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-
-  > .star-tabs__nav {
-    flex: none;
-    flex-direction: column;
-    max-height: inherit;
+  .star-tabs__nav {
+    position: relative;
+    display: flex;
+    align-items: stretch;
   }
   .star-tabs__list {
-    flex-direction: column;
-    overflow: hidden auto;
-    border-bottom: 0;
-    border-inline-end: 1px solid var(--star-border);
-  }
-  .star-tabs__item {
     display: flex;
-  }
-  .star-tabs__tab {
-    flex: 1 1 auto;
-    justify-content: flex-start;
-
-    &::after {
-      inset-block: 0.375rem;
-      inset-inline-start: auto;
-      inset-inline-end: 0;
-      width: 2px;
-      height: auto;
-      scale: 1 0;
-    }
-  }
-  .star-tabs__tab.star-tabs__tab--active::after {
-    scale: 1 1;
-  }
-  > .star-tabs__panel {
     flex: 1 1 auto;
     min-width: 0;
-    padding-top: 0;
+    gap: 0.25rem;
+    // Scrolls along the row only. `overflow-x: auto` alone computes `overflow-y` to `auto` too, so
+    // a sub-pixel of height (or a line that leaves the box) would draw a vertical scroll bar.
+    overflow: auto hidden;
+    border-bottom: 1px solid var(--star-border);
+    scrollbar-width: thin;
+  }
+  .star-tabs__tab {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--star-text-muted);
+    font: var(--star-type-body-lg);
+    font-weight: 700;
+    cursor: pointer;
+    transition: color var(--star-duration-fast) ease;
+
+    // The line of the selected tab sits at the bottom edge of the tab, inside the list box: a line
+    // that left the box (`bottom: -1px` to cover the list border) made the list 1px taller than
+    // its box, and the list draws a vertical scroll bar for it.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0.5rem 0;
+      height: 2px;
+      border-radius: 2px;
+      background: star-state(tabs-tab, selected, indicator, var(--star-primary), $shared: false);
+      scale: 0 1;
+      transition: scale var(--star-duration-base) $ease;
+    }
+    &:hover:not(:disabled) {
+      color: star-state(tabs-tab, hover, color, var(--star-text-strong), $shared: false);
+    }
+    // Pressed (`active` is the pressed state; the selected tab is `--active`).
+    &:active:not(:disabled, .star-tabs__tab--active) {
+      background: star-state(tabs-tab, active, bg, var(--star-surface-muted));
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-tabs-tab-focus-color, var(--star-accent));
+      outline-offset: -2px;
+      border-radius: var(--star-radius-sm);
+    }
+    &:disabled {
+      @include star-disabled-opacity(tabs);
+      cursor: not-allowed;
+    }
+  }
+  // The active tab: two classes, so it wins over the tab class in every look (also the vertical
+  // line, `.star-tabs--vertical .star-tabs__tab::after`) and over a theme rule on it loaded later.
+  .star-tabs__tab.star-tabs__tab--active {
+    color: star-state(tabs-tab, selected, color, var(--star-primary-text), $shared: false);
+
+    &::after {
+      scale: 1 1;
+    }
+  }
+  .star-tabs--pill .star-tabs__list {
+    flex: 0 1 auto;
+    gap: 0.375rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface-muted);
+    width: fit-content;
+  }
+  .star-tabs--pill .star-tabs__tab {
+    padding: 0.5rem 1rem;
+    border-radius: var(--star-radius-md);
+
+    &::after {
+      display: none;
+    }
+  }
+  .star-tabs--pill .star-tabs__tab.star-tabs__tab--active {
+    background: star-state(tabs-tab, selected, bg, var(--star-surface), $shared: false);
+    box-shadow: var(--star-shadow-sm);
+  }
+  // The class sets `display`, which would beat the `hidden` attribute of an inactive panel.
+  .star-tabs__panel[hidden] {
+    display: none;
+  }
+  .star-tabs__panel {
+    display: block;
+    padding-top: 1.25rem;
+    outline: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 4px;
+      border-radius: var(--star-radius-sm);
+    }
+  }
+
+  // Tab nav: router links that look like tabs, and their panel.
+  .star-tab-link {
+    text-decoration: none;
+  }
+  .star-tab-link--disabled {
+    @include star-disabled-opacity(tabs);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .star-tab-nav-panel {
+    display: block;
+    padding-top: 1.25rem;
+    outline: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 4px;
+      border-radius: var(--star-radius-sm);
+    }
+  }
+
+  // Scrollable: one line of tabs, no scroll bar, scroll buttons at both ends when they overflow.
+  .star-tabs--scrollable .star-tabs__list {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
   .star-tabs__scroll {
-    width: auto;
-    height: 1.75rem;
-    border-bottom: 0;
-    border-inline-end: 1px solid var(--star-border);
-  }
-}
-.star-tabs--vertical.star-tabs--pill .star-tabs__list {
-  border: 0;
-}
-.star-tabs--vertical.star-tabs--align-center .star-tabs__list {
-  justify-content: center;
-  justify-content: safe center;
-}
-// The pill list is as wide as its tabs: the alignment moves the whole list.
-.star-tabs--pill.star-tabs--align-center > .star-tabs__nav {
-  justify-content: center;
-}
-.star-tabs--pill.star-tabs--align-end > .star-tabs__nav {
-  justify-content: flex-end;
-}
-.star-tabs--pill.star-tabs--align-stretch .star-tabs__list {
-  flex: 1 1 auto;
-  width: auto;
-}
-// Reorderable: the dragged tab follows the pointer; the others make room.
-.star-tabs__item.cdk-drag-preview {
-  border-radius: var(--star-radius-md);
-  background: var(--star-surface);
-  box-shadow: var(--star-shadow-md);
-}
-.star-tabs__item.cdk-drag-placeholder {
-  opacity: 0.4;
-}
-.star-tabs__list.cdk-drop-list-dragging .star-tabs__item:not(.cdk-drag-placeholder) {
-  transition: transform var(--star-duration-base) ease;
-}
-// Leave motion of a closed tab (`animate.leave`).
-.star-tabs__item--leaving {
-  pointer-events: none;
-  animation: star-tabs-item-out var(--star-duration-fast) $ease forwards;
-}
-@keyframes star-tabs-item-out {
-  to {
-    opacity: 0;
-  }
-}
-@include star-reduced-motion {
-  .star-tabs__list.cdk-drop-list-dragging .star-tabs__item:not(.cdk-drag-placeholder) {
-    transition: none;
-  }
-}
-// Close button of the selected tab for assistive technology: visually hidden until it has the
-// focus, then it shows at the end of the tab row.
-.star-tabs__close-selected {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-
-  &:focus-visible,
-  &:focus {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    margin-inline-start: 0.25rem;
-    padding: 0.25rem 0.625rem;
-    overflow: visible;
-    clip-path: none;
-    align-self: center;
+    display: inline-grid;
     flex: none;
+    place-items: center;
+    width: 2rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--star-border);
+    background: var(--star-surface);
+    color: var(--star-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--star-text-strong);
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
+  .star-tabs--pill .star-tabs__scroll {
+    border: 0;
+    border-radius: var(--star-radius-md);
+    background: transparent;
+  }
+  // The caret points to the start or the end of the line, so it turns over in right-to-left.
+  .star-tabs__scroll i:dir(rtl) {
+    scale: -1 1;
+  }
+  // A tab and its close button.
+  .star-tabs__item {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+  .star-tabs__item--closable .star-tabs__tab {
+    padding-inline-end: 2.25rem;
+  }
+  .star-tabs__close {
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
     border-radius: var(--star-radius-sm);
-    background: var(--star-surface-muted);
-    color: var(--star-text);
-    font: var(--star-type-body-sm);
-    outline: 2px solid var(--star-accent);
-    outline-offset: 1px;
+    background: transparent;
+    color: var(--star-text-muted);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--star-surface-muted);
+      color: var(--star-text-strong);
+    }
+    &:disabled {
+      @include star-disabled-opacity(tabs);
+      cursor: not-allowed;
+    }
+  }
+  // Alignment of the tabs along the list. `safe`: a list that overflows aligns its tabs at the
+  // start, so the scroll range reaches the first tab (with plain `center` or `flex-end` the overflow
+  // spills out at the start, where a scroll container cannot scroll). The plain value comes first
+  // for a browser without `safe`.
+  .star-tabs--align-center .star-tabs__list {
+    justify-content: center;
+    justify-content: safe center;
+  }
+  .star-tabs--align-end .star-tabs__list {
+    justify-content: flex-end;
+    justify-content: safe flex-end;
+  }
+  // The links of `star-tab-nav` are children of the list, without an item around them.
+  .star-tabs--align-stretch .star-tabs__item,
+  .star-tabs--align-stretch .star-tabs__list > .star-tabs__item > .star-tabs__tab,
+  .star-tabs--align-stretch .star-tabs__list > .star-tabs__tab {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  // Vertical: the tabs form a column at the start of the panels.
+  .star-tabs--vertical {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+
+    > .star-tabs__nav {
+      flex: none;
+      flex-direction: column;
+      max-height: inherit;
+    }
+    .star-tabs__list {
+      flex-direction: column;
+      overflow: hidden auto;
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--star-border);
+    }
+    .star-tabs__item {
+      display: flex;
+    }
+    .star-tabs__tab {
+      flex: 1 1 auto;
+      justify-content: flex-start;
+
+      &::after {
+        inset-block: 0.375rem;
+        inset-inline-start: auto;
+        inset-inline-end: 0;
+        width: 2px;
+        height: auto;
+        scale: 1 0;
+      }
+    }
+    .star-tabs__tab.star-tabs__tab--active::after {
+      scale: 1 1;
+    }
+    > .star-tabs__panel {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-top: 0;
+    }
+    .star-tabs__scroll {
+      width: auto;
+      height: 1.75rem;
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--star-border);
+    }
+  }
+  .star-tabs--vertical.star-tabs--pill .star-tabs__list {
+    border: 0;
+  }
+  .star-tabs--vertical.star-tabs--align-center .star-tabs__list {
+    justify-content: center;
+    justify-content: safe center;
+  }
+  // The pill list is as wide as its tabs: the alignment moves the whole list.
+  .star-tabs--pill.star-tabs--align-center > .star-tabs__nav {
+    justify-content: center;
+  }
+  .star-tabs--pill.star-tabs--align-end > .star-tabs__nav {
+    justify-content: flex-end;
+  }
+  .star-tabs--pill.star-tabs--align-stretch .star-tabs__list {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  // Reorderable: the dragged tab follows the pointer; the others make room.
+  .star-tabs__item.cdk-drag-preview {
+    border-radius: var(--star-radius-md);
+    background: var(--star-surface);
+    box-shadow: var(--star-shadow-md);
+  }
+  .star-tabs__item.cdk-drag-placeholder {
+    opacity: 0.4;
+  }
+  .star-tabs__list.cdk-drop-list-dragging .star-tabs__item:not(.cdk-drag-placeholder) {
+    transition: transform var(--star-duration-base) ease;
+  }
+  // Leave motion of a closed tab (`animate.leave`).
+  .star-tabs__item--leaving {
+    pointer-events: none;
+    animation: star-tabs-item-out var(--star-duration-fast) $ease forwards;
+  }
+  @keyframes star-tabs-item-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @include star-reduced-motion {
+    .star-tabs__list.cdk-drop-list-dragging .star-tabs__item:not(.cdk-drag-placeholder) {
+      transition: none;
+    }
+  }
+  // Close button of the selected tab for assistive technology: visually hidden until it has the
+  // focus, then it shows at the end of the tab row.
+  .star-tabs__close-selected {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+
+    &:focus-visible,
+    &:focus {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      margin-inline-start: 0.25rem;
+      padding: 0.25rem 0.625rem;
+      overflow: visible;
+      clip-path: none;
+      align-self: center;
+      flex: none;
+      border-radius: var(--star-radius-sm);
+      background: var(--star-surface-muted);
+      color: var(--star-text);
+      font: var(--star-type-body-sm);
+      outline: 2px solid var(--star-accent);
+      outline-offset: 1px;
+    }
   }
 }

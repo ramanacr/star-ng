@@ -1,134 +1,138 @@
 // Organization chart: nested lists drawn top-down with connector lines
-.star-org {
-  --star-org-line: var(--star-border-strong);
-  display: block;
-}
-.star-org__scroll {
-  overflow-x: auto;
-  // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
-  overflow-y: hidden;
-  padding: 0.25rem;
-}
-.star-org__level {
-  display: flex;
-  // `safe`: a chart wider than its scroll area starts at its first branch, so the scroll range
-  // reaches every node (with plain `center` the overflow spilled out at the start, where the
-  // area cannot scroll). The plain value comes first for a browser without `safe`.
-  justify-content: center;
-  justify-content: safe center;
-  margin: 0;
-  padding: 1.25rem 0 0;
-  list-style: none;
-}
-.star-org__level--root {
-  padding-top: 0;
-}
-.star-org__branch {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1.25rem 0.5rem 0;
+@use '../layer';
 
-  // Line across the siblings and the drop to this node.
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    width: 50%;
-    height: 1.25rem;
-    border-top: 1px solid var(--star-org-line);
+@include layer.wrap {
+  .star-org {
+    --star-org-line: var(--star-border-strong);
+    display: block;
   }
-  &::before {
-    inset-inline-end: 50%;
-    border-inline-end: 1px solid var(--star-org-line);
+  .star-org__scroll {
+    overflow-x: auto;
+    // Scrolls along the row only: a visible `overflow-y` would compute to `auto` (#207).
+    overflow-y: hidden;
+    padding: 0.25rem;
   }
-  &::after {
-    inset-inline-start: 50%;
+  .star-org__level {
+    display: flex;
+    // `safe`: a chart wider than its scroll area starts at its first branch, so the scroll range
+    // reaches every node (with plain `center` the overflow spilled out at the start, where the
+    // area cannot scroll). The plain value comes first for a browser without `safe`.
+    justify-content: center;
+    justify-content: safe center;
+    margin: 0;
+    padding: 1.25rem 0 0;
+    list-style: none;
   }
-  &:first-child::before,
-  &:last-child::after {
-    border-top-color: transparent;
-  }
-  .star-org__level--root > & {
+  .star-org__level--root {
     padding-top: 0;
+  }
+  .star-org__branch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem 0.5rem 0;
 
+    // Line across the siblings and the drop to this node.
     &::before,
     &::after {
-      display: none;
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 1.25rem;
+      border-top: 1px solid var(--star-org-line);
+    }
+    &::before {
+      inset-inline-end: 50%;
+      border-inline-end: 1px solid var(--star-org-line);
+    }
+    &::after {
+      inset-inline-start: 50%;
+    }
+    &:first-child::before,
+    &:last-child::after {
+      border-top-color: transparent;
+    }
+    .star-org__level--root > & {
+      padding-top: 0;
+
+      &::before,
+      &::after {
+        display: none;
+      }
     }
   }
-}
-.star-org__node {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-// Drop from an open parent to the line of its children.
-.star-org__node--parent::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  inset-inline-start: 50%;
-  height: 1.25rem;
-  border-inline-start: 1px solid var(--star-org-line);
-}
-.star-org__card {
-  display: grid;
-  gap: 0.125rem;
-  min-width: 8rem;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-md);
-  background: var(--star-surface);
-  box-shadow: var(--star-shadow-sm);
-  font: var(--star-type-body);
-  color: var(--star-text);
-  text-align: center;
-}
-.star-org__card--button {
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--star-border-strong);
+  .star-org__node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
+  // Drop from an open parent to the line of its children.
+  .star-org__node--parent::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    inset-inline-start: 50%;
+    height: 1.25rem;
+    border-inline-start: 1px solid var(--star-org-line);
   }
-}
-.star-org__node--selected .star-org__card {
-  border-color: var(--star-primary);
-  background: var(--star-primary-soft);
-}
-.star-org__label {
-  font-weight: 600;
-  color: var(--star-text-strong);
-}
-.star-org__subtitle {
-  font: var(--star-type-body-sm);
-  color: var(--star-text-muted);
-}
-.star-org__toggle {
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  // At least 24 by 24 px (WCAG 2.5.8).
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-top: -0.75rem;
-  padding: 0;
-  border: 1px solid var(--star-border-strong);
-  border-radius: 50%;
-  background: var(--star-surface);
-  color: var(--star-text-muted);
-  font-size: 0.625rem;
-  cursor: pointer;
+  .star-org__card {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 8rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-md);
+    background: var(--star-surface);
+    box-shadow: var(--star-shadow-sm);
+    font: var(--star-type-body);
+    color: var(--star-text);
+    text-align: center;
+  }
+  .star-org__card--button {
+    cursor: pointer;
 
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
+    &:hover {
+      border-color: var(--star-border-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
+  }
+  .star-org__node--selected .star-org__card {
+    border-color: var(--star-primary);
+    background: var(--star-primary-soft);
+  }
+  .star-org__label {
+    font-weight: 600;
+    color: var(--star-text-strong);
+  }
+  .star-org__subtitle {
+    font: var(--star-type-body-sm);
+    color: var(--star-text-muted);
+  }
+  .star-org__toggle {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    // At least 24 by 24 px (WCAG 2.5.8).
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.75rem;
+    padding: 0;
+    border: 1px solid var(--star-border-strong);
+    border-radius: 50%;
+    background: var(--star-surface);
+    color: var(--star-text-muted);
+    font-size: 0.625rem;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
   }
 }

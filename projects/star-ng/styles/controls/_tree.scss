@@ -1,201 +1,204 @@
 // Tree and the tree panel of the tree select.
 @use '../shared' as *;
-.star-tree {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-}
-.star-tree-select__panel .star-tree {
-  border: 0;
-  border-radius: 0;
-}
-.star-tree__list {
-  margin: 0;
-  padding: 0.375rem;
-  overflow-y: auto;
-  // Text or content of the application can be wider than the list: it stays reachable (#207).
-  overflow-x: auto;
-  list-style: none;
-}
-.star-tree__item {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding-block: 0.375rem;
-  padding-inline: calc(0.5rem + var(--star-tree-level, 0) * 1.25rem) 0.5rem;
-  border-radius: var(--star-radius-sm);
-  font: var(--star-type-body-lg);
-  cursor: pointer;
-  outline: none;
-
-  &:hover {
-    background: star-state(tree-item, hover, bg, var(--star-surface-muted));
+@use '../layer';
+@include layer.wrap {
+  .star-tree {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
   }
-  &:active:not([aria-disabled='true'], .star-tree__item--selected) {
-    background: star-state(tree-item, active, bg, var(--star-border));
+  .star-tree-select__panel .star-tree {
+    border: 0;
+    border-radius: 0;
   }
-  &:focus-visible {
-    @include star-focus-shadow(
-      var(--star-tree-item-focus-ring, inset 0 0 0 2px var(--star-accent)),
-      -2px
-    );
-  }
-  &[aria-disabled='true'] {
-    @include star-disabled-opacity(tree);
-  }
-}
-.star-tree__item--selected[aria-selected='true'] {
-  background: star-state(tree-item, selected, bg, var(--star-primary-soft));
-  color: star-state(tree-item, selected, color, var(--star-primary-text));
-  font-weight: 600;
-}
-.star-tree__toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 4px;
-  color: var(--star-text-muted);
-
-  // Hit area of at least 24 x 24 px (WCAG 2.5.8) around the smaller toggle. A pseudo-element adds
-  // no layout size, so the row height stays the same. The icon stays above the hit area.
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 1.5rem);
-    height: max(100%, 1.5rem);
-    translate: -50% -50%;
-    z-index: 0;
-  }
-  > * {
-    position: relative;
-    z-index: 1;
-    transition: rotate var(--star-duration-fast) ease;
-  }
-  [aria-expanded='true'] > & > * {
-    rotate: 90deg;
-  }
-  // The arrow points toward the inline end: mirrored in right-to-left. A mirrored arrow turns
-  // the other way to point down.
-  > *:dir(rtl) {
-    scale: -1 1;
-  }
-  [aria-expanded='true'] > &:dir(rtl) > * {
-    rotate: -90deg;
-  }
-  &:hover {
-    background: var(--star-border);
-  }
-}
-.star-tree__toggle--leaf:hover {
-  background: none;
-}
-.star-tree__check {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-.star-tree__check--on {
-  background: var(--star-primary);
-  border-color: var(--star-primary);
-}
-.star-tree__icon {
-  color: var(--star-text-muted);
-}
-.star-tree-select__trigger {
-  border: 0;
-  background: transparent;
-  text-align: start;
-}
-
-// Windowed rendering (`virtualScroll`): the CDK viewport is the scroll container and the tree
-// role holder. Rows have a fixed height, so a long label is cut, not wrapped.
-.star-tree__viewport {
-  outline: none;
-
-  &:focus-visible {
-    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
-  }
-  .cdk-virtual-scroll-content-wrapper {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0 0.375rem;
+  .star-tree__list {
+    margin: 0;
+    padding: 0.375rem;
+    overflow-y: auto;
+    // Text or content of the application can be wider than the list: it stays reachable (#207).
+    overflow-x: auto;
+    list-style: none;
   }
   .star-tree__item {
-    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-block: 0.375rem;
+    padding-inline: calc(0.5rem + var(--star-tree-level, 0) * 1.25rem) 0.5rem;
+    border-radius: var(--star-radius-sm);
+    font: var(--star-type-body-lg);
+    cursor: pointer;
+    outline: none;
+
+    &:hover {
+      background: star-state(tree-item, hover, bg, var(--star-surface-muted));
+    }
+    &:active:not([aria-disabled='true'], .star-tree__item--selected) {
+      background: star-state(tree-item, active, bg, var(--star-border));
+    }
+    &:focus-visible {
+      @include star-focus-shadow(
+        var(--star-tree-item-focus-ring, inset 0 0 0 2px var(--star-accent)),
+        -2px
+      );
+    }
+    &[aria-disabled='true'] {
+      @include star-disabled-opacity(tree);
+    }
   }
-  .star-tree__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .star-tree__item--selected[aria-selected='true'] {
+    background: star-state(tree-item, selected, bg, var(--star-primary-soft));
+    color: star-state(tree-item, selected, color, var(--star-primary-text));
+    font-weight: 600;
   }
-}
+  .star-tree__toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 4px;
+    color: var(--star-text-muted);
 
-// Lazy children: the loading row under an open node whose children load.
-.star-tree__loading {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding-block: 0.375rem;
-  padding-inline: calc(0.5rem + var(--star-tree-level, 0) * 1.25rem) 0.5rem;
-  color: var(--star-text-muted);
-  font: var(--star-type-body);
-}
-@include star-reduced-motion {
-  .star-tree .star-spin {
-    animation: none;
+    // Hit area of at least 24 x 24 px (WCAG 2.5.8) around the smaller toggle. A pseudo-element adds
+    // no layout size, so the row height stays the same. The icon stays above the hit area.
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 1.5rem);
+      height: max(100%, 1.5rem);
+      translate: -50% -50%;
+      z-index: 0;
+    }
+    > * {
+      position: relative;
+      z-index: 1;
+      transition: rotate var(--star-duration-fast) ease;
+    }
+    [aria-expanded='true'] > & > * {
+      rotate: 90deg;
+    }
+    // The arrow points toward the inline end: mirrored in right-to-left. A mirrored arrow turns
+    // the other way to point down.
+    > *:dir(rtl) {
+      scale: -1 1;
+    }
+    [aria-expanded='true'] > &:dir(rtl) > * {
+      rotate: -90deg;
+    }
+    &:hover {
+      background: var(--star-border);
+    }
   }
-}
-
-// The context menu wrapper takes no box: the list keeps its layout.
-.star-tree__body {
-  display: contents;
-}
-
-// Drag and drop. `--star-tree-drop-color` sets the drop line and box (default: the primary color).
-.star-tree__item[draggable='true'] {
-  cursor: grab;
-}
-.star-tree__item--dragging {
-  opacity: 0.5;
-}
-// The indicator is a pseudo-element, so the focus ring (a box shadow) of the focused row and the
-// indicator show together.
-.star-tree__item--drop-before,
-.star-tree__item--drop-after,
-.star-tree__item--drop-inside {
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    pointer-events: none;
+  .star-tree__toggle--leaf:hover {
+    background: none;
   }
-}
-.star-tree__item--drop-before::before,
-.star-tree__item--drop-after::before {
-  inset-inline: 0.25rem;
-  height: 2px;
-  background: var(--star-tree-drop-color, var(--star-primary));
-}
-.star-tree__item--drop-before::before {
-  top: 0;
-}
-.star-tree__item--drop-after::before {
-  bottom: 0;
-}
-.star-tree__item--drop-inside {
-  background: var(--star-primary-soft);
+  .star-tree__check {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .star-tree__check--on {
+    background: var(--star-primary);
+    border-color: var(--star-primary);
+  }
+  .star-tree__icon {
+    color: var(--star-text-muted);
+  }
+  .star-tree-select__trigger {
+    border: 0;
+    background: transparent;
+    text-align: start;
+  }
 
-  &::before {
-    inset: 0;
-    border: 2px dashed var(--star-tree-drop-color, var(--star-primary));
-    border-radius: inherit;
+  // Windowed rendering (`virtualScroll`): the CDK viewport is the scroll container and the tree
+  // role holder. Rows have a fixed height, so a long label is cut, not wrapped.
+  .star-tree__viewport {
+    outline: none;
+
+    &:focus-visible {
+      @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+    }
+    .cdk-virtual-scroll-content-wrapper {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 0 0.375rem;
+    }
+    .star-tree__item {
+      box-sizing: border-box;
+    }
+    .star-tree__label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // Lazy children: the loading row under an open node whose children load.
+  .star-tree__loading {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-block: 0.375rem;
+    padding-inline: calc(0.5rem + var(--star-tree-level, 0) * 1.25rem) 0.5rem;
+    color: var(--star-text-muted);
+    font: var(--star-type-body);
+  }
+  @include star-reduced-motion {
+    .star-tree .star-spin {
+      animation: none;
+    }
+  }
+
+  // The context menu wrapper takes no box: the list keeps its layout.
+  .star-tree__body {
+    display: contents;
+  }
+
+  // Drag and drop. `--star-tree-drop-color` sets the drop line and box (default: the primary color).
+  .star-tree__item[draggable='true'] {
+    cursor: grab;
+  }
+  .star-tree__item--dragging {
+    opacity: 0.5;
+  }
+  // The indicator is a pseudo-element, so the focus ring (a box shadow) of the focused row and the
+  // indicator show together.
+  .star-tree__item--drop-before,
+  .star-tree__item--drop-after,
+  .star-tree__item--drop-inside {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+    }
+  }
+  .star-tree__item--drop-before::before,
+  .star-tree__item--drop-after::before {
+    inset-inline: 0.25rem;
+    height: 2px;
+    background: var(--star-tree-drop-color, var(--star-primary));
+  }
+  .star-tree__item--drop-before::before {
+    top: 0;
+  }
+  .star-tree__item--drop-after::before {
+    bottom: 0;
+  }
+  .star-tree__item--drop-inside {
+    background: var(--star-primary-soft);
+
+    &::before {
+      inset: 0;
+      border: 2px dashed var(--star-tree-drop-color, var(--star-primary));
+      border-radius: inherit;
+    }
   }
 }

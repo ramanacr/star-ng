@@ -1,987 +1,976 @@
 // Data table: header, cells, filters, sorting, selection, expansion, stacked and virtual layouts.
 @use '../shared' as *;
-.star-table {
-  display: block;
-  font: var(--star-type-body-lg);
-  color: var(--star-text);
+@use '../layer';
+@include layer.wrap {
+  .star-table {
+    display: block;
+    font: var(--star-type-body-lg);
+    color: var(--star-text);
 
-  table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-  th,
-  td {
-    padding: var(--star-table-cell-padding-block-md, 0.875rem)
-      var(--star-table-cell-padding-inline-md, 1rem);
-    border-bottom: 1px solid var(--star-border);
-    text-align: start;
-    vertical-align: middle;
-  }
-  th {
-    background: var(--star-surface-muted);
-    font: var(--star-type-label);
-    color: var(--star-text-muted);
-    white-space: nowrap;
-  }
-}
-.star-table__scroll {
-  // Contains the absolute screen-reader text of the cells, so it cannot widen the page.
-  position: relative;
-  overflow: auto;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-}
-.star-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-.star-table--sticky thead {
-  position: sticky;
-  top: 0;
-  // Above the pinned body cells (z-index 1), which come later in the document.
-  z-index: 2;
-}
-// Pinned rows (`pinnedRows`): their own body parts stay in view when the table scrolls, below the
-// sticky header and at the bottom of the scroll area.
-.star-table__pinned {
-  position: sticky;
-  z-index: 2;
-  background: var(--star-surface);
-}
-.star-table__pinned--top {
-  top: var(--star-table-head-height, 0px);
-
-  tr:last-child td {
-    border-bottom: 2px solid var(--star-border-strong);
-  }
-}
-.star-table__pinned--bottom {
-  bottom: 0;
-
-  tr:first-child td {
-    border-top: 2px solid var(--star-border-strong);
-  }
-}
-// Icon slots of the tree table (`starIcon`).
-.star-tree-table__icon {
-  display: inline-flex;
-  align-items: center;
-}
-// Column selection (`selectionMode="column"`).
-.star-table .star-table__row td.star-table__cell--col-selected,
-.star-table__th--selected {
-  background: var(--star-primary-soft);
-}
-.star-table__col-select {
-  margin-inline-start: 0.25rem;
-}
-.star-table__advanced-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-.star-table__filters td {
-  padding-block: 0.5rem;
-  background: var(--star-surface-muted);
-}
-.star-table__filter {
-  min-width: 6rem;
-  background: var(--star-surface);
-}
-.star-table__filter-range {
-  display: flex;
-  gap: 0.25rem;
-
-  .star-table__filter {
-    flex: 1 1 0;
-    min-width: 4rem;
-  }
-}
-star-multi-select.star-table__filter,
-star-select.star-table__filter {
-  display: block;
-  min-width: 8rem;
-  font: var(--star-type-body);
-}
-.star-table--sm {
-  th,
-  td {
-    padding: var(--star-table-cell-padding-block-sm, 0.5rem)
-      var(--star-table-cell-padding-inline-sm, 0.75rem);
-  }
-}
-.star-table--striped .star-table__row--alt {
-  background: color-mix(in srgb, var(--star-surface-muted) 60%, transparent);
-}
-.star-table__row {
-  transition: background-color var(--star-duration-fast) ease;
-
-  &:hover {
-    background: star-state(table-row, hover, bg, var(--star-surface-muted));
-  }
-}
-.star-table__row--clickable {
-  cursor: pointer;
-}
-// `metaKeySelection`: the rows take the focus (one tab stop, arrow keys between rows).
-.star-table__row[tabindex] {
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: -2px;
-  }
-}
-.star-table__row--selected,
-.star-table__row--selected:hover {
-  background: star-state(table-row, selected, bg, var(--star-primary-soft));
-}
-// Cell navigation (`cellNavigation`): the focused cell has a ring inside its border. The ring is
-// an outline, so it stays apart from the fill of a selected cell or row.
-.star-table td[data-field]:focus-visible {
-  outline: 2px solid var(--star-accent);
-  outline-offset: -2px;
-}
-// Search highlight (`searchText`): every match, and a ring on the active match.
-.star-table__mark {
-  border-radius: var(--star-radius-sm);
-  background: var(--star-warning-soft);
-  color: inherit;
-}
-.star-table__mark--active {
-  // An outline only: a bolder weight would widen the text and move the cell content.
-  outline: 2px solid var(--star-warning);
-  outline-offset: 1px;
-}
-// The row of the open context menu (`contextMenuSelection`).
-.star-table__row--menu {
-  outline: 2px solid var(--star-border-strong);
-  outline-offset: -2px;
-}
-// Cell selection (`selectionMode` 'cell' or 'range'): a fill, also on pinned cells and on hover.
-.star-table .star-table__row td.star-table__cell--selected {
-  background: var(--star-primary-soft);
-}
-// Striped rows have a stronger selector than the hover and selected rules: repeat those here.
-.star-table--striped .star-table__row--alt:hover {
-  background: star-state(table-row, hover, bg, var(--star-surface-muted));
-}
-.star-table--striped .star-table__row.star-table__row--selected,
-.star-table--striped .star-table__row.star-table__row--selected:hover {
-  background: star-state(table-row, selected, bg, var(--star-primary-soft));
-}
-// Row selection without the selection column (`selectionColumn` off): a selected row also gets
-// an edge on its start side, so the selection does not rest on the fill color only. The edge is
-// on the first cell; a cell without its own position (sticky) becomes its containing block.
-:where(.star-table--row-selection .star-table__row > td:first-child) {
-  position: relative;
-}
-.star-table--row-selection .star-table__row--selected > td:first-child::before {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 3px;
-  background: var(--star-primary);
-  content: '';
-  pointer-events: none;
-
-  @media (forced-colors: active) {
-    background: Highlight;
-  }
-}
-.star-table__select {
-  width: 3rem;
-}
-.star-table__expander {
-  width: 2.75rem;
-  padding-inline-end: 0 !important;
-}
-.star-table__toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--star-radius-sm);
-  background: none;
-  color: var(--star-text-muted);
-  cursor: pointer;
-
-  i {
-    transition: transform var(--star-duration-fast) ease;
-  }
-  &[aria-expanded='true'] i {
-    transform: rotate(90deg);
-  }
-  // The expander arrow points toward the inline end: mirrored in right-to-left. The turn to
-  // "down" is the same in both directions (the mirror keeps a down arrow down).
-  i:dir(rtl) {
-    scale: -1 1;
-  }
-  &:hover {
-    background: var(--star-surface-muted);
-    color: var(--star-text-strong);
-  }
-  // Inside the button, as the ring of a cell: a toggle in the last row of a table that scrolls
-  // ends near the edge of the scroll area, which clips an outer ring.
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: -2px;
-  }
-}
-.star-table__row--expanded td {
-  border-bottom-color: transparent;
-}
-.star-table__expansion td {
-  padding: 1rem 1.25rem 1.25rem;
-  background: var(--star-surface-muted);
-}
-@include star-reduced-motion {
-  .star-table__toggle i {
-    transition: none;
-  }
-}
-// Stacked layout: below 40rem of table width each row is a block of "label: value" lines.
-.star-table--stack {
-  container-type: inline-size;
-}
-@container (max-width: 40rem) {
-  .star-table--stack {
-    table,
-    thead,
-    tbody,
-    tr,
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    th,
     td {
-      display: block;
-    }
-    // Header rows: only what the user can act on (select all, sort) stays, as a wrap row. A
-    // row of column group headers only has nothing left.
-    thead tr:not(.star-table__filters):not(:has(.star-table__sort, .star-table__select)) {
-      display: none;
-    }
-    thead tr:not(.star-table__filters) {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      padding: 0.625rem 1rem;
-      background: var(--star-surface-muted);
+      padding: var(--star-table-cell-padding-block-md, 0.875rem)
+        var(--star-table-cell-padding-inline-md, 1rem);
       border-bottom: 1px solid var(--star-border);
-    }
-    th {
-      display: none;
-      width: auto !important;
-      min-width: 0 !important;
-      max-width: none !important;
-      padding: 0;
-      border: 0;
-      background: none;
-    }
-    th.star-table__select,
-    th:has(.star-table__sort) {
-      display: block;
-    }
-    .star-table__resizer {
-      display: none;
-    }
-    td {
-      width: auto !important;
-      border-bottom: 0;
-    }
-    .star-table__row {
-      position: relative;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--star-border);
-    }
-    .star-table__row td[data-label],
-    .star-table__group-footer td[data-label],
-    .star-table__filters td[data-label] {
-      position: static;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.3rem 1rem;
-      text-align: end !important;
-
-      &::before {
-        content: attr(data-label);
-        flex: 0 0 38%;
-        font: var(--star-type-label);
-        color: var(--star-text-muted);
-        text-align: start;
-      }
-    }
-    .star-table__filters td:not([data-label]) {
-      display: none;
-    }
-    // A filter line has its label above the control: a date range needs the full width.
-    .star-table__filters td[data-label] {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.25rem;
-      background: var(--star-surface-muted);
-
-      &::before {
-        flex: none;
-      }
-    }
-    .star-table__filter-range {
-      flex-wrap: wrap;
-    }
-    .star-table__filter,
-    star-select.star-table__filter,
-    star-multi-select.star-table__filter {
-      min-width: 0;
-    }
-    .star-table__filter-range .star-table__filter {
-      flex: 1 1 6.5rem;
-      min-width: 0;
-    }
-    .star-table__row .star-table__select,
-    .star-table__row .star-table__expander {
-      display: inline-block;
-      width: auto !important;
-      padding: 0.25rem 0 !important;
-      padding-inline-start: 1rem !important;
+      text-align: start;
       vertical-align: middle;
     }
-    .star-table__expansion td {
-      padding: 0.75rem 1rem 1rem;
+    th {
+      background: var(--star-surface-muted);
+      font: var(--star-type-label);
+      color: var(--star-text-muted);
+      white-space: nowrap;
+    }
+  }
+  .star-table__scroll {
+    // Contains the absolute screen-reader text of the cells, so it cannot widen the page.
+    position: relative;
+    overflow: auto;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
+  }
+  .star-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .star-table--sticky thead {
+    position: sticky;
+    top: 0;
+    // Above the pinned body cells (z-index 1), which come later in the document.
+    z-index: 2;
+  }
+  // Pinned rows (`pinnedRows`): their own body parts stay in view when the table scrolls, below the
+  // sticky header and at the bottom of the scroll area.
+  .star-table__pinned {
+    position: sticky;
+    z-index: 2;
+    background: var(--star-surface);
+  }
+  .star-table__pinned--top {
+    top: var(--star-table-head-height, 0px);
+
+    tr:last-child td {
+      border-bottom: 2px solid var(--star-border-strong);
+    }
+  }
+  .star-table__pinned--bottom {
+    bottom: 0;
+
+    tr:first-child td {
+      border-top: 2px solid var(--star-border-strong);
+    }
+  }
+  // Icon slots of the tree table (`starIcon`).
+  .star-tree-table__icon {
+    display: inline-flex;
+    align-items: center;
+  }
+  // Column selection (`selectionMode="column"`).
+  .star-table .star-table__row td.star-table__cell--col-selected,
+  .star-table__th--selected {
+    background: var(--star-primary-soft);
+  }
+  .star-table__col-select {
+    margin-inline-start: 0.25rem;
+  }
+  .star-table__advanced-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .star-table__filters td {
+    padding-block: 0.5rem;
+    background: var(--star-surface-muted);
+  }
+  .star-table__filter {
+    min-width: 6rem;
+    background: var(--star-surface);
+  }
+  .star-table__filter-range {
+    display: flex;
+    gap: 0.25rem;
+
+    .star-table__filter {
+      flex: 1 1 0;
+      min-width: 4rem;
+    }
+  }
+  star-multi-select.star-table__filter,
+  star-select.star-table__filter {
+    display: block;
+    min-width: 8rem;
+    font: var(--star-type-body);
+  }
+  .star-table--sm {
+    th,
+    td {
+      padding: var(--star-table-cell-padding-block-sm, 0.5rem)
+        var(--star-table-cell-padding-inline-sm, 0.75rem);
+    }
+  }
+  .star-table--striped .star-table__row--alt {
+    background: color-mix(in srgb, var(--star-surface-muted) 60%, transparent);
+  }
+  .star-table__row {
+    transition: background-color var(--star-duration-fast) ease;
+
+    &:hover {
+      background: star-state(table-row, hover, bg, var(--star-surface-muted));
+    }
+  }
+  .star-table__row--clickable {
+    cursor: pointer;
+  }
+  // `metaKeySelection`: the rows take the focus (one tab stop, arrow keys between rows).
+  .star-table__row[tabindex] {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: -2px;
+    }
+  }
+  .star-table__row--selected,
+  .star-table__row--selected:hover {
+    background: star-state(table-row, selected, bg, var(--star-primary-soft));
+  }
+  // Cell navigation (`cellNavigation`): the focused cell has a ring inside its border. The ring is
+  // an outline, so it stays apart from the fill of a selected cell or row.
+  .star-table td[data-field]:focus-visible {
+    outline: 2px solid var(--star-accent);
+    outline-offset: -2px;
+  }
+  // Search highlight (`searchText`): every match, and a ring on the active match.
+  .star-table__mark {
+    border-radius: var(--star-radius-sm);
+    background: var(--star-warning-soft);
+    color: inherit;
+  }
+  .star-table__mark--active {
+    // An outline only: a bolder weight would widen the text and move the cell content.
+    outline: 2px solid var(--star-warning);
+    outline-offset: 1px;
+  }
+  // The row of the open context menu (`contextMenuSelection`).
+  .star-table__row--menu {
+    outline: 2px solid var(--star-border-strong);
+    outline-offset: -2px;
+  }
+  // Cell selection (`selectionMode` 'cell' or 'range'): a fill, also on pinned cells and on hover.
+  .star-table .star-table__row td.star-table__cell--selected {
+    background: var(--star-primary-soft);
+  }
+  // Striped rows have a stronger selector than the hover and selected rules: repeat those here.
+  .star-table--striped .star-table__row--alt:hover {
+    background: star-state(table-row, hover, bg, var(--star-surface-muted));
+  }
+  .star-table--striped .star-table__row.star-table__row--selected,
+  .star-table--striped .star-table__row.star-table__row--selected:hover {
+    background: star-state(table-row, selected, bg, var(--star-primary-soft));
+  }
+  // Row selection without the selection column (`selectionColumn` off): a selected row also gets
+  // an edge on its start side, so the selection does not rest on the fill color only. The edge is
+  // on the first cell; a cell without its own position (sticky) becomes its containing block.
+  :where(.star-table--row-selection .star-table__row > td:first-child) {
+    position: relative;
+  }
+  .star-table--row-selection .star-table__row--selected > td:first-child::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: var(--star-primary);
+    content: '';
+    pointer-events: none;
+
+    @media (forced-colors: active) {
+      background: Highlight;
+    }
+  }
+  .star-table__select {
+    width: 3rem;
+  }
+  .star-table__expander {
+    width: 2.75rem;
+    padding-inline-end: 0 !important;
+  }
+  .star-table__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--star-radius-sm);
+    background: none;
+    color: var(--star-text-muted);
+    cursor: pointer;
+
+    i {
+      transition: transform var(--star-duration-fast) ease;
+    }
+    &[aria-expanded='true'] i {
+      transform: rotate(90deg);
+    }
+    // The expander arrow points toward the inline end: mirrored in right-to-left. The turn to
+    // "down" is the same in both directions (the mirror keeps a down arrow down).
+    i:dir(rtl) {
+      scale: -1 1;
+    }
+    &:hover {
+      background: var(--star-surface-muted);
+      color: var(--star-text-strong);
+    }
+    // Inside the button, as the ring of a cell: a toggle in the last row of a table that scrolls
+    // ends near the edge of the scroll area, which clips an outer ring.
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: -2px;
+    }
+  }
+  .star-table__row--expanded td {
+    border-bottom-color: transparent;
+  }
+  .star-table__expansion td {
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--star-surface-muted);
+  }
+  @include star-reduced-motion {
+    .star-table__toggle i {
+      transition: none;
+    }
+  }
+  // Stacked layout: below 40rem of table width each row is a block of "label: value" lines.
+  .star-table--stack {
+    container-type: inline-size;
+  }
+  @container (max-width: 40rem) {
+    .star-table--stack {
+      table,
+      thead,
+      tbody,
+      tr,
+      td {
+        display: block;
+      }
+      // Header rows: only what the user can act on (select all, sort) stays, as a wrap row. A
+      // row of column group headers only has nothing left.
+      thead tr:not(.star-table__filters):not(:has(.star-table__sort, .star-table__select)) {
+        display: none;
+      }
+      thead tr:not(.star-table__filters) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        padding: 0.625rem 1rem;
+        background: var(--star-surface-muted);
+        border-bottom: 1px solid var(--star-border);
+      }
+      th {
+        display: none;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      th.star-table__select,
+      th:has(.star-table__sort) {
+        display: block;
+      }
+      .star-table__resizer {
+        display: none;
+      }
+      td {
+        width: auto !important;
+        border-bottom: 0;
+      }
+      .star-table__row {
+        position: relative;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--star-border);
+      }
+      .star-table__row td[data-label],
+      .star-table__group-footer td[data-label],
+      .star-table__filters td[data-label] {
+        position: static;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.3rem 1rem;
+        text-align: end !important;
+
+        &::before {
+          content: attr(data-label);
+          flex: 0 0 38%;
+          font: var(--star-type-label);
+          color: var(--star-text-muted);
+          text-align: start;
+        }
+      }
+      .star-table__filters td:not([data-label]) {
+        display: none;
+      }
+      // A filter line has its label above the control: a date range needs the full width.
+      .star-table__filters td[data-label] {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        background: var(--star-surface-muted);
+
+        &::before {
+          flex: none;
+        }
+      }
+      .star-table__filter-range {
+        flex-wrap: wrap;
+      }
+      .star-table__filter,
+      star-select.star-table__filter,
+      star-multi-select.star-table__filter {
+        min-width: 0;
+      }
+      .star-table__filter-range .star-table__filter {
+        flex: 1 1 6.5rem;
+        min-width: 0;
+      }
+      .star-table__row .star-table__select,
+      .star-table__row .star-table__expander {
+        display: inline-block;
+        width: auto !important;
+        padding: 0.25rem 0 !important;
+        padding-inline-start: 1rem !important;
+        vertical-align: middle;
+      }
+      .star-table__expansion td {
+        padding: 0.75rem 1rem 1rem;
+        border-bottom: 1px solid var(--star-border);
+      }
+      .star-table__empty {
+        border-bottom: 0;
+      }
+      // A group heading is a full-width line above its rows.
+      .star-table__group th {
+        display: block;
+        padding: 0.375rem 1rem;
+        border-bottom: 1px solid var(--star-border);
+        background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
+      }
+    }
+  }
+  .star-table--virtual {
+    tbody tr:last-child td {
       border-bottom: 1px solid var(--star-border);
     }
-    .star-table__empty {
-      border-bottom: 0;
-    }
-    // A group heading is a full-width line above its rows.
-    .star-table__group th {
-      display: block;
-      padding: 0.375rem 1rem;
-      border-bottom: 1px solid var(--star-border);
-      background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
-    }
   }
-}
-.star-table--virtual {
-  tbody tr:last-child td {
-    border-bottom: 1px solid var(--star-border);
-  }
-}
-// Virtual scroll with one fixed row height: the cell keeps the height and the text one line.
-.star-table--virtual:not(.star-table--variable) .star-table__row td {
-  height: var(--star-table-row-height);
-  padding-block: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-// Rows of different heights: the table moves the scroll offset itself when a row above the view
-// changes height, so the browser must not do it too.
-.star-table--variable .star-table__scroll {
-  overflow-anchor: none;
-}
-// `virtualColumns`: each column has the fixed width that the window computes with, padding
-// included, and the text stays on one line.
-.star-table--virtual-columns > .star-table__scroll > table > :is(thead, tbody, tfoot) > tr {
-  > th,
-  > td {
-    box-sizing: border-box;
-  }
-  // Not the detail row: its one cell spans all columns and holds free content.
-  &:not(.star-table__expansion) > td {
+  // Virtual scroll with one fixed row height: the cell keeps the height and the text one line.
+  .star-table--virtual:not(.star-table--variable) .star-table__row td {
+    height: var(--star-table-row-height);
+    padding-block: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
-// A spacer cell of `virtualColumns`: the width of the columns that are not rendered.
-.star-table__col-spacer {
-  padding: 0 !important;
-}
-.star-table__spacer td {
-  padding: 0 !important;
-  border: 0 !important;
-}
-.star-table__tools {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-.star-table__columns {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 14rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+  // Rows of different heights: the table moves the scroll offset itself when a row above the view
+  // changes height, so the browser must not do it too.
+  .star-table--variable .star-table__scroll {
+    overflow-anchor: none;
   }
-}
-.star-table__columns-move {
-  display: inline-flex;
-
-  button:disabled {
-    @include star-disabled-opacity(table);
-    cursor: default;
-  }
-}
-// A column group header (`columnGroups`): spans the columns of the group, with a line at the
-// start of the group.
-.star-table__column-group {
-  text-align: center;
-  border-inline-start: 1px solid var(--star-border);
-}
-.star-table__th {
-  position: relative;
-
-  &[draggable='true'] {
-    cursor: grab;
-  }
-}
-.star-table__th--drop {
-  box-shadow: inset 3px 0 0 var(--star-primary);
-
-  &:dir(rtl) {
-    box-shadow: inset -3px 0 0 var(--star-primary);
-  }
-}
-.star-table__resizer {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 0.5rem;
-  cursor: col-resize;
-  touch-action: none;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset-block: 25%;
-    inset-inline-end: 0;
-    width: 2px;
-    border-radius: 1px;
-    background: var(--star-border-strong);
-  }
-  &:hover::after,
-  &:focus-visible::after {
-    inset-block: 0;
-    background: var(--star-primary);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: -2px;
-  }
-}
-// Pinned columns (`pinned`, `frozen`): sticky at the inline start or end. With start pins the
-// reorder, expander and selection columns stick too; with end pins the row actions column.
-.star-table__cell--frozen,
-.star-table__cell--pinned-end,
-.star-table--pin-lead :is(.star-table__reorder, .star-table__expander, .star-table__select),
-.star-table--pin-trail .star-table__row-actions {
-  position: sticky;
-  z-index: 1;
-  background: var(--star-surface);
-}
-.star-table--pin-lead {
-  .star-table__reorder {
-    inset-inline-start: 0;
-  }
-  .star-table__expander {
-    inset-inline-start: var(--star-table-lead-expander, 0);
-  }
-  .star-table__select {
-    inset-inline-start: var(--star-table-lead-select, 0);
-  }
-}
-.star-table--pin-trail .star-table__row-actions {
-  inset-inline-end: 0;
-}
-.star-table {
-  th,
-  .star-table__filters td,
-  tfoot td {
-    &:is(.star-table__cell--frozen, .star-table__cell--pinned-end) {
-      background: var(--star-surface-muted);
+  // `virtualColumns`: each column has the fixed width that the window computes with, padding
+  // included, and the text stays on one line.
+  .star-table--virtual-columns > .star-table__scroll > table > :is(thead, tbody, tfoot) > tr {
+    > th,
+    > td {
+      box-sizing: border-box;
+    }
+    // Not the detail row: its one cell spans all columns and holds free content.
+    &:not(.star-table__expansion) > td {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
-}
-.star-table--pin-lead
-  :is(th, .star-table__filters td, tfoot td):is(
-    .star-table__reorder,
-    .star-table__expander,
-    .star-table__select
-  ),
-.star-table--pin-trail :is(th, .star-table__filters td, tfoot td).star-table__row-actions {
-  background: var(--star-surface-muted);
-}
-.star-table--striped .star-table__row--alt {
-  .star-table__cell--frozen,
-  .star-table__cell--pinned-end {
-    background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
+  // A spacer cell of `virtualColumns`: the width of the columns that are not rendered.
+  .star-table__col-spacer {
+    padding: 0 !important;
   }
-}
-.star-table__row:hover {
-  .star-table__cell--frozen,
-  .star-table__cell--pinned-end {
-    background: star-state(table-row, hover, bg, var(--star-surface-muted));
+  .star-table__spacer td {
+    padding: 0 !important;
+    border: 0 !important;
   }
-}
-// Also on a striped row: the striped rule above has a stronger selector.
-.star-table__row--selected,
-.star-table--striped .star-table__row--selected {
-  .star-table__cell--frozen,
-  .star-table__cell--pinned-end {
-    background: star-state(table-row, selected, bg, var(--star-primary-soft));
+  .star-table__tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
   }
-}
-// The separator shadow on the inner edge of the pinned area. It mirrors in right-to-left.
-.star-table__cell--frozen.star-table__cell--pin-edge {
-  box-shadow:
-    inset -1px 0 0 var(--star-border-strong),
-    6px 0 6px -6px var(--star-border-strong);
+  .star-table__columns {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 14rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
-  &:dir(rtl) {
-    box-shadow:
-      inset 1px 0 0 var(--star-border-strong),
-      -6px 0 6px -6px var(--star-border-strong);
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
   }
-}
-.star-table__cell--pinned-end.star-table__cell--pin-edge {
-  box-shadow:
-    inset 1px 0 0 var(--star-border-strong),
-    -6px 0 6px -6px var(--star-border-strong);
+  .star-table__columns-move {
+    display: inline-flex;
 
-  &:dir(rtl) {
+    button:disabled {
+      @include star-disabled-opacity(table);
+      cursor: default;
+    }
+  }
+  // A column group header (`columnGroups`): spans the columns of the group, with a line at the
+  // start of the group.
+  .star-table__column-group {
+    text-align: center;
+    border-inline-start: 1px solid var(--star-border);
+  }
+  .star-table__th {
+    position: relative;
+
+    &[draggable='true'] {
+      cursor: grab;
+    }
+  }
+  .star-table__th--drop {
+    box-shadow: inset 3px 0 0 var(--star-primary);
+
+    &:dir(rtl) {
+      box-shadow: inset -3px 0 0 var(--star-primary);
+    }
+  }
+  .star-table__resizer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 0.5rem;
+    cursor: col-resize;
+    touch-action: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 25%;
+      inset-inline-end: 0;
+      width: 2px;
+      border-radius: 1px;
+      background: var(--star-border-strong);
+    }
+    &:hover::after,
+    &:focus-visible::after {
+      inset-block: 0;
+      background: var(--star-primary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: -2px;
+    }
+  }
+  // Pinned columns (`pinned`, `frozen`): sticky at the inline start or end. With start pins the
+  // reorder, expander and selection columns stick too; with end pins the row actions column.
+  .star-table__cell--frozen,
+  .star-table__cell--pinned-end,
+  .star-table--pin-lead :is(.star-table__reorder, .star-table__expander, .star-table__select),
+  .star-table--pin-trail .star-table__row-actions {
+    position: sticky;
+    z-index: 1;
+    background: var(--star-surface);
+  }
+  .star-table--pin-lead {
+    .star-table__reorder {
+      inset-inline-start: 0;
+    }
+    .star-table__expander {
+      inset-inline-start: var(--star-table-lead-expander, 0);
+    }
+    .star-table__select {
+      inset-inline-start: var(--star-table-lead-select, 0);
+    }
+  }
+  .star-table--pin-trail .star-table__row-actions {
+    inset-inline-end: 0;
+  }
+  .star-table {
+    th,
+    .star-table__filters td,
+    tfoot td {
+      &:is(.star-table__cell--frozen, .star-table__cell--pinned-end) {
+        background: var(--star-surface-muted);
+      }
+    }
+  }
+  .star-table--pin-lead
+    :is(th, .star-table__filters td, tfoot td):is(
+      .star-table__reorder,
+      .star-table__expander,
+      .star-table__select
+    ),
+  .star-table--pin-trail :is(th, .star-table__filters td, tfoot td).star-table__row-actions {
+    background: var(--star-surface-muted);
+  }
+  .star-table--striped .star-table__row--alt {
+    .star-table__cell--frozen,
+    .star-table__cell--pinned-end {
+      background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
+    }
+  }
+  .star-table__row:hover {
+    .star-table__cell--frozen,
+    .star-table__cell--pinned-end {
+      background: star-state(table-row, hover, bg, var(--star-surface-muted));
+    }
+  }
+  // Also on a striped row: the striped rule above has a stronger selector.
+  .star-table__row--selected,
+  .star-table--striped .star-table__row--selected {
+    .star-table__cell--frozen,
+    .star-table__cell--pinned-end {
+      background: star-state(table-row, selected, bg, var(--star-primary-soft));
+    }
+  }
+  // The separator shadow on the inner edge of the pinned area. It mirrors in right-to-left.
+  .star-table__cell--frozen.star-table__cell--pin-edge {
     box-shadow:
       inset -1px 0 0 var(--star-border-strong),
       6px 0 6px -6px var(--star-border-strong);
-  }
-}
-.star-table__columns-pin {
-  display: inline-flex;
-  margin-inline-start: auto;
-
-  .star-table__toggle[aria-pressed='true'] {
-    background: var(--star-primary-soft);
-    color: var(--star-primary);
-  }
-  .star-table__toggle[aria-disabled='true'] {
-    @include star-disabled-opacity(table);
-    cursor: default;
-  }
-}
-.star-table__edit {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 100%;
-  margin: -0.25rem -0.5rem;
-  padding: 0.25rem 0.5rem;
-  border: 1px dashed transparent;
-  border-radius: var(--star-radius-sm);
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-align: inherit;
-  cursor: text;
-
-  i {
-    color: var(--star-text-soft);
-    opacity: 0;
-  }
-  &:hover,
-  &:focus-visible {
-    border-color: var(--star-border-strong, var(--star-border, currentColor));
-    background: var(--star-surface);
-
-    i {
-      opacity: 1;
-    }
-  }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
-  }
-}
-.star-table__editor {
-  width: 100%;
-  min-width: 5rem;
-  margin-block: -0.375rem;
-}
-// The choice editor is a `star-select`: narrower than a form select (12rem).
-star-select.star-table__editor {
-  min-width: 8rem;
-  font: var(--star-type-body);
-}
-.star-table__radio {
-  width: 1.125rem;
-  height: 1.125rem;
-  accent-color: var(--star-primary);
-}
-.star-table__cell--center {
-  text-align: center !important;
-}
-.star-table__cell--end {
-  text-align: end !important;
-}
-.star-table__sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0;
-  // WCAG 2.2 target size: 24 px at least, whatever the font metrics of the platform are.
-  min-block-size: 1.5rem;
-  min-inline-size: 1.5rem;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-
-  &:hover,
-  th[aria-sort='ascending'] &,
-  th[aria-sort='descending'] & {
-    color: var(--star-text-strong);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-}
-.star-table__sort-idle {
-  opacity: 0.4;
-}
-.star-table__sort-rank {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1rem;
-  height: 1rem;
-  border-radius: var(--star-radius-pill);
-  background: var(--star-border);
-  color: var(--star-text-strong);
-  font: 600 10px/1 var(--star-font-sans);
-}
-// A row of a closed group. Other rules set `display` on rows (stacked layout), so force it.
-.star-table tr[hidden] {
-  display: none !important;
-}
-.star-table__group th {
-  padding-block: 0.375rem;
-  background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
-}
-.star-table__group-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.375rem;
-  border: 0;
-  border-radius: var(--star-radius-sm);
-  background: none;
-  color: var(--star-text-strong);
-  font: var(--star-type-body);
-  font-weight: 600;
-  cursor: pointer;
-
-  i {
-    transition: rotate var(--star-duration-fast) ease;
-  }
-  &[aria-expanded='false'] i {
-    rotate: -90deg;
 
     &:dir(rtl) {
-      rotate: 90deg;
+      box-shadow:
+        inset 1px 0 0 var(--star-border-strong),
+        -6px 0 6px -6px var(--star-border-strong);
     }
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
+  .star-table__cell--pinned-end.star-table__cell--pin-edge {
+    box-shadow:
+      inset 1px 0 0 var(--star-border-strong),
+      -6px 0 6px -6px var(--star-border-strong);
+
+    &:dir(rtl) {
+      box-shadow:
+        inset -1px 0 0 var(--star-border-strong),
+        6px 0 6px -6px var(--star-border-strong);
+    }
   }
-}
-.star-table__group-count {
-  padding: 0.0625rem 0.4rem;
-  border-radius: var(--star-radius-pill);
-  background: var(--star-border);
-  font: 600 11px/1.4 var(--star-font-sans);
-}
-.star-table__reorder {
-  width: 4.5rem;
-  white-space: nowrap;
+  .star-table__columns-pin {
+    display: inline-flex;
+    margin-inline-start: auto;
 
-  .star-table__toggle:disabled {
-    @include star-disabled-opacity(table);
-    cursor: default;
+    .star-table__toggle[aria-pressed='true'] {
+      background: var(--star-primary-soft);
+      color: var(--star-primary);
+    }
+    .star-table__toggle[aria-disabled='true'] {
+      @include star-disabled-opacity(table);
+      cursor: default;
+    }
   }
-}
-.star-table tfoot td {
-  border-top: 1px solid var(--star-border-strong);
-  border-bottom: 0;
-  background: var(--star-surface-muted);
-  font-weight: 600;
-  color: var(--star-text-strong);
-}
-// A merged cell (`rowGroupMode="rowspan"`) spans the rows of its run: it keeps its own surface,
-// so the hover and the stripes of its first row do not paint the whole run.
-.star-table__row .star-table__cell--merged {
-  vertical-align: top;
-  background: var(--star-surface);
-  border-inline-end: 1px solid var(--star-border);
-}
-// Summaries: the label of a built-in summary, and the summary row below a group.
-.star-table__summary-label {
-  margin-inline-end: 0.375rem;
-  font: var(--star-type-label);
-  color: var(--star-text-muted);
-}
-.star-table__group-footer td {
-  background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
-  font-weight: 600;
-  color: var(--star-text-strong);
-}
-.star-table__empty {
-  padding: 2.5rem 1rem !important;
-  color: var(--star-text-muted);
-  text-align: center !important;
+  .star-table__edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+    margin: -0.25rem -0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px dashed transparent;
+    border-radius: var(--star-radius-sm);
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: text;
 
-  // The table and the data view show a `star-empty-state`, which has its own padding.
-  &:has(> star-empty-state) {
-    padding: 0 !important;
+    i {
+      color: var(--star-text-soft);
+      opacity: 0;
+    }
+    &:hover,
+    &:focus-visible {
+      border-color: var(--star-border-strong, var(--star-border, currentColor));
+      background: var(--star-surface);
+
+      i {
+        opacity: 1;
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
   }
-
-  > i {
-    display: block;
-    margin: 0 auto 0.5rem;
-    font-size: 1.75rem;
-    color: var(--star-text-soft);
+  .star-table__editor {
+    width: 100%;
+    min-width: 5rem;
+    margin-block: -0.375rem;
   }
-}
-
-// Edit depth: row edit mode, validation and batch edit.
-.star-table__row-actions {
-  width: 4.5rem;
-  white-space: nowrap;
-  text-align: end;
-
-  .star-table__toggle[aria-disabled='true'] {
-    @include star-disabled-opacity(table);
-    cursor: not-allowed;
+  // The choice editor is a `star-select`: narrower than a form select (12rem).
+  star-select.star-table__editor {
+    min-width: 8rem;
+    font: var(--star-type-body);
   }
-}
-.star-table__row--editing > td {
-  background: var(--star-accent-soft);
-}
-.star-table__error {
-  display: block;
-  margin-block-start: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--star-danger);
-  white-space: normal;
-  // Own surface: the message stays readable on a tinted row or a changed cell.
-  inline-size: fit-content;
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--star-radius-sm);
-  background: var(--star-surface);
-}
-// A pending change of batch edit: a mark at the inline start of the cell. `td`: it wins over the
-// surface of a frozen or pinned cell (one class), also over a theme rule on it loaded later.
-td.star-table__cell--changed {
-  box-shadow: inset 3px 0 0 var(--star-warning);
-  background: var(--star-warning-soft);
-}
-.star-table__cell--changed:dir(rtl) {
-  box-shadow: inset -3px 0 0 var(--star-warning);
-}
-.star-table__row--deleted > td {
-  color: var(--star-text-muted);
-  text-decoration: line-through;
-}
+  .star-table__radio {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--star-primary);
+  }
+  .star-table__cell--center {
+    text-align: center !important;
+  }
+  .star-table__cell--end {
+    text-align: end !important;
+  }
+  .star-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0;
+    // WCAG 2.2 target size: 24 px at least, whatever the font metrics of the platform are.
+    min-block-size: 1.5rem;
+    min-inline-size: 1.5rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
 
-// Filter menu (`filterDisplay="menu"`): a button in the header cell and a dialog in a popover.
-.star-table-filter-menu {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-inline-start: 0.25rem;
-}
-.star-table__filter-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  // WCAG 2.2 target size: 24 px at least.
-  min-block-size: 1.5rem;
-  min-inline-size: 1.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--star-radius-sm);
-  background: none;
-  color: var(--star-text-muted);
-  cursor: pointer;
+    &:hover,
+    th[aria-sort='ascending'] &,
+    th[aria-sort='descending'] & {
+      color: var(--star-text-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+  .star-table__sort-idle {
+    opacity: 0.4;
+  }
+  .star-table__sort-rank {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1rem;
+    height: 1rem;
+    border-radius: var(--star-radius-pill);
+    background: var(--star-border);
+    color: var(--star-text-strong);
+    font: 600 10px/1 var(--star-font-sans);
+  }
+  // A row of a closed group. Other rules set `display` on rows (stacked layout), so force it.
+  .star-table tr[hidden] {
+    display: none !important;
+  }
+  .star-table__group th {
+    padding-block: 0.375rem;
+    background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
+  }
+  .star-table__group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.375rem;
+    border: 0;
+    border-radius: var(--star-radius-sm);
+    background: none;
+    color: var(--star-text-strong);
+    font: var(--star-type-body);
+    font-weight: 600;
+    cursor: pointer;
 
-  &:hover {
+    i {
+      transition: rotate var(--star-duration-fast) ease;
+    }
+    &[aria-expanded='false'] i {
+      rotate: -90deg;
+
+      &:dir(rtl) {
+        rotate: 90deg;
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
+  }
+  .star-table__group-count {
+    padding: 0.0625rem 0.4rem;
+    border-radius: var(--star-radius-pill);
+    background: var(--star-border);
+    font: 600 11px/1.4 var(--star-font-sans);
+  }
+  .star-table__reorder {
+    width: 4.5rem;
+    white-space: nowrap;
+
+    .star-table__toggle:disabled {
+      @include star-disabled-opacity(table);
+      cursor: default;
+    }
+  }
+  .star-table tfoot td {
+    border-top: 1px solid var(--star-border-strong);
+    border-bottom: 0;
     background: var(--star-surface-muted);
+    font-weight: 600;
     color: var(--star-text-strong);
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-    outline-offset: 2px;
+  // A merged cell (`rowGroupMode="rowspan"`) spans the rows of its run: it keeps its own surface,
+  // so the hover and the stripes of its first row do not paint the whole run.
+  .star-table__row .star-table__cell--merged {
+    vertical-align: top;
+    background: var(--star-surface);
+    border-inline-end: 1px solid var(--star-border);
   }
-}
-.star-table__filter-button--active {
-  color: var(--star-primary);
-}
-.star-table-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-inline-size: 15rem;
-  // A menu with several rules scrolls inside, so Apply stays reachable on a short screen.
-  max-block-size: calc(100dvh - 8rem);
-  overflow-y: auto;
-  // Text or content of the application can be wider than the list: it stays reachable (#207).
-  overflow-x: auto;
-  // Room for the focus outlines of the fields at the edges of the scroll area.
-  margin: -0.25rem;
-  padding: 0.25rem;
-  font: var(--star-type-body);
-}
-.star-table-filter__rule {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0 0 0.75rem;
-  border: 0;
-  border-block-end: 1px solid var(--star-border);
+  // Summaries: the label of a built-in summary, and the summary row below a group.
+  .star-table__summary-label {
+    margin-inline-end: 0.375rem;
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
+  .star-table__group-footer td {
+    background: color-mix(in srgb, var(--star-surface-muted) 60%, var(--star-surface));
+    font-weight: 600;
+    color: var(--star-text-strong);
+  }
+  .star-table__empty {
+    padding: 2.5rem 1rem !important;
+    color: var(--star-text-muted);
+    text-align: center !important;
 
-  > select,
-  > input {
+    // The table and the data view show a `star-empty-state`, which has its own padding.
+    &:has(> star-empty-state) {
+      padding: 0 !important;
+    }
+
+    > i {
+      display: block;
+      margin: 0 auto 0.5rem;
+      font-size: 1.75rem;
+      color: var(--star-text-soft);
+    }
+  }
+
+  // Edit depth: row edit mode, validation and batch edit.
+  .star-table__row-actions {
+    width: 4.5rem;
+    white-space: nowrap;
+    text-align: end;
+
+    .star-table__toggle[aria-disabled='true'] {
+      @include star-disabled-opacity(table);
+      cursor: not-allowed;
+    }
+  }
+  .star-table__row--editing > td {
+    background: var(--star-accent-soft);
+  }
+  .star-table__error {
+    display: block;
+    margin-block-start: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--star-danger);
+    white-space: normal;
+    // Own surface: the message stays readable on a tinted row or a changed cell.
+    inline-size: fit-content;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--star-radius-sm);
+    background: var(--star-surface);
+  }
+  // A pending change of batch edit: a mark at the inline start of the cell. `td`: it wins over the
+  // surface of a frozen or pinned cell (one class), also over a theme rule on it loaded later.
+  td.star-table__cell--changed {
+    box-shadow: inset 3px 0 0 var(--star-warning);
+    background: var(--star-warning-soft);
+  }
+  .star-table__cell--changed:dir(rtl) {
+    box-shadow: inset -3px 0 0 var(--star-warning);
+  }
+  .star-table__row--deleted > td {
+    color: var(--star-text-muted);
+    text-decoration: line-through;
+  }
+
+  // Filter menu (`filterDisplay="menu"`): a button in the header cell and a dialog in a popover.
+  .star-table-filter-menu {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-start: 0.25rem;
+  }
+  .star-table__filter-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    // WCAG 2.2 target size: 24 px at least.
+    min-block-size: 1.5rem;
+    min-inline-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--star-radius-sm);
+    background: none;
+    color: var(--star-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--star-surface-muted);
+      color: var(--star-text-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 2px;
+    }
+  }
+  .star-table__filter-button--active {
+    color: var(--star-primary);
+  }
+  .star-table-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 15rem;
+    // A menu with several rules scrolls inside, so Apply stays reachable on a short screen.
+    max-block-size: calc(100dvh - 8rem);
+    overflow-y: auto;
+    // Text or content of the application can be wider than the list: it stays reachable (#207).
+    overflow-x: auto;
+    // Room for the focus outlines of the fields at the edges of the scroll area.
+    margin: -0.25rem;
+    padding: 0.25rem;
+    font: var(--star-type-body);
+  }
+  .star-table-filter__rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 0.75rem;
+    border: 0;
+    border-block-end: 1px solid var(--star-border);
+
+    > select,
+    > input {
+      flex: 1 1 100%;
+    }
+  }
+  .star-table-filter__range {
+    display: flex;
     flex: 1 1 100%;
+    gap: 0.25rem;
+
+    input {
+      flex: 1 1 0;
+      min-width: 0;
+    }
   }
-}
-.star-table-filter__range {
-  display: flex;
-  flex: 1 1 100%;
-  gap: 0.25rem;
-
-  input {
-    flex: 1 1 0;
-    min-width: 0;
+  .star-table-filter__choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-block-size: 12rem;
+    overflow-y: auto;
+    // Text or content of the application can be wider than the list: it stays reachable (#207).
+    overflow-x: auto;
   }
-}
-.star-table-filter__choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  max-block-size: 12rem;
-  overflow-y: auto;
-  // Text or content of the application can be wider than the list: it stays reachable (#207).
-  overflow-x: auto;
-}
-.star-table-filter__choice {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-.star-table-filter__more {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--star-text-muted);
-}
-.star-table-filter__list-buttons {
-  display: flex;
-  gap: 0.25rem;
-}
-.star-table-filter__add {
-  align-self: flex-start;
-}
-.star-table-filter__buttons {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
+  .star-table-filter__choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .star-table-filter__more {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--star-text-muted);
+  }
+  .star-table-filter__list-buttons {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .star-table-filter__add {
+    align-self: flex-start;
+  }
+  .star-table-filter__buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
 
-// Row tones (`rowTone`): a tint of the whole body row from the row data. Each tone reads its
-// public tokens (`--star-table-row-<tone>-surface`, `-surface-hover`, `-text`) with a default
-// from the color roles; the rules below read the copy of the row. A selected row keeps the
-// selection fill (the tone rules skip it) and the tone text. The pinned cells have their own
-// fill, so they take the tint too. The header is not a body row and stays as it is.
-.star-table__row--tone-danger {
-  --star-row-tone-surface: var(--star-table-row-danger-surface, var(--star-danger-soft));
-  --star-row-tone-surface-hover: var(
-    --star-table-row-danger-surface-hover,
-    color-mix(in srgb, var(--star-danger-soft) 85%, var(--star-danger))
-  );
-  --star-row-tone-text: var(--star-table-row-danger-text, var(--star-text));
-}
-.star-table__row--tone-warn {
-  --star-row-tone-surface: var(--star-table-row-warn-surface, var(--star-warning-soft));
-  --star-row-tone-surface-hover: var(
-    --star-table-row-warn-surface-hover,
-    color-mix(in srgb, var(--star-warning-soft) 85%, var(--star-warning))
-  );
-  --star-row-tone-text: var(--star-table-row-warn-text, var(--star-text));
-}
-.star-table__row--tone-success {
-  --star-row-tone-surface: var(--star-table-row-success-surface, var(--star-success-soft));
-  --star-row-tone-surface-hover: var(
-    --star-table-row-success-surface-hover,
-    color-mix(in srgb, var(--star-success-soft) 85%, var(--star-success))
-  );
-  --star-row-tone-text: var(--star-table-row-success-text, var(--star-text));
-}
-.star-table__row--tone-info {
-  --star-row-tone-surface: var(--star-table-row-info-surface, var(--star-accent-soft));
-  --star-row-tone-surface-hover: var(
-    --star-table-row-info-surface-hover,
-    color-mix(in srgb, var(--star-accent-soft) 85%, var(--star-accent))
-  );
-  --star-row-tone-text: var(--star-table-row-info-text, var(--star-text));
-}
-// Muted: soft text on a subtle surface. The text is a little darker than `--star-text-muted`, so
-// it keeps 4.5:1 on the hover fill too.
-.star-table__row--tone-muted {
-  --star-row-tone-surface: var(--star-table-row-muted-surface, var(--star-surface-muted));
-  --star-row-tone-surface-hover: var(
-    --star-table-row-muted-surface-hover,
-    color-mix(in srgb, var(--star-surface-muted) 88%, var(--star-text-muted))
-  );
-  --star-row-tone-text: var(
-    --star-table-row-muted-text,
-    color-mix(in srgb, var(--star-text-muted) 70%, var(--star-text))
-  );
-}
-.star-table__row--tone {
-  color: var(--star-row-tone-text);
-}
-// After the striped, hover and pinned rules above, with the same or a stronger selector.
-.star-table__row--tone:not(.star-table__row--selected) {
-  background: var(--star-row-tone-surface);
-
-  > :is(
-    .star-table__cell--frozen,
-    .star-table__cell--pinned-end,
-    .star-table__reorder,
-    .star-table__expander,
-    .star-table__select,
-    .star-table__row-actions
-  ) {
+  // Row tones (`rowTone`): a tint of the whole body row from the row data. Each tone reads its
+  // public tokens (`--star-table-row-<tone>-surface`, `-surface-hover`, `-text`) with a default
+  // from the color roles; the rules below read the copy of the row. A selected row keeps the
+  // selection fill (the tone rules skip it) and the tone text. The pinned cells have their own
+  // fill, so they take the tint too. The header is not a body row and stays as it is.
+  .star-table__row--tone-danger {
+    --star-row-tone-surface: var(--star-table-row-danger-surface, var(--star-danger-soft));
+    --star-row-tone-surface-hover: var(
+      --star-table-row-danger-surface-hover,
+      color-mix(in srgb, var(--star-danger-soft) 85%, var(--star-danger))
+    );
+    --star-row-tone-text: var(--star-table-row-danger-text, var(--star-text));
+  }
+  .star-table__row--tone-warn {
+    --star-row-tone-surface: var(--star-table-row-warn-surface, var(--star-warning-soft));
+    --star-row-tone-surface-hover: var(
+      --star-table-row-warn-surface-hover,
+      color-mix(in srgb, var(--star-warning-soft) 85%, var(--star-warning))
+    );
+    --star-row-tone-text: var(--star-table-row-warn-text, var(--star-text));
+  }
+  .star-table__row--tone-success {
+    --star-row-tone-surface: var(--star-table-row-success-surface, var(--star-success-soft));
+    --star-row-tone-surface-hover: var(
+      --star-table-row-success-surface-hover,
+      color-mix(in srgb, var(--star-success-soft) 85%, var(--star-success))
+    );
+    --star-row-tone-text: var(--star-table-row-success-text, var(--star-text));
+  }
+  .star-table__row--tone-info {
+    --star-row-tone-surface: var(--star-table-row-info-surface, var(--star-accent-soft));
+    --star-row-tone-surface-hover: var(
+      --star-table-row-info-surface-hover,
+      color-mix(in srgb, var(--star-accent-soft) 85%, var(--star-accent))
+    );
+    --star-row-tone-text: var(--star-table-row-info-text, var(--star-text));
+  }
+  // Muted: soft text on a subtle surface. The text is a little darker than `--star-text-muted`, so
+  // it keeps 4.5:1 on the hover fill too.
+  .star-table__row--tone-muted {
+    --star-row-tone-surface: var(--star-table-row-muted-surface, var(--star-surface-muted));
+    --star-row-tone-surface-hover: var(
+      --star-table-row-muted-surface-hover,
+      color-mix(in srgb, var(--star-surface-muted) 88%, var(--star-text-muted))
+    );
+    --star-row-tone-text: var(
+      --star-table-row-muted-text,
+      color-mix(in srgb, var(--star-text-muted) 70%, var(--star-text))
+    );
+  }
+  .star-table__row--tone {
+    color: var(--star-row-tone-text);
+  }
+  // After the striped, hover and pinned rules above, with the same or a stronger selector.
+  .star-table__row--tone:not(.star-table__row--selected) {
     background: var(--star-row-tone-surface);
-  }
-  // `:where`: a selected cell (cell or column selection) keeps its fill on hover.
-  &:hover,
-  &:hover
-    > :where(
+
+    > :is(
       .star-table__cell--frozen,
       .star-table__cell--pinned-end,
       .star-table__reorder,
@@ -989,6 +978,20 @@ td.star-table__cell--changed {
       .star-table__select,
       .star-table__row-actions
     ) {
-    background: var(--star-row-tone-surface-hover);
+      background: var(--star-row-tone-surface);
+    }
+    // `:where`: a selected cell (cell or column selection) keeps its fill on hover.
+    &:hover,
+    &:hover
+      > :where(
+        .star-table__cell--frozen,
+        .star-table__cell--pinned-end,
+        .star-table__reorder,
+        .star-table__expander,
+        .star-table__select,
+        .star-table__row-actions
+      ) {
+      background: var(--star-row-tone-surface-hover);
+    }
   }
 }

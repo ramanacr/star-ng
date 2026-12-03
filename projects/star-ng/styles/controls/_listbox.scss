@@ -1,64 +1,67 @@
 // Inline listbox box: border, focus ring and invalid and disabled states.
 @use '../shared' as *;
-.star-listbox-box {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-  font: var(--star-type-body-lg);
+@use '../layer';
+@include layer.wrap {
+  .star-listbox-box {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
+    font: var(--star-type-body-lg);
 
-  .star-listbox {
-    outline: none;
+    .star-listbox {
+      outline: none;
+    }
+    &:has(.star-listbox:focus-visible) {
+      border-color: var(--star-accent);
+      @include star-focus-shadow(var(--star-focus-ring));
+    }
   }
-  &:has(.star-listbox:focus-visible) {
-    border-color: var(--star-accent);
-    @include star-focus-shadow(var(--star-focus-ring));
+  .star-listbox-box--invalid {
+    border-color: var(--star-danger);
   }
-}
-.star-listbox-box--invalid {
-  border-color: var(--star-danger);
-}
-.star-listbox-box--disabled {
-  @include star-disabled-opacity(listbox);
-}
+  .star-listbox-box--disabled {
+    @include star-disabled-opacity(listbox);
+  }
 
-// Virtual scroll: the CDK viewport is the list. Rows have one height (`--star-item-size`) and are
-// inset by margin, because the viewport positions its content from the edge of its padding box.
-.star-listbox.star-listbox--viewport {
-  padding: 0;
+  // Virtual scroll: the CDK viewport is the list. Rows have one height (`--star-item-size`) and are
+  // inset by margin, because the viewport positions its content from the edge of its padding box.
+  .star-listbox.star-listbox--viewport {
+    padding: 0;
 
-  .cdk-virtual-scroll-content-wrapper {
-    // Long text ends in an ellipsis: the rows never make the list wider.
-    width: 100%;
+    .cdk-virtual-scroll-content-wrapper {
+      // Long text ends in an ellipsis: the rows never make the list wider.
+      width: 100%;
+    }
+    .star-listbox__option,
+    .star-listbox__group {
+      margin-inline: 0.375rem;
+    }
   }
-  .star-listbox__option,
-  .star-listbox__group {
-    margin-inline: 0.375rem;
-  }
-}
 
-// Drag and drop (`dragdrop`): a grip in each option, the dragged copy and the gap it leaves.
-.star-listbox__grip {
-  color: var(--star-text-soft);
-  cursor: grab;
-}
-.star-listbox--dragdrop .star-listbox__option.cdk-drag-placeholder {
-  opacity: 0.4;
-}
-.star-listbox--dragdrop.cdk-drop-list-dragging .star-listbox__option:not(.cdk-drag-placeholder) {
-  transition: transform var(--star-duration-base) ease;
-}
-.star-listbox__option.cdk-drag-preview {
-  box-sizing: border-box;
-  border-radius: var(--star-radius-sm);
-  background: var(--star-surface);
-  box-shadow: var(--star-shadow-md);
-  color: var(--star-text-strong);
-  list-style: none;
-}
-@include star-reduced-motion {
-  .star-listbox--dragdrop.cdk-drop-list-dragging .star-listbox__option {
-    transition: none;
+  // Drag and drop (`dragdrop`): a grip in each option, the dragged copy and the gap it leaves.
+  .star-listbox__grip {
+    color: var(--star-text-soft);
+    cursor: grab;
+  }
+  .star-listbox--dragdrop .star-listbox__option.cdk-drag-placeholder {
+    opacity: 0.4;
+  }
+  .star-listbox--dragdrop.cdk-drop-list-dragging .star-listbox__option:not(.cdk-drag-placeholder) {
+    transition: transform var(--star-duration-base) ease;
+  }
+  .star-listbox__option.cdk-drag-preview {
+    box-sizing: border-box;
+    border-radius: var(--star-radius-sm);
+    background: var(--star-surface);
+    box-shadow: var(--star-shadow-md);
+    color: var(--star-text-strong);
+    list-style: none;
+  }
+  @include star-reduced-motion {
+    .star-listbox--dragdrop.cdk-drop-list-dragging .star-listbox__option {
+      transition: none;
+    }
   }
 }

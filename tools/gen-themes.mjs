@@ -83,7 +83,13 @@ export async function renderThemes() {
       `// Surface opacity after the contrast check: ${JSON.stringify(theme.alpha)}`,
       '',
     ].join('\n');
-    const css = factory.starThemeCss(theme);
+    // The theme goes in the cascade layer of the library (`_layer.scss`), after the control
+    // rules: the Sass module keeps it configurable (`$layer: false` builds it unlayered).
+    const plain = factory.starThemeCss(theme, { layer: false });
+    const cut = plain.indexOf('*/') + 2;
+    const comment = plain.slice(0, cut);
+    const rules = plain.slice(cut).trim();
+    const css = `${comment}\n@use '../layer';\n\n@include layer.wrap {\n${rules}\n}\n`;
     const formatted = await prettier.format(`${header}${css}`, {
       ...config,
       plugins: [],

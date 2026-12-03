@@ -9,6 +9,7 @@ export type {
   StarGeneratedTheme,
   StarThemeContrastBackground,
   StarThemeContrastCheck,
+  StarThemeCssOptions,
   StarThemeFactoryOptions,
   StarThemeFactoryResolvedOptions,
   StarThemeScheme,

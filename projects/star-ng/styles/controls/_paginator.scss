@@ -1,70 +1,73 @@
 // Paginator.
 @use '../shared' as *;
+@use '../layer';
 
-.star-paginator {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  padding: 0.75rem 0;
-  font: var(--star-type-body);
-  color: var(--star-text-muted);
-}
-.star-paginator__pages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.star-paginator__btn {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--star-paginator-button-size, 2.25rem);
-  height: var(--star-paginator-button-size, 2.25rem);
-  padding: 0 0.5rem;
-  border: 1px solid transparent;
-  border-radius: var(--star-radius-md);
-  background: transparent;
-  color: var(--star-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+@include layer.wrap {
+  .star-paginator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.75rem 0;
+    font: var(--star-type-body);
+    color: var(--star-text-muted);
+  }
+  .star-paginator__pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .star-paginator__btn {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--star-paginator-button-size, 2.25rem);
+    height: var(--star-paginator-button-size, 2.25rem);
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--star-radius-md);
+    background: transparent;
+    color: var(--star-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: star-state(paginator-button, hover, bg, var(--star-surface-muted));
+    &:hover:not(:disabled) {
+      background: star-state(paginator-button, hover, bg, var(--star-surface-muted));
+    }
+    &:active:not(:disabled, .star-paginator__page--active) {
+      background: star-state(paginator-button, active, bg, var(--star-border));
+    }
+    &:focus-visible {
+      @include star-focus-shadow(var(--star-paginator-button-focus-ring, var(--star-focus-ring)));
+    }
+    &:disabled {
+      @include star-disabled-opacity(paginator);
+      cursor: not-allowed;
+    }
   }
-  &:active:not(:disabled, .star-paginator__page--active) {
-    background: star-state(paginator-button, active, bg, var(--star-border));
-  }
-  &:focus-visible {
-    @include star-focus-shadow(var(--star-paginator-button-focus-ring, var(--star-focus-ring)));
-  }
-  &:disabled {
-    @include star-disabled-opacity(paginator);
-    cursor: not-allowed;
-  }
-}
-// The current page: the selected state. On hover it keeps its own (darker) fill.
-.star-paginator__page--active {
-  background: star-state(paginator-button, selected, bg, var(--star-primary-fill));
-  color: star-state(paginator-button, selected, color, var(--star-on-tone));
+  // The current page: the selected state. On hover it keeps its own (darker) fill.
+  .star-paginator__page--active {
+    background: star-state(paginator-button, selected, bg, var(--star-primary-fill));
+    color: star-state(paginator-button, selected, color, var(--star-on-tone));
 
-  &:hover:not(:disabled) {
-    background: var(--star-paginator-button-selected-hover-bg, var(--star-primary-hover));
+    &:hover:not(:disabled) {
+      background: var(--star-paginator-button-selected-hover-bg, var(--star-primary-hover));
+    }
   }
-}
-.star-paginator__icon {
-  display: inline-flex;
-}
-.star-paginator__jump {
-  width: 4.5rem;
-}
-.star-paginator__rows {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-// The rows-per-page select holds a short number: narrower than a form select (12rem).
-.star-select.star-paginator__select {
-  min-width: 5rem;
+  .star-paginator__icon {
+    display: inline-flex;
+  }
+  .star-paginator__jump {
+    width: 4.5rem;
+  }
+  .star-paginator__rows {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  // The rows-per-page select holds a short number: narrower than a form select (12rem).
+  .star-select.star-paginator__select {
+    min-width: 5rem;
+  }
 }

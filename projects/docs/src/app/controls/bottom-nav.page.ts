@@ -118,8 +118,8 @@ export class BottomNavPageContent {
 
 /**
  * Route component of the page. It loads the route styles (`bottom-nav.page.scss`): the library
- * partials of the page and the docs layout. The page content is a child, so its own component
- * styles come after them, as they came after the global styles.
+ * partials of the page, in the cascade layer `starng`. The page content is a child, so its own
+ * component styles come after them, as they came after the global styles.
  */
 @Component({
   selector: 'docs-bottom-nav-page',

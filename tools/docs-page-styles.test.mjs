@@ -15,6 +15,7 @@ import {
   pagePartials,
   pageSheetPartials,
   pageStylesFile,
+  pageStylesText,
   partials,
   requiredTokens,
   root,
@@ -143,6 +144,21 @@ test('a page stylesheet keeps the order of star-ng.css with the global styleshee
     const effective = [...last.keys()].sort((a, b) => last.get(a) - last.get(b));
     const expected = [...effective].sort((a, b) => order.indexOf(a) - order.indexOf(b));
     assert.deepEqual(effective, expected, basename(file));
+  }
+});
+
+test('a page stylesheet loads only library partials, so it is all in the layer starng', () => {
+  // The docs layout is outside a layer and wins over the library without coming after the page
+  // partials, so a page stylesheet does not repeat it. tools/cascade-layer.test.mjs checks the
+  // compiled rules of each page stylesheet.
+  const library = join(root, 'projects/star-ng/styles');
+  for (const file of pages) {
+    const text = pageStylesText(file, shell);
+    if (!text) continue;
+    for (const [, target] of text.matchAll(/^@use '([^']+)';$/gm)) {
+      const path = join(dirname(file), target);
+      assert.ok(path.startsWith(`${library}/`), `${basename(file)}: ${target}`);
+    }
   }
 });
 

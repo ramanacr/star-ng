@@ -56,6 +56,10 @@
       "style": "./styles/star-ng.css",
       "default": "./styles/star-ng.css"
     },
+    "./styles/star-ng.unlayered.css": {
+      "style": "./styles/star-ng.unlayered.css",
+      "default": "./styles/star-ng.unlayered.css"
+    },
     "./styles/*": {
       "sass": "./styles/*",
       "default": "./styles/*"

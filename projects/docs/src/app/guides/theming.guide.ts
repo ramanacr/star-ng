@@ -17,8 +17,11 @@ const names = (prefix: string, items: readonly string[]) => items.map((item) => 
     >
       <h2>How to override</h2>
       <p>
-        Set the tokens after the StarNG styles. Light values go on <code>:root</code>, dark values
-        on <code>[data-theme='dark']</code>. You only set the tokens that you change.
+        Set the tokens in a stylesheet of your application. Light values go on
+        <code>:root</code>, dark values on <code>[data-theme='dark']</code>. You only set the tokens
+        that you change. The StarNG styles are in the cascade layer <code>starng</code>, so a rule
+        of your application outside a layer wins over them, whatever the order of the stylesheets
+        (see <a routerLink="/guides/styling-hooks" fragment="cascade-layer">Styling hooks</a>).
       </p>
       <docs-code [code]="override" label="Token override" />
       <p>
@@ -252,7 +255,7 @@ export class ThemingGuide {
     },
   ];
 
-  protected readonly override = `/* src/styles.css, after the StarNG styles */
+  protected readonly override = `/* src/styles.css */
 :root {
   --star-primary: #0f766e;
   --star-primary-hover: #115e59;

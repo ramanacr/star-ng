@@ -217,7 +217,11 @@ describe('starThemeCss', () => {
 
   it('applies to a document: the tokens resolve under the theme attribute', () => {
     const style = document.createElement('style');
-    style.textContent = css;
+    // jsdom has no cascade layers (it drops the rules of a layer block): the unlayered CSS. A
+    // browser applies the layered CSS (e2e/cascade-layer.spec.ts).
+    style.textContent = starThemeCss(starCreateTheme({ name: 'ocean', hue: 220, angle: 120 }), {
+      layer: false,
+    });
     document.head.append(style);
     const host = document.createElement('div');
     host.setAttribute('data-star-theme', 'ocean');
@@ -229,6 +233,32 @@ describe('starThemeCss', () => {
       host.remove();
       style.remove();
     }
+  });
+});
+
+describe('starThemeCss cascade layer', () => {
+  const theme = starCreateTheme({ name: 'ocean' });
+
+  it('puts every rule in the layer of the StarNG styles by default', () => {
+    const css = starThemeCss(theme);
+    const [comment, rest] = [css.slice(0, css.indexOf('*/') + 2), css.slice(css.indexOf('*/') + 2)];
+    expect(comment).toContain('Theme "ocean"');
+    expect(rest.trim().startsWith('@layer starng {')).toBe(true);
+    expect(rest.trim().endsWith('}')).toBe(true);
+    // One block: the closing brace of the layer is the only one at the start of a line.
+    expect(rest.match(/^}/gm)?.length).toBe(1);
+  });
+
+  it('leaves the layer out with layer: false, or takes another name', () => {
+    const plain = starThemeCss(theme, { layer: false });
+    expect(plain).not.toContain('@layer');
+    expect(starThemeCss(theme, { layer: 'brand' })).toContain('@layer brand {');
+    // The same rules: only the layer block and its indentation differ.
+    const norm = (css: string) => css.replace(/\s+/g, ' ').trim();
+    const layered = starThemeCss(theme)
+      .replace('@layer starng {', '')
+      .replace(/\}\s*$/, '');
+    expect(norm(layered)).toBe(norm(plain));
   });
 });
 
@@ -296,7 +326,8 @@ describe('starThemeCss with refraction', () => {
 
   it('keeps refraction off in a document without the attribute', () => {
     const style = document.createElement('style');
-    style.textContent = css;
+    // jsdom has no cascade layers: the unlayered CSS.
+    style.textContent = starThemeCss(theme, { layer: false });
     document.head.append(style);
     const host = document.createElement('div');
     host.setAttribute('data-star-theme', 'ocean');

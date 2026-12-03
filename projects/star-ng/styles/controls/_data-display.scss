@@ -1,258 +1,261 @@
 // Tree table
 @use '../shared' as *;
-.star-tree-table__first {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding-inline-start: calc(var(--star-tree-level, 0) * 1.25rem);
-}
-.star-tree-table__toggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.star-tree-table tr[role='row'],
-.star-tree-table tbody tr {
-  outline: none;
-
-  &:focus-visible {
-    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+@use '../layer';
+@include layer.wrap {
+  .star-tree-table__first {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline-start: calc(var(--star-tree-level, 0) * 1.25rem);
   }
-}
-// A cell takes the focus when the table has editable columns.
-.star-tree-table tbody td[tabindex] {
-  outline: none;
-
-  &:focus-visible {
-    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+  .star-tree-table__toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
-}
-.star-tree-table__search {
-  margin-bottom: 0.5rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-}
-.star-tree-table__check {
-  flex: none;
-  cursor: pointer;
+  .star-tree-table tr[role='row'],
+  .star-tree-table tbody tr {
+    outline: none;
 
-  &[aria-disabled='true'] {
-    cursor: not-allowed;
-    @include star-disabled-opacity(tree-table);
+    &:focus-visible {
+      @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+    }
   }
-}
-.star-tree-table__move {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-inline-start: 0.25rem;
+  // A cell takes the focus when the table has editable columns.
+  .star-tree-table tbody td[tabindex] {
+    outline: none;
 
-  .star-table__toggle {
-    width: 1.5rem;
-    height: 1.5rem;
+    &:focus-visible {
+      @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+    }
   }
-  .star-table__toggle:disabled {
-    cursor: default;
-    @include star-disabled-opacity(tree-table);
+  .star-tree-table__search {
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
   }
-}
-.star-tree-table__loading td {
-  color: var(--star-text-muted);
-}
-@include star-reduced-motion {
-  .star-tree-table__loading .star-spin {
-    animation: none;
+  .star-tree-table__check {
+    flex: none;
+    cursor: pointer;
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+      @include star-disabled-opacity(tree-table);
+    }
   }
-}
-.star-tree-table__editor {
-  min-width: 4rem;
-}
+  .star-tree-table__move {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-start: 0.25rem;
 
-// Windowed rendering: rows come and go while the table scrolls, so the column widths must come from
-// the header and `width` of the columns, not from the rows that are in the DOM.
-.star-tree-table.star-table--virtual table {
-  table-layout: fixed;
-}
+    .star-table__toggle {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    .star-table__toggle:disabled {
+      cursor: default;
+      @include star-disabled-opacity(tree-table);
+    }
+  }
+  .star-tree-table__loading td {
+    color: var(--star-text-muted);
+  }
+  @include star-reduced-motion {
+    .star-tree-table__loading .star-spin {
+      animation: none;
+    }
+  }
+  .star-tree-table__editor {
+    min-width: 4rem;
+  }
 
-// Data view
-.star-data-view {
-  position: relative;
-  display: block;
-}
-.star-data-view__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-.star-data-view__items {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.star-data-view__items--grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-}
-.star-data-view__loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: var(--star-radius-lg);
-  background: color-mix(in srgb, var(--star-surface) 70%, transparent);
-  color: var(--star-primary-text);
-  font-size: 1.5rem;
-}
-.star-data-view__pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+  // Windowed rendering: rows come and go while the table scrolls, so the column widths must come from
+  // the header and `width` of the columns, not from the rows that are in the DOM.
+  .star-tree-table.star-table--virtual table {
+    table-layout: fixed;
+  }
 
-  star-paginator {
+  // Data view
+  .star-data-view {
+    position: relative;
+    display: block;
+  }
+  .star-data-view__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .star-data-view__items {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .star-data-view__items--grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+  .star-data-view__loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--star-radius-lg);
+    background: color-mix(in srgb, var(--star-surface) 70%, transparent);
+    color: var(--star-primary-text);
+    font-size: 1.5rem;
+  }
+  .star-data-view__pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+
+    star-paginator {
+      flex: 1;
+    }
+  }
+  .star-data-view__icon {
+    display: inline-flex;
+  }
+  .star-data-view__item {
+    padding: 1rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
+  }
+
+  // Order list and pick list
+  .star-order-list {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .star-order-list--controls-end {
+    flex-direction: row-reverse;
+  }
+  .star-order-list__box {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
   }
-}
-.star-data-view__icon {
-  display: inline-flex;
-}
-.star-data-view__item {
-  padding: 1rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-}
+  .star-order-list__header {
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
+  .star-order-list__frame {
+    position: relative;
+    display: flex;
+  }
+  .star-order-list__empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .star-order-list__option--dragging {
+    opacity: 0.5;
+  }
+  .star-order-list__icon,
+  .star-pick-list__icon {
+    display: inline-flex;
+  }
+  .star-order-list__list--striped,
+  .star-pick-list__list--striped {
+    .star-listbox__option:nth-child(even):not(.star-listbox__option--selected) {
+      background: var(--star-surface-muted);
+    }
+  }
+  .star-pick-list__filter,
+  .star-order-list__filter {
+    margin-bottom: 0.5rem;
 
-// Order list and pick list
-.star-order-list {
-  display: flex;
-  gap: 0.5rem;
-}
-.star-order-list--controls-end {
-  flex-direction: row-reverse;
-}
-.star-order-list__box {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
-}
-.star-order-list__header {
-  font: var(--star-type-label);
-  color: var(--star-text-muted);
-}
-.star-order-list__frame {
-  position: relative;
-  display: flex;
-}
-.star-order-list__empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.star-order-list__option--dragging {
-  opacity: 0.5;
-}
-.star-order-list__icon,
-.star-pick-list__icon {
-  display: inline-flex;
-}
-.star-order-list__list--striped,
-.star-pick-list__list--striped {
-  .star-listbox__option:nth-child(even):not(.star-listbox__option--selected) {
-    background: var(--star-surface-muted);
+    .star-input {
+      width: 100%;
+    }
   }
-}
-.star-pick-list__filter,
-.star-order-list__filter {
-  margin-bottom: 0.5rem;
+  .star-order-list__filter {
+    margin-bottom: 0;
+  }
+  .star-pick-list__body {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .star-pick-list__box {
+    flex: 1;
+    min-width: 0;
+  }
+  .star-pick-list__reorder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .star-order-list--disabled,
+  .star-pick-list--disabled {
+    .star-listbox__option {
+      cursor: default;
+    }
+  }
+  .star-order-list--disabled .star-order-list__list {
+    @include star-disabled-opacity(order-list);
+  }
+  .star-pick-list--disabled .star-pick-list__list {
+    @include star-disabled-opacity(pick-list);
+  }
+  .star-order-list__buttons,
+  .star-pick-list__buttons {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .star-order-list__list,
+  .star-pick-list__list {
+    flex: 1;
+    min-height: 10rem;
+    max-height: 16rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
 
-  .star-input {
-    width: 100%;
+    .star-listbox__option:focus-visible {
+      @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+    }
   }
-}
-.star-order-list__filter {
-  margin-bottom: 0;
-}
-.star-pick-list__body {
-  display: flex;
-  gap: 0.5rem;
-}
-.star-pick-list__box {
-  flex: 1;
-  min-width: 0;
-}
-.star-pick-list__reorder {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.25rem;
-}
-.star-order-list--disabled,
-.star-pick-list--disabled {
-  .star-listbox__option {
-    cursor: default;
+  .star-order-list__grip {
+    color: var(--star-text-soft);
   }
-}
-.star-order-list--disabled .star-order-list__list {
-  @include star-disabled-opacity(order-list);
-}
-.star-pick-list--disabled .star-pick-list__list {
-  @include star-disabled-opacity(pick-list);
-}
-.star-order-list__buttons,
-.star-pick-list__buttons {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.25rem;
-}
-.star-order-list__list,
-.star-pick-list__list {
-  flex: 1;
-  min-height: 10rem;
-  max-height: 16rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-
-  .star-listbox__option:focus-visible {
-    @include star-focus-shadow(inset 0 0 0 2px var(--star-accent), -2px);
+  .star-pick-list {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.75rem;
   }
-}
-.star-order-list__grip {
-  color: var(--star-text-soft);
-}
-.star-pick-list {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 0.75rem;
-}
-// The empty text lies over the empty list: it cannot be a child of the listbox.
-.star-pick-list__box {
-  position: relative;
-}
-.star-pick-list__empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.star-pick-list__header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.5rem;
-  font: var(--star-type-label);
-  color: var(--star-text-muted);
+  // The empty text lies over the empty list: it cannot be a child of the listbox.
+  .star-pick-list__box {
+    position: relative;
+  }
+  .star-pick-list__empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .star-pick-list__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
 }
 // Stacked lists: under 640px by default, or at the `breakpoint` input (then the class decides).
 @mixin star-pick-list-stacked {
@@ -269,11 +272,13 @@
     }
   }
 }
-@media (width < 640px) {
-  .star-pick-list:not(.star-pick-list--breakpoint) {
+@include layer.wrap {
+  @media (width < 640px) {
+    .star-pick-list:not(.star-pick-list--breakpoint) {
+      @include star-pick-list-stacked;
+    }
+  }
+  .star-pick-list--stacked {
     @include star-pick-list-stacked;
   }
-}
-.star-pick-list--stacked {
-  @include star-pick-list-stacked;
 }

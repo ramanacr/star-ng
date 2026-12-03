@@ -15,7 +15,8 @@ const dir = resolve(process.argv[2] ?? join(root, 'dist/star-ng'));
 // 0.11.0 with the link button, the carousel controls and the notice roles: tarball 2.5 MB, unpacked
 // 12.0 MB, 384 files. The limits fail on a mistake such as a copied `node_modules` or a coverage
 // folder; they do not stop deliberate growth (new controls, with their source maps), so they keep
-// about a quarter of headroom above the last measurement.
+// about a quarter of headroom above the last measurement. The unlayered build of the CSS (#210)
+// adds about 0.5 MB unpacked.
 const MAX_TARBALL_BYTES = 3.25 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 600;
@@ -56,9 +57,12 @@ const REQUIRED = [
   'THIRD_PARTY_NOTICES.md',
   'styles/star-ng.css',
   'styles/star-ng.min.css',
+  'styles/star-ng.unlayered.css',
   'styles/star-ng.scss',
+  'styles/_layer.scss',
   'styles/themes/_glass.scss',
   'styles/themes/glass.css',
+  'styles/themes/glass.unlayered.css',
   'theme/star-theme-first-paint.js',
 ];
 for (const file of REQUIRED) {

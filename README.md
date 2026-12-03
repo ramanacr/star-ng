@@ -65,6 +65,19 @@ With Sass, you can use the SCSS entry instead: `@use '@star-ng/ui/styles/star-ng
 
 If you import single style partials instead of the whole entry, also import `base`: the reduced-motion rules of all controls are in it.
 
+### Cascade layer
+
+Every StarNG rule is in the cascade layer `starng` (the compiled CSS, each partial, the generated themes and the component styles). A rule of your application outside a layer always wins over a StarNG rule, whatever the order of the stylesheets and the specificity of the selectors. With other layers, for example those of a utility CSS framework, declare the order before the StarNG CSS loads, with `starng` after your resets and before your components and utilities:
+
+```css
+/* src/styles.css */
+@layer theme, base, starng, components, utilities;
+@import '@star-ng/ui/styles/star-ng.css';
+@import 'tailwindcss';
+```
+
+An important StarNG declaration (`!important`) wins over an important declaration of your application. For the cascade of StarNG 0.11 and earlier (no layer), use `@star-ng/ui/styles/star-ng.unlayered.css` (and `themes/<name>.unlayered.css`), or with Sass `@use '@star-ng/ui/styles/layer' with ($layer: false);` before the first StarNG module. See the [styling hooks guide](https://ramanacr.github.io/star-ng/guides/styling-hooks#cascade-layer).
+
 ## Use a control
 
 Import a control from its entry point, not from the package root.
@@ -98,7 +111,7 @@ See the [forms guide](https://ramanacr.github.io/star-ng/guides/forms).
 
 ## Theme and dark mode
 
-Override the `--star-*` tokens after the StarNG styles. Put light values on `:root` and dark values on `[data-theme='dark']`.
+Override the `--star-*` tokens in a stylesheet of your application (outside a cascade layer, it wins over the StarNG styles in any order). Put light values on `:root` and dark values on `[data-theme='dark']`.
 
 ```css
 :root {

@@ -1,167 +1,170 @@
 // Date picker field and panel, and the calendar grid.
 @use 'select';
 @use '../shared' as *;
+@use '../layer';
 
-// Minimum width: `--star-date-min-width` (a range: `--star-date-range-min-width`), then the shared
-// `--star-field-min-width` of the fields, then the old value. Not declared anywhere.
-.star-date {
-  display: block;
-  min-width: var(--star-date-min-width, var(--star-field-min-width, 11rem));
-}
-.star-date--range {
-  min-width: var(--star-date-range-min-width, var(--star-field-min-width, 16rem));
-}
-// `variant="filled"` of the date and time pickers, as `.star-input--filled`; before the open, focus
-// and invalid rules, which win.
-.star-date--filled .star-date__control {
-  border-color: transparent;
-  border-block-end-color: var(--star-border-strong);
-}
-.star-date__control {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding-block: 0;
-  padding-inline: 0.75rem 0.375rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-input-radius);
-  background: var(--star-surface-muted);
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    background-color 0.15s ease;
+@include layer.wrap {
+  // Minimum width: `--star-date-min-width` (a range: `--star-date-range-min-width`), then the shared
+  // `--star-field-min-width` of the fields, then the old value. Not declared anywhere.
+  .star-date {
+    display: block;
+    min-width: var(--star-date-min-width, var(--star-field-min-width, 11rem));
+  }
+  .star-date--range {
+    min-width: var(--star-date-range-min-width, var(--star-field-min-width, 16rem));
+  }
+  // `variant="filled"` of the date and time pickers, as `.star-input--filled`; before the open, focus
+  // and invalid rules, which win.
+  .star-date--filled .star-date__control {
+    border-color: transparent;
+    border-block-end-color: var(--star-border-strong);
+  }
+  .star-date__control {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0;
+    padding-inline: 0.75rem 0.375rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-input-radius);
+    background: var(--star-surface-muted);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
 
-  &:has(.star-date__input:focus-visible),
-  .star-date--open & {
-    border-color: var(--star-accent);
-    @include star-focus-shadow(var(--star-focus-ring));
-    background: var(--star-surface);
+    &:has(.star-date__input:focus-visible),
+    .star-date--open & {
+      border-color: var(--star-accent);
+      @include star-focus-shadow(var(--star-focus-ring));
+      background: var(--star-surface);
+    }
+    .star-date--invalid & {
+      border-color: var(--star-danger);
+    }
+    .star-date--disabled & {
+      @include star-disabled-opacity(date);
+    }
   }
-  .star-date--invalid & {
-    border-color: var(--star-danger);
-  }
-  .star-date--disabled & {
-    @include star-disabled-opacity(date);
-  }
-}
-.star-date__input {
-  flex: 1;
-  min-width: 0;
-  // The block padding of a text input (`.star-input`): with the same font and line height, the box
-  // of the picker is as high as a text input of its size.
-  padding: 0.625rem 0.25rem;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--star-text-strong);
-  text-overflow: ellipsis;
-  outline: none;
-  // The wrapper shows the focus ring. `:focus-visible` is named here so that a global focus
-  // rule of the application (`:focus-visible { outline: … }`) does not draw a second one.
-  &:focus-visible {
-    outline: none;
-  }
-
-  &::placeholder {
-    color: var(--star-text-muted);
+  .star-date__input {
+    flex: 1;
+    min-width: 0;
+    // The block padding of a text input (`.star-input`): with the same font and line height, the box
+    // of the picker is as high as a text input of its size.
+    padding: 0.625rem 0.25rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.9rem;
     font-weight: 600;
-  }
-}
-// Small: the `--star-control-sm-*` tokens (see `_shared.scss`). The toggle button below has its own
-// size rule after its base rule.
-.star-date--sm .star-date__control {
-  border-radius: var(--star-radius-md);
-  padding-inline-start: $sm-padding-inline;
-}
-.star-date--sm .star-date__input {
-  padding-block: $sm-padding-block;
-  font-size: $sm-font-size;
-  line-height: sm-line-height(inherit);
-}
-.star-date--sm .star-select__icon-btn {
-  width: sm-toggle(1.5rem);
-  height: sm-toggle(1.5rem);
-}
-// Calendar button: a calendar icon, not a chevron, so the field does not read as a dropdown.
-.star-date__toggle {
-  @extend .star-select__icon-btn;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--star-radius-md);
-  color: var(--star-text-muted);
-  font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--star-text-strong);
+    text-overflow: ellipsis;
+    outline: none;
+    // The wrapper shows the focus ring. `:focus-visible` is named here so that a global focus
+    // rule of the application (`:focus-visible { outline: … }`) does not draw a second one.
+    &:focus-visible {
+      outline: none;
+    }
 
-  .star-date--sm & {
-    width: sm-toggle(2.25rem);
-    height: sm-toggle(2.25rem);
+    &::placeholder {
+      color: var(--star-text-muted);
+      font-weight: 600;
+    }
   }
-  .star-date--open & {
-    background: var(--star-primary-soft);
-    color: var(--star-primary-text);
+  // Small: the `--star-control-sm-*` tokens (see `_shared.scss`). The toggle button below has its own
+  // size rule after its base rule.
+  .star-date--sm .star-date__control {
+    border-radius: var(--star-radius-md);
+    padding-inline-start: $sm-padding-inline;
   }
-}
-.star-date__panel {
-  padding: 0.75rem;
-  // Safety net: the overlay pushes a popup that fits neither below nor above the field into the
-  // window, 8px from the edges. A popup that is still too high or too wide for the window
-  // scrolls inside, so every part of it (for example Done) can be reached.
-  max-width: calc(100vw - 1rem);
-  max-height: calc(100dvh - 1rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-// touchUI / breakpoint: the popup as a modal sheet in the middle of the window. The panel fills
-// the dialog, so only a click on the backdrop has the dialog itself as its target.
-.star-date__sheet {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 2rem);
-  overflow: visible;
+  .star-date--sm .star-date__input {
+    padding-block: $sm-padding-block;
+    font-size: $sm-font-size;
+    line-height: sm-line-height(inherit);
+  }
+  .star-date--sm .star-select__icon-btn {
+    width: sm-toggle(1.5rem);
+    height: sm-toggle(1.5rem);
+  }
+  // Calendar button: a calendar icon, not a chevron, so the field does not read as a dropdown.
+  .star-date__toggle {
+    @extend .star-select__icon-btn;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--star-radius-md);
+    color: var(--star-text-muted);
+    font-size: 1.125rem;
 
-  &::backdrop {
-    background: var(--star-scrim-modal);
+    .star-date--sm & {
+      width: sm-toggle(2.25rem);
+      height: sm-toggle(2.25rem);
+    }
+    .star-date--open & {
+      background: var(--star-primary-soft);
+      color: var(--star-primary-text);
+    }
   }
   .star-date__panel {
+    padding: 0.75rem;
+    // Safety net: the overlay pushes a popup that fits neither below nor above the field into the
+    // window, 8px from the edges. A popup that is still too high or too wide for the window
+    // scrolls inside, so every part of it (for example Done) can be reached.
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  // touchUI / breakpoint: the popup as a modal sheet in the middle of the window. The panel fills
+  // the dialog, so only a click on the backdrop has the dialog itself as its target.
+  .star-date__sheet {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
     max-width: calc(100vw - 2rem);
     max-height: calc(100dvh - 2rem);
+    overflow: visible;
+
+    &::backdrop {
+      background: var(--star-scrim-modal);
+    }
+    .star-date__panel {
+      max-width: calc(100vw - 2rem);
+      max-height: calc(100dvh - 2rem);
+    }
   }
-}
-// Larger touch targets in the sheet.
-.star-date__panel--sheet .star-calendar__day {
-  width: 2.75rem;
-  height: 2.75rem;
-}
-// Time part of the date pickers (showTime). Narrow window: under the calendar, with short
-// columns. Wide window: see the row layout below.
-.star-date__time {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--star-border);
-}
-.star-date__time-field {
-  display: grid;
-  gap: 0.25rem;
-}
-.star-date__time-label {
-  font: var(--star-type-label);
-  color: var(--star-text-muted);
-}
-.star-date__time .star-time__column {
-  max-height: 9rem;
-}
-.star-date__done {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.5rem;
+  // Larger touch targets in the sheet.
+  .star-date__panel--sheet .star-calendar__day {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  // Time part of the date pickers (showTime). Narrow window: under the calendar, with short
+  // columns. Wide window: see the row layout below.
+  .star-date__time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--star-border);
+  }
+  .star-date__time-field {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .star-date__time-label {
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
+  .star-date__time .star-time__column {
+    max-height: 9rem;
+  }
+  .star-date__done {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+  }
 }
 
 // Row layout of showTime: the calendar, then the time part at its inline end (right, or left in
@@ -207,373 +210,375 @@
     max-height: none;
   }
 }
-// One month and the time columns: about 30rem wide.
-@media (width >= 36rem) {
-  .star-date__panel--time:not(.star-date__panel--months) {
-    @include time-row;
-  }
-}
-// Several months and the time columns: about 43rem wide for two months.
-@media (width >= 54rem) {
-  .star-date__panel--time.star-date__panel--months {
-    @include time-row;
-  }
-}
-.star-time__columns--disabled .star-time__cell {
-  cursor: not-allowed;
-}
-// Precision choice of `star-partial-date-picker`: native radio buttons drawn as one row of
-// segments above the calendar.
-.star-date__precision {
-  display: flex;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
-  padding: 0.25rem;
-  border-radius: var(--star-radius-md);
-  background: var(--star-surface-muted);
-}
-.star-date__precision-option {
-  position: relative;
-  flex: 1 1 0;
-  display: grid;
-  place-items: center;
-  padding: 0.375rem 0.5rem;
-  border-radius: var(--star-radius-sm);
-  font: var(--star-type-body-sm);
-  color: var(--star-text-muted);
-  text-align: center;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--star-text-strong);
-  }
-  &:has(:checked) {
-    background: var(--star-surface);
-    color: var(--star-text-strong);
-    font-weight: 600;
-    box-shadow: var(--star-shadow-xs);
-  }
-  &:has(:focus-visible) {
-    @include star-focus-shadow(var(--star-focus-ring));
-  }
-  // Forced colors drop the background: a border marks the chosen precision.
-  @media (forced-colors: active) {
-    &:has(:checked) {
-      outline: 2px solid Highlight;
-    }
-    &:has(:focus-visible) {
-      outline: 2px dashed CanvasText;
-      outline-offset: 2px;
+@include layer.wrap {
+  // One month and the time columns: about 30rem wide.
+  @media (width >= 36rem) {
+    .star-date__panel--time:not(.star-date__panel--months) {
+      @include time-row;
     }
   }
-}
-.star-date__precision-radio {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.star-date__bar {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--star-border);
-}
-
-.star-calendar {
-  display: block;
-  width: var(--star-calendar-width, 18.5rem);
-  font: var(--star-type-body-lg);
-  color: var(--star-text);
-}
-// Several months side by side need the width of all of them.
-.star-calendar:has(.star-calendar__months--many) {
-  width: auto;
-}
-.star-calendar__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-.star-calendar__title {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0;
-  font: var(--star-type-title-sm);
-  color: var(--star-text-strong);
-}
-.star-calendar__title-btn,
-.star-calendar__nav {
-  padding: 0.375rem 0.5rem;
-  border: 0;
-  border-radius: var(--star-radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--star-surface-muted);
+  // Several months and the time columns: about 43rem wide for two months.
+  @media (width >= 54rem) {
+    .star-date__panel--time.star-date__panel--months {
+      @include time-row;
+    }
   }
-  &:focus-visible {
-    outline: 2px solid var(--star-accent);
-  }
-}
-.star-calendar__title-text {
-  padding: 0.375rem 0.5rem;
-}
-.star-calendar__nav {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  color: var(--star-text-muted);
-}
-.star-calendar__months--many {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-
-  .star-calendar__grid {
-    flex: 1 1 15rem;
-    width: auto;
-  }
-}
-.star-calendar__caption {
-  padding-bottom: 0.25rem;
-  font: var(--star-type-body);
-  font-weight: 600;
-  color: var(--star-text-strong);
-}
-.star-calendar__grid .star-calendar__week {
-  width: 2rem;
-  font: var(--star-type-body-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--star-text-muted);
-}
-.star-calendar__grid {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-
-  th {
-    padding: 0.25rem 0;
-    font: var(--star-type-label);
-    color: var(--star-text-muted);
-  }
-  td {
-    padding: 1px 0;
-    text-align: center;
-  }
-}
-.star-calendar__cell--range {
-  background: var(--star-primary-soft);
-}
-.star-calendar__cell--range-start {
-  border-start-start-radius: var(--star-radius-pill);
-  border-end-start-radius: var(--star-radius-pill);
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-.star-calendar__cell--range-end {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  border-start-end-radius: var(--star-radius-pill);
-  border-end-end-radius: var(--star-radius-pill);
-}
-.star-calendar__cell--range-start.star-calendar__cell--range-end {
-  border-radius: var(--star-radius-pill);
-}
-.star-calendar__day {
-  width: var(--star-calendar-day-size, 2.25rem);
-  height: var(--star-calendar-day-size, 2.25rem);
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-
-  &:hover:not([aria-disabled='true']) {
-    background: star-state(calendar-day, hover, bg, var(--star-surface-muted));
-  }
-  &:active:not([aria-disabled='true'], .star-calendar__day--selected) {
-    background: star-state(calendar-day, active, bg, var(--star-border));
-  }
-}
-// A special date (specialDates) has a dot below the number. The accessible name of the day
-// names the kind and the label, so the dot is not the only sign.
-.star-calendar__day--special {
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0.2rem;
-    left: 50%;
-    width: 0.3rem;
-    height: 0.3rem;
-    border-radius: 50%;
-    background: var(--star-calendar-special, var(--star-accent));
-    transform: translateX(-50%);
-  }
-  &[data-special='holiday']::after {
-    background: var(--star-calendar-holiday, var(--star-warning));
-  }
-  &.star-calendar__day--selected::after {
-    background: var(--star-on-tone);
-  }
-}
-// Days of other months stay readable: the muted text color reaches 4.5:1 in both themes.
-.star-calendar__day--outside {
-  color: var(--star-text-muted);
-}
-// The state classes of a day win in one order by specificity, not by source order, so a theme rule
-// on one of them loaded later does not undo it: outside (one class) < today and selected (two
-// classes; the today rule skips a selected day). Focus and disabled come after them and win over
-// both, as before.
-.star-calendar__day--today:not(.star-calendar__day--selected) {
-  border-color: var(--star-primary);
-  color: var(--star-primary-text);
-  font-weight: 600;
-}
-.star-calendar__day.star-calendar__day--selected,
-.star-calendar__day--selected:hover:not([aria-disabled='true']) {
-  background: star-state(calendar-day, selected, bg, var(--star-primary-fill));
-  border-color: star-state(calendar-day, selected, bg, var(--star-primary-fill));
-  color: star-state(calendar-day, selected, color, var(--star-on-tone));
-}
-.star-calendar__day:focus-visible {
-  @include star-focus-shadow(var(--star-calendar-day-focus-ring, var(--star-focus-ring)));
-  border-color: var(--star-accent);
-}
-.star-calendar__day[aria-disabled='true'] {
-  color: var(--star-text-soft);
-  text-decoration: line-through;
-  cursor: not-allowed;
-  @include star-disabled-opacity(calendar);
-}
-.star-calendar__picker {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.375rem;
-}
-.star-calendar__pick {
-  padding: 0.75rem 0.25rem;
-  border: 0;
-  border-radius: var(--star-radius-md);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--star-surface-muted);
-  }
-  &:focus-visible {
-    @include star-focus-shadow(var(--star-focus-ring));
-  }
-  &:disabled {
-    @include star-disabled-opacity(calendar);
+  .star-time__columns--disabled .star-time__cell {
     cursor: not-allowed;
   }
-}
-.star-calendar__pick--selected,
-.star-calendar__pick--selected:hover:not(:disabled) {
-  background: var(--star-primary-fill);
-  color: var(--star-on-tone);
-}
-.star-calendar--inline {
-  padding: 0.75rem;
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-lg);
-  background: var(--star-surface);
-}
-
-// Time picker: the field of the date picker around a native time input, and a panel with an
-// hour, a minute and an am / pm column. The panel is a StarNG panel, so the browser's own time
-// popup is hidden.
-.star-time {
-  min-width: var(--star-time-min-width, var(--star-field-min-width, 9rem));
-}
-.star-time__input {
-  min-height: 1.25em;
-
-  // The browsers' own styles give the native time input block padding that a text input does
-  // not have (see the mixin): taken off at every size, so the time picker is as high as the date
-  // picker next to it.
-  @include star-native-field-reset(datetime);
-
-  &::-webkit-calendar-picker-indicator {
-    display: none;
-  }
-}
-.star-time__columns {
-  display: flex;
-  gap: 0.25rem;
-}
-.star-time__column {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  min-width: 3.5rem;
-  max-height: 14rem;
-  padding: 2px;
-  overflow-y: auto;
-  // Scrolls down only: the items have a fixed width, so nothing is cut (#207).
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-
-  & + & {
-    padding-inline-start: 0.25rem;
-    border-inline-start: 1px solid var(--star-border);
-  }
-}
-.star-time__cell {
-  padding: 0.375rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: var(--star-radius-md);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-
-  &:hover:not([aria-disabled='true']) {
+  // Precision choice of `star-partial-date-picker`: native radio buttons drawn as one row of
+  // segments above the calendar.
+  .star-date__precision {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+    padding: 0.25rem;
+    border-radius: var(--star-radius-md);
     background: var(--star-surface-muted);
   }
-  &:focus-visible {
-    @include star-focus-shadow(var(--star-focus-ring));
+  .star-date__precision-option {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--star-radius-sm);
+    font: var(--star-type-body-sm);
+    color: var(--star-text-muted);
+    text-align: center;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--star-text-strong);
+    }
+    &:has(:checked) {
+      background: var(--star-surface);
+      color: var(--star-text-strong);
+      font-weight: 600;
+      box-shadow: var(--star-shadow-xs);
+    }
+    &:has(:focus-visible) {
+      @include star-focus-shadow(var(--star-focus-ring));
+    }
+    // Forced colors drop the background: a border marks the chosen precision.
+    @media (forced-colors: active) {
+      &:has(:checked) {
+        outline: 2px solid Highlight;
+      }
+      &:has(:focus-visible) {
+        outline: 2px dashed CanvasText;
+        outline-offset: 2px;
+      }
+    }
+  }
+  .star-date__precision-radio {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .star-date__bar {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--star-border);
+  }
+
+  .star-calendar {
+    display: block;
+    width: var(--star-calendar-width, 18.5rem);
+    font: var(--star-type-body-lg);
+    color: var(--star-text);
+  }
+  // Several months side by side need the width of all of them.
+  .star-calendar:has(.star-calendar__months--many) {
+    width: auto;
+  }
+  .star-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .star-calendar__title {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    font: var(--star-type-title-sm);
+    color: var(--star-text-strong);
+  }
+  .star-calendar__title-btn,
+  .star-calendar__nav {
+    padding: 0.375rem 0.5rem;
+    border: 0;
+    border-radius: var(--star-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--star-surface-muted);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+    }
+  }
+  .star-calendar__title-text {
+    padding: 0.375rem 0.5rem;
+  }
+  .star-calendar__nav {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--star-text-muted);
+  }
+  .star-calendar__months--many {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    .star-calendar__grid {
+      flex: 1 1 15rem;
+      width: auto;
+    }
+  }
+  .star-calendar__caption {
+    padding-bottom: 0.25rem;
+    font: var(--star-type-body);
+    font-weight: 600;
+    color: var(--star-text-strong);
+  }
+  .star-calendar__grid .star-calendar__week {
+    width: 2rem;
+    font: var(--star-type-body-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--star-text-muted);
+  }
+  .star-calendar__grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    th {
+      padding: 0.25rem 0;
+      font: var(--star-type-label);
+      color: var(--star-text-muted);
+    }
+    td {
+      padding: 1px 0;
+      text-align: center;
+    }
+  }
+  .star-calendar__cell--range {
+    background: var(--star-primary-soft);
+  }
+  .star-calendar__cell--range-start {
+    border-start-start-radius: var(--star-radius-pill);
+    border-end-start-radius: var(--star-radius-pill);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .star-calendar__cell--range-end {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--star-radius-pill);
+    border-end-end-radius: var(--star-radius-pill);
+  }
+  .star-calendar__cell--range-start.star-calendar__cell--range-end {
+    border-radius: var(--star-radius-pill);
+  }
+  .star-calendar__day {
+    width: var(--star-calendar-day-size, 2.25rem);
+    height: var(--star-calendar-day-size, 2.25rem);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover:not([aria-disabled='true']) {
+      background: star-state(calendar-day, hover, bg, var(--star-surface-muted));
+    }
+    &:active:not([aria-disabled='true'], .star-calendar__day--selected) {
+      background: star-state(calendar-day, active, bg, var(--star-border));
+    }
+  }
+  // A special date (specialDates) has a dot below the number. The accessible name of the day
+  // names the kind and the label, so the dot is not the only sign.
+  .star-calendar__day--special {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0.2rem;
+      left: 50%;
+      width: 0.3rem;
+      height: 0.3rem;
+      border-radius: 50%;
+      background: var(--star-calendar-special, var(--star-accent));
+      transform: translateX(-50%);
+    }
+    &[data-special='holiday']::after {
+      background: var(--star-calendar-holiday, var(--star-warning));
+    }
+    &.star-calendar__day--selected::after {
+      background: var(--star-on-tone);
+    }
+  }
+  // Days of other months stay readable: the muted text color reaches 4.5:1 in both themes.
+  .star-calendar__day--outside {
+    color: var(--star-text-muted);
+  }
+  // The state classes of a day win in one order by specificity, not by source order, so a theme rule
+  // on one of them loaded later does not undo it: outside (one class) < today and selected (two
+  // classes; the today rule skips a selected day). Focus and disabled come after them and win over
+  // both, as before.
+  .star-calendar__day--today:not(.star-calendar__day--selected) {
+    border-color: var(--star-primary);
+    color: var(--star-primary-text);
+    font-weight: 600;
+  }
+  .star-calendar__day.star-calendar__day--selected,
+  .star-calendar__day--selected:hover:not([aria-disabled='true']) {
+    background: star-state(calendar-day, selected, bg, var(--star-primary-fill));
+    border-color: star-state(calendar-day, selected, bg, var(--star-primary-fill));
+    color: star-state(calendar-day, selected, color, var(--star-on-tone));
+  }
+  .star-calendar__day:focus-visible {
+    @include star-focus-shadow(var(--star-calendar-day-focus-ring, var(--star-focus-ring)));
     border-color: var(--star-accent);
   }
-  &[aria-disabled='true'] {
+  .star-calendar__day[aria-disabled='true'] {
     color: var(--star-text-soft);
     text-decoration: line-through;
     cursor: not-allowed;
-    @include star-disabled-opacity(time);
+    @include star-disabled-opacity(calendar);
   }
-}
-.star-time__cell--selected,
-.star-time__cell--selected:hover:not([aria-disabled='true']) {
-  background: var(--star-primary);
-  border-color: var(--star-primary);
-  color: var(--star-on-tone);
-}
-.star-time__bar {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--star-border);
+  .star-calendar__picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.375rem;
+  }
+  .star-calendar__pick {
+    padding: 0.75rem 0.25rem;
+    border: 0;
+    border-radius: var(--star-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--star-surface-muted);
+    }
+    &:focus-visible {
+      @include star-focus-shadow(var(--star-focus-ring));
+    }
+    &:disabled {
+      @include star-disabled-opacity(calendar);
+      cursor: not-allowed;
+    }
+  }
+  .star-calendar__pick--selected,
+  .star-calendar__pick--selected:hover:not(:disabled) {
+    background: var(--star-primary-fill);
+    color: var(--star-on-tone);
+  }
+  .star-calendar--inline {
+    padding: 0.75rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-lg);
+    background: var(--star-surface);
+  }
+
+  // Time picker: the field of the date picker around a native time input, and a panel with an
+  // hour, a minute and an am / pm column. The panel is a StarNG panel, so the browser's own time
+  // popup is hidden.
+  .star-time {
+    min-width: var(--star-time-min-width, var(--star-field-min-width, 9rem));
+  }
+  .star-time__input {
+    min-height: 1.25em;
+
+    // The browsers' own styles give the native time input block padding that a text input does
+    // not have (see the mixin): taken off at every size, so the time picker is as high as the date
+    // picker next to it.
+    @include star-native-field-reset(datetime);
+
+    &::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+  .star-time__columns {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .star-time__column {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 3.5rem;
+    max-height: 14rem;
+    padding: 2px;
+    overflow-y: auto;
+    // Scrolls down only: the items have a fixed width, so nothing is cut (#207).
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+
+    & + & {
+      padding-inline-start: 0.25rem;
+      border-inline-start: 1px solid var(--star-border);
+    }
+  }
+  .star-time__cell {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--star-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--star-surface-muted);
+    }
+    &:focus-visible {
+      @include star-focus-shadow(var(--star-focus-ring));
+      border-color: var(--star-accent);
+    }
+    &[aria-disabled='true'] {
+      color: var(--star-text-soft);
+      text-decoration: line-through;
+      cursor: not-allowed;
+      @include star-disabled-opacity(time);
+    }
+  }
+  .star-time__cell--selected,
+  .star-time__cell--selected:hover:not([aria-disabled='true']) {
+    background: var(--star-primary);
+    border-color: var(--star-primary);
+    color: var(--star-on-tone);
+  }
+  .star-time__bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--star-border);
+  }
 }

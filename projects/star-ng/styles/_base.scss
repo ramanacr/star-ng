@@ -1,198 +1,201 @@
 // Base rules shared by every control.
 @use 'shared' as *;
+@use 'layer';
 
-// Text color on a filled tone (primary, success, warning, danger). The dark theme uses
-// lighter tones, where white text is under 3:1, so the text turns dark there.
-:root {
-  --star-on-tone: #fff;
-  // Success and warning are bright fills: white text is about 3.2:1 on them in the light
-  // theme, so their text is dark in both themes.
-  --star-on-bright: var(--star-text-strong);
-  // Fill of a control that carries text on the primary color. A product whose primary color
-  // gives white text under 4.5:1 can set a darker fill here without changing `--star-primary`.
-  --star-primary-fill: var(--star-primary);
-  // Color of text and icons that use the primary color on a surface or a soft tint. A theme
-  // whose primary color is too light for text can set a darker color here.
-  --star-primary-text: var(--star-primary);
-}
-[data-theme='dark'] {
-  --star-on-tone: var(--star-surface);
-  --star-on-bright: var(--star-surface);
-  --star-primary-fill: var(--star-primary);
-  --star-primary-text: var(--star-primary);
-}
-
-// A table ignores `width: 1px` and table rules can set a width; as a 1px block it does not
-// widen the page.
-table.star-sr-only {
-  display: block;
-  width: 1px;
-}
-.star-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-// The box of `.star-sr-only` is placed by its containing block: the nearest positioned ancestor.
-// A scroll area that is not positioned does not clip that box. Text in the part of the content
-// that is scrolled out of view then sticks out of the scroll area and gives the page a scroll bar
-// (in right-to-left, a sideways scroll). Each scroll area of the controls is therefore a
-// containing block. `:where()` has no specificity, so a control rule that sets `position` wins.
-// `e2e/sr-only-containment.spec.ts` checks this on every docs page in both directions, and
-// `tools/overflow.test.mjs` checks that the list names every scroll area of the CSS (an area that
-// sets its own `position` may be left out) and nothing else. Keep it sorted.
-:where(
-  .star-app-sidebar__body,
-  .star-bottom-sheet__body,
-  .star-carousel__track,
-  .star-chat__scroll,
-  .star-command-palette__list,
-  .star-date__panel,
-  .star-dialog__body,
-  .star-editor__area,
-  .star-editor__source,
-  .star-fm__details,
-  .star-fm__tree,
-  .star-galleria__thumb-list,
-  .star-galleria__thumbs,
-  .star-image-editor__list,
-  .star-image-editor__stage,
-  .star-image__stage,
-  .star-kanban,
-  .star-listbox,
-  .star-md__pre,
-  .star-org__scroll,
-  .star-pivot-filter__list,
-  .star-pivot__scroller,
-  .star-ribbon__tabs,
-  .star-scroll-panel,
-  .star-splitter__pane,
-  .star-spreadsheet__tabs,
-  .star-table-filter,
-  .star-table-filter__choices,
-  .star-table__scroll,
-  .star-tabs__list,
-  .star-terminal__log,
-  .star-time__column,
-  .star-timeline__list,
-  .star-tree__list,
-  .star-window__body
-) {
-  position: relative;
-}
-
-// Reduced motion for the motion of many controls (see the mixin: these rules win over the control
-// rules whatever the order of the partials). `e2e/leave-motion.spec.ts` checks the enter and leave
-// motion of the overlays, toasts and dialogs under the setting.
-@include star-reduced-motion {
-  .star-panel,
-  .star-popover,
-  .star-menu,
-  .star-menu-frame--framed,
-  .star-toast,
-  .star-tooltip,
-  .star-dialog,
-  .star-dialog::backdrop,
-  .star-switch__thumb,
-  .star-tabs__tab::after,
-  .star-accordion__region,
-  .star-progress__fill {
-    animation: none;
-    transition: none;
+@include layer.wrap {
+  // Text color on a filled tone (primary, success, warning, danger). The dark theme uses
+  // lighter tones, where white text is under 3:1, so the text turns dark there.
+  :root {
+    --star-on-tone: #fff;
+    // Success and warning are bright fills: white text is about 3.2:1 on them in the light
+    // theme, so their text is dark in both themes.
+    --star-on-bright: var(--star-text-strong);
+    // Fill of a control that carries text on the primary color. A product whose primary color
+    // gives white text under 4.5:1 can set a darker fill here without changing `--star-primary`.
+    --star-primary-fill: var(--star-primary);
+    // Color of text and icons that use the primary color on a surface or a soft tint. A theme
+    // whose primary color is too light for text can set a darker color here.
+    --star-primary-text: var(--star-primary);
   }
-  .star-skeleton::after {
-    animation: none;
+  [data-theme='dark'] {
+    --star-on-tone: var(--star-surface);
+    --star-on-bright: var(--star-surface);
+    --star-primary-fill: var(--star-primary);
+    --star-primary-text: var(--star-primary);
   }
-  // Leave motion (`animate.leave`): with no animation, Angular removes the element at once.
-  .star-toast--leaving,
-  .star-banner__inner--leaving,
-  .star-panel--leaving,
-  .star-popover--leaving,
-  .star-tooltip--leaving,
-  .star-menu-frame--leaving,
-  .star-menu-frame--leaving > .star-menu,
-  .star-menu--leaving,
-  .star-chip--leaving,
-  .star-tabs__item--leaving,
-  .star-mention-panel--leaving > .star-panel {
-    animation: none;
+
+  // A table ignores `width: 1px` and table rules can set a width; as a 1px block it does not
+  // widen the page.
+  table.star-sr-only {
+    display: block;
+    width: 1px;
   }
-  .star-message,
-  .star-banner {
-    transition: none;
+  .star-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
-}
-
-// Forced colors: a control that is disabled with `aria-disabled` or a `--disabled` class takes
-// GrayText, as a native disabled control does in the browser (the opacity of
-// `star-disabled-opacity` stays). `:root` in front: it wins over the color rule of most controls;
-// where a control rule wins, forced colors give it the text color, as before.
-@media (forced-colors: active) {
-  :root
-    :is(
-      .star-btn,
-      .star-menu__item,
-      .star-panel-menu__item,
-      .star-listbox__option,
-      .star-tree__item,
-      .star-calendar__day,
-      .star-time__cell,
-      .star-tree-table__check,
-      .star-table__toggle,
-      .star-fm__tool,
-      .star-diagram__tool
-    )[aria-disabled='true'],
-  :root
-    :is(
-      .star-check--disabled,
-      .star-radio--disabled,
-      .star-switch--disabled,
-      .star-chip--disabled,
-      .star-tab-link--disabled,
-      .star-knob--disabled,
-      .star-gauge--disabled,
-      .star-list__item--disabled,
-      .star-upload__choose--disabled,
-      .star-query--disabled,
-      .star-signature--disabled
-    ) {
-    color: GrayText;
+  // The box of `.star-sr-only` is placed by its containing block: the nearest positioned ancestor.
+  // A scroll area that is not positioned does not clip that box. Text in the part of the content
+  // that is scrolled out of view then sticks out of the scroll area and gives the page a scroll bar
+  // (in right-to-left, a sideways scroll). Each scroll area of the controls is therefore a
+  // containing block. `:where()` has no specificity, so a control rule that sets `position` wins.
+  // `e2e/sr-only-containment.spec.ts` checks this on every docs page in both directions, and
+  // `tools/overflow.test.mjs` checks that the list names every scroll area of the CSS (an area that
+  // sets its own `position` may be left out) and nothing else. Keep it sorted.
+  :where(
+    .star-app-sidebar__body,
+    .star-bottom-sheet__body,
+    .star-carousel__track,
+    .star-chat__scroll,
+    .star-command-palette__list,
+    .star-date__panel,
+    .star-dialog__body,
+    .star-editor__area,
+    .star-editor__source,
+    .star-fm__details,
+    .star-fm__tree,
+    .star-galleria__thumb-list,
+    .star-galleria__thumbs,
+    .star-image-editor__list,
+    .star-image-editor__stage,
+    .star-image__stage,
+    .star-kanban,
+    .star-listbox,
+    .star-md__pre,
+    .star-org__scroll,
+    .star-pivot-filter__list,
+    .star-pivot__scroller,
+    .star-ribbon__tabs,
+    .star-scroll-panel,
+    .star-splitter__pane,
+    .star-spreadsheet__tabs,
+    .star-table-filter,
+    .star-table-filter__choices,
+    .star-table__scroll,
+    .star-tabs__list,
+    .star-terminal__log,
+    .star-time__column,
+    .star-timeline__list,
+    .star-tree__list,
+    .star-window__body
+  ) {
+    position: relative;
   }
-}
 
-// Phosphor icons take size from their container.
-i[class^='ph-'],
-i[class*=' ph-'] {
-  font-size: 1.25em;
-  line-height: 1;
-}
+  // Reduced motion for the motion of many controls (see the mixin: these rules win over the control
+  // rules whatever the order of the partials). `e2e/leave-motion.spec.ts` checks the enter and leave
+  // motion of the overlays, toasts and dialogs under the setting.
+  @include star-reduced-motion {
+    .star-panel,
+    .star-popover,
+    .star-menu,
+    .star-menu-frame--framed,
+    .star-toast,
+    .star-tooltip,
+    .star-dialog,
+    .star-dialog::backdrop,
+    .star-switch__thumb,
+    .star-tabs__tab::after,
+    .star-accordion__region,
+    .star-progress__fill {
+      animation: none;
+      transition: none;
+    }
+    .star-skeleton::after {
+      animation: none;
+    }
+    // Leave motion (`animate.leave`): with no animation, Angular removes the element at once.
+    .star-toast--leaving,
+    .star-banner__inner--leaving,
+    .star-panel--leaving,
+    .star-popover--leaving,
+    .star-tooltip--leaving,
+    .star-menu-frame--leaving,
+    .star-menu-frame--leaving > .star-menu,
+    .star-menu--leaving,
+    .star-chip--leaving,
+    .star-tabs__item--leaving,
+    .star-mention-panel--leaving > .star-panel {
+      animation: none;
+    }
+    .star-message,
+    .star-banner {
+      transition: none;
+    }
+  }
 
-// Direction. An icon that points along the reading direction (next, previous, a submenu
-// arrow, a breadcrumb separator) takes this class and turns around in right-to-left. An icon
-// with a fixed meaning (check mark, clock, play, search) does not. `:dir()` is used instead of
-// `[dir='rtl']` because it also follows `dir="auto"`, a nested `dir="ltr"` island and the CSS
-// `direction` property. `scale` is separate from `rotate` and `translate`, so it does not clash.
-.star-icon-mirror:dir(rtl) {
-  scale: -1 1;
-}
+  // Forced colors: a control that is disabled with `aria-disabled` or a `--disabled` class takes
+  // GrayText, as a native disabled control does in the browser (the opacity of
+  // `star-disabled-opacity` stays). `:root` in front: it wins over the color rule of most controls;
+  // where a control rule wins, forced colors give it the text color, as before.
+  @media (forced-colors: active) {
+    :root
+      :is(
+        .star-btn,
+        .star-menu__item,
+        .star-panel-menu__item,
+        .star-listbox__option,
+        .star-tree__item,
+        .star-calendar__day,
+        .star-time__cell,
+        .star-tree-table__check,
+        .star-table__toggle,
+        .star-fm__tool,
+        .star-diagram__tool
+      )[aria-disabled='true'],
+    :root
+      :is(
+        .star-check--disabled,
+        .star-radio--disabled,
+        .star-switch--disabled,
+        .star-chip--disabled,
+        .star-tab-link--disabled,
+        .star-knob--disabled,
+        .star-gauge--disabled,
+        .star-list__item--disabled,
+        .star-upload__choose--disabled,
+        .star-query--disabled,
+        .star-signature--disabled
+      ) {
+      color: GrayText;
+    }
+  }
 
-// Global configuration (`provideStarNg`). `overlay.zIndexBase` sets `--star-z-index-base` on
-// `<html>`; the CDK overlay container (default 1000) follows it. `reducedMotion: 'always'` sets
-// `data-star-motion="reduced"`: every `star-reduced-motion` block (the rules of the system
-// setting) applies, and the motion durations are 0, so the panels open without a slide. `.star-spinner`
-// and the progress of a busy state keep their animation, while the loading icons of the tree and
-// tree-table rows stop, as they do under the system setting.
-:root .cdk-overlay-container {
-  z-index: var(--star-z-index-base, 1000);
-}
-:root[data-star-motion='reduced'] {
-  --star-duration-fast: 0s;
-  --star-duration-base: 0s;
-  --star-duration-slow: 0s;
+  // Phosphor icons take size from their container.
+  i[class^='ph-'],
+  i[class*=' ph-'] {
+    font-size: 1.25em;
+    line-height: 1;
+  }
+
+  // Direction. An icon that points along the reading direction (next, previous, a submenu
+  // arrow, a breadcrumb separator) takes this class and turns around in right-to-left. An icon
+  // with a fixed meaning (check mark, clock, play, search) does not. `:dir()` is used instead of
+  // `[dir='rtl']` because it also follows `dir="auto"`, a nested `dir="ltr"` island and the CSS
+  // `direction` property. `scale` is separate from `rotate` and `translate`, so it does not clash.
+  .star-icon-mirror:dir(rtl) {
+    scale: -1 1;
+  }
+
+  // Global configuration (`provideStarNg`). `overlay.zIndexBase` sets `--star-z-index-base` on
+  // `<html>`; the CDK overlay container (default 1000) follows it. `reducedMotion: 'always'` sets
+  // `data-star-motion="reduced"`: every `star-reduced-motion` block (the rules of the system
+  // setting) applies, and the motion durations are 0, so the panels open without a slide. `.star-spinner`
+  // and the progress of a busy state keep their animation, while the loading icons of the tree and
+  // tree-table rows stop, as they do under the system setting.
+  :root .cdk-overlay-container {
+    z-index: var(--star-z-index-base, 1000);
+  }
+  :root[data-star-motion='reduced'] {
+    --star-duration-fast: 0s;
+    --star-duration-base: 0s;
+    --star-duration-slow: 0s;
+  }
 }

@@ -1,67 +1,70 @@
 // Input mask and one-time code.
 // Input mask / OTP
 @use '../shared' as *;
+@use '../layer';
 
-.star-mask {
-  display: block;
-}
-.star-mask__input {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-.star-otp {
-  display: inline-flex;
-  gap: 0.5rem;
-  max-width: 100%;
-}
-// `variant="filled"`, as `.star-input--filled`; before the focus and invalid rules, which win.
-.star-otp--filled .star-otp__box {
-  border-color: transparent;
-  border-block-end-color: var(--star-border-strong);
-}
-.star-otp__box {
-  flex: 0 1 var(--star-otp-box-width, 2.75rem);
-  min-width: 0;
-  width: var(--star-otp-box-width, 2.75rem);
-  height: var(--star-otp-box-height, 3.25rem);
-  border: 1px solid var(--star-border);
-  border-radius: var(--star-radius-md);
-  background: var(--star-surface-muted);
-  color: var(--star-text-strong);
-  font: 600 var(--star-otp-font-size, 1.25rem) / 1 var(--star-font-sans);
-  text-align: center;
-  outline: none;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-
-  &:focus-visible {
-    outline: none;
+@include layer.wrap {
+  .star-mask {
+    display: block;
   }
-  &:focus {
-    border-color: var(--star-accent);
-    @include star-focus-shadow(var(--star-focus-ring));
-    background: var(--star-surface);
-  }
-  &:disabled {
-    @include star-disabled-opacity(otp);
-    cursor: not-allowed;
-  }
-  .star-otp--invalid & {
-    border-color: var(--star-danger);
-  }
-}
-// Clear button (`showClear`) at the inline end of the field.
-.star-mask--clear {
-  position: relative;
-
   .star-mask__input {
-    padding-inline-end: 2.5rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
   }
-}
-.star-mask__clear {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0.25rem;
-  margin-block: auto;
+  .star-otp {
+    display: inline-flex;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+  // `variant="filled"`, as `.star-input--filled`; before the focus and invalid rules, which win.
+  .star-otp--filled .star-otp__box {
+    border-color: transparent;
+    border-block-end-color: var(--star-border-strong);
+  }
+  .star-otp__box {
+    flex: 0 1 var(--star-otp-box-width, 2.75rem);
+    min-width: 0;
+    width: var(--star-otp-box-width, 2.75rem);
+    height: var(--star-otp-box-height, 3.25rem);
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-md);
+    background: var(--star-surface-muted);
+    color: var(--star-text-strong);
+    font: 600 var(--star-otp-font-size, 1.25rem) / 1 var(--star-font-sans);
+    text-align: center;
+    outline: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:focus-visible {
+      outline: none;
+    }
+    &:focus {
+      border-color: var(--star-accent);
+      @include star-focus-shadow(var(--star-focus-ring));
+      background: var(--star-surface);
+    }
+    &:disabled {
+      @include star-disabled-opacity(otp);
+      cursor: not-allowed;
+    }
+    .star-otp--invalid & {
+      border-color: var(--star-danger);
+    }
+  }
+  // Clear button (`showClear`) at the inline end of the field.
+  .star-mask--clear {
+    position: relative;
+
+    .star-mask__input {
+      padding-inline-end: 2.5rem;
+    }
+  }
+  .star-mask__clear {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.25rem;
+    margin-block: auto;
+  }
 }

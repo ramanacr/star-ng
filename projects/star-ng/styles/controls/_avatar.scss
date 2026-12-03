@@ -1,59 +1,63 @@
 // Avatar.
-.star-avatar {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  overflow: hidden;
-  width: var(--star-avatar-size-md, 2.5rem);
-  height: var(--star-avatar-size-md, 2.5rem);
-  background: var(--star-text-strong);
-  color: var(--star-on-tone);
-  font: 600 var(--star-avatar-font-size-md, 0.875rem) / 1 var(--star-font-sans);
+@use '../layer';
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-.star-avatar--circle {
-  border-radius: 50%;
-}
-.star-avatar--square {
-  border-radius: var(--star-radius-md);
-}
-.star-avatar--sm {
-  width: var(--star-avatar-size-sm, 2rem);
-  height: var(--star-avatar-size-sm, 2rem);
-  font-size: var(--star-avatar-font-size-sm, 0.75rem);
-}
-.star-avatar--lg {
-  width: var(--star-avatar-size-lg, 3rem);
-  height: var(--star-avatar-size-lg, 3rem);
-  font-size: var(--star-avatar-font-size-lg, 1rem);
-}
-.star-avatar--xl {
-  width: var(--star-avatar-size-xl, 4rem);
-  height: var(--star-avatar-size-xl, 4rem);
-  font-size: var(--star-avatar-font-size-xl, 1.25rem);
-}
-.star-avatar[hidden] {
-  display: none;
-}
+@include layer.wrap {
+  .star-avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    width: var(--star-avatar-size-md, 2.5rem);
+    height: var(--star-avatar-size-md, 2.5rem);
+    background: var(--star-text-strong);
+    color: var(--star-on-tone);
+    font: 600 var(--star-avatar-font-size-md, 0.875rem) / 1 var(--star-font-sans);
 
-// Avatar group: the avatars overlap; a ring in the surface color keeps them apart.
-.star-avatar-group {
-  display: inline-flex;
-  align-items: center;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  .star-avatar--circle {
+    border-radius: 50%;
+  }
+  .star-avatar--square {
+    border-radius: var(--star-radius-md);
+  }
+  .star-avatar--sm {
+    width: var(--star-avatar-size-sm, 2rem);
+    height: var(--star-avatar-size-sm, 2rem);
+    font-size: var(--star-avatar-font-size-sm, 0.75rem);
+  }
+  .star-avatar--lg {
+    width: var(--star-avatar-size-lg, 3rem);
+    height: var(--star-avatar-size-lg, 3rem);
+    font-size: var(--star-avatar-font-size-lg, 1rem);
+  }
+  .star-avatar--xl {
+    width: var(--star-avatar-size-xl, 4rem);
+    height: var(--star-avatar-size-xl, 4rem);
+    font-size: var(--star-avatar-font-size-xl, 1.25rem);
+  }
+  .star-avatar[hidden] {
+    display: none;
+  }
 
-  > .star-avatar {
-    box-shadow: 0 0 0 2px var(--star-surface);
+  // Avatar group: the avatars overlap; a ring in the surface color keeps them apart.
+  .star-avatar-group {
+    display: inline-flex;
+    align-items: center;
+
+    > .star-avatar {
+      box-shadow: 0 0 0 2px var(--star-surface);
+    }
+    > .star-avatar ~ .star-avatar {
+      margin-inline-start: -0.625rem;
+    }
   }
-  > .star-avatar ~ .star-avatar {
-    margin-inline-start: -0.625rem;
+  .star-avatar-group__more {
+    background: var(--star-surface-muted);
+    color: var(--star-text-strong);
   }
-}
-.star-avatar-group__more {
-  background: var(--star-surface-muted);
-  color: var(--star-text-strong);
 }

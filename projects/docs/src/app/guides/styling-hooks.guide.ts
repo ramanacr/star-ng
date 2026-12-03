@@ -115,10 +115,11 @@ import { DOCS } from '../shared/docs';
         </div>
       </docs-example>
       <p>
-        With a utility CSS framework, give the classes of the framework. Note that StarNG CSS has no
-        cascade layer: a utility class in a layer (for example <code>&#64;layer utilities</code>)
-        does not win over a StarNG rule with the same property. Use the unstyled mode, or put the
-        StarNG CSS in a layer before yours (see below).
+        With a utility CSS framework, give the classes of the framework. The StarNG CSS is in the
+        cascade layer <code>starng</code>: a utility class in a layer (for example
+        <code>&#64;layer utilities</code>) wins over a StarNG rule when its layer comes after
+        <code>starng</code>. Declare the order of the layers first (see
+        <a routerLink="/guides/styling-hooks" fragment="cascade-layer">Cascade layer</a>).
       </p>
       <docs-code [code]="tailwind" label="Utility classes on the parts of a select" />
 
@@ -200,12 +201,49 @@ import { DOCS } from '../shared/docs';
         (<code>--star-theme-*</code>), and the elements under an unstyled control that are not its
         parts get the theme back.
       </p>
+
+      <h2 id="cascade-layer">Cascade layer</h2>
       <p>
-        StarNG CSS is not in a cascade layer, so it keeps the cascade that your application has
-        today. To let your layered utility classes win, import the StarNG CSS into an earlier layer
-        of your own:
+        Every rule of the StarNG CSS is in the cascade layer <code>starng</code>: the compiled
+        <code>star-ng.css</code>, each Sass partial, the generated themes (after the control rules,
+        in the same layer) and the component styles of the controls. The first line of the CSS
+        declares the layer (<code>&#64;layer starng;</code>). A rule of your application outside a
+        layer always wins over a StarNG rule, whatever the order of the stylesheets and the
+        specificity of the selectors: <code>button &#123; padding: 0 &#125;</code> wins over
+        <code>.star-btn--md</code>, even when it loads first. Inside the layer, the StarNG rules
+        keep their order and their specificity.
       </p>
-      <docs-code [code]="layers" label="StarNG CSS in a cascade layer before the utilities" />
+      <p>
+        With other layers, the layer that comes later in the order wins. The browser takes the order
+        from the first stylesheet that names a layer, so declare the whole order before the StarNG
+        CSS loads. Put <code>starng</code> after the layers of your resets and element defaults
+        (they would win over the controls otherwise) and before the layers of your components and
+        utility classes. For example with Tailwind CSS v4, whose layers are <code>theme</code>,
+        <code>base</code>, <code>components</code> and <code>utilities</code>:
+      </p>
+      <docs-code [code]="layers" label="The order of the layers with a utility CSS framework" />
+      <p>
+        An application that imports the StarNG CSS into a layer of its own (<code
+          >&#64;import '…/star-ng.css' layer(starng)</code
+        >, the earlier advice) gets the nested layer <code>starng.starng</code>: the StarNG rules
+        keep their order, so nothing changes. Import a generated theme the same way, so it stays
+        after the control rules.
+      </p>
+      <p>
+        <code>!important</code> turns the order of the layers around: an important StarNG
+        declaration wins over an important declaration of your application. The StarNG CSS uses it
+        only where a control must hold a value (the table, the dialog, the speed dial and the
+        document viewer). Override these with a rule of your application inside a layer after
+        <code>starng</code>, or with <code>style</code> on the element.
+      </p>
+      <p>
+        To keep the cascade of StarNG 0.11 and earlier (no layer), use the unlayered build:
+        <code>&#64;star-ng/ui/styles/star-ng.unlayered.css</code> and
+        <code>themes/&lt;name&gt;.unlayered.css</code>, or with Sass configure the layer module
+        before the first StarNG module. The host rules of <code>star-button</code> (component
+        styles) stay in the layer.
+      </p>
+      <docs-code [code]="unlayered" label="The unlayered build" />
 
       <h2>Accessibility</h2>
       <p>
@@ -288,7 +326,14 @@ export class StylingHooksGuide {
     }),
   ],
 });`;
-  protected readonly layers = `/* styles.css of the application */
-@layer starng, theme, base, components, utilities;
-@import '@star-ng/ui/styles/star-ng.css' layer(starng);`;
+  protected readonly layers = `/* src/styles.css: the only stylesheet in "styles" of angular.json */
+@layer theme, base, starng, components, utilities;
+@import '@star-ng/ui/styles/star-ng.css';
+@import 'tailwindcss';`;
+  protected readonly unlayered = `/* angular.json, "styles" */
+"@star-ng/ui/styles/star-ng.unlayered.css"
+
+// Sass
+@use '@star-ng/ui/styles/layer' with ($layer: false);
+@use '@star-ng/ui/styles/star-ng';`;
 }
