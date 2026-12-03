@@ -18,7 +18,7 @@ import { DOCS, DocsRow } from '../shared/docs';
       <docs-example
         heading="Severities"
         source="message/severities"
-        note="An error message has role alert. The other severities have role status."
+        note="An error message has role alert. The other severities have role status. Both are live regions; the role input changes that (see Static notice)."
       >
         <div class="docs-stack">
           <star-message>Your changes are saved as a draft.</star-message>
@@ -53,6 +53,21 @@ import { DOCS, DocsRow } from '../shared/docs';
           <div class="docs-row">
             <star-button size="sm" variant="secondary" (pressed)="reset()">Show again</star-button>
           </div>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Static notice"
+        source="message/static"
+        note="A message is a live region by default: a screen reader reads it when it appears or changes, which suits a message that follows an action. A notice that is part of the page from the start, such as a hint on a sign-in page panel, is not news. role note makes it a static note, and role none renders no role attribute at all (not role=none, which would mean presentational), so neither is read out of turn. role status and role alert set the live region by hand; without role, error is alert and the other severities are status."
+      >
+        <div class="docs-stack">
+          <star-message role="note" severity="info"
+            >Use the email address of your work account.</star-message
+          >
+          <star-message role="none" variant="outlined" severity="warn"
+            >Sessions end after 30 minutes without activity.</star-message
+          >
         </div>
       </docs-example>
 

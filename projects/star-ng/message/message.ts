@@ -26,6 +26,14 @@ import {
 
 export type StarMessageSeverity = 'success' | 'info' | 'warn' | 'error';
 
+/**
+ * Role of `star-message`: `'status'` (a polite live region), `'alert'` (an assertive live
+ * region), `'note'` (a static note, not live) or `'none'` (no role attribute at all: a plain
+ * block of text, not live). `null` is the default: `'alert'` for the `error` severity, else
+ * `'status'`.
+ */
+export type StarMessageRole = 'status' | 'alert' | 'note' | 'none';
+
 const ICONS: Record<StarMessageSeverity, string> = {
   success: 'ph-fill ph-check-circle',
   info: 'ph-fill ph-info',
@@ -43,7 +51,7 @@ export interface StarMessageContainerContext {
 
 /**
  * Replaces the whole content of `star-message` (icon, text and close button). `let-close` closes
- * the message. PrimeNG `#container`. The host keeps its `status` or `alert` role.
+ * the message. PrimeNG `#container`. The host keeps its role (`role`).
  */
 @Directive({
   selector: 'ng-template[starMessageContainer]',
@@ -64,6 +72,11 @@ export class StarMessageContainer extends StarSlot<StarMessageContainerContext> 
  * Inline message (PrimeNG `p-message`): severity, icon, optional close and auto-hide `life`.
  * `<star-message severity="warn" closable>Draft not saved.</star-message>`
  *
+ * The host is a live region by default (`role="status"`, `alert` for `error`), for a message
+ * that appears after an action. A notice that is part of the page from the start (a hint on a
+ * sign-in panel) is not news: `role="note"` or `role="none"` keeps a screen reader from reading it
+ * out of turn.
+ *
  * Slots (content children): `starMessageContainer` (the whole content), `starIcon` with `icon`
  * (the severity icon) and `close` (the icon of the close button). PrimeNG `#container`, `#icon`,
  * `#closeicon`.
@@ -82,7 +95,7 @@ export class StarMessageContainer extends StarSlot<StarMessageContainerContext> 
   host: {
     '[class]':
       "'star-message star-message--' + severity() + ' star-message--' + variant() + (size() === 'md' ? '' : ' star-message--' + size())",
-    '[attr.role]': "severity() === 'error' ? 'alert' : 'status'",
+    '[attr.role]': 'hostRole()',
     '[hidden]': '!visible()',
   },
   template: `
@@ -133,6 +146,13 @@ export class StarMessage {
   readonly closable = input(false, { transform: booleanAttribute });
   /** Milliseconds before the message hides itself (0 = stays). */
   readonly life = input(0);
+  /**
+   * Role of the host. `'status'` and `'alert'` are live regions: a screen reader reads a message
+   * that appears or changes. `'note'` is a static note and `'none'` renders no role attribute
+   * (not `role="none"`): use one of them for a notice that is on the page from the start. Default
+   * `null`: `'alert'` for the `error` severity, else `'status'`. PrimeNG: none.
+   */
+  readonly role = input<StarMessageRole | null>(null);
   readonly closed = output<void>();
 
   protected readonly visible = signal(true);
@@ -149,6 +169,10 @@ export class StarMessage {
     close: () => this.close(),
   };
   protected readonly iconClass = computed(() => this.icon() ?? ICONS[this.severity()]);
+  protected readonly hostRole = computed(() => {
+    const role = this.role() ?? (this.severity() === 'error' ? 'alert' : 'status');
+    return role === 'none' ? null : role;
+  });
 
   constructor() {
     // The timer starts when the first change detection has set the inputs (the first run of a

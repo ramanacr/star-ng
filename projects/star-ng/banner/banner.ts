@@ -12,6 +12,13 @@ import { STAR_UI_TEXT, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
 
 export type StarBannerSeverity = 'info' | 'success' | 'warn' | 'danger';
 
+/**
+ * Role of `star-banner`: `'status'` (a polite live region), `'alert'` (an assertive live region),
+ * `'note'` (a static note, not live) or `'none'` (no role attribute at all, not live). `null` is
+ * the default: `'alert'` for the `danger` severity, else `'status'`.
+ */
+export type StarBannerRole = 'status' | 'alert' | 'note' | 'none';
+
 const ICONS: Record<StarBannerSeverity, string> = {
   info: 'ph-fill ph-info',
   success: 'ph-fill ph-check-circle',
@@ -31,8 +38,9 @@ const ICONS: Record<StarBannerSeverity, string> = {
  * </star-banner>
  * ```
  *
- * The banner is a `status` live region (`alert` for `danger`). The dismiss button is the last
- * control of the banner.
+ * The banner is a `status` live region (`alert` for `danger`) unless `role` says otherwise: a
+ * notice that is on the page from the start takes `role="note"` or `role="none"`. The dismiss
+ * button is the last control of the banner.
  */
 @Component({
   selector: 'star-banner',
@@ -41,7 +49,7 @@ const ICONS: Record<StarBannerSeverity, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': "'star-banner star-banner--' + severity()",
-    '[attr.role]': "severity() === 'danger' ? 'alert' : 'status'",
+    '[attr.role]': 'hostRole()',
     '[hidden]': '!open()',
   },
   template: `
@@ -92,6 +100,13 @@ export class StarBanner {
   readonly dismissible = input(false, { transform: booleanAttribute });
   /** Whether the banner is shown. The dismiss button sets it to `false`. */
   readonly open = model(true);
+  /**
+   * Role of the host. `'status'` and `'alert'` are live regions: a screen reader reads a banner
+   * that appears or changes. `'note'` is a static note and `'none'` renders no role attribute
+   * (not `role="none"`): use one of them for a notice that is on the page from the start. Default
+   * `null`: `'alert'` for the `danger` severity, else `'status'`.
+   */
+  readonly role = input<StarBannerRole | null>(null);
 
   /** Emits when the user dismisses the banner with its button. */
   readonly dismissed = output<void>();
@@ -99,6 +114,11 @@ export class StarBanner {
   protected readonly iconClass = computed(() => {
     const icon = this.icon();
     return icon === undefined ? ICONS[this.severity()] : icon || null;
+  });
+
+  protected readonly hostRole = computed(() => {
+    const role = this.role() ?? (this.severity() === 'danger' ? 'alert' : 'status');
+    return role === 'none' ? null : role;
   });
 
   /** Hides the banner and emits `dismissed`. */

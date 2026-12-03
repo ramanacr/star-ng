@@ -294,6 +294,20 @@
     margin-inline-start: 0.125rem;
   }
 
+  // A link that looks like a button (`star-button` with `href`, or `<a class="star-btn">`). It
+  // takes the box of a `<button>` from the browser's button style (the line height of the font and
+  // the border in the box), so a link and a button of one size have one height; no underline from
+  // the page's link rules (`a:hover` included); the text color is the one of the variant (every
+  // variant and appearance sets one). The `link` appearance keeps its underline.
+  a.star-btn {
+    box-sizing: border-box;
+    line-height: normal;
+  }
+  a.star-btn:not(.star-btn--link),
+  a.star-btn:not(.star-btn--link):hover {
+    text-decoration: none;
+  }
+
   @keyframes star-spin {
     to {
       transform: rotate(360deg);
