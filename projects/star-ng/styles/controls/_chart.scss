@@ -271,6 +271,44 @@
     fill: var(--star-text-muted);
     font: var(--star-type-label);
   }
+  // Values on the marks: a halo of the surface color keeps them readable on any fill.
+  .star-chart__data-label {
+    fill: var(--star-text);
+    font: var(--star-type-body-sm);
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--star-surface);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: opacity var(--star-duration-fast) ease;
+  }
+  // Annotations: reference lines, bands and points (`--star-chart-annotation`).
+  .star-chart__annotation-line {
+    stroke: var(--star-chart-annotation, var(--star-chart-status-neutral));
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+  .star-chart__annotation-band {
+    fill: var(--star-chart-annotation, var(--star-chart-status-neutral));
+    fill-opacity: var(--star-chart-annotation-band-opacity, 0.12);
+    pointer-events: none;
+  }
+  .star-chart__annotation-point {
+    fill: var(--star-surface);
+    stroke: var(--star-chart-annotation, var(--star-chart-status-neutral));
+    stroke-width: 2;
+    pointer-events: none;
+  }
+  .star-chart__annotation-label {
+    fill: var(--star-chart-annotation, var(--star-text-muted));
+    font: var(--star-type-label);
+    paint-order: stroke;
+    stroke: var(--star-surface);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
   .star-chart__swatch-shape {
     display: inline-block;
     flex: none;
@@ -298,7 +336,8 @@
     .star-chart__bar,
     .star-chart__mark,
     .star-chart__slice,
-    .star-chart__legend-fill {
+    .star-chart__legend-fill,
+    .star-chart__data-label {
       transition: none;
     }
   }

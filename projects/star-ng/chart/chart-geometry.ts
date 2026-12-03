@@ -132,6 +132,75 @@ export function boundedScale(
   return { min: lo, max: hi, step: by, ticks };
 }
 
+/**
+ * A log axis for the positive values `dataMin` to `dataMax`: its ends are powers of ten around
+ * them (or the given `min` and `max`, when they are above 0). A tick at each power of ten, and
+ * at 2 and 5 times it when the axis spans at most 2 powers; at most 12 ticks.
+ */
+export function logScale(
+  dataMin: number,
+  dataMax: number,
+  bounds: StarChartScaleBounds = {},
+): StarChartScale {
+  const positive = (v: number | null | undefined): v is number =>
+    typeof v === 'number' && Number.isFinite(v) && v > 0;
+  const precise = (v: number) => Number(v.toPrecision(12));
+  const lo = positive(bounds.min)
+    ? bounds.min
+    : positive(dataMin)
+      ? precise(10 ** Math.floor(Math.log10(dataMin)))
+      : 1;
+  let hi = positive(bounds.max)
+    ? bounds.max
+    : positive(dataMax)
+      ? precise(10 ** Math.ceil(Math.log10(dataMax)))
+      : lo * 10;
+  if (!(hi > lo)) hi = precise(lo * 10);
+  const first = Math.floor(Math.log10(lo) + 1e-9);
+  const last = Math.ceil(Math.log10(hi) - 1e-9);
+  const decades = last - first;
+  const multipliers = decades <= 2 ? [1, 2, 5] : [1];
+  const every = Math.max(1, Math.ceil(decades / 11));
+  const ticks: number[] = [];
+  for (let p = first; p <= last; p += every) {
+    for (const m of multipliers) {
+      const t = precise(m * 10 ** p);
+      if (t >= lo * (1 - 1e-9) && t <= hi * (1 + 1e-9)) ticks.push(t);
+    }
+  }
+  if (!ticks.length || ticks[0] > lo * (1 + 1e-9)) ticks.unshift(lo);
+  if (ticks[ticks.length - 1] < hi * (1 - 1e-9)) ticks.push(hi);
+  return { min: lo, max: hi, step: ticks.length > 1 ? ticks[1] - ticks[0] : hi - lo, ticks };
+}
+
+/**
+ * Share of the way from `min` to `max` (0 to 1) of a value, on a linear or a log scale. Values
+ * outside the scale stop at its ends; on a log scale, 0 and below stop at the lower end.
+ */
+export function scaleShare(value: number, scale: StarChartScale, log = false): number {
+  const { min, max } = scale;
+  const v = toFinite(value);
+  if (log) {
+    if (!(min > 0) || !(max > min)) return 0;
+    if (!(v > min)) return 0;
+    if (v >= max) return 1;
+    return Math.log(v / min) / Math.log(max / min);
+  }
+  const span = max - min;
+  if (!(span > 0)) return 0;
+  return (Math.min(Math.max(v, min), max) - min) / span;
+}
+
+/**
+ * Times of date labels (milliseconds), or `null` when a label is not a date. Plain dates such as
+ * `'2026-03-01'` are UTC midnight, the way `Date.parse` reads them.
+ */
+export function labelTimes(labels: readonly string[]): number[] | null {
+  if (!labels.length) return null;
+  const times = labels.map((label) => (typeof label === 'string' ? Date.parse(label) : NaN));
+  return times.every(Number.isFinite) ? times : null;
+}
+
 function fallbackScale(lo: number, hi: number): StarChartScale {
   return { min: lo, max: hi, step: hi - lo, ticks: lo === hi ? [lo] : [lo, hi] };
 }

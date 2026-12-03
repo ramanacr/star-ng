@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
 import {
   StarChart,
+  StarChartAnnotation,
+  StarChartAxesOptions,
   StarChartCenter,
+  StarChartFormatOptions,
   StarChartOptions,
   StarChartPointSelectEvent,
   StarChartPointSeries,
@@ -123,6 +126,40 @@ import { DOCS, DocsRow } from '../shared/docs';
           [labels]="months"
           [series]="orders"
           [line]="{ curve: 'monotone', width: 3 }"
+        />
+      </docs-example>
+
+      <docs-example
+        heading="Axes, data labels and annotations"
+        source="chart/axes"
+        [script]="axesScript"
+        note="axes sets each axis: ends, a log scale, reversed order, grid lines, a title, and dates on a time axis. dataLabels writes the values on the marks. annotations draws reference lines, bands and marked points; their labels are read with the description of the chart. format holds formatter functions for values, ticks, category names and shares."
+      >
+        <star-chart
+          type="bar"
+          title="Revenue per region against the target"
+          [labels]="regions"
+          [series]="revenue"
+          [format]="thousands"
+          [dataLabels]="true"
+          [axes]="revenueAxes"
+          [annotations]="target"
+        />
+        <star-chart
+          type="line"
+          title="Sign-ups per day, placed by date"
+          [labels]="signupDays"
+          [series]="signups"
+          [axes]="timeAxes"
+          [annotations]="launch"
+        />
+        <star-chart
+          type="bar"
+          title="Requests per endpoint, log scale"
+          [horizontal]="true"
+          [labels]="endpoints"
+          [series]="requests"
+          [axes]="logAxes"
         />
       </docs-example>
 
@@ -469,8 +506,31 @@ import { DOCS, DocsRow } from '../shared/docs';
         <code>provideStarCharts({{ '{' }} defaults {{ '}' }})</code>, its <code>types</code> entry
         for the chart type, the named <code>theme</code>, the <code>options</code> input, then the
         single inputs <code>palette</code>, <code>colorMap</code>, <code>arc</code>,
-        <code>bar</code>, <code>line</code>, <code>legend</code> and <code>maxSlices</code>. Objects
-        merge key by key; a later layer wins.
+        <code>bar</code>, <code>line</code>, <code>legend</code>, <code>maxSlices</code>,
+        <code>format</code>, <code>axes</code>, <code>dataLabels</code> and
+        <code>annotations</code>. Objects merge key by key; a later layer wins. Functions and arrays
+        replace.
+      </p>
+      <h2>Axes, formatters, data labels and annotations</h2>
+      <p>
+        <code>axes</code> has a <code>value</code>, a <code>secondary</code> and a
+        <code>category</code> axis. A value axis takes <code>min</code>, <code>max</code>,
+        <code>stepSize</code>, <code>scale: 'log'</code>, <code>reverse</code>, <code>grid</code>,
+        <code>show</code>, <code>title</code> and a tick <code>format</code>. The category axis
+        takes <code>reverse</code> (<code>'rtl'</code> reverses it only in a right-to-left page),
+        <code>grid</code>, <code>show</code>, <code>title</code>, <code>format</code>, and
+        <code>type: 'time'</code>: the labels are ISO dates, shown with <code>dateFormat</code>, and
+        line and area charts place the points by date. The <code>min</code>, <code>max</code> and
+        <code>stepSize</code> inputs still set the value axis.
+      </p>
+      <p>
+        <code>format</code> takes functions: <code>value</code> (tooltip, table, legend, data labels
+        and the names read by screen readers), <code>tick</code>, <code>category</code> and
+        <code>percent</code>. Without them, <code>valueFormat</code> and <code>locale</code> apply.
+        Data labels are drawn under a halo of the surface color, so they stay readable on any mark;
+        slices smaller than <code>minAngle</code> and segments smaller than <code>minSize</code> get
+        none. Annotations are drawn in the plot and their labels are added to the accessible
+        description; values in the table are not changed by them.
       </p>
       <p>
         Some colors have less than 3:1 contrast with the background. Meaning is therefore never
@@ -481,7 +541,9 @@ import { DOCS, DocsRow } from '../shared/docs';
       <p>
         The plot keeps its left-to-right geometry in a right-to-left page, as numeric axes do. The
         title, the legend and the data table follow the page direction and start on the right. See
-        the Right-to-left guide.
+        the Right-to-left guide. To make a category axis, such as time, run from right to left too,
+        set <code>axes: {{ '{' }} category: {{ '{' }} reverse: 'rtl' {{ '}' }} {{ '}' }}</code
+        >: it is reversed only in a right-to-left page, and the arrow keys follow it.
       </p>
 
       <docs-api
@@ -581,6 +643,62 @@ readonly barOptions: StarChartOptions = {
   bar: { cornerRadius: 8, maxWidth: 20 },
   legend: { position: 'bottom' },
 };`;
+  protected readonly thousands: StarChartFormatOptions = {
+    value: (value) => `€${Math.round(value / 1000)}k`,
+  };
+  protected readonly revenueAxes: StarChartAxesOptions = {
+    value: { title: 'Revenue' },
+    category: { title: 'Region' },
+  };
+  protected readonly target: StarChartAnnotation[] = [
+    { type: 'line', value: 30000, label: 'Target €30k', color: 'danger' },
+  ];
+  protected readonly signupDays = [
+    '2026-03-02',
+    '2026-03-03',
+    '2026-03-04',
+    '2026-03-09',
+    '2026-03-10',
+    '2026-03-16',
+  ];
+  protected readonly signups: StarChartSeries[] = [
+    { label: 'Sign-ups', data: [120, 135, 128, 190, 210, 260] },
+  ];
+  protected readonly timeAxes: StarChartAxesOptions = {
+    category: { type: 'time', grid: true, dateFormat: { day: 'numeric', month: 'short' } },
+    value: { min: 0 },
+  };
+  protected readonly launch: StarChartAnnotation[] = [
+    { type: 'band', axis: 'category', from: 3, to: 5, label: 'Launch week' },
+    { type: 'point', index: '2026-03-16', value: 260, label: 'Record' },
+  ];
+  protected readonly endpoints = ['/search', '/login', '/orders', '/export'];
+  protected readonly requests: StarChartSeries[] = [
+    { label: 'Requests', data: [182000, 9400, 1250, 38] },
+  ];
+  protected readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };
+  protected readonly axesScript = `readonly thousands: StarChartFormatOptions = {
+  value: (value) => \`€\${Math.round(value / 1000)}k\`,
+};
+readonly revenueAxes: StarChartAxesOptions = {
+  value: { title: 'Revenue' },
+  category: { title: 'Region' },
+};
+readonly target: StarChartAnnotation[] = [
+  { type: 'line', value: 30000, label: 'Target €30k', color: 'danger' },
+];
+
+// Time axis: ISO dates as labels, placed by date.
+readonly timeAxes: StarChartAxesOptions = {
+  category: { type: 'time', grid: true, dateFormat: { day: 'numeric', month: 'short' } },
+  value: { min: 0 },
+};
+readonly launch: StarChartAnnotation[] = [
+  { type: 'band', axis: 'category', from: 3, to: 5, label: 'Launch week' },
+  { type: 'point', index: '2026-03-16', value: 260, label: 'Record' },
+];
+
+readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
   protected readonly slots: readonly DocsRow[] = [
     {
       name: 'plugins input',
@@ -707,6 +825,15 @@ readonly barOptions: StarChartOptions = {
       name: '--star-chart-status-info, -success, -warning, -danger, -neutral, -accent',
       description:
         'The status palette (palette="status", and status keys in colorMap or a series color). Each is at least 4.7:1 on the surface in both themes.',
+    },
+    {
+      name: '--star-chart-annotation',
+      description:
+        'Color of the annotations without their own color: lines, bands, points and labels. Default: the neutral status color.',
+    },
+    {
+      name: '--star-chart-annotation-band-opacity',
+      description: 'Opacity of an annotation band. Default 0.12.',
     },
     {
       name: '--star-chart-legend-bar-height',

@@ -442,6 +442,7 @@ export const STAR_UI_TEXT_DE: StarUiText = {
   chartTypeScatter: 'Punktdiagramm',
   chartDescription: (kind, series, items, min, max) =>
     `${kind} mit ${series} ${series === 1 ? 'Reihe' : 'Reihen'} und ${items} ${items === 1 ? 'Eintrag' : 'Einträgen'}, Werte von ${min} bis ${max}. Die gleichen Daten stehen in der Tabelle.`,
+  chartAnnotations: (items) => `Markiert: ${items}.`,
   chartOther: 'Sonstige',
   chartCategory: 'Kategorie',
   chartValue: 'Wert',
