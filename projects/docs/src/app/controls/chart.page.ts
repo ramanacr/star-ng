@@ -837,7 +837,8 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     },
     {
       name: '--star-chart-round-size',
-      description: 'Largest width of a doughnut or pie chart. It shrinks to fit a narrow chart. Default 16rem.',
+      description:
+        'Largest width of a doughnut or pie chart. It shrinks to fit a narrow chart. Default 16rem.',
     },
     {
       name: '--star-chart-legend-bar-height',

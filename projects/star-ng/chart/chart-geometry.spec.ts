@@ -541,6 +541,33 @@ describe('roundedSectorPath', () => {
     expect(values.every(Number.isFinite)).toBe(true);
   });
 
+  it('keeps a gap of one width from the rim to the center', () => {
+    const points = (d: string) =>
+      d
+        .split(/[MALZ]/)
+        .filter((part) => part.trim())
+        .map((part) => {
+          const n = nums(part);
+          return { x: n[n.length - 2], y: n[n.length - 1] };
+        });
+    // A pie wedge from 0 to 1 rad with a gap of 4: its tip leaves the center, on the bisector.
+    const wedge = roundedSectorPath(0, 110, 0, 1, 0, 4);
+    expect(wedge).not.toContain('L0,0');
+    const tip = points(wedge).at(-1)!;
+    expect(Math.hypot(tip.x, tip.y)).toBeCloseTo(2 / Math.sin(0.5), 1);
+    expect(Math.atan2(tip.y, tip.x)).toBeCloseTo(0.5, 2);
+    // A doughnut segment: every corner on the first edge is 2 from the radius at angle 0,
+    // at the rim and at the hole alike.
+    const ring = points(roundedSectorPath(70, 110, 0, 1, 0, 4));
+    expect(ring[0].y).toBeCloseTo(2, 1);
+    expect(ring.at(-1)!.y).toBeCloseTo(2, 1);
+    // The same gap with rounded corners stays finite, and a thin slice still gets a shape.
+    expect(nums(roundedSectorPath(70, 110, 0.3, 2.1, 6, 4)).every(Number.isFinite)).toBe(true);
+    const thin = roundedSectorPath(70, 110, 0, 0.02, 6, 4);
+    expect(thin).not.toBe('');
+    expect(nums(thin).every(Number.isFinite)).toBe(true);
+  });
+
   it('shrinks the corners to fit a thin slice, so the path stays finite', () => {
     const d = roundedSectorPath(70, 110, 0, 0.01, 20);
     expect(nums(d).every(Number.isFinite)).toBe(true);

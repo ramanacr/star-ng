@@ -2693,9 +2693,10 @@ export class StarChart {
     let angle = from;
     return items.map((item, i) => {
       const sweep = (item.value / total) * span;
+      // The gap has one width from the center to the rim: `padAngle` measured at the rim.
       const gap = Math.min(pad, sweep * 0.5);
-      const a0 = angle + gap / 2;
-      const a1 = angle + sweep - gap / 2;
+      const a0 = angle;
+      const a1 = angle + sweep;
       angle += sweep;
       const mid = a0 + (a1 - a0) / 2;
       const at = (outer + inner) / 2;
@@ -2708,11 +2709,11 @@ export class StarChart {
           item.index < 0
             ? (this.mapped(item.label) ?? this.color(i))
             : this.categoryColor(item.index, item.label, item.value, i),
-        path: sweep > 0 ? roundedSectorPath(inner, outer, a0, a1, corner) : '',
+        path: sweep > 0 ? roundedSectorPath(inner, outer, a0, a1, corner, gap * outer) : '',
         x: at * Math.cos(mid),
         y: at * Math.sin(mid),
         mid,
-        sweep: Math.max(0, a1 - a0),
+        sweep: Math.max(0, a1 - a0 - gap),
         inner,
         outer,
         dx: +(offset * Math.cos(mid)).toFixed(2),
@@ -2776,7 +2777,7 @@ export class StarChart {
     };
   });
 
-  /** Polar area: gap between the sectors (`arc.padAngle`, default 0), in radians. */
+  /** Polar area: gap between the sectors (`arc.padAngle`, default 0), in radians at the rim. */
   private readonly polarPad = computed(() =>
     this.labels().length > 1
       ? (Math.max(0, toFinite(this.resolved().arc?.padAngle, 0)) * Math.PI) / 180
@@ -2807,9 +2808,10 @@ export class StarChart {
         path: roundedSectorPath(
           0,
           s.radius,
-          s.start + this.polarPad() / 2,
-          s.end - this.polarPad() / 2,
+          s.start,
+          s.end,
           Math.max(0, toFinite(this.resolved().arc?.cornerRadius, 0)),
+          this.polarPad() * RADIAL,
         ),
         color: this.categoryColor(s.index, this.labels()[s.index] ?? '', s.value, 0),
         hit: sectorPath(0, RADIAL, s.start, s.end),

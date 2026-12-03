@@ -150,13 +150,18 @@ describe('pie and area charts, ripple, animate on scroll, float label placeholde
       [...el.querySelectorAll('.star-chart__slice')].map((p) => p.getAttribute('d'));
     expect(paths().length).toBe(3);
     // Each wedge runs to the centre (rounded corners at the rim, a sharp tip at the centre).
-    expect(paths().every((d) => /L0,0Z$|^M0,0L/.test(d ?? ''))).toBe(true);
+    // Each wedge ends in a tip at the centre, moved out by the gap so the gaps keep one width.
+    const tip = (d: string | null) => {
+      const m = /L(-?[\d.]+),(-?[\d.]+)Z$/.exec(d ?? '');
+      return m ? Math.hypot(Number(m[1]), Number(m[2])) : Infinity;
+    };
+    expect(paths().every((d) => tip(d) < 5)).toBe(true);
     expect(el.querySelector('.star-chart__total')).toBeNull();
     expect(el.querySelectorAll('.star-chart__table tbody tr').length).toBe(3);
 
     host.type.set('doughnut');
     await fixture.whenStable();
-    expect(paths().every((d) => !/L0,0Z$|^M0,0L/.test(d ?? ''))).toBe(true);
+    expect(paths().every((d) => tip(d) === Infinity)).toBe(true);
     expect(el.querySelector('.star-chart__total')?.textContent?.trim()).toBe('100');
   });
 

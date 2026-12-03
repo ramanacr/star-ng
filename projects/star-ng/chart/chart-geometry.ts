@@ -377,7 +377,10 @@ export function roundedSectorPath(
   a0: number,
   a1: number,
   corner: number,
+  gap = 0,
 ): string {
+  if (gap > 0 && a1 - a0 < TWO_PI - 1e-6)
+    return gappedSectorPath(inner, outer, a0, a1, corner, gap);
   const sweep = a1 - a0;
   const ro = Math.max(0, outer);
   const ri = Math.max(0, Math.min(inner, ro));
@@ -418,6 +421,67 @@ export function roundedSectorPath(
     if (rIn > 0) d += `A${n(rIn)},${n(rIn)} 0 0 1 ${pt(edgeIn, a0)}`;
   } else {
     d += 'L0,0';
+  }
+  return `${d}Z`;
+}
+
+/**
+ * A sector whose straight edges are each moved `gap / 2` into the sector, parallel to its
+ * radius, so the gap between two neighbours has the same width from the center to the rim
+ * (a pie keeps a gap at its center, and a doughnut's gaps are as wide inside as outside). The
+ * corners are rounded by `corner` as in `roundedSectorPath`. Where the two edges meet before
+ * the hole (a pie, or a thin doughnut slice), the sector ends in a sharp tip there. A slice too
+ * thin for the gap is drawn as a hairline gap that fits it.
+ */
+function gappedSectorPath(
+  inner: number,
+  outer: number,
+  a0: number,
+  a1: number,
+  corner: number,
+  gap: number,
+): string {
+  const sweep = a1 - a0;
+  const ro = Math.max(0, outer);
+  const ri = Math.max(0, Math.min(inner, ro));
+  if (!(ro > 0) || !(sweep > 0) || ro === ri) return '';
+  const half = sweep / 2;
+  const s = Math.sin(Math.min(Math.PI / 2, half));
+  // Half the gap, at most what leaves the tip of the slice halfway to the rim.
+  const h = Math.min(gap / 2, ro * 0.5 * Math.sin(Math.min(Math.PI / 2, half)));
+  const r = Math.max(0, toFinite(corner));
+  const cos0 = Math.cos(a0);
+  const sin0 = Math.sin(a0);
+  const cos1 = Math.cos(a1);
+  const sin1 = Math.sin(a1);
+  // A point `t` along an edge, moved `h` into the sector.
+  const on0 = (t: number) => `${n(t * cos0 - h * sin0)},${n(t * sin0 + h * cos0)}`;
+  const on1 = (t: number) => `${n(t * cos1 + h * sin1)},${n(t * sin1 - h * cos1)}`;
+  const pt = (radius: number, angle: number) => {
+    const { x, y } = polarPoint(radius, angle);
+    return `${n(x)},${n(y)}`;
+  };
+  // Outer corners: a circle of radius rOut inside the rim and `h + rOut` from the edge's radius.
+  const rOut = Math.max(0, Math.min(r, (ro - ri) / 2, (ro * s - h) / (1 + s)));
+  const dOut = Math.asin(Math.min(1, (h + rOut) / (ro - rOut)));
+  const tOut = Math.sqrt(Math.max(0, (ro - rOut) ** 2 - (h + rOut) ** 2));
+  const largeOut = sweep - 2 * dOut > Math.PI ? 1 : 0;
+  let d =
+    rOut > 0 ? `M${on0(tOut)}A${n(rOut)},${n(rOut)} 0 0 1 ${pt(ro, a0 + dOut)}` : `M${on0(tOut)}`;
+  d += `A${n(ro)},${n(ro)} 0 ${largeOut} 1 ${pt(ro, a1 - dOut)}`;
+  if (rOut > 0) d += `A${n(rOut)},${n(rOut)} 0 0 1 ${on1(tOut)}`;
+  // The two edges meet `h / sin(half)` from the center, on the bisector.
+  const tip = h / Math.sin(half);
+  if (ri > 0 && ri * s > h && tip < ri) {
+    const rIn = Math.max(0, Math.min(r, (ro - ri) / 2, s < 1 ? (ri * s - h) / (1 - s) : r));
+    const dIn = Math.asin(Math.min(1, (h + rIn) / (ri + rIn)));
+    const tIn = Math.sqrt(Math.max(0, (ri + rIn) ** 2 - (h + rIn) ** 2));
+    const largeIn = sweep - 2 * dIn > Math.PI ? 1 : 0;
+    d += rIn > 0 ? `L${on1(tIn)}A${n(rIn)},${n(rIn)} 0 0 1 ${pt(ri, a1 - dIn)}` : `L${on1(tIn)}`;
+    d += `A${n(ri)},${n(ri)} 0 ${largeIn} 0 ${pt(ri, a0 + dIn)}`;
+    if (rIn > 0) d += `A${n(rIn)},${n(rIn)} 0 0 1 ${on0(tIn)}`;
+  } else {
+    d += `L${pt(tip, a0 + half)}`;
   }
   return `${d}Z`;
 }

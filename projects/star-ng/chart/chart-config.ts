@@ -233,7 +233,11 @@ export interface StarChartArcOptions {
   readonly innerRadius?: number | `${number}%`;
   /** Rounded corners of each slice, in plot units. Smaller slices get smaller corners. Default 4. */
   readonly cornerRadius?: number;
-  /** Gap between the slices, in degrees. Default 1.2 (polar area: 0). */
+  /**
+   * Gap between the slices, in degrees at the rim. The gap has the same width all the way to the
+   * center (its edges are parallel), so a pie keeps a gap at its center. Default 1.2 (polar
+   * area: 0).
+   */
   readonly padAngle?: number;
   /** Where the first slice starts. Default 0 (the top). */
   readonly startAngle?: number;
