@@ -94,8 +94,6 @@ export class StarFieldLabelSuffix {}
     '[class.star-field--invalid]': 'errorText()',
     '[class.star-field--pending]': 'pending()',
     '[attr.aria-busy]': 'pending() || null',
-    '(focusin)': 'onFocusIn($event)',
-    '(focusout)': 'onFocusOut($event)',
     '(keydown.escape)': 'suffixTooltip()?.hide()',
   },
   template: `
@@ -217,6 +215,15 @@ export class StarField {
 
   private readonly ids = inject(_IdGenerator);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // `focus` and `blur` in the capture phase, not `focusin` and `focusout`: WebKit fires no
+    // `focusin` when a date or time input takes the focus.
+    const host = this.element.nativeElement;
+    if (typeof host.addEventListener !== 'function') return;
+    host.addEventListener('focus', (event) => this.onFocusIn(event), true);
+    host.addEventListener('blur', (event) => this.onFocusOut(event), true);
+  }
   private readonly document = inject(DOCUMENT);
   protected readonly text = inject(STAR_UI_TEXT);
   readonly labelId = this.ids.getId('star-field-label-');
@@ -324,14 +331,8 @@ export class StarField {
   }
 
   /**
-   * The tooltip of the label suffix also shows while the control has the focus, so a keyboard user
-   * sees it too (the marker itself is not focusable). Focus on the end content of the label row
-   * (a link) does not show it. Focus leaving the field and Escape hide it.
-   */
-  /**
-   * Hides the marker tooltip when the focus leaves the field. A move inside the field keeps it:
-   * WebKit moves the focus of a date or time input into its inner parts, with a focusout on the
-   * way.
+   * Hides the marker tooltip when the focus leaves the field. A move inside the field (for
+   * example from the input to a button of an input group) keeps it.
    */
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
@@ -339,6 +340,11 @@ export class StarField {
     this.suffixTooltip()?.hide();
   }
 
+  /**
+   * The tooltip of the label suffix also shows while the control has the focus, so a keyboard user
+   * sees it too (the marker itself is not focusable). Focus on the end content of the label row
+   * (a link) does not show it. Focus leaving the field and Escape hide it.
+   */
   protected onFocusIn(event: FocusEvent): void {
     const tooltip = this.suffixTooltip();
     if (!tooltip) return;

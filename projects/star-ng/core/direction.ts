@@ -133,3 +133,58 @@ export function provideStarDirection(): EnvironmentProviders {
     inject(StarDirectionService);
   });
 }
+
+/**
+ * Left and right arrow keys of a native horizontal `<input type="range">` in right-to-left. The
+ * thumb of a right-to-left range starts on the right, and Chromium and Firefox step it toward the
+ * arrow: left raises the value. WebKit steps by the key name (left lowers the value), so the
+ * thumb moves away from the arrow. The handler steps the value itself in right-to-left and fires
+ * `input` and `change` as the browser does, so every browser behaves the same. Other keys, a
+ * vertical range (`aria-orientation="vertical"`) and left-to-right are left to the browser.
+ */
+export function ɵstarRtlRangeKey(event: KeyboardEvent): void {
+  const input = event.currentTarget;
+  if (!(input instanceof HTMLInputElement) || input.type !== 'range' || input.disabled) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (input.getAttribute('aria-orientation') === 'vertical' || !starIsRtl(input)) return;
+  event.preventDefault();
+  const before = input.value;
+  const step = input.step === 'any' ? 1 : Number(input.step) || 1;
+  const min = input.min === '' ? 0 : Number(input.min);
+  const max = input.max === '' ? 100 : Number(input.max);
+  const next = input.valueAsNumber + (event.key === 'ArrowLeft' ? step : -step);
+  input.value = String(Math.min(max, Math.max(min, next)));
+  if (input.value === before) return;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/**
+ * Left and right arrow keys of a native radio in right-to-left. Chromium and Firefox move to the
+ * next radio of the group with the left arrow (the reading order runs to the left); WebKit moves
+ * to the previous one. The handler moves to the next enabled radio of the same group in
+ * right-to-left (left: next, right: previous, wrapping at the ends), focuses and clicks it, as the
+ * browser does. Other keys and left-to-right are left to the browser.
+ */
+export function ɵstarRtlRadioKey(event: KeyboardEvent): void {
+  const radio = event.currentTarget;
+  if (!(radio instanceof HTMLInputElement) || radio.type !== 'radio' || !radio.name) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!starIsRtl(radio)) return;
+  const root = radio.form ?? radio.getRootNode();
+  if (!(root instanceof Document || root instanceof ShadowRoot || root instanceof HTMLFormElement))
+    return;
+  const group = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="radio"]')).filter(
+    (item) => item.name === radio.name && item.form === radio.form,
+  );
+  const enabled = group.filter((item) => !item.disabled);
+  const index = enabled.indexOf(radio);
+  if (index < 0 || enabled.length < 2) return;
+  event.preventDefault();
+  const offset = event.key === 'ArrowLeft' ? 1 : -1;
+  const next = enabled[(index + offset + enabled.length) % enabled.length];
+  next.focus();
+  next.click();
+}

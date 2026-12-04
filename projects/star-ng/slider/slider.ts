@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { STAR_UI_TEXT, StarStyled, ɵSTAR_PART_HOST } from '@star-ng/ui/core';
+import { STAR_UI_TEXT, StarStyled, ɵSTAR_PART_HOST, ɵstarRtlRangeKey } from '@star-ng/ui/core';
 import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
 
 /**
@@ -60,6 +60,7 @@ import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
       (input)="value.set(+range.value)"
       (change)="slideEnd.emit(value())"
       (blur)="touch.emit()"
+      (keydown)="rangeKey($event)"
     />
     @if (showValue()) {
       <output data-star-part="valueText" class="star-slider__value" [attr.for]="inputId()">{{
@@ -69,6 +70,8 @@ import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
   `,
 })
 export class StarSlider implements FormValueControl<number> {
+  /** Arrow keys of the range in right-to-left, the same in every browser. */
+  protected readonly rangeKey = ɵstarRtlRangeKey;
   readonly value = model(0);
   /** Also bound from Signal Forms `min()` / `max()` validators. */
   readonly min = input<number | undefined>(0);
@@ -172,6 +175,7 @@ export class StarSlider implements FormValueControl<number> {
         [attr.aria-valuetext]="format()(value()[0])"
         (input)="setLow(+low.value, low)"
         (blur)="touch.emit()"
+        (keydown)="rangeKey($event)"
       />
       <input
         data-star-part="input"
@@ -193,6 +197,7 @@ export class StarSlider implements FormValueControl<number> {
         [attr.aria-valuetext]="format()(value()[1])"
         (input)="setHigh(+high.value, high)"
         (blur)="touch.emit()"
+        (keydown)="rangeKey($event)"
       />
     </div>
     @if (showValue()) {
@@ -203,6 +208,8 @@ export class StarSlider implements FormValueControl<number> {
   `,
 })
 export class StarRangeSlider implements FormValueControl<readonly [number, number]> {
+  /** Arrow keys of the range in right-to-left, the same in every browser. */
+  protected readonly rangeKey = ɵstarRtlRangeKey;
   protected readonly text = inject(STAR_UI_TEXT);
   readonly value = model<readonly [number, number]>([0, 100]);
   /** Lowest and highest selectable values. */
