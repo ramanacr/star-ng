@@ -83,6 +83,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 #### Test infrastructure (internal)
 
 - The workflow `cross-browser-audit.yml` (run by hand: branch, browsers) runs the whole end-to-end suite in Firefox and WebKit, four shards per browser, with one retry, and uploads JSON results and an HTML report per shard. `E2E_CROSS_BROWSER_ALL` drops the `@cross-browser` filter of the `firefox` and `webkit` projects. The CI job `e2e-cross-browser` is unchanged ([#35](https://github.com/ramanacr/star-ng/issues/35)). The inputs `grep` and `debug` run a subset with browser logs. Tests of a Chromium-only feature (PDF printing, clipboard permissions, edge refraction) skip the other browsers, and the forced colors tests skip WebKit, which has no forced colors mode.
+- The theming test "an appearance wins over a variant restyled by a later theme" restyles the variant inside `@layer starng` with transitions off; it passed without checking anything in Chromium before.
 
 ### Changed
 
@@ -101,6 +102,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 - Table and tree table: Shift + Enter on a sort button adds the column to the sort in Firefox too. Firefox gives the click of the Enter key no `shiftKey`, so the column replaced the sort. The key is now handled on keydown in every browser.
 - Field: the tooltip of the label marker (`labelSuffixTooltip`) stays while the focus moves inside the field, for example from the input to a button of an input group. It hid on every focusout.
+- Field: the label marker tooltip also shows when a date or time input takes the focus in Safari (WebKit fires no `focusin` for these inputs). The field now listens to `focus` and `blur` in the capture phase.
+- Slider, range slider and rating: in right-to-left, the left and right arrow keys follow the visual direction in Safari too (left raises the value or moves to the next star, as in Chromium and Firefox). WebKit stepped native range and radio inputs by the key name.
 
 ## [0.12.0] - 2026-12-03
 

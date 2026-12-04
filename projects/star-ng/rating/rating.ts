@@ -25,6 +25,7 @@ import {
   starSlotMap,
   StarStyled,
   ɵSTAR_PART_HOST,
+  ɵstarRtlRadioKey,
 } from '@star-ng/ui/core';
 import {
   injectStarFieldLink,
@@ -79,6 +80,7 @@ import {
           [attr.aria-label]="text.clear"
           (click)="clear()"
           (blur)="touch.emit()"
+          (keydown)="radioKey($event)"
         />
         @if (icons().get('cancel'); as icon) {
           <span data-star-part="cancelIcon" class="star-rating__icon" aria-hidden="true">
@@ -114,6 +116,7 @@ import {
                 [attr.aria-label]="text.ofTotal($any(number(option)), stars().length)"
                 (click)="choose(option)"
                 (blur)="touch.emit()"
+                (keydown)="radioKey($event)"
               />
             </label>
           }
@@ -136,6 +139,7 @@ import {
             [attr.aria-label]="text.ofTotal(star, stars().length)"
             (click)="choose(star)"
             (blur)="touch.emit()"
+            (keydown)="radioKey($event)"
           />
           <ng-container *ngTemplateOutlet="starIcon; context: { $implicit: star }" />
         </label>
@@ -153,6 +157,8 @@ import {
   `,
 })
 export class StarRating implements FormValueControl<number | null> {
+  /** Arrow keys of the stars in right-to-left, the same in every browser. */
+  protected readonly radioKey = ɵstarRtlRadioKey;
   protected readonly text = inject(STAR_UI_TEXT);
   protected readonly groupName = inject(_IdGenerator).getId('star-rating-');
   readonly value = model<number | null>(null);

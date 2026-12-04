@@ -111,18 +111,18 @@ describe('StarField label suffix', () => {
       expect(document.querySelector('.star-tooltip')).toBeNull();
 
       const input = field.querySelector('input')!;
-      input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      input.dispatchEvent(new FocusEvent('focus'));
       fixture.detectChanges();
       expect(document.querySelector('.star-tooltip')?.textContent).toBe(
         'Required to close/transmit',
       );
       // A move inside the field keeps the tooltip.
-      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: input }));
+      input.dispatchEvent(new FocusEvent('blur', { relatedTarget: input }));
       fixture.detectChanges();
       expect(document.querySelector('.star-tooltip')?.textContent).toBe(
         'Required to close/transmit',
       );
-      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      input.dispatchEvent(new FocusEvent('blur'));
       fixture.detectChanges();
       expect(document.querySelector('.star-tooltip')).toBeNull();
     } finally {
@@ -136,7 +136,7 @@ describe('StarField label suffix', () => {
     await fixture.whenStable();
     expect(field.querySelector('[data-star-part=labelSuffixPanel]')?.textContent?.trim()).toBe('#');
     expect(field.querySelector('input')!.getAttribute('aria-describedby')).toBeNull();
-    field.querySelector('input')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    field.querySelector('input')!.dispatchEvent(new FocusEvent('focus'));
     await fixture.whenStable();
     expect(document.querySelector('.star-tooltip')).toBeNull();
   });
