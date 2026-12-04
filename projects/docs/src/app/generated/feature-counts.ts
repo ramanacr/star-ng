@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 624,
+      "uses": 625,
       "files": 137
     },
     "takeUntilDestroyed": {
