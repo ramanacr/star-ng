@@ -69,6 +69,15 @@ export interface StarCarouselIndicatorContext {
 export type StarCarouselTransition = 'slide' | 'fade';
 
 /**
+ * How `star-carousel` draws its page indicators: `'dots'` (default), or `'progress'`: one dash per
+ * page that fills over the autoplay interval of the current page.
+ */
+export type StarCarouselIndicators = 'dots' | 'progress';
+
+/** Accessible name of a page indicator of `star-carousel`: `page` from 1, of `total` pages. */
+export type StarCarouselIndicatorLabel = (page: number, total: number) => string;
+
+/**
  * Content of each page indicator (dot) of `star-carousel`: the button, its name and
  * `aria-current` stay. PrimeNG indicator template. The content is decorative (`aria-hidden`).
  */
@@ -245,7 +254,8 @@ export interface StarCarouselResponsiveOption {
             class="star-carousel__dot"
             [class.star-carousel__dot--on]="dot === page()"
             [class.star-carousel__dot--custom]="!!indicatorSlot()"
-            [attr.aria-label]="text.page(dot + 1)"
+            [class.star-carousel__dot--dash]="dashes()"
+            [attr.aria-label]="dotLabel(dot)"
             [attr.aria-current]="dot === page() || null"
             (click)="goTo(dot)"
           >
@@ -261,6 +271,14 @@ export interface StarCarouselResponsiveOption {
                     }
                   "
                 />
+              </span>
+            } @else if (dashes()) {
+              <span data-star-part="indicatorTrack" class="star-carousel__dash" aria-hidden="true">
+                <span
+                  data-star-part="indicatorFill"
+                  class="star-carousel__dash-fill"
+                  [style.--star-carousel-dash-fill]="fill(dot)"
+                ></span>
               </span>
             }
           </button>
@@ -300,6 +318,20 @@ export class StarCarousel<T = unknown> {
   readonly circular = input(false, { transform: booleanAttribute });
   /** Shows the page dots (default `true`). PrimeNG `showIndicators`. */
   readonly showIndicators = input(true, { transform: booleanAttribute });
+  /**
+   * `'dots'` (default) or `'progress'`: one dash per page. With autoplay the dash of the current
+   * page fills over the interval and the page turns when it is full; it stops while autoplay waits
+   * (Pause, hover, focus) and goes on from there. The dashes of the pages before stay full. Under
+   * reduced motion the current dash is full at once, without an animation. A `starCarouselIndicator`
+   * template replaces the drawn dot or dash. The tokens are `--star-carousel-dash-*`.
+   */
+  readonly indicators = input<StarCarouselIndicators>('dots');
+  /**
+   * Accessible name of each indicator button, from the page (from 1) and the number of pages, for
+   * example `(n, total) => 'Show announcement ' + n + ' of ' + total`. Default: the UI text `page`
+   * ("Page 2").
+   */
+  readonly indicatorLabel = input<StarCarouselIndicatorLabel | null>(null);
   /** Shows the previous and next buttons (default `true`). PrimeNG `showNavigators`. */
   readonly showNavigators = input(true, { transform: booleanAttribute });
   /**
@@ -364,6 +396,10 @@ export class StarCarousel<T = unknown> {
   /** The built-in Pause / Play button shows. */
   protected readonly playButton = computed(() => this.autoplay() > 0 && this.showAutoplayButton());
   protected readonly fade = computed(() => this.transition() === 'fade');
+  /** The built-in progress dashes draw (no indicator template). */
+  protected readonly dashes = computed(
+    () => this.indicators() === 'progress' && !this.indicatorSlot(),
+  );
   /**
    * Share of the interval that has passed on this page (0 to 1), for the indicator template. It
    * is written once per frame only while the carousel turns and has an indicator template.
@@ -434,7 +470,7 @@ export class StarCarousel<T = unknown> {
         const ms = this.autoplay();
         const page = this.page();
         const run = this.rotating();
-        const withProgress = !!this.indicatorSlot();
+        const withProgress = !!this.indicatorSlot() || (this.dashes() && !this.reducedMotion());
         const [lastPage, lastMs] = this.elapsedFor;
         if (page !== lastPage || ms !== lastMs) {
           this.elapsed = 0;
@@ -479,6 +515,24 @@ export class StarCarousel<T = unknown> {
       });
       inject(DestroyRef).onDestroy(() => view.removeEventListener('resize', onResize));
     }
+  }
+
+  /** Name of the indicator button of `dot` (from 0). */
+  protected dotLabel(dot: number): string {
+    const label = this.indicatorLabel();
+    return label ? label(dot + 1, this.pages()) : this.text.page(dot + 1);
+  }
+
+  /**
+   * How full the dash of `dot` is (0 to 1): the pages before are full and the pages after empty.
+   * The current page follows the autoplay interval; without autoplay or under reduced motion
+   * (no fill animation) it is full.
+   */
+  protected fill(dot: number): number {
+    const page = this.page();
+    if (dot !== page) return dot < page ? 1 : 0;
+    if (this.autoplay() <= 0 || this.reducedMotion()) return 1;
+    return this.progress();
   }
 
   /** The focus left the carousel (not only one of its buttons). */

@@ -93,6 +93,45 @@
     width: 1.5rem;
     background: var(--star-primary);
   }
+  // Progress dashes (StarCarousel `indicators="progress"`): the button stays the 24 px tall target
+  // (WCAG 2.5.8) and draws a dash in its middle; the fill grows from the inline start, so it
+  // follows right-to-left without its own rule.
+  .star-carousel__dots:has(.star-carousel__dot--dash) {
+    gap: var(--star-carousel-dash-gap, 0.375rem);
+  }
+  .star-carousel__dot--dash {
+    display: inline-flex;
+    align-items: center;
+    width: var(--star-carousel-dash-width, 1.5rem);
+
+    &::before {
+      content: none;
+    }
+  }
+  .star-carousel__dash {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: var(--star-carousel-dash-height, 0.25rem);
+    overflow: hidden;
+    border-radius: var(--star-carousel-dash-radius, var(--star-radius-pill));
+    background: var(--star-carousel-dash-track, var(--star-border-strong));
+  }
+  .star-carousel__dash-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--star-carousel-dash-fill, 0) * 100%);
+    background: var(--star-carousel-dash-color, var(--star-primary));
+  }
+  @media (forced-colors: active) {
+    .star-carousel__dash {
+      outline: 1px solid CanvasText;
+    }
+    .star-carousel__dash-fill {
+      background: Highlight;
+    }
+  }
   // The track can scroll and takes the focus, so the arrow keys scroll it.
   .star-carousel__track:focus-visible {
     outline: 2px solid var(--star-accent);

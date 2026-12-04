@@ -571,6 +571,55 @@ test.describe('carousel', () => {
     await expect(region.getByRole('button', { name: 'Pause' })).toBeVisible();
   });
 
+  test('progress dashes fill on the current page and keep the past pages full', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/carousel', 'Carousel');
+    const region = example(page, 'Progress dashes').getByRole('region', { name: 'Announcements' });
+    const dashes = region.locator('.star-carousel__dot--dash');
+    const fill = (index: number) =>
+      dashes
+        .nth(index)
+        .locator('.star-carousel__dash-fill')
+        .evaluate((el) => el.getBoundingClientRect().width);
+
+    await expect(dashes).toHaveCount(3);
+    await expect(region.getByRole('button', { name: 'Show announcement 1 of 3' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    // Each dash is a 24px tall button (WCAG 2.5.8).
+    const box = await dashes.first().boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+    await expect.poll(() => fill(0)).toBeGreaterThan(1);
+    const before = await fill(0);
+    await expect.poll(() => fill(0)).toBeGreaterThan(before);
+    expect(await fill(2)).toBe(0);
+
+    // A dash shows its page; the dashes before it are full.
+    await region.getByRole('button', { name: 'Show announcement 3 of 3' }).click();
+    await expect(region.getByRole('button', { name: 'Show announcement 3 of 3' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    const width = await dashes
+      .nth(1)
+      .locator('.star-carousel__dash')
+      .evaluate((el) => el.getBoundingClientRect().width);
+    await expect.poll(() => fill(1)).toBeCloseTo(width, 0);
+  });
+
+  test('under reduced motion the progress dash is full and does not move', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPage(page, '/controls/carousel', 'Carousel');
+    const region = example(page, 'Progress dashes').getByRole('region', { name: 'Announcements' });
+    const track = region.locator('.star-carousel__dash').first();
+    const fill = region.locator('.star-carousel__dash-fill').first();
+    const full = await track.evaluate((el) => el.getBoundingClientRect().width);
+    expect(await fill.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(full, 0);
+    await expect(region.getByRole('button', { name: 'Play slides' })).toBeVisible();
+  });
+
   test('under reduced motion autoplay starts paused and the region is polite', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPage(page, '/controls/carousel', 'Carousel');

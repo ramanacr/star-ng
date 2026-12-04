@@ -73,6 +73,13 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - New exports: `StarChartDecimationOptions`.
 - The Chart page has the example "Long lines: decimation" and a "Download CSV" button in the export example.
 
+#### Carousel
+
+- Carousel: progress dashes. `indicators="progress"` (type `StarCarouselIndicators`, `'dots' | 'progress'`, default `'dots'`) draws one dash per page instead of a dot. With autoplay the dash of the current page fills over the interval and the page turns when it is full; the dashes of the pages before stay full and the ones after stay empty. The fill stops with Pause, hover and focus and goes on from where it stopped. Without autoplay, and under reduced motion, the current dash is full at once and no animation frame runs. Each dash stays a 24px tall button with `aria-current` on the current page ([#238](https://github.com/ramanacr/star-ng/issues/238)).
+- Carousel: `indicatorLabel` (type `StarCarouselIndicatorLabel`, `(page, total) => string`) names each indicator button, dots or dashes, for example "Show announcement 2 of 3". Without it the name is the UI text `page`, as before.
+- Carousel: new tokens `--star-carousel-dash-width` (1.5rem), `-height` (0.25rem), `-gap` (0.375rem), `-radius` (`--star-radius-pill`), `-track` (`--star-border-strong`) and `-color` (`--star-primary`). In forced colors the dash has an outline and a `Highlight` fill.
+- The Carousel page has the example "Progress dashes".
+
 ### Changed
 
 - Chart: doughnut and pie charts have a new default look.
