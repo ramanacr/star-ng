@@ -62,6 +62,28 @@ export interface StarChartOptions {
    * `responsive.rules`, ApexCharts `responsive`.
    */
   readonly responsive?: readonly StarChartResponsiveRule[];
+  /**
+   * Line and area charts with more points than `threshold`: each line keeps the points that
+   * keep its shape. The table, the export and the description keep every value. Chart.js
+   * `decimation`.
+   */
+  readonly decimation?: StarChartDecimationOptions;
+}
+
+/** Fewer points for long lines. */
+export interface StarChartDecimationOptions {
+  /** Default true. It applies only above `threshold`, to line and area charts without bars. */
+  readonly enabled?: boolean;
+  /**
+   * `'lttb'` (Largest-Triangle-Three-Buckets) keeps the shape; `'min-max'` keeps every peak and
+   * dip. Default `'lttb'`.
+   */
+  readonly algorithm?: 'lttb' | 'min-max';
+  /**
+   * Most points to draw per line. Default: twice the width of the plot in pixels, at least
+   * 200 (1000 before the plot is measured).
+   */
+  readonly threshold?: number;
 }
 
 /** The entry animation of the marks. */
@@ -389,6 +411,7 @@ export function starChartLibraryDefaults(type: string): StarChartOptions {
     dataLabels: { show: false, position: 'auto', minAngle: 14, minSize: 16 },
     animation: { enabled: true, duration: 400, easing: 'cubic-bezier(0.2, 0, 0, 1)', stagger: 30 },
     selection: { mode: 'none' },
+    decimation: { enabled: true, algorithm: 'lttb' },
   };
 }
 

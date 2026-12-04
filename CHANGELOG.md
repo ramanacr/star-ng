@@ -66,6 +66,12 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: responsive rules. `responsive` (input, option, or in `provideStarCharts`) is a list of `{ maxWidth?, minWidth?, options }`; every rule that holds for the width of the chart element merges its options over the others, in order, as the chart is resized. Before the first measurement (and on the server) no rule holds.
 - New exports: `StarChartAnimationOptions`, `StarChartSelectionOptions`, `StarChartPointRef` and `StarChartResponsiveRule`.
 - The Chart page has the example "Selection, responsive rules and animation" and a section on them.
+- Chart: decimation for long line and area charts. Above a threshold (default twice the plot width in pixels, at least 200; 1000 before the plot is measured), each line draws only the points chosen by `'lttb'` (Largest-Triangle-Three-Buckets, keeps the shape, default) or `'min-max'` (keeps every peak and dip). The focus targets, the hover bands and the data labels follow the drawn points; the data table, the description and the export keep every value. On by default for line and area charts without bars; the `decimation` input and option take `false` or `{ enabled, algorithm, threshold }`. Charts under the threshold do not change.
+- Chart: `exportCsv({ separator?, formatted? })` returns the rows and columns of the data table as CSV text (RFC 4180, CRLF), with every series and point, including hidden series and thinned-out points. Values are plain numbers, or the shown text with `formatted: true`. A text cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, so a spreadsheet does not run it as a formula; formatted numbers are not changed. It works on the server too. New export `starChartCsv(rows, separator)` and the type `StarChartCsvOptions`.
+- Chart: the plugin context (`StarChartPluginContext`) also has the merged `options`, `horizontal`, `pixelWidth` and, for bar, stacked bar, line and area charts, the `plot` area in view box units and the `category(index)` and `value(value, axis?)` positions, so a plugin can draw at data coordinates.
+- Chart: the category labels thin out whenever they need more room than their band, not only on a narrow container, so an axis with hundreds of categories shows every n-th label instead of overlapping them.
+- New exports: `StarChartDecimationOptions`.
+- The Chart page has the example "Long lines: decimation" and a "Download CSV" button in the export example.
 
 ### Changed
 

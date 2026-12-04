@@ -727,3 +727,78 @@ function plus(at: (dx: number, dy: number) => { x: number; y: number }, turn: nu
   const sin = Math.sin(turn);
   return outline.map(([x, y]) => at(x * cos - y * sin, x * sin + y * cos));
 }
+
+/**
+ * Largest-Triangle-Three-Buckets (Steinarsson 2013): the indices of at most `threshold` points
+ * that keep the shape of a line. The first and the last point stay; each bucket between them
+ * keeps the point that makes the largest triangle with the point kept before it and the mean of
+ * the next bucket. Points whose `y` is not a number are skipped. Fewer points than `threshold`
+ * (or a threshold under 3) keep every point.
+ */
+export function lttbIndices(
+  points: readonly { readonly x: number; readonly y: number }[],
+  threshold: number,
+): number[] {
+  const valid = points.flatMap((p, i) => (Number.isFinite(p.y) && Number.isFinite(p.x) ? [i] : []));
+  const target = Math.floor(threshold);
+  if (target < 3 || valid.length <= target) return valid;
+  const out = [valid[0]];
+  const size = (valid.length - 2) / (target - 2);
+  let a = valid[0];
+  for (let b = 0; b < target - 2; b++) {
+    const from = Math.floor(b * size) + 1;
+    const to = Math.min(Math.floor((b + 1) * size) + 1, valid.length - 1);
+    // Mean of the next bucket (the last point for the last bucket).
+    const nextFrom = to;
+    const nextTo = Math.min(Math.floor((b + 2) * size) + 1, valid.length);
+    let mx = 0;
+    let my = 0;
+    for (let k = nextFrom; k < nextTo; k++) {
+      mx += points[valid[k]].x;
+      my += points[valid[k]].y;
+    }
+    const count = Math.max(1, nextTo - nextFrom);
+    mx /= count;
+    my /= count;
+    let best = valid[from];
+    let area = -1;
+    for (let k = from; k < to; k++) {
+      const p = points[valid[k]];
+      const q = points[a];
+      const t = Math.abs((q.x - mx) * (p.y - q.y) - (q.x - p.x) * (my - q.y));
+      if (t > area) [area, best] = [t, valid[k]];
+    }
+    out.push(best);
+    a = best;
+  }
+  out.push(valid[valid.length - 1]);
+  return out;
+}
+
+/**
+ * Min-max decimation: the points are split into `threshold / 2` buckets in order, and each keeps
+ * its lowest and its highest point (in their order), so every peak and every dip stays. The
+ * first and the last point stay. Points whose `y` is not a number are skipped.
+ */
+export function minMaxIndices(values: readonly number[], threshold: number): number[] {
+  const valid = values.flatMap((v, i) => (Number.isFinite(v) ? [i] : []));
+  const buckets = Math.floor(threshold / 2);
+  if (buckets < 2 || valid.length <= threshold) return valid;
+  const out = new Set<number>([valid[0]]);
+  const size = valid.length / buckets;
+  for (let b = 0; b < buckets; b++) {
+    const from = Math.floor(b * size);
+    const to = Math.min(Math.floor((b + 1) * size), valid.length);
+    let lo = valid[from];
+    let hi = valid[from];
+    for (let k = from; k < to; k++) {
+      const i = valid[k];
+      if (values[i] < values[lo]) lo = i;
+      if (values[i] > values[hi]) hi = i;
+    }
+    out.add(Math.min(lo, hi));
+    out.add(Math.max(lo, hi));
+  }
+  out.add(valid[valid.length - 1]);
+  return [...out].sort((x, y) => x - y);
+}

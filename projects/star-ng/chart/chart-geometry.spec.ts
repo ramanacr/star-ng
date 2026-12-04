@@ -10,7 +10,9 @@ import {
   linearRadius,
   linePath,
   logScale,
+  lttbIndices,
   markerPath,
+  minMaxIndices,
   niceScale,
   niceTicks,
   polarPoint,
@@ -645,5 +647,46 @@ describe('logScale, scaleShare and labelTimes', () => {
     ]);
     expect(labelTimes(['2026-01-01', 'soon'])).toBeNull();
     expect(labelTimes([])).toBeNull();
+  });
+});
+
+describe('lttbIndices', () => {
+  const wave = Array.from({ length: 1000 }, (_, i) => ({ x: i, y: Math.sin(i / 20) * 100 }));
+  it('keeps every point under the threshold and skips points that are not numbers', () => {
+    expect(lttbIndices(wave.slice(0, 10), 20)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(
+      lttbIndices(
+        [
+          { x: 0, y: 1 },
+          { x: 1, y: NaN },
+          { x: 2, y: 3 },
+        ],
+        10,
+      ),
+    ).toEqual([0, 2]);
+  });
+
+  it('keeps the threshold, the ends and the peaks, in order', () => {
+    const kept = lttbIndices(wave, 100);
+    expect(kept.length).toBe(100);
+    expect(kept[0]).toBe(0);
+    expect(kept.at(-1)).toBe(999);
+    expect([...kept].sort((a, b) => a - b)).toEqual(kept);
+    // A spike in one bucket is kept.
+    const spiky = wave.map((p, i) => (i === 503 ? { x: i, y: 5000 } : p));
+    expect(lttbIndices(spiky, 100)).toContain(503);
+  });
+});
+
+describe('minMaxIndices', () => {
+  it('keeps the lowest and highest point of each bucket, and the ends', () => {
+    const values = Array.from({ length: 100 }, (_, i) => (i === 37 ? -50 : i === 62 ? 90 : i % 7));
+    const kept = minMaxIndices(values, 10);
+    expect(kept).toContain(0);
+    expect(kept).toContain(99);
+    expect(kept).toContain(37);
+    expect(kept).toContain(62);
+    expect(kept.length).toBeLessThanOrEqual(12);
+    expect(minMaxIndices([1, 2, 3], 10)).toEqual([0, 1, 2]);
   });
 });

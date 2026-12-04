@@ -756,6 +756,19 @@ test.describe('chart', () => {
     await expect(chart).toHaveClass(/star-chart--legend-bottom/);
   });
 
+  test('a long line draws fewer points and keeps every row in the table', async ({ page }) => {
+    await openPage(page, PATH, 'Chart');
+    const chart = example(page, 'Long lines: decimation').locator('star-chart');
+    await chart.scrollIntoViewIfNeeded();
+    const points = await chart
+      .locator('.star-chart__line')
+      .evaluate((node) => (node.getAttribute('d')!.match(/[ML]/g) ?? []).length);
+    expect(points).toBeGreaterThan(50);
+    expect(points).toBeLessThanOrEqual(202);
+    await expect(chart.locator('.star-chart__table tbody tr')).toHaveCount(600);
+    expect(await chart.locator('.star-chart__target').count()).toBe(points);
+  });
+
   test('marks do not animate when the user prefers reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPage(page, PATH, 'Chart');

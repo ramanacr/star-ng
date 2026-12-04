@@ -192,6 +192,22 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Long lines: decimation"
+        source="chart/decimation"
+        [script]="decimationScript"
+        note="A line or area chart with more points than the threshold (default: twice the plot width in pixels) draws only the points that keep its shape: decimation sets the algorithm (lttb or min-max) and the threshold, or false draws every point. The focus targets and the hover bands follow the drawn points; the data table and exportCsv() keep all 600 values."
+      >
+        <star-chart
+          type="line"
+          title="Requests per minute, 600 samples"
+          [labels]="samples"
+          [series]="load"
+          [decimation]="{ algorithm: 'min-max', threshold: 200 }"
+          [line]="{ curve: 'linear', width: 1.5 }"
+        />
+      </docs-example>
+
+      <docs-example
         heading="Stacked bar chart"
         source="chart/stacked-bar"
         note="Series are stacked in one column per category, the first series at the bottom. Hover a column to see each value and the total. Negative values stack below the baseline."
@@ -383,7 +399,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Export as SVG or PNG"
         source="chart/export"
         [script]="exportScript"
-        note="exportSvg() returns the plot as a stand-alone SVG document: the colors of the tokens are resolved and the title is in it. exportPng(scale) draws it on a canvas and resolves to a PNG Blob. Both work in the browser only: on the server exportSvg() returns an empty string and exportPng() resolves to null."
+        note="exportSvg() returns the plot as a stand-alone SVG document: the colors of the tokens are resolved and the title is in it. exportPng(scale) draws it on a canvas and resolves to a PNG Blob. Both work in the browser only: on the server exportSvg() returns an empty string and exportPng() resolves to null. exportCsv() returns the rows of the data table as CSV text (numbers, or the shown values with formatted: true), on the server too."
       >
         <div class="docs-stack">
           <star-chart
@@ -407,6 +423,13 @@ import { DOCS, DocsRow } from '../shared/docs';
               (click)="downloadPng(exported)"
             >
               Download PNG
+            </button>
+            <button
+              type="button"
+              class="star-btn star-btn--secondary"
+              (click)="downloadCsv(exported)"
+            >
+              Download CSV
             </button>
           </div>
         </div>
@@ -634,6 +657,9 @@ export class ChartPage {
     const png = await chart.exportPng(2);
     if (png) this.download(png, 'orders.png');
   }
+  protected downloadCsv(chart: StarChart): void {
+    this.download(new Blob([chart.exportCsv()], { type: 'text/csv' }), 'orders.csv');
+  }
   private download(blob: Blob, name: string): void {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -760,7 +786,7 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     {
       name: 'plugins input',
       description:
-        'Not a slot: StarChartPlugin objects with beforeDraw (a layer under the plot) and afterDraw (a layer over it). The layers are aria-hidden. refresh() draws again. PrimeNG plugins and refresh().',
+        'Not a slot: StarChartPlugin objects with beforeDraw (a layer under the plot) and afterDraw (a layer over it). The layers are aria-hidden. The context has the svg, the layer, the type, labels, series and merged options, and for bar, line and area charts the plot area and the category(index) and value(value, axis) positions. refresh() draws again. PrimeNG plugins and refresh().',
     },
     {
       name: 'ng-template starChartTooltip',
@@ -868,6 +894,28 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     },
   ];
   protected readonly regions = ['North', 'South', 'East', 'West'];
+  protected readonly samples = Array.from({ length: 600 }, (_, i) => {
+    const minutes = 9 * 60 + i;
+    return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  });
+  protected readonly load: StarChartSeries[] = [
+    {
+      label: 'Requests',
+      // A daily wave with noise and two short spikes; fixed, so the page looks the same each time.
+      data: this.samples.map((_, i) => {
+        const noise = Math.sin(i * 12.9898) * 43758.5453;
+        const spike = i === 190 ? 900 : i === 470 ? 700 : 0;
+        return Math.round(400 + 220 * Math.sin(i / 60) + 60 * (noise - Math.floor(noise)) + spike);
+      }),
+    },
+  ];
+  protected readonly decimationScript = `// 600 points drawn as at most 200: min-max keeps every peak and dip.
+<star-chart
+  type="line"
+  [labels]="samples"
+  [series]="load"
+  [decimation]="{ algorithm: 'min-max', threshold: 200 }"
+/>`;
   protected readonly teams = ['Billing', 'Support', 'Platform', 'Mobile', 'Data'];
   protected readonly tickets: StarChartSeries[] = [
     { label: 'Opened', data: [42, 65, 28, 37, 19] },

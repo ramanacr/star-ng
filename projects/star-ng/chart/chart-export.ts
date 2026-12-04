@@ -123,3 +123,33 @@ export async function starChartPng(
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
+
+/** What `exportCsv()` writes. */
+export interface StarChartCsvOptions {
+  /** Cell separator. Default `,`. */
+  readonly separator?: string;
+  /** The values as the chart shows them (formatted) instead of plain numbers. Default false. */
+  readonly formatted?: boolean;
+}
+
+/**
+ * Rows as CSV text (RFC 4180): cells with the separator, a quote or a line break are quoted, and
+ * lines end in CRLF. A text cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return
+ * gets a `'` in front, so a spreadsheet does not run it as a formula; numbers are written as
+ * they are.
+ */
+export function starChartCsv(
+  rows: readonly (readonly (string | number)[])[],
+  separator = ',',
+): string {
+  const cell = (value: string | number) => {
+    let text = typeof value === 'number' ? (Number.isFinite(value) ? String(value) : '') : value;
+    // A formatted number ("-1,200", "+5%") is not a formula.
+    const number = /^[+-]?[\d\s.,\u00a0\u202f]+%?$/.test(text);
+    if (typeof value === 'string' && !number && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+    return text.includes(separator) || /["\r\n]/.test(text)
+      ? `"${text.replace(/"/g, '""')}"`
+      : text;
+  };
+  return rows.map((row) => row.map(cell).join(separator)).join('\r\n');
+}
