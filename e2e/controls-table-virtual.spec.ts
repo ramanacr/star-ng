@@ -30,7 +30,9 @@ async function open(page: Page, heading: string, name: string) {
   const live = example(page, heading);
   const table = live.getByRole('table', { name });
   const scroll = live.locator('.star-table__scroll');
-  await table.scrollIntoViewIfNeeded();
+  // The scroll area, not the table: the table is as tall as all rows, and Firefox and WebKit bring
+  // its middle into view, which scrolls the page far past the scroll area.
+  await scroll.scrollIntoViewIfNeeded();
   await expect(bodyRows(table).first()).toBeVisible();
   await settle(scroll);
   return { live, table, scroll, host: live.locator('star-table') };
