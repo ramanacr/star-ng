@@ -22,6 +22,16 @@ on:
         required: true
         default: '["firefox", "webkit"]'
         type: string
+      grep:
+        description: Only the tests whose title matches this pattern (Playwright --grep), or empty
+        required: false
+        default: ''
+        type: string
+      debug:
+        description: DEBUG for Playwright, for example pw:browser to log the browser output, or empty
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -73,6 +83,9 @@ jobs:
       E2E_CROSS_BROWSER_ALL: '1'
       BROWSER: ${{ matrix.browser }}
       SHARD: ${{ matrix.shard }}
+      # Inputs reach the shell through the environment, never through the script text.
+      GREP: ${{ inputs.grep }}
+      DEBUG: ${{ inputs.debug }}
     strategy:
       fail-fast: false
       matrix:
@@ -114,13 +127,14 @@ jobs:
           name: docs-dist
           path: dist/docs/browser
 
-      # One retry: a test that passes on the retry is reported as flaky, not as failed.
-      - name: All end-to-end tests in ${{ matrix.browser }} (shard ${{ matrix.shard }} of 4)
+      # One retry: a test that passes on the retry is reported as flaky, not as failed. A shard
+      # with no test left by the grep passes.
+      - name: End-to-end tests in ${{ matrix.browser }} (shard ${{ matrix.shard }} of 4)
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: results/results.json
         run: >-
           pnpm e2e --project="$BROWSER" --shard="$SHARD/4" --retries=1 --workers=2
-          --reporter=line,json,html
+          --reporter=line,json,html --pass-with-no-tests ${GREP:+--grep "$GREP"}
 
       - name: Upload the results
         if: always()

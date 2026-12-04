@@ -78,7 +78,11 @@ const CASES: readonly {
 ];
 
 for (const item of CASES) {
-  test(`forced colors: ${item.heading} shows the focus with an outline`, async ({ page }) => {
+  test(`forced colors: ${item.heading} shows the focus with an outline`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colors mode');
     await page.emulateMedia({ forcedColors: 'active' });
     await openPage(page, item.path, item.heading);
     const target = page.locator(`#main .docs-example__live ${item.focus}`).first();

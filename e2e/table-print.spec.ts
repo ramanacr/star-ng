@@ -2,6 +2,9 @@ import { Browser, BrowserContext, expect, Page, test } from '@playwright/test';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { example, openPage } from './support';
 
+// Every test prints with page.pdf(), which only Chromium has.
+test.skip(({ browserName }) => browserName !== 'chromium', 'page.pdf() needs Chromium');
+
 /**
  * A real print check of the table print export, with the print engine of Chromium.
  *
