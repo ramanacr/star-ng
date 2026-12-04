@@ -18,6 +18,11 @@ const namesCrossBrowserProject = process.argv.some(
 );
 if (namesCrossBrowserProject) process.env['E2E_CROSS_BROWSER'] = '1';
 const CROSS_BROWSER = !!process.env['E2E_CROSS_BROWSER'];
+/**
+ * E2E_CROSS_BROWSER_ALL runs the WHOLE suite in Firefox and WebKit, not only the tests tagged
+ * `@cross-browser` (the workflow `cross-browser-audit.yml`, run by hand).
+ */
+const CROSS_BROWSER_GREP = process.env['E2E_CROSS_BROWSER_ALL'] ? {} : { grep: /@cross-browser/ };
 
 /**
  * End-to-end tests of the library, run against the docs application. By default Playwright
@@ -44,8 +49,8 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     ...(CROSS_BROWSER
       ? [
-          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grep: /@cross-browser/ },
-          { name: 'webkit', use: { ...devices['Desktop Safari'] }, grep: /@cross-browser/ },
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, ...CROSS_BROWSER_GREP },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] }, ...CROSS_BROWSER_GREP },
         ]
       : []),
   ],
