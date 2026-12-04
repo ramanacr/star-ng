@@ -326,23 +326,33 @@ readonly announcementLabel: StarCarouselIndicatorLabel = (n, total) =>
         'Duration of the cross-fade of transition fade. Default --star-duration-slow (0.35s); 0s under reduced motion.',
     },
     {
-      name: '--star-carousel-dash-width / --star-carousel-dash-height',
-      description:
-        'Size of a progress dash (indicators progress). Default 1.5rem by 0.25rem; the button stays 24px tall.',
+      name: '--star-carousel-dash-width',
+      description: 'Width of a progress dash (indicators progress). Default 1.5rem.',
     },
     {
-      name: '--star-carousel-dash-gap / --star-carousel-dash-radius',
+      name: '--star-carousel-dash-height',
       description:
-        'Space between the dashes (0.375rem) and their corner radius (--star-radius-pill).',
+        'Height of a progress dash. Default 0.25rem; the button around it stays 24px tall.',
     },
     {
-      name: '--star-carousel-dash-track / --star-carousel-dash-color',
-      description:
-        'Colour of the empty part of a dash (--star-border-strong) and of its fill (--star-primary).',
+      name: '--star-carousel-dash-gap',
+      description: 'Space between the progress dashes. Default 0.375rem.',
+    },
+    {
+      name: '--star-carousel-dash-radius',
+      description: 'Corner radius of a progress dash. Default --star-radius-pill.',
+    },
+    {
+      name: '--star-carousel-dash-track',
+      description: 'Colour of the empty part of a progress dash. Default --star-border-strong.',
+    },
+    {
+      name: '--star-carousel-dash-color',
+      description: 'Colour of the filled part of a progress dash. Default --star-primary.',
     },
     {
       name: '--star-carousel-dash-fill',
-      description: 'How full a dash is, 0 to 1. The component sets it on each fill.',
+      description: 'How full a progress dash is, 0 to 1. The component sets it on each fill.',
     },
     {
       name: '--star-carousel-slot',

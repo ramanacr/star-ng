@@ -70,6 +70,10 @@ const ORDERED = new Map([
   ],
   ['star-upload__state: done | error: color', 'one state of an upload'],
   [
+    'star-carousel__dot: custom | dash: width',
+    'an indicator template replaces the dash: a dot is never both',
+  ],
+  [
     'star-menu-frame: framed | leaving: animation',
     'the leave motion comes after the enter motion; the reduced motion rule (`:root` and one class) must stay stronger than it',
   ],

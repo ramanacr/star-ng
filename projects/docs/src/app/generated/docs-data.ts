@@ -3067,7 +3067,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "indicatorButton",
       "indicatorText",
       "indicatorTrack",
-      "indicatorFill",
+      "indicatorFillText",
       "footerPanel"
     ]
   },

@@ -275,7 +275,7 @@ export interface StarCarouselResponsiveOption {
             } @else if (dashes()) {
               <span data-star-part="indicatorTrack" class="star-carousel__dash" aria-hidden="true">
                 <span
-                  data-star-part="indicatorFill"
+                  data-star-part="indicatorFillText"
                   class="star-carousel__dash-fill"
                   [style.--star-carousel-dash-fill]="fill(dot)"
                 ></span>
