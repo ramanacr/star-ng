@@ -80,6 +80,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Carousel: new tokens `--star-carousel-dash-width` (1.5rem), `-height` (0.25rem), `-gap` (0.375rem), `-radius` (`--star-radius-pill`), `-track` (`--star-border-strong`) and `-color` (`--star-primary`). In forced colors the dash has an outline and a `Highlight` fill.
 - The Carousel page has the example "Progress dashes".
 
+#### Test infrastructure (internal)
+
+- The workflow `cross-browser-audit.yml` (run by hand: branch, browsers) runs the whole end-to-end suite in Firefox and WebKit, four shards per browser, with one retry, and uploads JSON results and an HTML report per shard. `E2E_CROSS_BROWSER_ALL` drops the `@cross-browser` filter of the `firefox` and `webkit` projects. The CI job `e2e-cross-browser` is unchanged ([#35](https://github.com/ramanacr/star-ng/issues/35)).
+
 ### Changed
 
 - Chart: doughnut and pie charts have a new default look.
