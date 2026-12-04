@@ -333,14 +333,9 @@ export class StarField {
    * example from the input to a button of an input group) keeps it.
    */
   protected onFocusOut(event: FocusEvent): void {
-    const host = this.element.nativeElement;
     const next = event.relatedTarget as Node | null;
-    if (next && host.contains(next)) return;
-    // A focusout without a related target can be a move inside a control: wait until the focus
-    // has landed, then hide only if it is outside the field.
-    setTimeout(() => {
-      if (!host.contains(this.document.activeElement)) this.suffixTooltip()?.hide();
-    });
+    if (next && this.element.nativeElement.contains(next)) return;
+    this.suffixTooltip()?.hide();
   }
 
   protected onFocusIn(event: FocusEvent): void {

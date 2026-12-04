@@ -122,19 +122,7 @@ describe('StarField label suffix', () => {
       expect(document.querySelector('.star-tooltip')?.textContent).toBe(
         'Required to close/transmit',
       );
-      // A focusout without a related target waits for the focus to land: still in the field,
-      // the tooltip stays.
-      input.focus();
       input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-      vi.advanceTimersByTime(0);
-      fixture.detectChanges();
-      expect(document.querySelector('.star-tooltip')?.textContent).toBe(
-        'Required to close/transmit',
-      );
-      // The focus left the field: the tooltip hides.
-      input.blur();
-      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-      vi.advanceTimersByTime(0);
       fixture.detectChanges();
       expect(document.querySelector('.star-tooltip')).toBeNull();
     } finally {
