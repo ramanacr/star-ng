@@ -88,8 +88,15 @@ test.describe('editor paste and security', () => {
         '<p class="MsoListParagraphCxSpFirst" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">·<span>&nbsp;</span></span>Faster reports<o:p></o:p></p><p class="MsoListParagraphCxSpLast" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">·<span>&nbsp;</span></span><span style="font-family:Calibri;font-weight:bold">Saved filters</span></p>',
       );
       data.setData('text/plain', 'Faster reports\nSaved filters');
+      // Firefox drops clipboardData from the event init: it goes on the event itself.
       element.dispatchEvent(
-        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+        Object.defineProperty(
+          new ClipboardEvent('paste', { bubbles: true, cancelable: true }),
+          'clipboardData',
+          {
+            value: data,
+          },
+        ),
       );
       return element.innerHTML;
     });

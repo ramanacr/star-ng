@@ -237,6 +237,7 @@
                     class="star-table__sort"
                     [attr.title]="multiSort() ? text.sortMultiHint : null"
                     (click)="sortBy(column, $event)"
+                    (keydown.shift.enter)="sortByKey(column, $event)"
                   >
                     <ng-container *ngTemplateOutlet="headerLabel; context: { $implicit: column }" />
                     <i data-star-part="sortIcon" [class]="sortIcon(column)" aria-hidden="true"></i>

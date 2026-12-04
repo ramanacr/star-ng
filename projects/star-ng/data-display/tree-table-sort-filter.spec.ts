@@ -123,6 +123,27 @@ describe('tree table sorting', () => {
     expect(NODES.map((node) => node.key)).toEqual(['beta', 'alpha', 'gamma']);
   });
 
+  it('adds a sort column with Shift + Enter and cancels the click of the key', async () => {
+    const { host, header, stable } = await setup();
+    host.multi.set(true);
+    await stable();
+    header('Hours').querySelector('button')!.click();
+    await stable();
+    const key = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    header('Project').querySelector('button')!.dispatchEvent(key);
+    await stable();
+    expect(key.defaultPrevented).toBe(true);
+    expect(host.sortMeta()).toEqual([
+      { field: 'hours', order: 1 },
+      { field: 'name', order: 1 },
+    ]);
+  });
+
   it('adds a sort column with Shift + click in multiSort mode', async () => {
     const { host, el, keys, header, stable } = await setup();
     host.multi.set(true);

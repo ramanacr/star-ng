@@ -95,7 +95,7 @@ export class StarFieldLabelSuffix {}
     '[class.star-field--pending]': 'pending()',
     '[attr.aria-busy]': 'pending() || null',
     '(focusin)': 'onFocusIn($event)',
-    '(focusout)': 'suffixTooltip()?.hide()',
+    '(focusout)': 'onFocusOut($event)',
     '(keydown.escape)': 'suffixTooltip()?.hide()',
   },
   template: `
@@ -216,6 +216,7 @@ export class StarField {
   private readonly labelEndPanel = viewChild<ElementRef<HTMLElement>>('labelEndPanel');
 
   private readonly ids = inject(_IdGenerator);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   protected readonly text = inject(STAR_UI_TEXT);
   readonly labelId = this.ids.getId('star-field-label-');
@@ -327,6 +328,17 @@ export class StarField {
    * sees it too (the marker itself is not focusable). Focus on the end content of the label row
    * (a link) does not show it. Focus leaving the field and Escape hide it.
    */
+  /**
+   * Hides the marker tooltip when the focus leaves the field. A move inside the field keeps it:
+   * WebKit moves the focus of a date or time input into its inner parts, with a focusout on the
+   * way.
+   */
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && this.element.nativeElement.contains(next)) return;
+    this.suffixTooltip()?.hide();
+  }
+
   protected onFocusIn(event: FocusEvent): void {
     const tooltip = this.suffixTooltip();
     if (!tooltip) return;

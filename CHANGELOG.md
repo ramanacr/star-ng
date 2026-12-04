@@ -82,7 +82,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 #### Test infrastructure (internal)
 
-- The workflow `cross-browser-audit.yml` (run by hand: branch, browsers) runs the whole end-to-end suite in Firefox and WebKit, four shards per browser, with one retry, and uploads JSON results and an HTML report per shard. `E2E_CROSS_BROWSER_ALL` drops the `@cross-browser` filter of the `firefox` and `webkit` projects. The CI job `e2e-cross-browser` is unchanged ([#35](https://github.com/ramanacr/star-ng/issues/35)).
+- The workflow `cross-browser-audit.yml` (run by hand: branch, browsers) runs the whole end-to-end suite in Firefox and WebKit, four shards per browser, with one retry, and uploads JSON results and an HTML report per shard. `E2E_CROSS_BROWSER_ALL` drops the `@cross-browser` filter of the `firefox` and `webkit` projects. The CI job `e2e-cross-browser` is unchanged ([#35](https://github.com/ramanacr/star-ng/issues/35)). The inputs `grep` and `debug` run a subset with browser logs. Tests of a Chromium-only feature (PDF printing, clipboard permissions, edge refraction) skip the other browsers, and the forced colors tests skip WebKit, which has no forced colors mode.
 
 ### Changed
 
@@ -96,6 +96,11 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
 - Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
 - Chart: the gap between doughnut, pie and polar area slices (`arc.padAngle`) has one width from the rim to the centre: the straight edges of a slice are parallel to its neighbours'. It was an angle, so the gaps of a pie narrowed to nothing at the centre, where all the tips met, and the gaps of a doughnut were wider outside than inside. `padAngle` keeps its unit, now measured at the rim, so the gap at the rim is as before. A pie's slices now end in a tip just off the centre.
+
+### Fixed
+
+- Table and tree table: Shift + Enter on a sort button adds the column to the sort in Firefox too. Firefox gives the click of the Enter key no `shiftKey`, so the column replaced the sort. The key is now handled on keydown in every browser.
+- Field: the tooltip of the label marker (`labelSuffixTooltip`) stays while the focus moves inside the field. In WebKit, focusing a date or time input moves the focus into its parts and hid the tooltip at once.
 
 ## [0.12.0] - 2026-12-03
 

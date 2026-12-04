@@ -878,6 +878,24 @@ describe('StarTable groups, multi-sort, footer, row reorder and saved state', ()
     expect(host.sorts()).toEqual([{ field: 'status', order: 1 }]);
   });
 
+  it('adds a column with Shift + Enter and cancels the click that Enter would make', async () => {
+    const { fixture, host, sortButton } = await setup();
+    sortButton('Product').click();
+    const key = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    sortButton('Amount').dispatchEvent(key);
+    await fixture.whenStable();
+    expect(key.defaultPrevented).toBe(true);
+    expect(host.sorts()).toEqual([
+      { field: 'product', order: 1 },
+      { field: 'amount', order: 1 },
+    ]);
+  });
+
   it('shows rows under group headings and closes a group', async () => {
     const { fixture, el, host, column } = await setup();
     host.group.set('status');

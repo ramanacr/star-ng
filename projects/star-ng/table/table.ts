@@ -3429,6 +3429,16 @@ export class StarTable<T> extends StarTableInteraction<T> implements ɵStarTable
     this.emitLazy();
   }
 
+  /**
+   * Shift + Enter on a sort button. Firefox gives the click that Enter makes no `shiftKey`, so
+   * the key is handled here and its click is cancelled: every browser adds the column the same
+   * way.
+   */
+  protected sortByKey(column: StarColumn<T>, event: Event): void {
+    event.preventDefault();
+    this.sortBy(column, event as KeyboardEvent);
+  }
+
   /** `aria-sort` goes on one column only: the first sort column. */
   protected ariaSort(column: StarColumn<T>): string | null {
     return ɵstarAriaSort(column.sortable, this.sorts(), column.field);

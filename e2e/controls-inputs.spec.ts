@@ -6,8 +6,15 @@ async function paste(page: Page, selector: string, text: string): Promise<void> 
   await page.locator(selector).evaluate((box, value) => {
     const data = new DataTransfer();
     data.setData('text', value);
+    // Firefox drops clipboardData from the event init: it goes on the event itself.
     box.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+      Object.defineProperty(
+        new ClipboardEvent('paste', { bubbles: true, cancelable: true }),
+        'clipboardData',
+        {
+          value: data,
+        },
+      ),
     );
   }, text);
 }
