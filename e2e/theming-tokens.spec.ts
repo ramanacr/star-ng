@@ -176,12 +176,16 @@ test.describe('button tokens', () => {
       name: 'Outlined',
     });
     await theme(page, '.star-btn--primary { background: rgb(255, 0, 0); box-shadow: none; }');
+    // Poll: Firefox starts the background transition when the new sheet arrives and reads a
+    // value on the way back to transparent for a moment.
+    await expect
+      .poll(() => outlined.evaluate((node) => getComputedStyle(node).backgroundColor))
+      .toBe('rgba(0, 0, 0, 0)');
     const style = await outlined.evaluate((node) => {
       const computed = getComputedStyle(node);
-      return { background: computed.backgroundColor, border: computed.borderTopColor };
+      return { border: computed.borderTopColor, color: computed.color };
     });
-    expect(style.background).toBe('rgba(0, 0, 0, 0)');
-    expect(style.border).toBe(await outlined.evaluate((node) => getComputedStyle(node).color));
+    expect(style.border).toBe(style.color);
   });
 });
 
@@ -513,7 +517,9 @@ test.describe('select button tokens', () => {
 
   test('forced colors show the selected item by a fill and a frame, not by color alone', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colors mode');
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     for (const group of [
       single(page),

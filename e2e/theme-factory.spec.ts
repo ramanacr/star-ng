@@ -124,7 +124,12 @@ test('edge refraction: Chromium refracts the edges, other browsers keep the blur
 
 test('edge refraction: one filter pair, only the dock and the toast, mirrored in right to left', async ({
   page,
+  browserName,
 }) => {
+  test.skip(
+    browserName !== 'chromium',
+    'refraction is Chromium only (see the @cross-browser test)',
+  );
   await open(page, 'dark', 'rtl');
   const result = await refraction(page);
   expect(result.defs).toBe(2);
@@ -146,7 +151,11 @@ for (const [name, media] of [
   });
 }
 
-test('edge refraction: off in the solid variant', async ({ page }) => {
+test('edge refraction: off in the solid variant', async ({ page, browserName }) => {
+  test.skip(
+    browserName !== 'chromium',
+    'refraction is Chromium only (see the @cross-browser test)',
+  );
   await open(page, 'light');
   const live = example(page, 'Glass layers');
   const toast = live.locator('.docs-glass-stage .star-toast');

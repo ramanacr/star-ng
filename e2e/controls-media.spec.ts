@@ -396,8 +396,15 @@ test.describe('editor', () => {
         const data = new DataTransfer();
         data.setData('text/html', '<b onclick="alert(1)">Bold</b><script>alert(1)</script>');
         data.setData('text/plain', 'Bold');
+        // Firefox drops clipboardData from the event init: it goes on the event itself.
         area.dispatchEvent(
-          new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+          Object.defineProperty(
+            new ClipboardEvent('paste', { bubbles: true, cancelable: true }),
+            'clipboardData',
+            {
+              value: data,
+            },
+          ),
         );
         return area.innerHTML;
       });

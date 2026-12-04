@@ -116,6 +116,12 @@ describe('StarField label suffix', () => {
       expect(document.querySelector('.star-tooltip')?.textContent).toBe(
         'Required to close/transmit',
       );
+      // A move inside the field (WebKit focuses the parts of a date input) keeps the tooltip.
+      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: input }));
+      fixture.detectChanges();
+      expect(document.querySelector('.star-tooltip')?.textContent).toBe(
+        'Required to close/transmit',
+      );
       input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
       fixture.detectChanges();
       expect(document.querySelector('.star-tooltip')).toBeNull();

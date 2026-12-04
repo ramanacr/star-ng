@@ -58,7 +58,12 @@ test.describe('spreadsheet', () => {
     await grid.evaluate((element) => {
       const data = new DataTransfer();
       data.setData('text/plain', 'Bonus\t500\r\nTax\t=B11*-0.2\r\n');
-      element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+      // Firefox drops clipboardData from the event init: it goes on the event itself.
+      element.dispatchEvent(
+        Object.defineProperty(new ClipboardEvent('paste', { bubbles: true }), 'clipboardData', {
+          value: data,
+        }),
+      );
     });
     await expect(cell(grid, 'A11')).toHaveText('Bonus');
     await expect(cell(grid, 'B12')).toHaveText('-100');

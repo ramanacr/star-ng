@@ -335,6 +335,7 @@ const LOADING_KEY = '\u0000loading';
                     class="star-table__sort"
                     [attr.title]="multiSort() ? text.sortMultiHint : null"
                     (click)="sortBy(column, $event)"
+                    (keydown.shift.enter)="sortByKey(column, $event)"
                   >
                     <ng-container *ngTemplateOutlet="headerLabel; context: { $implicit: column }" />
                     @if (icons().get('sort'); as icon) {
@@ -1305,6 +1306,16 @@ export class StarTreeTable implements ɵStarTableCellHost {
   }
 
   // ---------------------------------------------------------------- sort
+
+  /**
+   * Shift + Enter on a sort button. Firefox gives the click that Enter makes no `shiftKey`, so
+   * the key is handled here and its click is cancelled: every browser adds the column the same
+   * way.
+   */
+  protected sortByKey(column: StarTreeTableColumn, event: Event): void {
+    event.preventDefault();
+    this.sortBy(column, event as KeyboardEvent);
+  }
 
   /** Sorts by a column. With `multiSort`, `event.shiftKey` adds the column to the sort. */
   sortBy(column: StarTreeTableColumn, event?: MouseEvent | KeyboardEvent): void {

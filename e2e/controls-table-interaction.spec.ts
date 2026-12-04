@@ -65,7 +65,14 @@ test.describe('table interaction', () => {
     await expect(cell(grid, 'SKU-101', 'item')).toBeFocused();
   });
 
-  test('selects a range with Shift + Arrow keys and copies it', async ({ page, context }) => {
+  test('selects a range with Shift + Arrow keys and copies it', async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    // Firefox and WebKit have no clipboard permissions to grant, so a script cannot read or
+    // write the system clipboard without a prompt.
+    test.skip(browserName !== 'chromium', 'the clipboard permissions are Chromium only');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await openPage(page);
     const live = example(page, 'Cell and range selection');
@@ -126,7 +133,10 @@ test.describe('table interaction', () => {
     await expectFocusLeftMenu(page);
   });
 
-  test('pastes tab-separated text into editable cells', async ({ page, context }) => {
+  test('pastes tab-separated text into editable cells', async ({ page, context, browserName }) => {
+    // Firefox and WebKit have no clipboard permissions to grant, so a script cannot read or
+    // write the system clipboard without a prompt.
+    test.skip(browserName !== 'chromium', 'the clipboard permissions are Chromium only');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await openPage(page);
     const live = example(page, 'Copy and paste');
