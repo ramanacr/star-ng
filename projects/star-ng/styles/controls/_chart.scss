@@ -332,7 +332,114 @@
     border-top: 1px solid rgb(255 255 255 / 0.3);
   }
 
+  // Entry animation (`animation`): each mark comes in once, when it is added. `scale` and
+  // `opacity` leave `transform` to the highlight offset of the slices. The delay grows with the
+  // category (`--star-chart-i`), up to 600ms.
+  .star-chart.star-chart--animate {
+    .star-chart__bar,
+    .star-chart__segment,
+    .star-chart__slice,
+    .star-chart__sector,
+    .star-chart__vertex,
+    .star-chart__point,
+    .star-chart__line,
+    .star-chart__area,
+    .star-chart__polygon {
+      animation: var(--star-chart-duration, 400ms) var(--star-chart-easing, ease-out)
+        min(calc(var(--star-chart-i, 0) * var(--star-chart-stagger, 30ms)), 600ms) both;
+    }
+    .star-chart__bar,
+    .star-chart__segment {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation-name: star-chart-grow-y;
+    }
+    .star-chart__bar.star-chart__bar--back {
+      transform-origin: 50% 0;
+    }
+    &.star-chart--horizontal .star-chart__bar,
+    &.star-chart--horizontal .star-chart__segment {
+      transform-origin: 0 50%;
+      animation-name: star-chart-grow-x;
+    }
+    &.star-chart--horizontal .star-chart__bar.star-chart__bar--back {
+      transform-origin: 100% 50%;
+    }
+    // Doughnut, pie and polar area grow from the center (0,0 of their view box).
+    .star-chart__slice,
+    .star-chart__sector,
+    .star-chart__polygon {
+      transform-box: view-box;
+      transform-origin: 0 0;
+      animation-name: star-chart-pop;
+    }
+    .star-chart__vertex,
+    .star-chart__point {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation-name: star-chart-pop;
+    }
+    // Lines and areas are drawn from the start of the category axis.
+    .star-chart__line,
+    .star-chart__area {
+      animation-name: star-chart-reveal;
+    }
+    &.star-chart--reversed .star-chart__line,
+    &.star-chart--reversed .star-chart__area {
+      animation-name: star-chart-reveal-back;
+    }
+  }
+  @keyframes star-chart-grow-y {
+    from {
+      scale: 1 0;
+    }
+  }
+  @keyframes star-chart-grow-x {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes star-chart-pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  @keyframes star-chart-reveal {
+    from {
+      clip-path: inset(-20px 100% -20px -20px);
+    }
+    to {
+      clip-path: inset(-20px -20px -20px -20px);
+    }
+  }
+  @keyframes star-chart-reveal-back {
+    from {
+      clip-path: inset(-20px -20px -20px 100%);
+    }
+    to {
+      clip-path: inset(-20px -20px -20px -20px);
+    }
+  }
+
+  // Selected data points (`selected`): an outline on the bar or slice, a ring on the point.
+  .star-chart__bar.star-chart__mark--selected,
+  .star-chart__slice.star-chart__mark--selected,
+  .star-chart__mark.star-chart__mark--selected {
+    stroke: var(--star-chart-selected, var(--star-text-strong));
+    stroke-width: 2.5;
+    paint-order: stroke;
+  }
+  .star-chart__target.star-chart__target--selected {
+    box-shadow:
+      0 0 0 2px var(--star-surface),
+      0 0 0 4px var(--star-chart-selected, var(--star-text-strong));
+  }
+
   @include star-reduced-motion {
+    .star-chart.star-chart--animate * {
+      animation: none;
+    }
     .star-chart__bar,
     .star-chart__mark,
     .star-chart__slice,

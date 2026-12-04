@@ -508,6 +508,8 @@ export interface StarUiText {
   ) => string;
   /** Chart: the labelled annotations, read after the description (`items`: "Target: 50; …"). */
   readonly chartAnnotations: (items: string) => string;
+  /** Chart: the name of a selected data point (`name`: "Sales, March: 30"). */
+  readonly chartPointSelected: (name: string) => string;
   readonly meterValue: (value: string, total: number) => string;
   // Query builder
   /** Name of a group whose rules must all match. */
@@ -1402,6 +1404,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   chartDescription: (kind, series, items, min, max) =>
     `${kind} with ${series} series and ${items} ${items === 1 ? 'item' : 'items'}, values from ${min} to ${max}. The same data is in the table.`,
   chartAnnotations: (items) => `Marked: ${items}.`,
+  chartPointSelected: (name) => `${name}, selected`,
   meterValue: (value, total) => `${value} of ${total}`,
 
   queryGroupAll: 'Match all of',
@@ -1827,6 +1830,7 @@ export const STAR_UI_TEXT_PARAMS: { readonly [K in keyof StarUiText]?: readonly 
   previewImage: ['alt'],
   meterValue: ['value', 'total'],
   chartAnnotations: ['items'],
+  chartPointSelected: ['name'],
   chartDescription: ['kind', 'series', 'items', 'min', 'max'],
   queryRuleRemoved: ['rule'],
   queryRuleRestored: ['rule'],

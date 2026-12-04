@@ -3624,6 +3624,34 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Bar, stacked bar, line and area: reference lines, bands and marked points."
       },
       {
+        "name": "animation",
+        "type": "boolean | StarChartAnimationOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "The entry animation of the marks: `false` turns it off, an object sets its `duration`, `easing` and `stagger`. Reduced motion turns it off. Chart.js `animation`."
+      },
+      {
+        "name": "selectionMode",
+        "type": "'none' | 'single' | 'multiple' | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Which data points a click, Enter or Space selects (`selection.mode`). Default `'none'`."
+      },
+      {
+        "name": "decimation",
+        "type": "boolean | StarChartDecimationOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Fewer points for long line and area charts (`decimation`): `false` turns it off, an object sets the `algorithm` and the `threshold`. Chart.js `decimation`."
+      },
+      {
+        "name": "responsive",
+        "type": "readonly StarChartResponsiveRule[] | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Options by chart width (`responsive`), over all the other options."
+      },
+      {
         "name": "plugins",
         "type": "readonly StarChartPlugin[]",
         "default": "[]",
@@ -3661,6 +3689,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Index of the highlighted category, slice or point: the one under the pointer or the focus. The marks, the legend and the tooltip follow it; set it to highlight one from outside, `null` clears it."
+      },
+      {
+        "name": "selected",
+        "type": "readonly StarChartPointRef[]",
+        "default": "[]",
+        "required": false,
+        "description": "The selected data points, with `selectionMode` `'single'` or `'multiple'`. Their marks are outlined and their names say \"selected\". Set it to select points from outside."
       }
     ],
     "outputs": [
@@ -25536,13 +25571,15 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chart/bar": "<star-chart\n  type=\"bar\"\n  title=\"Orders per month\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  categoryLabel=\"Month\"\n/>",
   "chart/combo": "<star-chart type=\"bar\" title=\"Orders and return rate\" [labels]=\"months\" [series]=\"combo\" />",
   "chart/custom-doughnut": "<star-chart\n  type=\"doughnut\"\n  title=\"Cases by status\"\n  [labels]=\"statuses\"\n  [series]=\"cases\"\n  palette=\"status\"\n  [colorMap]=\"statusColors\"\n  [arc]=\"{ innerRadius: '62%', cornerRadius: 6, padAngle: 1.5, hoverOffset: 8 }\"\n  [maxSlices]=\"null\"\n  [(highlighted)]=\"focusedStatus\"\n>\n  <ng-template starChartCenter let-total let-highlighted=\"highlighted\">\n    <span>{{ highlighted?.value ?? total }}</span>\n    <small>{{ highlighted?.label ?? 'cases' }}</small>\n  </ng-template>\n</star-chart>\n<p>Highlighted: {{ focusedStatus() === null ? 'none' : statuses[focusedStatus()!] }}</p>",
+  "chart/decimation": "<star-chart\n  type=\"line\"\n  title=\"Requests per minute, 600 samples\"\n  [labels]=\"samples\"\n  [series]=\"load\"\n  [decimation]=\"{ algorithm: 'min-max', threshold: 200 }\"\n  [line]=\"{ curve: 'linear', width: 1.5 }\"\n/>",
   "chart/doughnut": "<star-chart\n  type=\"doughnut\"\n  title=\"Traffic by channel\"\n  [labels]=\"channels\"\n  [series]=\"traffic\"\n/>",
-  "chart/export": "<div class=\"docs-stack\">\n  <star-chart\n    #exported\n    type=\"bar\"\n    title=\"Orders per month, export\"\n    [labels]=\"months\"\n    [series]=\"orders\"\n  />\n  <div class=\"docs-row\">\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadSvg(exported)\"\n    >\n      Download SVG\n    </button>\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadPng(exported)\"\n    >\n      Download PNG\n    </button>\n  </div>\n</div>",
+  "chart/export": "<div class=\"docs-stack\">\n  <star-chart\n    #exported\n    type=\"bar\"\n    title=\"Orders per month, export\"\n    [labels]=\"months\"\n    [series]=\"orders\"\n  />\n  <div class=\"docs-row\">\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadSvg(exported)\"\n    >\n      Download SVG\n    </button>\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadPng(exported)\"\n    >\n      Download PNG\n    </button>\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"downloadCsv(exported)\"\n    >\n      Download CSV\n    </button>\n  </div>\n</div>",
   "chart/horizontal": "<star-chart\n  type=\"bar\"\n  horizontal\n  title=\"Orders per region\"\n  [labels]=\"longRegions\"\n  [series]=\"regionChannels\"\n/>",
   "chart/interaction": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders per month, interactive\"\n    [labels]=\"months\"\n    [series]=\"orders\"\n    (pointSelect)=\"picked.set($event)\"\n  >\n    <ng-template starChartTooltip let-points let-label=\"label\">\n      <span class=\"star-chart__tip-title\">{{ label }}</span>\n      @for (point of points; track point.seriesIndex) {\n        <span class=\"star-chart__tip-row\"\n          >{{ point.series }}: {{ point.value }} orders</span\n        >\n      }\n    </ng-template>\n  </star-chart>\n  <p class=\"docs-output\" role=\"status\">\n    Selected:\n    {{\n      picked()\n        ? orders[picked()!.seriesIndex].label +\n          ', ' +\n          months[picked()!.index] +\n          ': ' +\n          picked()!.value\n        : 'none'\n    }}\n  </p>\n</div>",
   "chart/legend": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders by channel\"\n    [labels]=\"months\"\n    [series]=\"channelOrders\"\n    [(hiddenSeries)]=\"hiddenChannels\"\n    legendPosition=\"end\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Hidden series: {{ hiddenChannels().join(', ') || 'none' }}\n  </p>\n</div>",
   "chart/line": "<star-chart\n  type=\"line\"\n  title=\"Orders per month, line\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
   "chart/long-labels": "<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"stacked-bar\"\n    title=\"Orders by region\"\n    [labels]=\"longRegions\"\n    [series]=\"regionChannels\"\n  />\n</div>\n<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"radar\"\n    title=\"Detailed ratings\"\n    [labels]=\"longCriteria\"\n    [series]=\"ratings\"\n  />\n</div>",
+  "chart/motion": "<star-chart\n  type=\"bar\"\n  title=\"Tickets per team, select to compare\"\n  [labels]=\"teams\"\n  [series]=\"tickets\"\n  selectionMode=\"multiple\"\n  [(selected)]=\"selectedPoints\"\n  [responsive]=\"narrowLegend\"\n  [animation]=\"slowMotion\"\n/>\n<p class=\"docs-output\" role=\"status\">Selected: {{ selectedText() }}</p>",
   "chart/options": "<star-chart\n  type=\"bar\"\n  title=\"Orders per month, rounded\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  [options]=\"barOptions\"\n/>\n<star-chart\n  type=\"line\"\n  title=\"Orders per month, smooth\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  [line]=\"{ curve: 'monotone', width: 3 }\"\n/>",
   "chart/pie": "<star-chart type=\"pie\" title=\"Revenue by region\" [labels]=\"regions\" [series]=\"revenue\" />",
   "chart/polar-area": "<star-chart\n  type=\"polar-area\"\n  title=\"Visits by weekday\"\n  [labels]=\"weekdays\"\n  [series]=\"weekdayVisits\"\n  categoryLabel=\"Weekday\"\n/>",

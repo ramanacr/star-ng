@@ -52,6 +52,71 @@ export interface StarChartOptions {
    * labels are read out with the description of the chart.
    */
   readonly annotations?: readonly StarChartAnnotation[];
+  /** How the marks come in: on by default, off with `{ enabled: false }` or reduced motion. */
+  readonly animation?: StarChartAnimationOptions;
+  /** Clicking, Enter or Space on a data point selects it (`selected`). Default `'none'`. */
+  readonly selection?: StarChartSelectionOptions;
+  /**
+   * Options for a width of the chart: every rule whose `minWidth` and `maxWidth` hold for the
+   * width of the chart element merges its `options` over the others, in order. Highcharts
+   * `responsive.rules`, ApexCharts `responsive`.
+   */
+  readonly responsive?: readonly StarChartResponsiveRule[];
+  /**
+   * Line and area charts with more points than `threshold`: each line keeps the points that
+   * keep its shape. The table, the export and the description keep every value. Chart.js
+   * `decimation`.
+   */
+  readonly decimation?: StarChartDecimationOptions;
+}
+
+/** Fewer points for long lines. */
+export interface StarChartDecimationOptions {
+  /** Default true. It applies only above `threshold`, to line and area charts without bars. */
+  readonly enabled?: boolean;
+  /**
+   * `'lttb'` (Largest-Triangle-Three-Buckets) keeps the shape; `'min-max'` keeps every peak and
+   * dip. Default `'lttb'`.
+   */
+  readonly algorithm?: 'lttb' | 'min-max';
+  /**
+   * Most points to draw per line. Default: twice the width of the plot in pixels, at least
+   * 200 (1000 before the plot is measured).
+   */
+  readonly threshold?: number;
+}
+
+/** The entry animation of the marks. */
+export interface StarChartAnimationOptions {
+  /** Default true. Reduced motion turns it off whatever this says. */
+  readonly enabled?: boolean;
+  /** Length of the animation of one mark, in milliseconds. Default 400. */
+  readonly duration?: number;
+  /** A CSS easing function. Default `cubic-bezier(0.2, 0, 0, 1)`. */
+  readonly easing?: string;
+  /** Delay between one category and the next, in milliseconds. Default 30. */
+  readonly stagger?: number;
+}
+
+/** Which data points can be selected. */
+export interface StarChartSelectionOptions {
+  /** `'single'`: one at a time. `'multiple'`: each click adds or removes one. Default `'none'`. */
+  readonly mode?: 'none' | 'single' | 'multiple';
+}
+
+/** A data point: its series (0 for doughnut, pie and polar area) and its category. */
+export interface StarChartPointRef {
+  readonly seriesIndex: number;
+  readonly index: number;
+}
+
+/** Options for a range of chart widths, in CSS pixels. */
+export interface StarChartResponsiveRule {
+  /** The rule holds up to this width (inclusive). */
+  readonly maxWidth?: number;
+  /** The rule holds from this width (inclusive). */
+  readonly minWidth?: number;
+  readonly options: Omit<StarChartOptions, 'responsive'>;
 }
 
 /** What a formatter function knows about the value it formats. */
@@ -344,6 +409,9 @@ export function starChartLibraryDefaults(type: string): StarChartOptions {
       category: { show: true, grid: false, reverse: false, type: 'category' },
     },
     dataLabels: { show: false, position: 'auto', minAngle: 14, minSize: 16 },
+    animation: { enabled: true, duration: 400, easing: 'cubic-bezier(0.2, 0, 0, 1)', stagger: 30 },
+    selection: { mode: 'none' },
+    decimation: { enabled: true, algorithm: 'lttb' },
   };
 }
 

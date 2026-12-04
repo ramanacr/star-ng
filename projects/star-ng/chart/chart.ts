@@ -31,12 +31,14 @@ import {
 } from '@star-ng/ui/core';
 import {
   STAR_CHART_CONFIG,
+  StarChartAnimationOptions,
   StarChartAnnotation,
   StarChartArcOptions,
   StarChartAxesOptions,
   StarChartBarOptions,
   starChartColor,
   StarChartDataLabelOptions,
+  StarChartDecimationOptions,
   StarChartFormatContext,
   StarChartFormatOptions,
   StarChartLegendDisplay,
@@ -45,11 +47,19 @@ import {
   StarChartLineOptions,
   StarChartOptions,
   StarChartPalette,
+  StarChartPointRef,
+  StarChartResponsiveRule,
   StarChartValueAxisOptions,
   starMergeChartOptions,
   starPaletteColor,
 } from './chart-config';
-import { starChartPng, starChartSvgDocument, starChartViewBox } from './chart-export';
+import {
+  starChartCsv,
+  StarChartCsvOptions,
+  starChartPng,
+  starChartSvgDocument,
+  starChartViewBox,
+} from './chart-export';
 import {
   areaRadius,
   axisAngles,
@@ -61,7 +71,9 @@ import {
   linearRadius,
   linePath,
   logScale,
+  lttbIndices,
   markerPath,
+  minMaxIndices,
   niceScale,
   polarPoint,
   polarSectors,
@@ -215,6 +227,26 @@ export interface StarChartPluginContext {
   readonly type: StarChartType;
   readonly labels: readonly string[];
   readonly series: readonly (StarChartSeries | StarChartPointSeries)[];
+  /** The options of every layer, merged (with the `responsive` rules that hold). */
+  readonly options: StarChartOptions;
+  /** Bars run from left to right; `category` is then a `y` and `value` an `x`. */
+  readonly horizontal: boolean;
+  /** Width of the plot on the screen, in pixels; 0 before it is measured and on the server. */
+  readonly pixelWidth: number;
+  /**
+   * Bar, stacked bar, line and area charts: the plot area inside the axes, in `viewBox` units.
+   * `null` for the other types.
+   */
+  readonly plot: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  } | null;
+  /** Position of the middle of a category along the category axis (NaN without `plot`). */
+  category(index: number): number;
+  /** Position of a value along the value axis or the second value axis (NaN without `plot`). */
+  value(value: number, axis?: 'value' | 'secondary'): number;
 }
 
 /**
@@ -279,6 +311,12 @@ interface AnnotationMark {
     '[class.star-chart--legend-start]': "legendAt() === 'start'",
     '[class.star-chart--legend-end]': "legendAt() === 'end'",
     '[class]': 'themeClass()',
+    '[class.star-chart--animate]': 'animated()',
+    '[class.star-chart--horizontal]': 'isHorizontal()',
+    '[class.star-chart--reversed]': 'categoryReversed()',
+    '[style.--star-chart-duration]': 'motion().duration',
+    '[style.--star-chart-easing]': 'motion().easing',
+    '[style.--star-chart-stagger]': 'motion().stagger',
   },
   template: `
     <figure
@@ -455,6 +493,8 @@ interface AnnotationMark {
                           class="star-chart__slice"
                           [attr.d]="slice.path"
                           [style.fill]="slice.color"
+                          [style.--star-chart-i]="i"
+                          [class.star-chart__mark--selected]="isSelected(0, i)"
                           [style.transform]="
                             hover() === i && (slice.dx || slice.dy)
                               ? 'translate(' + slice.dx + 'px, ' + slice.dy + 'px)'
@@ -581,6 +621,10 @@ interface AnnotationMark {
                           class="star-chart__mark star-chart__vertex"
                           [attr.d]="vertex.shape"
                           [style.--mark]="polygon.color"
+                          [style.--star-chart-i]="vertex.index"
+                          [class.star-chart__mark--selected]="
+                            isSelected(polygon.slot, vertex.index)
+                          "
                         />
                       }
                     }
@@ -662,6 +706,8 @@ interface AnnotationMark {
                           class="star-chart__mark star-chart__sector"
                           [attr.d]="sector.path"
                           [style.--mark]="sector.color"
+                          [style.--star-chart-i]="sector.index"
+                          [class.star-chart__mark--selected]="isSelected(0, sector.index)"
                           [class.star-chart__mark--dim]="
                             hover() !== null && hover() !== sector.index
                           "
@@ -804,6 +850,8 @@ interface AnnotationMark {
                       class="star-chart__mark star-chart__point"
                       [attr.d]="point.shape"
                       [style.--mark]="point.color"
+                      [style.--star-chart-i]="point.local"
+                      [class.star-chart__mark--selected]="isSelected(point.series, point.local)"
                       [class.star-chart__mark--dim]="hover() !== null && hover() !== point.index"
                     />
                   }
@@ -1003,6 +1051,8 @@ interface AnnotationMark {
                         [attr.width]="segment.width"
                         [attr.height]="segment.height"
                         [style.--mark]="segment.color"
+                        [style.--star-chart-i]="segment.index"
+                        [class.star-chart__mark--selected]="isSelected(segment.slot, segment.index)"
                         [class.star-chart__mark--dim]="
                           hover() !== null && hover() !== segment.index
                         "
@@ -1015,6 +1065,11 @@ interface AnnotationMark {
                         class="star-chart__bar"
                         [attr.d]="bar.path"
                         [style.fill]="bar.color"
+                        [style.--star-chart-i]="bar.index"
+                        [class.star-chart__bar--back]="
+                          isHorizontal() ? bar.end < bar.base : bar.end > bar.base
+                        "
+                        [class.star-chart__mark--selected]="isSelected(bar.slot, bar.index)"
                         [class.star-chart__mark--dim]="hover() !== null && hover() !== bar.index"
                       />
                     }
@@ -1105,14 +1160,14 @@ interface AnnotationMark {
                     </text>
                   }
                   <!-- Hit targets: one full band per category, wider than the marks. -->
-                  @for (hit of hits(); track $index; let i = $index) {
+                  @for (hit of hits(); track hit.index) {
                     <rect
                       class="star-chart__hit"
                       [attr.x]="hit.x"
                       [attr.y]="hit.y"
                       [attr.width]="hit.width"
                       [attr.height]="hit.height"
-                      (mouseenter)="hover.set(i)"
+                      (mouseenter)="hover.set(hit.index)"
                     />
                   }
                 </svg>
@@ -1182,7 +1237,12 @@ interface AnnotationMark {
                   role="img"
                   [attr.data-point]="r + '-' + c"
                   [attr.tabindex]="r === cursor().row && c === cursor().col ? 0 : -1"
-                  [attr.aria-label]="point.name"
+                  [attr.aria-label]="
+                    isSelected(point.seriesIndex, point.index)
+                      ? text.chartPointSelected(point.name)
+                      : point.name
+                  "
+                  [class.star-chart__target--selected]="isSelected(point.seriesIndex, point.index)"
                   [style.left.%]="point.left"
                   [style.top.%]="point.top"
                   (focus)="onPointFocus(r, c, point)"
@@ -1434,10 +1494,45 @@ export class StarChart {
    * clears it.
    */
   readonly highlighted = model<number | null>(null);
+  /**
+   * The entry animation of the marks: `false` turns it off, an object sets its `duration`,
+   * `easing` and `stagger`. Reduced motion turns it off. Chart.js `animation`.
+   */
+  readonly animation = input<boolean | StarChartAnimationOptions | undefined>(undefined);
+  /** Which data points a click, Enter or Space selects (`selection.mode`). Default `'none'`. */
+  readonly selectionMode = input<'none' | 'single' | 'multiple' | undefined>(undefined);
+  /**
+   * The selected data points, with `selectionMode` `'single'` or `'multiple'`. Their marks are
+   * outlined and their names say "selected". Set it to select points from outside.
+   */
+  readonly selected = model<readonly StarChartPointRef[]>([]);
+  /**
+   * Fewer points for long line and area charts (`decimation`): `false` turns it off, an object
+   * sets the `algorithm` and the `threshold`. Chart.js `decimation`.
+   */
+  readonly decimation = input<boolean | StarChartDecimationOptions | undefined>(undefined);
+  /** Options by chart width (`responsive`), over all the other options. */
+  readonly responsive = input<readonly StarChartResponsiveRule[] | undefined>(undefined);
+  /**
+   * Width of the chart element, in pixels (browser only, from a ResizeObserver); the
+   * `responsive` rules hold for it. 0 until it is measured: then no rule holds.
+   */
+  protected readonly hostWidth = signal(0);
 
   private readonly config = inject(STAR_CHART_CONFIG);
-  /** The options of every layer, merged. */
+  /** The options of every layer, merged, then the `responsive` rules that hold for the width. */
   protected readonly resolved = computed(() => {
+    const base = this.layered();
+    const width = this.hostWidth();
+    const rules = base.responsive ?? [];
+    if (!width || !rules.length) return base;
+    const holds = (rule: StarChartResponsiveRule) =>
+      (rule.maxWidth === undefined || width <= rule.maxWidth) &&
+      (rule.minWidth === undefined || width >= rule.minWidth);
+    return starMergeChartOptions(base, ...rules.filter(holds).map((rule) => rule.options));
+  });
+  /** The options of every layer, merged. */
+  private readonly layered = computed(() => {
     const type = this.type();
     const legend = this.legend();
     const legendLayer: StarChartLegendOptions = {
@@ -1450,6 +1545,8 @@ export class StarChart {
     };
     const theme = this.theme();
     const dataLabels = this.dataLabels();
+    const animation = this.animation();
+    const decimation = this.decimation();
     return starMergeChartOptions(
       starChartLibraryDefaults(type),
       this.config.defaults,
@@ -1479,6 +1576,10 @@ export class StarChart {
         ).axes,
         dataLabels: typeof dataLabels === 'boolean' ? { show: dataLabels } : dataLabels,
         annotations: this.annotations(),
+        animation: typeof animation === 'boolean' ? { enabled: animation } : animation,
+        selection: this.selectionMode() ? { mode: this.selectionMode() } : undefined,
+        responsive: this.responsive(),
+        decimation: typeof decimation === 'boolean' ? { enabled: decimation } : decimation,
       },
     );
   });
@@ -1492,6 +1593,26 @@ export class StarChart {
   /** Context of the totals, for the formatter. */
   protected readonly TOTAL: StarChartFormatContext = { target: 'total' };
   protected readonly legendAt = computed(() => this.resolved().legend?.position ?? 'top');
+  /** The entry animation is on. */
+  protected readonly animated = computed(() => this.resolved().animation?.enabled !== false);
+  /** The animation settings as CSS values. */
+  protected readonly motion = computed(() => {
+    const a = this.resolved().animation ?? {};
+    const ms = (value: number | undefined, fallback: number) =>
+      `${Math.max(0, toFinite(value, fallback))}ms`;
+    return {
+      duration: ms(a.duration, 400),
+      easing: a.easing || 'cubic-bezier(0.2, 0, 0, 1)',
+      stagger: ms(a.stagger, 30),
+    };
+  });
+  protected readonly selectionKind = computed(() => this.resolved().selection?.mode ?? 'none');
+  private readonly selectedKeys = computed(
+    () => new Set(this.selected().map((ref) => `${ref.seriesIndex}:${ref.index}`)),
+  );
+  protected isSelected(seriesIndex: number, index: number): boolean {
+    return this.selectedKeys().has(`${seriesIndex}:${index}`);
+  }
   protected readonly themeClass = computed(() => {
     const theme = this.theme();
     return theme ? `star-chart-theme-${theme.replace(/[^\w-]/g, '-')}` : '';
@@ -2166,14 +2287,14 @@ export class StarChart {
     const width = this.plotWidth();
     return width > 0 ? Math.min(2, Math.max(1, W / width)) : 1;
   });
-  /** Show every `step`-th category label: 1, unless the zoomed labels need more room. */
+  /** Show every `step`-th category label: 1, unless the labels need more room than a band. */
   protected readonly labelStep = computed(() => {
     const zoom = this.textZoom();
-    if (zoom <= 1) return 1;
     const band = this.band();
+    if (!(band > 0)) return 1;
     if (this.isHorizontal()) return Math.max(1, Math.ceil((16 * zoom) / band));
     const longest = Math.max(0, ...this.categoryNames().map((label) => label.length));
-    const wanted = Math.min(longest, 6) * 6.5 * zoom;
+    const wanted = (Math.min(longest, 6) * 6.5 + 6) * zoom;
     return Math.max(1, Math.ceil(wanted / band));
   });
   /** Category labels cut to their room, with the full text as a title. */
@@ -2219,18 +2340,16 @@ export class StarChart {
     const start = horizontal ? pad.top : pad.left;
     const end = horizontal ? H - pad.bottom : W - pad.right;
     const positions = this.positions();
-    const order = positions.map((_, i) => i).sort((a, b) => positions[a] - positions[b]);
-    const edges = new Array<{ from: number; to: number }>(positions.length);
-    order.forEach((index, k) => {
-      const before = k > 0 ? (positions[order[k - 1]] + positions[index]) / 2 : start;
-      const after = k < order.length - 1 ? (positions[index] + positions[order[k + 1]]) / 2 : end;
-      edges[index] = { from: before, to: after };
+    // A thinned line: one band per point that is drawn.
+    const indices = this.thinnedIndices() ?? positions.map((_, i) => i);
+    const order = [...indices].sort((a, b) => positions[a] - positions[b]);
+    return order.map((index, k) => {
+      const from = k > 0 ? (positions[order[k - 1]] + positions[index]) / 2 : start;
+      const to = k < order.length - 1 ? (positions[index] + positions[order[k + 1]]) / 2 : end;
+      return horizontal
+        ? { index, x: pad.left, y: from, width: W - pad.left - pad.right, height: to - from }
+        : { index, x: from, y: pad.top, width: to - from, height: H - pad.top - pad.bottom };
     });
-    return edges.map(({ from, to }) =>
-      horizontal
-        ? { x: pad.left, y: from, width: W - pad.left - pad.right, height: to - from }
-        : { x: from, y: pad.top, width: to - from, height: H - pad.top - pad.bottom },
-    );
   });
   /** Where the tooltip of the hovered category goes, in percent of the plot. */
   protected readonly tipAt = computed(() => {
@@ -2340,15 +2459,63 @@ export class StarChart {
   }
 
   /** Lines (line and area charts, and series with `type: 'line'` in a bar chart). */
+  /**
+   * Line and area charts with more categories than the threshold (`decimation`): the indices
+   * that each line keeps, by series slot. `null` when every point is drawn.
+   */
+  protected readonly thinned = computed<ReadonlyMap<number, readonly number[]> | null>(() => {
+    const options = this.resolved().decimation;
+    if (options?.enabled === false || this.kind() !== 'axis' || this.hasBars()) return null;
+    const count = this.labels().length;
+    const width = this.plotWidth();
+    const threshold = Math.max(
+      3,
+      Math.floor(toFinite(options?.threshold, width ? Math.max(200, width * 2) : 1000)),
+    );
+    if (count <= threshold) return null;
+    const kept = new Map<number, readonly number[]>();
+    for (const s of this.drawn()) {
+      if (this.seriesKind(s) !== 'line') continue;
+      const values = Array.from({ length: count }, (_, i) => {
+        const v = s.data[i];
+        return typeof v === 'number' && Number.isFinite(v) ? v : NaN;
+      });
+      if (options?.algorithm === 'min-max') {
+        kept.set(s.slot, minMaxIndices(values, threshold));
+      } else {
+        const secondary = this.onSecondary(s);
+        const points = values.map((v, i) => ({
+          x: this.x(i),
+          y: Number.isNaN(v) ? NaN : this.y(v, secondary),
+        }));
+        kept.set(s.slot, lttbIndices(points, threshold));
+      }
+    }
+    return kept;
+  });
+  /** Every index that a thinned line keeps, in order; `null` when every point is drawn. */
+  protected readonly thinnedIndices = computed<readonly number[] | null>(() => {
+    const kept = this.thinned();
+    if (!kept) return null;
+    const all = new Set<number>();
+    for (const indices of kept.values()) for (const i of indices) all.add(i);
+    return [...all].sort((a, b) => a - b);
+  });
+
   protected readonly lines = computed(() =>
     this.drawn()
       .filter((s) => this.seriesKind(s) === 'line')
       .map((s) => {
         const secondary = this.onSecondary(s);
+        const kept = this.thinned()?.get(s.slot);
         const path = linePath(
-          s.data.map((v, i) => ({ x: this.x(i), y: this.y(v, secondary) })),
+          kept
+            ? kept.map((i) => ({ x: this.x(i), y: this.y(s.data[i], secondary) }))
+            : s.data.map((v, i) => ({ x: this.x(i), y: this.y(v, secondary) })),
           this.resolved().line?.curve ?? 'linear',
         );
+        const first = kept ? (kept[0] ?? 0) : 0;
+        const last = kept ? (kept[kept.length - 1] ?? 0) : s.data.length - 1;
         const base = this.y(0, secondary);
         return {
           label: s.label,
@@ -2358,9 +2525,8 @@ export class StarChart {
           color: this.seriesColor(s.slot),
           path,
           // Area: the line, then down to the baseline and back to the first point.
-          area: s.data.length
-            ? `${path}L${this.x(s.data.length - 1)},${base}L${this.x(0)},${base}Z`
-            : '',
+          area: s.data.length ? `${path}L${this.x(last)},${base}L${this.x(first)},${base}Z` : '',
+          kept: kept ?? null,
         };
       }),
   );
@@ -2450,8 +2616,9 @@ export class StarChart {
       }
     }
     for (const line of this.lines()) {
+      const kept = line.kept ? new Set(line.kept) : null;
       line.data.forEach((value, i) => {
-        if (!Number.isFinite(value)) return;
+        if (!Number.isFinite(value) || (kept && !kept.has(i))) return;
         items.push({
           key: `${i}-${line.slot}`,
           index: i,
@@ -2903,7 +3070,27 @@ export class StarChart {
         this.horizontal();
         this.percent();
         this.resolved();
-        const context = { type: this.type(), labels: this.labels(), series: this.series() };
+        const axis = this.kind() === 'axis';
+        const pad = this.pad();
+        const context = {
+          type: this.type(),
+          labels: this.labels(),
+          series: this.series(),
+          options: this.resolved(),
+          horizontal: this.isHorizontal(),
+          pixelWidth: this.plotWidth(),
+          plot: axis
+            ? {
+                left: pad.left,
+                top: pad.top,
+                width: W - pad.left - pad.right,
+                height: H - pad.top - pad.bottom,
+              }
+            : null,
+          category: (index: number) => (axis ? this.x(index) : NaN),
+          value: (value: number, which: 'value' | 'secondary' = 'value') =>
+            axis ? this.y(value, which === 'secondary') : NaN,
+        };
         const svg = this.plotSvg();
         if (!svg) return;
         for (const old of svg.querySelectorAll(':scope > [data-star-plugin]')) old.remove();
@@ -2945,11 +3132,16 @@ export class StarChart {
     afterNextRender(() => {
       // Browser only: afterNextRender does not run on the server.
       if (typeof ResizeObserver === 'undefined') return;
+      const host = this.host.nativeElement;
       const observer = new ResizeObserver((entries) => {
-        const width = entries[0]?.contentRect.width ?? 0;
-        if (width !== this.plotWidth()) this.plotWidth.set(width);
+        for (const entry of entries) {
+          const width = entry.contentRect.width ?? 0;
+          const size = entry.target === host ? this.hostWidth : this.plotWidth;
+          if (width !== size()) size.set(width);
+        }
       });
-      const plot = this.host.nativeElement.querySelector('.star-chart__plot');
+      observer.observe(host);
+      const plot = host.querySelector('.star-chart__plot');
       if (plot) observer.observe(plot);
       destroyRef.onDestroy(() => observer.disconnect());
     });
@@ -3033,6 +3225,54 @@ export class StarChart {
     if (!svgDocument || !box) return null;
     const doc = this.host.nativeElement.ownerDocument;
     return starChartPng(doc, svgDocument, box.width, box.height, scale);
+  }
+  /**
+   * The data of the chart as CSV text, with the same rows and columns as the data table: the
+   * values as numbers (or as the chart shows them with `formatted: true`), every series and every
+   * point, also those that are hidden or thinned out. `exportCsv()` of Highcharts `exporting`.
+   */
+  exportCsv(options: StarChartCsvOptions = {}): string {
+    const formatted = !!options.formatted;
+    const value = (v: number, context?: StarChartFormatContext) =>
+      formatted ? this.formatValue(v, context) : v;
+    const rows: (string | number)[][] = [];
+    const header: string[] = [this.firstHeader()];
+    if (this.round()) {
+      header.push(this.series()[0]?.label ?? this.text.chartValue, this.text.chartShare);
+      rows.push(header);
+      for (const slice of this.slices()) {
+        rows.push([
+          slice.label,
+          value(slice.value),
+          formatted ? this.pct(slice.percent) : slice.percent,
+        ]);
+      }
+    } else if (this.kind() === 'scatter') {
+      header.push(this.xName(), this.yName());
+      rows.push(header);
+      for (const row of this.scatterRows()) {
+        rows.push([
+          row.series,
+          formatted ? this.precise(row.x) : row.x,
+          formatted ? this.precise(row.y) : row.y,
+        ]);
+      }
+    } else {
+      const names = formatted ? this.categoryNames() : this.labels();
+      const polar = this.kind() === 'polar';
+      const series = polar ? this.numeric().slice(0, 1) : this.numeric();
+      header.push(...(polar ? [this.valueName()] : series.map((s) => s.label)));
+      const stacked = this.type() === 'stacked-bar';
+      if (stacked) header.push(this.text.chartTotal);
+      rows.push(header);
+      names.forEach((name, i) => {
+        const row: (string | number)[] = [name];
+        for (const s of series) row.push(value(toFinite(s.data[i])));
+        if (stacked) row.push(value(this.tableStack()[i]?.total ?? 0, this.TOTAL));
+        rows.push(row);
+      });
+    }
+    return starChartCsv(rows, options.separator ?? ',');
   }
 
   // ---------- Data point focus, tooltip and selection ----------
@@ -3133,8 +3373,11 @@ export class StarChart {
       }
       default: {
         const horizontal = this.isHorizontal();
+        // A thinned line: one target per point that is drawn.
+        const thin = this.thinnedIndices();
         return this.drawn().map((s, si) =>
-          labels.map((label, i) => {
+          (thin ?? labels.map((_, i) => i)).map((i) => {
+            const label = labels[i] ?? '';
             const value = toFinite(s.data[i]);
             let along = this.y(value, this.onSecondary(s));
             let across = this.x(i);
@@ -3197,6 +3440,22 @@ export class StarChart {
   }
 
   protected selectPoint(point: StarChartPointTarget): void {
+    const mode = this.selectionKind();
+    if (mode !== 'none') {
+      const ref: StarChartPointRef = { seriesIndex: point.seriesIndex, index: point.index };
+      const on = this.isSelected(ref.seriesIndex, ref.index);
+      const same = (r: StarChartPointRef) =>
+        r.seriesIndex === ref.seriesIndex && r.index === ref.index;
+      this.selected.set(
+        mode === 'single'
+          ? on
+            ? []
+            : [ref]
+          : on
+            ? this.selected().filter((r) => !same(r))
+            : [...this.selected(), ref],
+      );
+    }
     this.pointSelect.emit({
       seriesIndex: point.seriesIndex,
       index: point.index,

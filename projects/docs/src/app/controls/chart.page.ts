@@ -1,13 +1,22 @@
-import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+  ViewEncapsulation,
+} from '@angular/core';
 import {
   StarChart,
+  StarChartAnimationOptions,
   StarChartAnnotation,
   StarChartAxesOptions,
   StarChartCenter,
   StarChartFormatOptions,
   StarChartOptions,
+  StarChartPointRef,
   StarChartPointSelectEvent,
   StarChartPointSeries,
+  StarChartResponsiveRule,
   StarChartSeries,
   StarChartTooltip,
 } from '@star-ng/ui/chart';
@@ -160,6 +169,41 @@ import { DOCS, DocsRow } from '../shared/docs';
           [labels]="endpoints"
           [series]="requests"
           [axes]="logAxes"
+        />
+      </docs-example>
+
+      <docs-example
+        heading="Selection, responsive rules and animation"
+        source="chart/motion"
+        [script]="motionScript"
+        note="selectionMode single or multiple lets a click, Enter or Space select points; the selected model holds them, and their marks are outlined. responsive merges options by the width of the chart: here the legend moves under the plot below 480px. animation sets the entry animation, or turns it off; reduced motion turns it off too."
+      >
+        <star-chart
+          type="bar"
+          title="Tickets per team, select to compare"
+          [labels]="teams"
+          [series]="tickets"
+          selectionMode="multiple"
+          [(selected)]="selectedPoints"
+          [responsive]="narrowLegend"
+          [animation]="slowMotion"
+        />
+        <p class="docs-output" role="status">Selected: {{ selectedText() }}</p>
+      </docs-example>
+
+      <docs-example
+        heading="Long lines: decimation"
+        source="chart/decimation"
+        [script]="decimationScript"
+        note="A line or area chart with more points than the threshold (default: twice the plot width in pixels) draws only the points that keep its shape: decimation sets the algorithm (lttb or min-max) and the threshold, or false draws every point. The focus targets and the hover bands follow the drawn points; the data table and exportCsv() keep all 600 values."
+      >
+        <star-chart
+          type="line"
+          title="Requests per minute, 600 samples"
+          [labels]="samples"
+          [series]="load"
+          [decimation]="{ algorithm: 'min-max', threshold: 200 }"
+          [line]="{ curve: 'linear', width: 1.5 }"
         />
       </docs-example>
 
@@ -355,7 +399,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Export as SVG or PNG"
         source="chart/export"
         [script]="exportScript"
-        note="exportSvg() returns the plot as a stand-alone SVG document: the colors of the tokens are resolved and the title is in it. exportPng(scale) draws it on a canvas and resolves to a PNG Blob. Both work in the browser only: on the server exportSvg() returns an empty string and exportPng() resolves to null."
+        note="exportSvg() returns the plot as a stand-alone SVG document: the colors of the tokens are resolved and the title is in it. exportPng(scale) draws it on a canvas and resolves to a PNG Blob. Both work in the browser only: on the server exportSvg() returns an empty string and exportPng() resolves to null. exportCsv() returns the rows of the data table as CSV text (numbers, or the shown values with formatted: true), on the server too."
       >
         <div class="docs-stack">
           <star-chart
@@ -379,6 +423,13 @@ import { DOCS, DocsRow } from '../shared/docs';
               (click)="downloadPng(exported)"
             >
               Download PNG
+            </button>
+            <button
+              type="button"
+              class="star-btn star-btn--secondary"
+              (click)="downloadCsv(exported)"
+            >
+              Download CSV
             </button>
           </div>
         </div>
@@ -537,6 +588,30 @@ import { DOCS, DocsRow } from '../shared/docs';
         carried by color alone: the legend names each series and every chart offers the data table.
       </p>
 
+      <h2>Selection, responsive rules and animation</h2>
+      <p>
+        With <code>selectionMode</code> (or <code>selection.mode</code>) set to
+        <code>'single'</code> or <code>'multiple'</code>, a click or Enter or Space on a data point
+        selects it or clears it. <code>selected</code> is a model of
+        <code>{{ '{' }} seriesIndex, index {{ '}' }}</code> references: bind it two-way, or set it
+        to select points from outside. Selected bars, segments, slices and points are outlined in
+        <code>--star-chart-selected</code>, the focus target keeps a ring, and its name ends in
+        "selected". <code>pointSelect</code> still fires for every point.
+      </p>
+      <p>
+        <code>responsive</code> is a list of rules with <code>maxWidth</code> and
+        <code>minWidth</code> in CSS pixels and the <code>options</code> to use: every rule that
+        holds for the width of the chart element is merged over the other options, in order. Rules
+        can be set in <code>provideStarCharts</code>, in <code>options</code> or with the input.
+      </p>
+      <p>
+        The marks come in once, when they are added: bars grow from their base, lines and areas are
+        drawn from the start of the category axis, and slices, sectors and points fade in.
+        <code>animation</code> takes <code>false</code>, or <code>duration</code>,
+        <code>easing</code> and <code>stagger</code> (delay per category, at most 600ms in all). The
+        animation never runs when the user prefers reduced motion.
+      </p>
+
       <h2>Right-to-left</h2>
       <p>
         The plot keeps its left-to-right geometry in a right-to-left page, as numeric axes do. The
@@ -581,6 +656,9 @@ export class ChartPage {
   protected async downloadPng(chart: StarChart): Promise<void> {
     const png = await chart.exportPng(2);
     if (png) this.download(png, 'orders.png');
+  }
+  protected downloadCsv(chart: StarChart): void {
+    this.download(new Blob([chart.exportCsv()], { type: 'text/csv' }), 'orders.csv');
   }
   private download(blob: Blob, name: string): void {
     const link = document.createElement('a');
@@ -677,6 +755,11 @@ readonly barOptions: StarChartOptions = {
     { label: 'Requests', data: [182000, 9400, 1250, 38] },
   ];
   protected readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };
+  protected readonly motionScript = `readonly selectedPoints = signal<readonly StarChartPointRef[]>([]);
+readonly narrowLegend: StarChartResponsiveRule[] = [
+  { maxWidth: 480, options: { legend: { position: 'bottom' } } },
+];
+readonly slowMotion: StarChartAnimationOptions = { duration: 700, stagger: 60 };`;
   protected readonly axesScript = `readonly thousands: StarChartFormatOptions = {
   value: (value) => \`€\${Math.round(value / 1000)}k\`,
 };
@@ -703,7 +786,7 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     {
       name: 'plugins input',
       description:
-        'Not a slot: StarChartPlugin objects with beforeDraw (a layer under the plot) and afterDraw (a layer over it). The layers are aria-hidden. refresh() draws again. PrimeNG plugins and refresh().',
+        'Not a slot: StarChartPlugin objects with beforeDraw (a layer under the plot) and afterDraw (a layer over it). The layers are aria-hidden. The context has the svg, the layer, the type, labels, series and merged options, and for bar, line and area charts the plot area and the category(index) and value(value, axis) positions. refresh() draws again. PrimeNG plugins and refresh().',
     },
     {
       name: 'ng-template starChartTooltip',
@@ -811,6 +894,45 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     },
   ];
   protected readonly regions = ['North', 'South', 'East', 'West'];
+  protected readonly samples = Array.from({ length: 600 }, (_, i) => {
+    const minutes = 9 * 60 + i;
+    return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  });
+  protected readonly load: StarChartSeries[] = [
+    {
+      label: 'Requests',
+      // A daily wave with noise and two short spikes; fixed, so the page looks the same each time.
+      data: this.samples.map((_, i) => {
+        const noise = Math.sin(i * 12.9898) * 43758.5453;
+        const spike = i === 190 ? 900 : i === 470 ? 700 : 0;
+        return Math.round(400 + 220 * Math.sin(i / 60) + 60 * (noise - Math.floor(noise)) + spike);
+      }),
+    },
+  ];
+  protected readonly decimationScript = `// 600 points drawn as at most 200: min-max keeps every peak and dip.
+<star-chart
+  type="line"
+  [labels]="samples"
+  [series]="load"
+  [decimation]="{ algorithm: 'min-max', threshold: 200 }"
+/>`;
+  protected readonly teams = ['Billing', 'Support', 'Platform', 'Mobile', 'Data'];
+  protected readonly tickets: StarChartSeries[] = [
+    { label: 'Opened', data: [42, 65, 28, 37, 19] },
+    { label: 'Closed', data: [38, 58, 31, 30, 22] },
+  ];
+  protected readonly selectedPoints = signal<readonly StarChartPointRef[]>([]);
+  protected readonly selectedText = computed(() => {
+    const picked = this.selectedPoints();
+    if (!picked.length) return 'none';
+    return picked
+      .map((p) => `${this.tickets[p.seriesIndex]?.label} ${this.teams[p.index]}`)
+      .join(', ');
+  });
+  protected readonly narrowLegend: StarChartResponsiveRule[] = [
+    { maxWidth: 480, options: { legend: { position: 'bottom' } } },
+  ];
+  protected readonly slowMotion: StarChartAnimationOptions = { duration: 700, stagger: 60 };
   protected readonly revenue: StarChartSeries[] = [
     { label: 'Revenue', data: [48000, 32000, 27000, 41000] },
   ];
@@ -834,6 +956,11 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     {
       name: '--star-chart-annotation-band-opacity',
       description: 'Opacity of an annotation band. Default 0.12.',
+    },
+    {
+      name: '--star-chart-selected',
+      description:
+        'Outline of a selected mark and ring of a selected point. Default --star-text-strong.',
     },
     {
       name: '--star-chart-round-size',
