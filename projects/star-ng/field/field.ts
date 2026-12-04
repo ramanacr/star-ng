@@ -329,14 +329,18 @@ export class StarField {
    * (a link) does not show it. Focus leaving the field and Escape hide it.
    */
   /**
-   * Hides the marker tooltip when the focus leaves the field. A move inside the field keeps it:
-   * WebKit moves the focus of a date or time input into its inner parts, with a focusout on the
-   * way.
+   * Hides the marker tooltip when the focus leaves the field. A move inside the field (for
+   * example from the input to a button of an input group) keeps it.
    */
   protected onFocusOut(event: FocusEvent): void {
+    const host = this.element.nativeElement;
     const next = event.relatedTarget as Node | null;
-    if (next && this.element.nativeElement.contains(next)) return;
-    this.suffixTooltip()?.hide();
+    if (next && host.contains(next)) return;
+    // A focusout without a related target can be a move inside a control: wait until the focus
+    // has landed, then hide only if it is outside the field.
+    setTimeout(() => {
+      if (!host.contains(this.document.activeElement)) this.suffixTooltip()?.hide();
+    });
   }
 
   protected onFocusIn(event: FocusEvent): void {

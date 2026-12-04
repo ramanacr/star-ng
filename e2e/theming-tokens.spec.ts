@@ -175,12 +175,18 @@ test.describe('button tokens', () => {
     const outlined = example(page, 'Appearance, badge and label').getByRole('button', {
       name: 'Outlined',
     });
-    await theme(page, '.star-btn--primary { background: rgb(255, 0, 0); box-shadow: none; }');
-    // Poll: Firefox starts the background transition when the new sheet arrives and reads a
-    // value on the way back to transparent for a moment.
-    await expect
-      .poll(() => outlined.evaluate((node) => getComputedStyle(node).backgroundColor))
-      .toBe('rgba(0, 0, 0, 0)');
+    // No transition (a rule outside the layer wins): the value read is the one that applies, not
+    // the start of a transition.
+    await theme(page, '.star-btn { transition: none; }');
+    // A generated theme loads in the library layer (`@layer starng`). A rule outside the layer
+    // would win over every library rule (#210), so it would not test the appearance rule.
+    await theme(
+      page,
+      '@layer starng { .star-btn--primary { background: rgb(255, 0, 0); box-shadow: none; } }',
+    );
+    expect(await outlined.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(
+      'rgba(0, 0, 0, 0)',
+    );
     const style = await outlined.evaluate((node) => {
       const computed = getComputedStyle(node);
       return { border: computed.borderTopColor, color: computed.color };

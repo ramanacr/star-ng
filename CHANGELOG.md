@@ -100,7 +100,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Fixed
 
 - Table and tree table: Shift + Enter on a sort button adds the column to the sort in Firefox too. Firefox gives the click of the Enter key no `shiftKey`, so the column replaced the sort. The key is now handled on keydown in every browser.
-- Field: the tooltip of the label marker (`labelSuffixTooltip`) stays while the focus moves inside the field. In WebKit, focusing a date or time input moves the focus into its parts and hid the tooltip at once.
+- Field: the tooltip of the label marker (`labelSuffixTooltip`) stays while the focus moves inside the field, for example from the input to a button of an input group. It hid on every focusout.
 
 ## [0.12.0] - 2026-12-03
 
