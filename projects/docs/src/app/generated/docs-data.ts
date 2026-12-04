@@ -2957,6 +2957,20 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Shows the page dots (default `true`). PrimeNG `showIndicators`."
       },
       {
+        "name": "indicators",
+        "type": "StarCarouselIndicators",
+        "default": "'dots'",
+        "required": false,
+        "description": "`'dots'` (default) or `'progress'`: one dash per page. With autoplay the dash of the current page fills over the interval and the page turns when it is full; it stops while autoplay waits (Pause, hover, focus) and goes on from there. The dashes of the pages before stay full. Under reduced motion the current dash is full at once, without an animation. A `starCarouselIndicator` template replaces the drawn dot or dash. The tokens are `--star-carousel-dash-*`."
+      },
+      {
+        "name": "indicatorLabel",
+        "type": "StarCarouselIndicatorLabel | null",
+        "default": "null",
+        "required": false,
+        "description": "Accessible name of each indicator button, from the page (from 1) and the number of pages, for example `(n, total) => 'Show announcement ' + n + ' of ' + total`. Default: the UI text `page` (\"Page 2\")."
+      },
+      {
         "name": "showNavigators",
         "type": "boolean",
         "default": "true",
@@ -3052,6 +3066,8 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "indicatorList",
       "indicatorButton",
       "indicatorText",
+      "indicatorTrack",
+      "indicatorFillText",
       "footerPanel"
     ]
   },
@@ -25559,6 +25575,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "carousel/basic": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  ariaLabel=\"Warehouse photos\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n</star-carousel>",
   "carousel/external": "<star-carousel\n  #featured\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  [autoplay]=\"5000\"\n  [showNavigators]=\"false\"\n  [showAutoplayButton]=\"false\"\n  transition=\"fade\"\n  ariaLabel=\"Featured photos\"\n>\n  <ng-template starHeader>\n    <div style=\"display: flex; align-items: center; justify-content: space-between\">\n      <strong>Featured</strong>\n      <div style=\"display: flex; gap: 0.25rem\">\n        <star-button\n          variant=\"ghost\"\n          size=\"sm\"\n          iconOnly\n          leadingIcon=\"ph-bold ph-caret-left star-icon-mirror\"\n          ariaLabel=\"Previous\"\n          (pressed)=\"featured.previous()\"\n        />\n        <star-button\n          variant=\"ghost\"\n          size=\"sm\"\n          iconOnly\n          [leadingIcon]=\"featured.playing() ? 'ph-bold ph-pause' : 'ph-bold ph-play'\"\n          [ariaLabel]=\"featured.playing() ? 'Pause' : 'Play'\"\n          (pressed)=\"featured.playing() ? featured.pause() : featured.play()\"\n        />\n        <star-button\n          variant=\"ghost\"\n          size=\"sm\"\n          iconOnly\n          leadingIcon=\"ph-bold ph-caret-right star-icon-mirror\"\n          ariaLabel=\"Next\"\n          (pressed)=\"featured.next()\"\n        />\n      </div>\n    </div>\n  </ng-template>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n  <ng-template starCarouselIndicator let-active=\"active\" let-progress=\"progress\">\n    <span\n      style=\"\n        display: block;\n        width: 2rem;\n        height: 4px;\n        border-radius: 2px;\n        overflow: hidden;\n        background: var(--star-border-strong);\n      \"\n    >\n      <span\n        style=\"display: block; height: 100%; background: var(--star-primary)\"\n        [style.width.%]=\"active ? (featured.playing() ? progress * 100 : 100) : 0\"\n      ></span>\n    </span>\n  </ng-template>\n</star-carousel>",
   "carousel/fade": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  transition=\"fade\"\n  circular\n  ariaLabel=\"Faded photos\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n</star-carousel>",
+  "carousel/progress": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos.slice(0, 3)\"\n  [autoplay]=\"8000\"\n  transition=\"fade\"\n  indicators=\"progress\"\n  [indicatorLabel]=\"announcementLabel\"\n  ariaLabel=\"Announcements\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo>\n    <img\n      style=\"display: block; width: 100%; height: auto\"\n      [src]=\"photo.src\"\n      [alt]=\"photo.label\"\n    />\n  </ng-template>\n</star-carousel>",
   "carousel/visible": "<star-carousel\n  style=\"width: 100%; max-width: 40rem\"\n  [items]=\"photos\"\n  [numVisible]=\"3\"\n  ariaLabel=\"Warehouse photo pages\"\n>\n  <ng-template starCarouselItem [starCarouselItemOf]=\"photos\" let-photo let-index=\"index\">\n    <figure style=\"margin: 0\">\n      <img\n        style=\"display: block; width: 100%; height: auto\"\n        [src]=\"photo.src\"\n        [alt]=\"photo.label\"\n      />\n      <figcaption>Slide {{ index + 1 }}</figcaption>\n    </figure>\n  </ng-template>\n</star-carousel>",
   "cascade-select/basic": "<div class=\"docs-stack\">\n  <star-cascade-select\n    [options]=\"places\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"place\"\n    placeholder=\"Choose a city\"\n    ariaLabel=\"City\"\n  />\n  <p class=\"docs-output\" role=\"status\">Value: {{ place() ?? 'none' }}</p>\n</div>",
   "cascade-select/events": "<div class=\"docs-stack\">\n  <star-cascade-select\n    [options]=\"loadingPlaces() ? [] : places\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"eventPlace\"\n    [loading]=\"loadingPlaces()\"\n    emptyMessage=\"The places are loading\"\n    ariaLabel=\"City while loading\"\n    showClear\n    fluid\n    (show)=\"menuLog.set('menu open')\"\n    (hide)=\"menuLog.set('menu closed')\"\n    (cleared)=\"menuLog.set('cleared')\"\n  />\n  <div class=\"docs-row\">\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary star-btn--sm\"\n      (click)=\"loadingPlaces.set(!loadingPlaces())\"\n    >\n      {{ loadingPlaces() ? 'Finish loading' : 'Load again' }}\n    </button>\n    <span class=\"docs-output\" role=\"status\">{{ menuLog() || 'No event yet' }}</span>\n  </div>\n</div>",

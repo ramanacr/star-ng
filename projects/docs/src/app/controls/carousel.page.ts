@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { StarButton } from '@star-ng/ui/button';
 import { StarHeaderTemplate } from '@star-ng/ui/core';
-import { StarCarousel, StarCarouselIndicator, StarCarouselItem } from '@star-ng/ui/media';
+import {
+  StarCarousel,
+  StarCarouselIndicator,
+  StarCarouselIndicatorLabel,
+  StarCarouselItem,
+} from '@star-ng/ui/media';
 import { DOCS, DocsRow } from '../shared/docs';
 import { sampleSet } from '../shared/sample-images';
 
@@ -104,6 +109,31 @@ import { sampleSet } from '../shared/sample-images';
           transition="fade"
           circular
           ariaLabel="Faded photos"
+        >
+          <ng-template starCarouselItem [starCarouselItemOf]="photos" let-photo>
+            <img
+              style="display: block; width: 100%; height: auto"
+              [src]="photo.src"
+              [alt]="photo.label"
+            />
+          </ng-template>
+        </star-carousel>
+      </docs-example>
+
+      <docs-example
+        heading="Progress dashes"
+        source="carousel/progress"
+        [script]="progressScript"
+        note="indicators progress draws one dash per page. With autoplay the dash of the current page fills over the interval and the page changes when it is full; the dashes before stay full. The fill stops with Pause, hover and focus and goes on from where it stopped. Under reduced motion the current dash is full at once and autoplay starts paused. indicatorLabel names each dash button; the current one has aria-current. The --star-carousel-dash-* tokens set the size, gap, radius and colours."
+      >
+        <star-carousel
+          style="width: 100%; max-width: 40rem"
+          [items]="photos.slice(0, 3)"
+          [autoplay]="8000"
+          transition="fade"
+          indicators="progress"
+          [indicatorLabel]="announcementLabel"
+          ariaLabel="Announcements"
         >
           <ng-template starCarouselItem [starCarouselItemOf]="photos" let-photo>
             <img
@@ -254,6 +284,13 @@ export class CarouselPage {
   protected readonly basicScript = `readonly photos = sampleSet('Warehouse', 6, 480, 270);
 // sampleSet makes { label, src } objects. src is an inline SVG data URL.`;
 
+  protected readonly announcementLabel: StarCarouselIndicatorLabel = (n, total) =>
+    `Show announcement ${n} of ${total}`;
+
+  protected readonly progressScript = `readonly photos = sampleSet('Warehouse', 6, 480, 270);
+readonly announcementLabel: StarCarouselIndicatorLabel = (n, total) =>
+  \`Show announcement \${n} of \${total}\`;`;
+
   protected readonly slots: readonly DocsRow[] = [
     {
       name: 'ng-template[starHeader] / ng-template[starFooter]',
@@ -287,6 +324,35 @@ export class CarouselPage {
       name: '--star-carousel-fade-duration',
       description:
         'Duration of the cross-fade of transition fade. Default --star-duration-slow (0.35s); 0s under reduced motion.',
+    },
+    {
+      name: '--star-carousel-dash-width',
+      description: 'Width of a progress dash (indicators progress). Default 1.5rem.',
+    },
+    {
+      name: '--star-carousel-dash-height',
+      description:
+        'Height of a progress dash. Default 0.25rem; the button around it stays 24px tall.',
+    },
+    {
+      name: '--star-carousel-dash-gap',
+      description: 'Space between the progress dashes. Default 0.375rem.',
+    },
+    {
+      name: '--star-carousel-dash-radius',
+      description: 'Corner radius of a progress dash. Default --star-radius-pill.',
+    },
+    {
+      name: '--star-carousel-dash-track',
+      description: 'Colour of the empty part of a progress dash. Default --star-border-strong.',
+    },
+    {
+      name: '--star-carousel-dash-color',
+      description: 'Colour of the filled part of a progress dash. Default --star-primary.',
+    },
+    {
+      name: '--star-carousel-dash-fill',
+      description: 'How full a progress dash is, 0 to 1. The component sets it on each fill.',
     },
     {
       name: '--star-carousel-slot',

@@ -394,11 +394,19 @@ add('../guides/theming.guide.ts', {
   '--star-state-active-scale': ['0.97'],
 });
 
-// Carousel: the fade duration (a token), and the cell of a slide in a fade carousel (set on each
-// slide by the component; the fallback is the first cell).
+// Carousel: the fade duration (a token), the cell of a slide in a fade carousel (set on each
+// slide by the component; the fallback is the first cell), and the progress dashes (the fill is
+// set on each dash by the component).
 add('carousel.page.ts', {
   '--star-carousel-fade-duration': ['var(--star-duration-slow)'],
   '--star-carousel-slot': ['1'],
+  '--star-carousel-dash-width': ['1.5rem'],
+  '--star-carousel-dash-height': ['0.25rem'],
+  '--star-carousel-dash-gap': ['0.375rem'],
+  '--star-carousel-dash-radius': ['var(--star-radius-pill)'],
+  '--star-carousel-dash-track': ['var(--star-border-strong)'],
+  '--star-carousel-dash-color': ['var(--star-primary)'],
+  '--star-carousel-dash-fill': ['0'],
 });
 
 /** Families: a token of these in the CSS must be listed above. */

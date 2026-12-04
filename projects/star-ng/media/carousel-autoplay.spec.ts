@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   StarCarousel,
   StarCarouselIndicator,
+  StarCarouselIndicatorLabel,
+  StarCarouselIndicators,
   StarCarouselItem,
   StarCarouselTransition,
 } from './media';
@@ -26,6 +28,8 @@ const realMatchMedia = document.defaultView!.matchMedia;
       [showNavigators]="navigators()"
       [showIndicators]="indicators()"
       [showAutoplayButton]="playButton()"
+      [indicators]="dashStyle()"
+      [indicatorLabel]="dashLabel()"
       [(page)]="page"
     >
       <ng-template starCarouselItem let-n
@@ -52,6 +56,8 @@ class Host {
   readonly indicators = signal(true);
   readonly playButton = signal(true);
   readonly customDots = signal(false);
+  readonly dashStyle = signal<StarCarouselIndicators>('dots');
+  readonly dashLabel = signal<StarCarouselIndicatorLabel | null>(null);
   readonly page = signal(0);
   readonly carousel = viewChild.required(StarCarousel);
 }
@@ -305,6 +311,87 @@ describe('StarCarousel autoplay, controls and fade', () => {
     frames.mockRestore();
     // Without an indicator template only the renders of the page changes ask for frames.
     expect(plain).toBeLessThan(5);
+  });
+
+  describe('progress dashes (indicators="progress")', () => {
+    const fills = (t: Setup) =>
+      [...t.el.querySelectorAll<HTMLElement>('.star-carousel__dash-fill')].map((fill) =>
+        Number(fill.style.getPropertyValue('--star-carousel-dash-fill')),
+      );
+
+    it('fills the dash of the current page over the interval, keeps the past ones full and stops with a pause', () => {
+      const t = setup((h) => {
+        h.autoplay.set(1000);
+        h.dashStyle.set('progress');
+      });
+      expect(t.el.querySelectorAll('.star-carousel__dot--dash').length).toBe(4);
+      expect(fills(t)).toEqual([0, 0, 0, 0]);
+      t.wait(500);
+      const [first, ...rest] = fills(t);
+      expect(first).toBeGreaterThan(0.4);
+      expect(first).toBeLessThanOrEqual(0.5);
+      expect(rest).toEqual([0, 0, 0]);
+      t.host.carousel().pause();
+      t.wait(2000);
+      expect(fills(t)[0]).toBeCloseTo(first, 1);
+      t.host.carousel().play();
+      t.wait(500);
+      expect(t.host.page()).toBe(1);
+      const [past, current, next] = fills(t);
+      expect(past).toBe(1);
+      expect(current).toBeLessThan(0.1);
+      expect(next).toBe(0);
+    });
+
+    it('draws the current dash full without autoplay and under reduced motion, without frames', () => {
+      const still = setup((h) => {
+        h.dashStyle.set('progress');
+        h.page.set(2);
+      });
+      still.render();
+      expect(fills(still)).toEqual([1, 1, 1, 0]);
+      TestBed.resetTestingModule();
+
+      reduceMotion(true);
+      const view = document.defaultView!;
+      const frames = vi.spyOn(view, 'requestAnimationFrame');
+      const t = setup((h) => {
+        h.autoplay.set(1000);
+        h.dashStyle.set('progress');
+        h.reducedMotionToo.set(true);
+      });
+      const before = frames.mock.calls.length;
+      expect(fills(t)).toEqual([1, 0, 0, 0]);
+      t.wait(1000);
+      // The page turns (autoplayReducedMotion) with no fill animation.
+      expect(t.host.page()).toBe(1);
+      expect(fills(t)).toEqual([1, 1, 0, 0]);
+      expect(frames.mock.calls.length - before).toBeLessThan(5);
+      frames.mockRestore();
+    });
+
+    it('names each button with indicatorLabel and marks the current one', () => {
+      const t = setup((h) => {
+        h.dashStyle.set('progress');
+        h.dashLabel.set((n, total) => `Show announcement ${n} of ${total}`);
+      });
+      const buttons = t.el.querySelectorAll<HTMLButtonElement>('.star-carousel__dot');
+      expect(buttons[1].getAttribute('aria-label')).toBe('Show announcement 2 of 4');
+      expect(buttons[0].getAttribute('aria-current')).toBe('true');
+      buttons[3].click();
+      t.render();
+      expect(t.host.page()).toBe(3);
+      expect(buttons[3].getAttribute('aria-current')).toBe('true');
+    });
+
+    it('a starCarouselIndicator template replaces the drawn dash', () => {
+      const t = setup((h) => {
+        h.dashStyle.set('progress');
+        h.customDots.set(true);
+      });
+      expect(t.el.querySelector('.star-carousel__dash')).toBeNull();
+      expect(t.el.querySelectorAll('.dash').length).toBe(4);
+    });
   });
 
   it('fade: shows the slides of the page in place, without scrolling, and hides the others', () => {
