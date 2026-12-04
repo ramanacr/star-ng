@@ -24,20 +24,28 @@ import {
 import {
   injectStarControlDefaults,
   STAR_UI_TEXT,
+  StarDirectionService,
+  starIsRtl,
   StarStyled,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import {
   STAR_CHART_CONFIG,
+  StarChartAnnotation,
   StarChartArcOptions,
+  StarChartAxesOptions,
   StarChartBarOptions,
   starChartColor,
+  StarChartDataLabelOptions,
+  StarChartFormatContext,
+  StarChartFormatOptions,
   StarChartLegendDisplay,
   StarChartLegendOptions,
   starChartLibraryDefaults,
   StarChartLineOptions,
   StarChartOptions,
   StarChartPalette,
+  StarChartValueAxisOptions,
   starMergeChartOptions,
   starPaletteColor,
 } from './chart-config';
@@ -49,8 +57,10 @@ import {
   cleanPoints,
   labelAnchor,
   labelOffset,
+  labelTimes,
   linearRadius,
   linePath,
+  logScale,
   markerPath,
   niceScale,
   polarPoint,
@@ -59,6 +69,7 @@ import {
   ringPath,
   roundedSectorPath,
   scalePosition,
+  scaleShare,
   scatterScales,
   sectorPath,
   stackColumns,
@@ -224,6 +235,26 @@ export interface StarChartPlugin {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** An annotation in plot units: a line (`x1`…`y2`), a band (`x`, `y`, `width`, `height`) or a point. */
+interface AnnotationMark {
+  readonly key: string;
+  readonly kind: 'line' | 'band' | 'point';
+  readonly color: string | null;
+  readonly dash: string | null;
+  readonly x1: number;
+  readonly x2: number;
+  readonly y1: number;
+  readonly y2: number;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly label: string;
+  readonly lx: number;
+  readonly ly: number;
+  readonly anchor: 'start' | 'middle' | 'end';
+}
+
 /**
  * Chart (PrimeNG `p-chart` without Chart.js): dependency-free SVG bar, stacked bar, line, area,
  * doughnut, pie, radar, polar area and scatter charts.
@@ -319,13 +350,13 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                       }}</span>&ngsp;
                       @if (legendDisplay() === 'value' || legendDisplay() === 'detail') {
                         <span data-star-part="legendValueText" class="star-chart__legend-value">{{
-                          format(item.value ?? 0)
+                          formatValue(item.value ?? 0)
                         }}</span>&ngsp;
                       }
                       @if (legendDisplay() === 'percent' || legendDisplay() === 'detail') {
-                        <span data-star-part="legendShareText" class="star-chart__legend-percent"
-                          >{{ item.percent }}%</span
-                        >
+                        <span data-star-part="legendShareText" class="star-chart__legend-percent">{{
+                          pct(item.percent)
+                        }}</span>
                       }
                       @if (legendDisplay() === 'detail') {
                         <span
@@ -395,7 +426,12 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
           }
         }
 
-        <div data-star-part="frame" class="star-chart__frame" [hidden]="showTable()">
+        <div
+          data-star-part="frame"
+          class="star-chart__frame"
+          [class.star-chart__frame--round]="kind() === 'round'"
+          [hidden]="showTable()"
+        >
           <div
             data-star-part="plot"
             class="star-chart__plot"
@@ -406,10 +442,12 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
               @case ('round') {
                 <svg
                   data-star-part="graphic"
-                  [attr.viewBox]="'0 0 ' + W + ' ' + H"
-                  class="star-chart__svg"
+                  [attr.viewBox]="
+                    roundBox().x + ' ' + roundBox().y + ' ' + roundBox().w + ' ' + roundBox().h
+                  "
+                  class="star-chart__svg star-chart__svg--round"
                 >
-                  <g [attr.transform]="'translate(' + W / 2 + ',' + H / 2 + ')'">
+                  <g>
                     @for (slice of slices(); track $index; let i = $index) {
                       @if (slice.path) {
                         <path
@@ -428,6 +466,18 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                         />
                       }
                     }
+                    @for (label of sliceLabels(); track label.key) {
+                      <text
+                        data-star-part="dataLabel"
+                        class="star-chart__data-label"
+                        [attr.x]="label.x"
+                        [attr.y]="label.y"
+                        [attr.text-anchor]="label.anchor"
+                        [class.star-chart__mark--dim]="hover() !== null && hover() !== label.index"
+                      >
+                        {{ label.text }}
+                      </text>
+                    }
                     @if (type() === 'doughnut' && !centerTemplate()) {
                       <text
                         data-star-part="totalText"
@@ -435,7 +485,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                         y="-2"
                         text-anchor="middle"
                       >
-                        {{ format(total()) }}
+                        {{ formatValue(total(), TOTAL) }}
                       </text>
                       <text
                         data-star-part="totalLabel"
@@ -473,9 +523,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                           [style.background]="slice.color"
                         ></span>
                         {{ slice.label }}:
-                        <strong data-star-part="tipText">{{ format(slice.value) }}</strong> ({{
-                          slice.percent
-                        }}%)
+                        <strong data-star-part="tipText">{{ formatValue(slice.value) }}</strong> ({{
+                          pct(slice.percent)
+                        }})
                       }
                     </div>
                   }
@@ -573,7 +623,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                       />
                     } @else {
                       <span data-star-part="tipHeader" class="star-chart__tip-title">{{
-                        labels()[hover()!]
+                        categoryNames()[hover()!]
                       }}</span>
                       @for (s of drawn(); track s.slot) {
                         <span data-star-part="tipRow" class="star-chart__tip-row">
@@ -672,7 +722,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                             [style.background]="color(0)"
                           ></span>
                           {{ valueName() }}:
-                          <strong data-star-part="valueText">{{ format(sector.value) }}</strong>
+                          <strong data-star-part="valueText">{{
+                            formatValue(sector.value)
+                          }}</strong>
                         </span>
                       }
                     </div>
@@ -822,23 +874,64 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                   [style.--star-chart-zoom]="textZoom()"
                 >
                   @for (tick of valueTicks(); track tick.value) {
+                    @if (tick.grid) {
+                      <line
+                        data-star-part="grid"
+                        class="star-chart__grid"
+                        [attr.x1]="tick.x1"
+                        [attr.x2]="tick.x2"
+                        [attr.y1]="tick.y1"
+                        [attr.y2]="tick.y2"
+                      />
+                    }
+                    @if (tick.show) {
+                      <text
+                        data-star-part="axis"
+                        class="star-chart__axis"
+                        [attr.x]="tick.tx"
+                        [attr.y]="tick.ty"
+                        [attr.text-anchor]="tick.anchor"
+                      >
+                        {{ tick.text }}
+                      </text>
+                    }
+                  }
+                  @for (line of categoryGrid(); track $index) {
                     <line
                       data-star-part="grid"
                       class="star-chart__grid"
-                      [attr.x1]="tick.x1"
-                      [attr.x2]="tick.x2"
-                      [attr.y1]="tick.y1"
-                      [attr.y2]="tick.y2"
+                      [attr.x1]="line.x1"
+                      [attr.x2]="line.x2"
+                      [attr.y1]="line.y1"
+                      [attr.y2]="line.y2"
                     />
+                  }
+                  @for (title of axisTitles(); track title.key) {
                     <text
-                      data-star-part="axis"
-                      class="star-chart__axis"
-                      [attr.x]="tick.tx"
-                      [attr.y]="tick.ty"
-                      [attr.text-anchor]="tick.anchor"
+                      data-star-part="axisLabel"
+                      class="star-chart__axis-title"
+                      [attr.x]="title.x"
+                      [attr.y]="title.y"
+                      text-anchor="middle"
+                      [attr.transform]="
+                        title.rotate ? 'rotate(-90 ' + title.x + ' ' + title.y + ')' : null
+                      "
                     >
-                      {{ tick.text }}
+                      {{ title.text }}
                     </text>
+                  }
+                  @for (mark of annotationMarks(); track mark.key) {
+                    @if (mark.kind === 'band') {
+                      <rect
+                        data-star-part="annotationBandItem"
+                        class="star-chart__annotation-band"
+                        [attr.x]="mark.x"
+                        [attr.y]="mark.y"
+                        [attr.width]="mark.width"
+                        [attr.height]="mark.height"
+                        [style.fill]="mark.color"
+                      />
+                    }
                   }
                   @if (secondaryTitle()) {
                     <text
@@ -852,15 +945,27 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                     </text>
                   }
                   @for (tick of secondaryTicks(); track tick.value) {
-                    <text
-                      data-star-part="axis"
-                      class="star-chart__axis"
-                      [attr.x]="tick.tx"
-                      [attr.y]="tick.ty"
-                      text-anchor="start"
-                    >
-                      {{ tick.text }}
-                    </text>
+                    @if (tick.grid) {
+                      <line
+                        data-star-part="grid"
+                        class="star-chart__grid star-chart__grid--secondary"
+                        [attr.x1]="tick.x1"
+                        [attr.x2]="tick.x2"
+                        [attr.y1]="tick.y"
+                        [attr.y2]="tick.y"
+                      />
+                    }
+                    @if (tick.show) {
+                      <text
+                        data-star-part="axis"
+                        class="star-chart__axis"
+                        [attr.x]="tick.tx"
+                        [attr.y]="tick.ty"
+                        text-anchor="start"
+                      >
+                        {{ tick.text }}
+                      </text>
+                    }
                   }
                   @if (baseline(); as base) {
                     <line
@@ -952,6 +1057,53 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                       }
                     }
                   }
+                  @for (mark of annotationMarks(); track mark.key) {
+                    @if (mark.kind === 'line') {
+                      <line
+                        data-star-part="annotationLineItem"
+                        class="star-chart__annotation-line"
+                        [attr.x1]="mark.x1"
+                        [attr.x2]="mark.x2"
+                        [attr.y1]="mark.y1"
+                        [attr.y2]="mark.y2"
+                        [style.stroke]="mark.color"
+                        [style.stroke-dasharray]="mark.dash"
+                      />
+                    } @else if (mark.kind === 'point') {
+                      <circle
+                        data-star-part="annotationPointItem"
+                        class="star-chart__annotation-point"
+                        r="5"
+                        [attr.cx]="mark.x1"
+                        [attr.cy]="mark.y1"
+                        [style.stroke]="mark.color"
+                      />
+                    }
+                    @if (mark.label) {
+                      <text
+                        data-star-part="annotationLabel"
+                        class="star-chart__annotation-label"
+                        [attr.x]="mark.lx"
+                        [attr.y]="mark.ly"
+                        [attr.text-anchor]="mark.anchor"
+                        [style.fill]="mark.color"
+                      >
+                        {{ mark.label }}
+                      </text>
+                    }
+                  }
+                  @for (label of dataLabelItems(); track label.key) {
+                    <text
+                      data-star-part="dataLabel"
+                      class="star-chart__data-label"
+                      [attr.x]="label.x"
+                      [attr.y]="label.y"
+                      [attr.text-anchor]="label.anchor"
+                      [class.star-chart__mark--dim]="hover() !== null && hover() !== label.index"
+                    >
+                      {{ label.text }}
+                    </text>
+                  }
                   <!-- Hit targets: one full band per category, wider than the marks. -->
                   @for (hit of hits(); track $index; let i = $index) {
                     <rect
@@ -977,7 +1129,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                       />
                     } @else {
                       <span data-star-part="tipHeader" class="star-chart__tip-title">{{
-                        labels()[hover()!]
+                        categoryNames()[hover()!]
                       }}</span>
                       @for (s of drawn(); track s.slot; let si = $index) {
                         <span data-star-part="tipRow" class="star-chart__tip-row">
@@ -989,7 +1141,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                           {{ s.label }}:
                           <strong data-star-part="valueText">{{ cell(s, hover()!) }}</strong>
                           @if (type() === 'stacked-bar' && percent()) {
-                            ({{ share(stack()[hover()!]?.segments?.[si]) }}%)
+                            ({{ pct(share(stack()[hover()!]?.segments?.[si])) }})
                           }
                         </span>
                       }
@@ -1000,7 +1152,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                         >
                           {{ text.chartTotal }}:
                           <strong data-star-part="valueText">{{
-                            format(stack()[hover()!]?.total ?? 0)
+                            formatValue(stack()[hover()!]?.total ?? 0, TOTAL)
                           }}</strong>
                         </span>
                       }
@@ -1094,13 +1246,13 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
               <tr>
                 <th scope="row">{{ slice.label }}</th>
                 <td>
-                  {{ format(slice.value) }}
+                  {{ formatValue(slice.value) }}
                 </td>
-                <td>{{ slice.percent }}%</td>
+                <td>{{ pct(slice.percent) }}</td>
               </tr>
             }
           } @else if (kind() === 'polar') {
-            @for (label of labels(); track $index; let i = $index) {
+            @for (label of categoryNames(); track $index; let i = $index) {
               <tr>
                 <th scope="row">{{ label }}</th>
                 <td>{{ cell(numeric()[0], i) }}</td>
@@ -1119,7 +1271,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
               </tr>
             }
           } @else {
-            @for (label of labels(); track $index; let i = $index) {
+            @for (label of categoryNames(); track $index; let i = $index) {
               <tr>
                 <th scope="row">{{ label }}</th>
                 @for (s of numeric(); track s.label) {
@@ -1129,7 +1281,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
                 }
                 @if (type() === 'stacked-bar') {
                   <td>
-                    {{ format(tableStack()[i]?.total ?? 0) }}
+                    {{ formatValue(tableStack()[i]?.total ?? 0, TOTAL) }}
                   </td>
                 }
               </tr>
@@ -1263,6 +1415,20 @@ export class StarChart {
    */
   readonly maxSlices = input<number | null | undefined>(undefined);
   /**
+   * Formatter functions of values, ticks, category names and shares (`StarChartFormatOptions`):
+   * `{ value: (v) => …, tick: (v) => …, category: (label) => …, percent: (p) => … }`.
+   */
+  readonly format = input<StarChartFormatOptions | undefined>(undefined);
+  /**
+   * Bar, stacked bar, line and area: the value axes and the category axis
+   * (`StarChartAxesOptions`): scale (`'log'`), ends, step, reverse, grid, title, time labels.
+   */
+  readonly axes = input<StarChartAxesOptions | undefined>(undefined);
+  /** Values written on the marks: `true`, or `StarChartDataLabelOptions`. Default off. */
+  readonly dataLabels = input<boolean | StarChartDataLabelOptions | undefined>(undefined);
+  /** Bar, stacked bar, line and area: reference lines, bands and marked points. */
+  readonly annotations = input<readonly StarChartAnnotation[] | undefined>(undefined);
+  /**
    * Index of the highlighted category, slice or point: the one under the pointer or the focus.
    * The marks, the legend and the tooltip follow it; set it to highlight one from outside, `null`
    * clears it.
@@ -1283,6 +1449,7 @@ export class StarChart {
       ...(this.legendPosition() ? { position: this.legendPosition() } : {}),
     };
     const theme = this.theme();
+    const dataLabels = this.dataLabels();
     return starMergeChartOptions(
       starChartLibraryDefaults(type),
       this.config.defaults,
@@ -1297,9 +1464,33 @@ export class StarChart {
         line: this.line(),
         legend: legendLayer,
         maxSlices: this.maxSlices(),
+        format: this.format(),
+        axes: starMergeChartOptions(
+          {
+            axes: {
+              value: {
+                min: this.min() ?? undefined,
+                max: this.max() ?? undefined,
+                stepSize: this.stepSize() ?? undefined,
+              },
+            },
+          },
+          { axes: this.axes() },
+        ).axes,
+        dataLabels: typeof dataLabels === 'boolean' ? { show: dataLabels } : dataLabels,
+        annotations: this.annotations(),
       },
     );
   });
+  /** The value axis, the second value axis and the category axis, merged. */
+  protected readonly axisOptions = computed(() => this.resolved().axes ?? {});
+  /** The value axis is a log axis (not stacked bars: a stack starts at 0). */
+  protected readonly logAxis = computed(
+    () => this.axisOptions().value?.scale === 'log' && this.type() !== 'stacked-bar',
+  );
+  protected readonly secondaryLog = computed(() => this.axisOptions().secondary?.scale === 'log');
+  /** Context of the totals, for the formatter. */
+  protected readonly TOTAL: StarChartFormatContext = { target: 'total' };
   protected readonly legendAt = computed(() => this.resolved().legend?.position ?? 'top');
   protected readonly themeClass = computed(() => {
     const theme = this.theme();
@@ -1333,6 +1524,11 @@ export class StarChart {
   /** The highlighted index (`highlighted`): set by hover and focus, read by marks and legend. */
   protected readonly hover = this.highlighted;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly direction = inject(StarDirectionService);
+  /** Direction measured at the host after a render; `null` before the first render. */
+  private readonly hostRtl = signal<boolean | null>(null);
+  /** The chart is in a right-to-left context (for `axes.category.reverse: 'rtl'`). */
+  protected readonly rtl = computed(() => this.hostRtl() ?? this.direction.value() === 'rtl');
   protected readonly pointsHintId = this.ids.getId('star-chart-points-hint-');
   /** Custom tooltip content (`ng-template starChartTooltip`). */
   protected readonly tooltipTemplate = contentChild(StarChartTooltip);
@@ -1348,13 +1544,52 @@ export class StarChart {
   private readonly preciseFormat = computed(
     () => new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 3 }),
   );
-  protected format(value: number): string {
-    return this.numberFormat().format(value);
+  /** A value as text: the `format.value` function, else `valueFormat` and `locale`. */
+  protected formatValue(
+    value: number,
+    context: StarChartFormatContext = { target: 'value' },
+  ): string {
+    const own = this.resolved().format?.value;
+    return own ? String(own(value, context)) : this.numberFormat().format(value);
   }
   /** Up to 3 decimals: scatter values are measurements, not counts. */
   protected precise(value: number): string {
-    return this.preciseFormat().format(value);
+    const own = this.resolved().format?.value;
+    return own ? String(own(value, { target: 'value' })) : this.preciseFormat().format(value);
   }
+  /** A share in percent (0 to 100) as text: the `format.percent` function, else `12.5%`. */
+  protected pct(value: number | null): string {
+    const v = value ?? 0;
+    const own = this.resolved().format?.percent;
+    return own ? String(own(v)) : `${v}%`;
+  }
+
+  /** Date format of a time axis. */
+  private readonly dateFormat = computed(() => {
+    const own = this.axisOptions().category?.dateFormat;
+    // Plain dates are UTC midnight: show them in UTC, so no time zone moves them a day.
+    const plain = this.labels().every((label) => /^\d{4}-\d{2}(-\d{2})?$/.test(label));
+    return new Intl.DateTimeFormat(
+      this.locale(),
+      own ?? { day: 'numeric', month: 'short', ...(plain ? { timeZone: 'UTC' } : {}) },
+    );
+  });
+  /** Times of the labels on a time axis; `null` on a category axis or when a label is not a date. */
+  protected readonly times = computed(() =>
+    this.axisOptions().category?.type === 'time' ? labelTimes(this.labels()) : null,
+  );
+  /**
+   * Category names as shown: the category axis `format`, else `format.category`, else the date
+   * of a time axis, else the label.
+   */
+  protected readonly categoryNames = computed(() => {
+    const own = this.axisOptions().category?.format ?? this.resolved().format?.category;
+    const times = this.times();
+    const dates = times ? this.dateFormat() : null;
+    return this.labels().map((label, i) =>
+      own ? String(own(label, i)) : dates && times ? dates.format(times[i]) : label,
+    );
+  });
 
   /** Axis tick text: just enough decimals to show every tick exactly. */
   private tickFormatter(ticks: readonly number[], suffix = ''): (value: number) => string {
@@ -1470,7 +1705,7 @@ export class StarChart {
 
   /** Table cell of a series at a category: a missing value reads as 0. */
   protected cell(series: StarChartSeries | undefined, index: number): string {
-    return this.format(toFinite(series?.data[index]));
+    return this.formatValue(toFinite(series?.data[index]));
   }
 
   protected readonly firstHeader = computed(() =>
@@ -1613,13 +1848,15 @@ export class StarChart {
       values = this.drawn().flatMap((s) => s.data);
     }
     const { min, max } = extentOf(values);
-    return this.text.chartDescription(
+    const text = this.text.chartDescription(
       kinds[this.type()],
       seriesCount,
       items,
-      this.format(min),
-      this.format(max),
+      this.formatValue(min),
+      this.formatValue(max),
     );
+    const annotations = this.annotationSummary();
+    return annotations ? `${text} ${annotations}` : text;
   });
 
   // ---------- Axis charts: bar, stacked bar, line, area ----------
@@ -1638,13 +1875,28 @@ export class StarChart {
     return !this.isHorizontal() && this.type() !== 'stacked-bar' && series.axis === 'secondary';
   }
   protected readonly hasSecondary = computed(() => this.drawn().some((s) => this.onSecondary(s)));
-  /** Room around the plot: more at the start for category names, at the end for a 2nd axis. */
-  protected readonly pad = computed(() => ({
-    top: PAD.top,
-    right: this.hasSecondary() ? 56 : PAD.right,
-    bottom: this.isHorizontal() ? 28 : PAD.bottom,
-    left: this.isHorizontal() ? 104 : PAD.left,
-  }));
+  /** Room around the plot: category names, tick text and axis titles, a 2nd axis at the end. */
+  protected readonly pad = computed(() => {
+    const axes = this.axisOptions();
+    const valueShown = axes.value?.show !== false;
+    const categoryShown = axes.category?.show !== false;
+    const valueTitle = axes.value?.title ? 18 : 0;
+    const categoryTitle = axes.category?.title ? 18 : 0;
+    if (this.isHorizontal()) {
+      return {
+        top: PAD.top,
+        right: PAD.right,
+        bottom: (valueShown ? 28 : 12) + valueTitle,
+        left: (categoryShown ? 104 : 16) + categoryTitle,
+      };
+    }
+    return {
+      top: PAD.top,
+      right: this.hasSecondary() && axes.secondary?.show !== false ? 56 : PAD.right,
+      bottom: (categoryShown ? PAD.bottom : 16) + categoryTitle,
+      left: (valueShown ? PAD.left : 16) + valueTitle,
+    };
+  });
 
   protected readonly stack = computed(() =>
     stackColumns(
@@ -1653,56 +1905,141 @@ export class StarChart {
       this.percent(),
     ),
   );
-  /** The value axis: from the data, or from `min`, `max` and `stepSize`. */
+  /** Values of the annotations on a value axis: the axis reaches them. */
+  private annotationValues(axis: 'value' | 'secondary'): number[] {
+    return (this.resolved().annotations ?? []).flatMap((a) => {
+      if (!a || (a.axis ?? 'value') !== axis) return [];
+      const values = a.type === 'band' ? [a.from, a.to] : [a.value];
+      return values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    });
+  }
+  /** A value axis for values (log: the positive ones), with the ends and step of its options. */
+  private valueScale(
+    values: readonly number[],
+    axis: StarChartValueAxisOptions | undefined,
+    log: boolean,
+  ): StarChartScale {
+    const bounds = { min: axis?.min, max: axis?.max, stepSize: axis?.stepSize };
+    if (log) {
+      const { min, max } = extentOf(values.filter((v) => v > 0));
+      return logScale(min, max, bounds);
+    }
+    const { min, max } = extentOf(values);
+    return boundedScale(min, max, { includeZero: true, ...bounds });
+  }
+  /** The value axis: from the data and the annotations, or from the `axes.value` options. */
   protected readonly yScale = computed<StarChartScale>(() => {
-    const bounds = { min: this.min(), max: this.max(), stepSize: this.stepSize() };
+    const extra = this.annotationValues('value');
     if (this.type() === 'stacked-bar') {
       const { min, max } = stackExtent(this.stack());
-      return boundedScale(min, max, { includeZero: true, ...bounds });
+      return this.valueScale([min, max, ...extra], this.axisOptions().value, false);
     }
-    const { min, max } = extentOf(
-      this.drawn()
-        .filter((s) => !this.onSecondary(s))
-        .flatMap((s) => s.data),
+    return this.valueScale(
+      [
+        ...this.drawn()
+          .filter((s) => !this.onSecondary(s))
+          .flatMap((s) => s.data),
+        ...extra,
+      ],
+      this.axisOptions().value,
+      this.logAxis(),
     );
-    return boundedScale(min, max, { includeZero: true, ...bounds });
   });
   /** The second value axis, at the end of the plot. */
-  protected readonly secondaryScale = computed<StarChartScale>(() => {
-    const { min, max } = extentOf(
-      this.drawn()
-        .filter((s) => this.onSecondary(s))
-        .flatMap((s) => s.data),
-    );
-    return niceScale(min, max, { includeZero: true });
-  });
+  protected readonly secondaryScale = computed<StarChartScale>(() =>
+    this.valueScale(
+      [
+        ...this.drawn()
+          .filter((s) => this.onSecondary(s))
+          .flatMap((s) => s.data),
+        ...this.annotationValues('secondary'),
+      ],
+      this.axisOptions().secondary,
+      this.secondaryLog(),
+    ),
+  );
   protected readonly band = computed(() => {
     const pad = this.pad();
     const length = this.isHorizontal() ? H - pad.top - pad.bottom : W - pad.left - pad.right;
     return length / Math.max(1, this.labels().length);
   });
+  /** The chart has bars: categories keep equal room, even on a time axis. */
+  private readonly hasBars = computed(
+    () => this.type() === 'stacked-bar' || this.drawn().some((s) => this.seriesKind(s) === 'bar'),
+  );
+  /** Line and area charts on a time axis place the categories by date. */
+  protected readonly byDate = computed(
+    () => this.labels().length > 1 && !this.hasBars() && this.times() !== null,
+  );
+  /** The category axis runs from the last category to the first. */
+  protected readonly categoryReversed = computed(() => {
+    const reverse = this.axisOptions().category?.reverse;
+    return reverse === true || (reverse === 'rtl' && this.rtl());
+  });
+  /**
+   * Position of each category along the category axis. A time axis of a chart without bars
+   * places them by date; else they are the same distance apart.
+   */
+  protected readonly positions = computed(() => {
+    const pad = this.pad();
+    const horizontal = this.isHorizontal();
+    const start = horizontal ? pad.top : pad.left;
+    const length = horizontal ? H - pad.top - pad.bottom : W - pad.left - pad.right;
+    const count = this.labels().length;
+    const band = this.band();
+    const times = this.byDate() ? this.times() : null;
+    const first = times ? Math.min(...times) : 0;
+    const span = times ? Math.max(...times) - first : 0;
+    const reverse = this.categoryReversed();
+    return Array.from({ length: count }, (_, i) => {
+      let share = count > 1 ? i / (count - 1) : 0.5;
+      if (times && span > 0) share = (times[i] - first) / span;
+      if (reverse) share = 1 - share;
+      return start + band / 2 + share * (length - band);
+    });
+  });
 
   /** Position of a category along the category axis. */
   protected x(index: number): number {
+    const at = this.positions()[index];
+    if (at !== undefined) return at;
     const pad = this.pad();
     return (this.isHorizontal() ? pad.top : pad.left) + this.band() * (index + 0.5);
   }
   /** Position of a value along a value axis. Values outside the axis stop at its ends. */
   protected y(value: number, secondary = false): number {
-    const { min, max } = secondary ? this.secondaryScale() : this.yScale();
+    const scale = secondary ? this.secondaryScale() : this.yScale();
+    const axis = secondary ? this.axisOptions().secondary : this.axisOptions().value;
+    let share = scaleShare(value, scale, secondary ? this.secondaryLog() : this.logAxis());
+    if (axis?.reverse) share = 1 - share;
     const pad = this.pad();
-    const share = (Math.min(Math.max(value, min), max) - min) / (max - min || 1);
     return this.isHorizontal()
       ? pad.left + share * (W - pad.left - pad.right)
       : pad.top + (1 - share) * (H - pad.top - pad.bottom);
+  }
+
+  /** Tick text of a value axis: its `format`, `format.tick`, `format.value`, else round decimals. */
+  private axisTickText(
+    scale: StarChartScale,
+    axis: 'value' | 'secondary',
+    suffix = '',
+  ): (value: number) => string {
+    const options = this.resolved().format;
+    const own = this.axisOptions()[axis]?.format ?? options?.tick ?? options?.value;
+    if (own) return (value) => String(own(value, { target: 'tick', axis }));
+    return this.tickFormatter(scale.ticks, suffix);
   }
 
   /** Grid lines and tick labels of the value axis. */
   protected readonly valueTicks = computed(() => {
     const scale = this.yScale();
     const pad = this.pad();
-    const text = this.tickFormatter(
-      scale.ticks,
+    const axis = this.axisOptions().value;
+    const grid = axis?.grid !== false;
+    const show = axis?.show !== false;
+    const text = this.axisTickText(
+      scale,
+      'value',
       this.type() === 'stacked-bar' && this.percent() ? '%' : '',
     );
     return this.inRange(scale).map((value) => {
@@ -1710,6 +2047,8 @@ export class StarChart {
       return this.isHorizontal()
         ? {
             value,
+            grid,
+            show,
             text: text(value),
             x1: at,
             x2: at,
@@ -1721,6 +2060,8 @@ export class StarChart {
           }
         : {
             value,
+            grid,
+            show,
             text: text(value),
             x1: pad.left,
             x2: W - pad.right,
@@ -1732,18 +2073,28 @@ export class StarChart {
           };
     });
   });
-  /** Tick labels of the second value axis, at the end of the plot. */
+  /** Tick labels (and grid lines, when asked) of the second value axis, at the end of the plot. */
   protected readonly secondaryTicks = computed(() => {
     if (!this.hasSecondary()) return [];
+    const axis = this.axisOptions().secondary;
     const scale = this.secondaryScale();
-    const text = this.tickFormatter(scale.ticks);
-    const x = W - this.pad().right + 8;
-    return this.inRange(scale).map((value) => ({
-      value,
-      text: text(value),
-      tx: x,
-      ty: this.y(value, true) + 4,
-    }));
+    const text = this.axisTickText(scale, 'secondary');
+    const pad = this.pad();
+    const x = W - pad.right + 8;
+    return this.inRange(scale).map((value) => {
+      const at = this.y(value, true);
+      return {
+        value,
+        grid: axis?.grid === true,
+        show: axis?.show !== false,
+        text: text(value),
+        x1: pad.left,
+        x2: W - pad.right,
+        y: at,
+        tx: x,
+        ty: at + 4,
+      };
+    });
   });
   /** Ticks inside the ends of the scale: a tick outside would draw beyond the plot. */
   private inRange(scale: StarChartScale): number[] {
@@ -1751,24 +2102,56 @@ export class StarChart {
     return scale.ticks.filter((t) => t >= scale.min - slack && t <= scale.max + slack);
   }
 
-  /** Title of the second value axis: the names of its series. */
+  /** Title of the second value axis: its `title`, else the names of its series. */
   protected readonly secondaryTitle = computed(() =>
-    this.hasSecondary()
-      ? this.drawn()
+    this.hasSecondary() && this.axisOptions().secondary?.show !== false
+      ? (this.axisOptions().secondary?.title ??
+        this.drawn()
           .filter((s) => this.onSecondary(s))
           .map((s) => s.label)
-          .join(', ')
+          .join(', '))
       : '',
   );
+  /** Titles of the value axis and the category axis (`axes.*.title`), placed along them. */
+  protected readonly axisTitles = computed(() => {
+    const axes = this.axisOptions();
+    const pad = this.pad();
+    const horizontal = this.isHorizontal();
+    const midX = (pad.left + W - pad.right) / 2;
+    const midY = (pad.top + H - pad.bottom) / 2;
+    const titles: { key: string; text: string; x: number; y: number; rotate: boolean }[] = [];
+    const along = (key: string, text: string | null | undefined, side: 'start' | 'bottom') => {
+      if (!text) return;
+      titles.push(
+        side === 'start'
+          ? { key, text, x: 12, y: midY, rotate: true }
+          : { key, text, x: midX, y: H - 4, rotate: false },
+      );
+    };
+    along('value', axes.value?.title, horizontal ? 'bottom' : 'start');
+    along('category', axes.category?.title, horizontal ? 'start' : 'bottom');
+    return titles;
+  });
 
-  /** The zero line, when the value axis has negative values. */
+  /** The zero line, when a linear value axis has negative values. */
   protected readonly baseline = computed(() => {
-    if (!(this.yScale().min < 0)) return null;
+    if (this.logAxis() || !(this.yScale().min < 0)) return null;
     const pad = this.pad();
     const at = this.y(0);
     return this.isHorizontal()
       ? { x1: at, x2: at, y1: pad.top, y2: H - pad.bottom }
       : { x1: pad.left, x2: W - pad.right, y1: at, y2: at };
+  });
+  /** A grid line at each category (`axes.category.grid`). */
+  protected readonly categoryGrid = computed(() => {
+    if (this.axisOptions().category?.grid !== true) return [];
+    const pad = this.pad();
+    return this.labels().map((_, i) => {
+      const at = this.x(i);
+      return this.isHorizontal()
+        ? { x1: pad.left, x2: W - pad.right, y1: at, y2: at }
+        : { x1: at, x2: at, y1: pad.top, y2: H - pad.bottom };
+    });
   });
   /**
    * Width of the plot on the screen, in pixels (browser only, from a ResizeObserver). 0 until it
@@ -1789,35 +2172,64 @@ export class StarChart {
     if (zoom <= 1) return 1;
     const band = this.band();
     if (this.isHorizontal()) return Math.max(1, Math.ceil((16 * zoom) / band));
-    const longest = Math.max(0, ...this.labels().map((label) => label.length));
+    const longest = Math.max(0, ...this.categoryNames().map((label) => label.length));
     const wanted = Math.min(longest, 6) * 6.5 * zoom;
     return Math.max(1, Math.ceil(wanted / band));
   });
   /** Category labels cut to their room, with the full text as a title. */
   protected readonly axisLabels = computed(() => {
+    if (this.axisOptions().category?.show === false) return [];
     const pad = this.pad();
     const horizontal = this.isHorizontal();
     const step = this.labelStep();
     const zoom = this.textZoom();
     const room = horizontal ? pad.left - 12 : this.band() * step;
     const max = Math.max(3, Math.floor(room / (6.5 * zoom)));
-    return this.labels().map((label, i) => ({
-      text: truncateLabel(label, max),
+    const names = this.categoryNames();
+    // Placed by date, the categories are not evenly apart: a label is shown when it clears the
+    // last one shown.
+    const shown = new Set<number>();
+    if (this.byDate() && !horizontal) {
+      const order = names.map((_, i) => i).sort((a, b) => this.x(a) - this.x(b));
+      let edge = -Infinity;
+      for (const i of order) {
+        const half = (names[i].length * 6.5 * zoom) / 2;
+        if (this.x(i) - half >= edge + 6) {
+          shown.add(i);
+          edge = this.x(i) + half;
+        }
+      }
+    }
+    return names.map((label, i) => ({
+      text: this.byDate() && !horizontal ? label : truncateLabel(label, max),
       full: label,
-      show: i % step === 0,
+      show: this.byDate() && !horizontal ? shown.has(i) : i % step === 0,
       x: horizontal ? pad.left - 8 : this.x(i),
-      y: horizontal ? this.x(i) + 4 : H - 12,
+      y: horizontal ? this.x(i) + 4 : H - pad.bottom + 24,
       anchor: horizontal ? 'end' : 'middle',
     }));
   });
-  /** Hover targets: one band per category, wider than the marks. */
+  /**
+   * Hover targets: one per category, from the middle to its neighbours (the plot ends at the
+   * first and the last), so they meet with no gap on any axis.
+   */
   protected readonly hits = computed(() => {
     const pad = this.pad();
-    const band = this.band();
-    return this.labels().map((_, i) =>
-      this.isHorizontal()
-        ? { x: pad.left, y: this.x(i) - band / 2, width: W - pad.left - pad.right, height: band }
-        : { x: this.x(i) - band / 2, y: pad.top, width: band, height: H - pad.top - pad.bottom },
+    const horizontal = this.isHorizontal();
+    const start = horizontal ? pad.top : pad.left;
+    const end = horizontal ? H - pad.bottom : W - pad.right;
+    const positions = this.positions();
+    const order = positions.map((_, i) => i).sort((a, b) => positions[a] - positions[b]);
+    const edges = new Array<{ from: number; to: number }>(positions.length);
+    order.forEach((index, k) => {
+      const before = k > 0 ? (positions[order[k - 1]] + positions[index]) / 2 : start;
+      const after = k < order.length - 1 ? (positions[index] + positions[order[k + 1]]) / 2 : end;
+      edges[index] = { from: before, to: after };
+    });
+    return edges.map(({ from, to }) =>
+      horizontal
+        ? { x: pad.left, y: from, width: W - pad.left - pad.right, height: to - from }
+        : { x: from, y: pad.top, width: to - from, height: H - pad.top - pad.bottom },
     );
   });
   /** Where the tooltip of the hovered category goes, in percent of the plot. */
@@ -1869,7 +2281,9 @@ export class StarChart {
           index: i,
           slot: s.slot,
           center: start + thickness / 2,
+          base,
           end,
+          value,
           path,
           color: this.pointColor(s.slot, i, value),
         };
@@ -1891,6 +2305,8 @@ export class StarChart {
           return {
             key: `${i}-${segment.series}`,
             index: i,
+            slot: this.drawn()[segment.series]?.slot ?? segment.series,
+            value: toFinite(this.drawn()[segment.series]?.data[i]),
             x: horizontal ? Math.min(a, b) : across,
             y: horizontal ? across : Math.min(a, b),
             width: horizontal ? Math.abs(a - b) : thickness,
@@ -1949,6 +2365,288 @@ export class StarChart {
       }),
   );
 
+  // ---------- Data labels and annotations ----------
+
+  /** Text of a data label: `dataLabels.format`, else the value format. */
+  private labelText(value: number, context: StarChartFormatContext): string {
+    const own = this.resolved().dataLabels?.format;
+    return own ? String(own(value, context)) : this.formatValue(value, context);
+  }
+
+  /** Data labels of bars, stacked segments and line points (`dataLabels`). */
+  protected readonly dataLabelItems = computed(() => {
+    const options = this.resolved().dataLabels;
+    if (!options?.show || this.kind() !== 'axis') return [];
+    const position = options.position ?? 'auto';
+    const minSize = Math.max(0, toFinite(options.minSize, 16));
+    const horizontal = this.isHorizontal();
+    const pad = this.pad();
+    const items: {
+      key: string;
+      index: number;
+      x: number;
+      y: number;
+      anchor: 'start' | 'middle' | 'end';
+      text: string;
+    }[] = [];
+    const context = (index: number, seriesIndex: number): StarChartFormatContext => ({
+      target: 'label',
+      index,
+      seriesIndex,
+    });
+    if (this.type() === 'stacked-bar') {
+      for (const segment of this.segments()) {
+        if ((horizontal ? segment.width : segment.height) < minSize) continue;
+        items.push({
+          key: segment.key,
+          index: segment.index,
+          x: segment.x + segment.width / 2,
+          y: segment.y + segment.height / 2 + 4,
+          anchor: 'middle',
+          text: this.labelText(segment.value, context(segment.index, segment.slot)),
+        });
+      }
+      return items;
+    }
+    for (const bar of this.bars()) {
+      const length = Math.abs(bar.end - bar.base);
+      // +1: the bar grows toward larger coordinates (right, or down for a vertical bar).
+      const grows = bar.end >= bar.base ? 1 : -1;
+      let place = position;
+      if (place === 'auto' || place === 'outside') {
+        const room = horizontal
+          ? grows > 0
+            ? W - pad.right - bar.end
+            : bar.end - pad.left
+          : grows < 0
+            ? bar.end - pad.top
+            : H - pad.bottom - bar.end;
+        place = room >= (horizontal ? 28 : 14) || position === 'outside' ? 'outside' : 'inside';
+      }
+      if (place !== 'outside' && length < minSize) continue;
+      const text = this.labelText(bar.value, context(bar.index, bar.slot));
+      const middle = (bar.base + bar.end) / 2;
+      // Outside: past the end of the bar. Inside: just before it, on the bar.
+      const after = place === 'outside' ? 1 : -1;
+      if (horizontal) {
+        items.push({
+          key: bar.key,
+          index: bar.index,
+          x: place === 'center' ? middle : bar.end + grows * after * 6,
+          y: bar.center + 4,
+          anchor: place === 'center' ? 'middle' : grows * after > 0 ? 'start' : 'end',
+          text,
+        });
+      } else {
+        // Text sits on its baseline: under the end when the label goes down, over it when up.
+        items.push({
+          key: bar.key,
+          index: bar.index,
+          x: bar.center,
+          y: place === 'center' ? middle + 4 : grows * after > 0 ? bar.end + 14 : bar.end - 6,
+          anchor: 'middle',
+          text,
+        });
+      }
+    }
+    for (const line of this.lines()) {
+      line.data.forEach((value, i) => {
+        if (!Number.isFinite(value)) return;
+        items.push({
+          key: `${i}-${line.slot}`,
+          index: i,
+          x: this.x(i),
+          y: this.y(value, line.secondary) - 9,
+          anchor: 'middle',
+          text: this.labelText(value, context(i, line.slot)),
+        });
+      });
+    }
+    return items;
+  });
+
+  /**
+   * View box of a doughnut or pie, centered on 0,0: the circle and the room a highlighted slice
+   * moves out, and on the sides the room of outside data labels. Square, so the chart fills a
+   * narrow container instead of keeping the wide box of the axis charts.
+   */
+  protected readonly roundBox = computed(() => {
+    const options = this.resolved();
+    const offset = Math.max(0, Math.min(20, toFinite(options.arc?.hoverOffset, 0)));
+    const outside = !!options.dataLabels?.show && options.dataLabels.position === 'outside';
+    const r = 110 + Math.max(4, offset + 2) + (outside ? 16 : 0);
+    const side = outside ? 56 : 0;
+    return { x: -r - side, y: -r, w: 2 * (r + side), h: 2 * r };
+  });
+
+  /** Data labels of doughnut and pie slices: in the slice, or outside with `'outside'`. */
+  protected readonly sliceLabels = computed(() => {
+    const options = this.resolved().dataLabels;
+    if (!options?.show || !this.round()) return [];
+    const minAngle = (Math.max(0, toFinite(options.minAngle, 14)) * Math.PI) / 180;
+    const outside = options.position === 'outside';
+    return this.slices().flatMap((slice, i) => {
+      if (!slice.path || slice.sweep < minAngle) return [];
+      const radius = outside
+        ? slice.outer + 14
+        : slice.inner > 0
+          ? (slice.inner + slice.outer) / 2
+          : slice.outer * 0.62;
+      return [
+        {
+          key: `${i}`,
+          index: i,
+          x: radius * Math.cos(slice.mid),
+          y: radius * Math.sin(slice.mid) + 4,
+          anchor: outside ? labelAnchor(slice.mid) : ('middle' as const),
+          text: this.labelText(slice.value, {
+            target: 'label',
+            index: slice.index,
+            seriesIndex: 0,
+            percent: slice.percent,
+          }),
+        },
+      ];
+    });
+  });
+
+  /** Position along the category axis of a category index; fractions fall between two. */
+  private categoryAt(value: number): number {
+    const positions = this.positions();
+    if (!positions.length) return this.x(0);
+    const v = Math.min(Math.max(toFinite(value), 0), positions.length - 1);
+    const i = Math.floor(v);
+    const next = positions[Math.min(i + 1, positions.length - 1)];
+    return positions[i] + (next - positions[i]) * (v - i);
+  }
+
+  /** Reference lines, bands and points (`annotations`), in plot units. */
+  protected readonly annotationMarks = computed(() => {
+    if (this.kind() !== 'axis') return [];
+    const pad = this.pad();
+    const horizontal = this.isHorizontal();
+    const left = pad.left;
+    const right = W - pad.right;
+    const top = pad.top;
+    const bottom = H - pad.bottom;
+    const labels = this.labels();
+    const along = (value: number, axis: 'value' | 'secondary' | 'category' | undefined) =>
+      axis === 'category' ? this.categoryAt(value) : this.y(value, axis === 'secondary');
+    // A position on the category axis runs across a horizontal chart, else along it.
+    const vertical = (axis: string | undefined) => (axis === 'category') !== horizontal;
+    return (this.resolved().annotations ?? []).flatMap((a, i): AnnotationMark[] => {
+      if (!a || typeof a !== 'object') return [];
+      const color = typeof a.color === 'string' && a.color ? starChartColor(a.color) : null;
+      const label = typeof a.label === 'string' ? a.label : '';
+      const key = `${i}-${a.type}`;
+      if (a.type === 'line') {
+        if (!Number.isFinite(a.value)) return [];
+        const at = along(a.value, a.axis);
+        const upright = vertical(a.axis);
+        return [
+          {
+            key,
+            kind: 'line' as const,
+            color,
+            dash: a.dash === undefined ? '4 4' : a.dash,
+            x1: upright ? at : left,
+            x2: upright ? at : right,
+            y1: upright ? top : at,
+            y2: upright ? bottom : at,
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+            label,
+            lx: upright ? at + 4 : right - 4,
+            ly: upright ? top + 10 : at - 5,
+            anchor: upright ? ('start' as const) : ('end' as const),
+          },
+        ];
+      }
+      if (a.type === 'band') {
+        if (!Number.isFinite(a.from) || !Number.isFinite(a.to)) return [];
+        const p = along(a.from, a.axis);
+        const q = along(a.to, a.axis);
+        const upright = vertical(a.axis);
+        const lo = Math.min(p, q);
+        const size = Math.abs(p - q);
+        return [
+          {
+            key,
+            kind: 'band' as const,
+            color,
+            dash: null,
+            x1: 0,
+            x2: 0,
+            y1: 0,
+            y2: 0,
+            x: upright ? lo : left,
+            y: upright ? top : lo,
+            width: upright ? size : right - left,
+            height: upright ? bottom - top : size,
+            label,
+            lx: upright ? lo + 4 : left + 6,
+            ly: upright ? top + 10 : lo + 12,
+            anchor: 'start' as const,
+          },
+        ];
+      }
+      if (a.type === 'point') {
+        const index = typeof a.index === 'string' ? labels.indexOf(a.index) : a.index;
+        if (!Number.isInteger(index) || index < 0 || index >= labels.length) return [];
+        if (!Number.isFinite(a.value)) return [];
+        const across = this.x(index);
+        const value = this.y(a.value, a.axis === 'secondary');
+        const cx = horizontal ? value : across;
+        const cy = horizontal ? across : value;
+        return [
+          {
+            key,
+            kind: 'point' as const,
+            color,
+            dash: null,
+            x1: cx,
+            x2: cx,
+            y1: cy,
+            y2: cy,
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+            label,
+            lx: cx,
+            ly: cy - 10,
+            anchor: 'middle' as const,
+          },
+        ];
+      }
+      return [];
+    });
+  });
+
+  /** The labelled annotations, as text for the accessible description. */
+  private readonly annotationSummary = computed(() => {
+    if (this.kind() !== 'axis') return '';
+    const labels = this.categoryNames();
+    const value = (v: number) => this.formatValue(v);
+    const where = (v: number, axis: string | undefined) =>
+      axis === 'category' ? (labels[Math.round(v)] ?? value(v)) : value(v);
+    const parts = (this.resolved().annotations ?? []).flatMap((a) => {
+      if (!a || typeof a.label !== 'string' || !a.label) return [];
+      if (a.type === 'line') return [`${a.label}: ${where(a.value, a.axis)}`];
+      if (a.type === 'band')
+        return [`${a.label}: ${where(a.from, a.axis)} – ${where(a.to, a.axis)}`];
+      if (a.type === 'point') {
+        const index = typeof a.index === 'string' ? this.labels().indexOf(a.index) : a.index;
+        const category = labels[index];
+        return [`${a.label}: ${category ? `${category}, ` : ''}${value(a.value)}`];
+      }
+      return [];
+    });
+    return parts.length ? this.text.chartAnnotations(parts.join('; ')) : '';
+  });
+
   // ---------- Doughnut and pie ----------
 
   protected readonly total = computed(() =>
@@ -1995,9 +2693,10 @@ export class StarChart {
     let angle = from;
     return items.map((item, i) => {
       const sweep = (item.value / total) * span;
+      // The gap has one width from the center to the rim: `padAngle` measured at the rim.
       const gap = Math.min(pad, sweep * 0.5);
-      const a0 = angle + gap / 2;
-      const a1 = angle + sweep - gap / 2;
+      const a0 = angle;
+      const a1 = angle + sweep;
       angle += sweep;
       const mid = a0 + (a1 - a0) / 2;
       const at = (outer + inner) / 2;
@@ -2010,9 +2709,13 @@ export class StarChart {
           item.index < 0
             ? (this.mapped(item.label) ?? this.color(i))
             : this.categoryColor(item.index, item.label, item.value, i),
-        path: sweep > 0 ? roundedSectorPath(inner, outer, a0, a1, corner) : '',
+        path: sweep > 0 ? roundedSectorPath(inner, outer, a0, a1, corner, gap * outer) : '',
         x: at * Math.cos(mid),
         y: at * Math.sin(mid),
+        mid,
+        sweep: Math.max(0, a1 - a0 - gap),
+        inner,
+        outer,
         dx: +(offset * Math.cos(mid)).toFixed(2),
         dy: +(offset * Math.sin(mid)).toFixed(2),
       };
@@ -2074,7 +2777,7 @@ export class StarChart {
     };
   });
 
-  /** Polar area: gap between the sectors (`arc.padAngle`, default 0), in radians. */
+  /** Polar area: gap between the sectors (`arc.padAngle`, default 0), in radians at the rim. */
   private readonly polarPad = computed(() =>
     this.labels().length > 1
       ? (Math.max(0, toFinite(this.resolved().arc?.padAngle, 0)) * Math.PI) / 180
@@ -2105,9 +2808,10 @@ export class StarChart {
         path: roundedSectorPath(
           0,
           s.radius,
-          s.start + this.polarPad() / 2,
-          s.end - this.polarPad() / 2,
+          s.start,
+          s.end,
           Math.max(0, toFinite(this.resolved().arc?.cornerRadius, 0)),
+          this.polarPad() * RADIAL,
         ),
         color: this.categoryColor(s.index, this.labels()[s.index] ?? '', s.value, 0),
         hit: sectorPath(0, RADIAL, s.start, s.end),
@@ -2183,6 +2887,12 @@ export class StarChart {
   // ---------- Responsive labels ----------
 
   constructor() {
+    // The direction of the host: measured again when the page direction changes or on `refresh()`.
+    afterRenderEffect(() => {
+      this.direction.value();
+      this.revision();
+      this.hostRtl.set(starIsRtl(this.host.nativeElement));
+    });
     // Plugins draw into their own layers after each render that can change the plot.
     afterRenderEffect({
       write: () => {
@@ -2271,6 +2981,15 @@ export class StarChart {
             `palette "${palette}" is not in provideStarCharts({ palettes }); the categorical ` +
               'colors are used.',
           );
+        if (this.axisOptions().value?.scale === 'log') {
+          if (this.type() === 'stacked-bar')
+            warn('log-stack', 'a stacked bar chart cannot have a log axis; the axis is linear.');
+          else if (this.drawn().some((d) => !this.onSecondary(d) && d.data.some((v) => !(v > 0))))
+            warn(
+              'log-values',
+              'a log axis cannot show 0 or negative values; they are drawn at the lower end.',
+            );
+        }
       });
     }
   }
@@ -2320,7 +3039,7 @@ export class StarChart {
 
   /** One focus target per data point, in percent of the plot, one row per drawn series. */
   protected readonly pointRows = computed<StarChartPointRows>(() => {
-    const labels = this.labels();
+    const labels = this.categoryNames();
     const target = (
       seriesIndex: number,
       series: string,
@@ -2330,7 +3049,7 @@ export class StarChart {
       left: number,
       top: number,
       hover: number,
-      shown = this.format(value),
+      shown = this.formatValue(value),
     ): StarChartPointTarget => ({
       seriesIndex,
       series,
@@ -2353,8 +3072,8 @@ export class StarChart {
               i,
               s.label,
               s.value,
-              ((W / 2 + s.x) / W) * 100,
-              ((H / 2 + s.y) / H) * 100,
+              ((s.x - this.roundBox().x) / this.roundBox().w) * 100,
+              ((s.y - this.roundBox().y) / this.roundBox().h) * 100,
               i,
             ),
           ),
@@ -2507,7 +3226,11 @@ export class StarChart {
       ArrowRight: 'ArrowDown',
       ArrowLeft: 'ArrowUp',
     };
-    const key = this.isHorizontal() ? (swap[event.key] ?? event.key) : event.key;
+    let key = this.isHorizontal() ? (swap[event.key] ?? event.key) : event.key;
+    // A reversed category axis: the arrow toward the end of the axis goes to the previous category.
+    if (this.kind() === 'axis' && this.categoryReversed()) {
+      key = key === 'ArrowRight' ? 'ArrowLeft' : key === 'ArrowLeft' ? 'ArrowRight' : key;
+    }
     const next = starChartMoveCursor(rows, cursor, key);
     if (!next) return;
     event.preventDefault();

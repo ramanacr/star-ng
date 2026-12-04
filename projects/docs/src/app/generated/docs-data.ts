@@ -3596,6 +3596,34 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Doughnut and pie: the most slices drawn; the smallest categories join into \"Other\". `null` draws every category. Default 4."
       },
       {
+        "name": "format",
+        "type": "StarChartFormatOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Formatter functions of values, ticks, category names and shares (`StarChartFormatOptions`): `{ value: (v) => …, tick: (v) => …, category: (label) => …, percent: (p) => … }`."
+      },
+      {
+        "name": "axes",
+        "type": "StarChartAxesOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Bar, stacked bar, line and area: the value axes and the category axis (`StarChartAxesOptions`): scale (`'log'`), ends, step, reverse, grid, title, time labels."
+      },
+      {
+        "name": "dataLabels",
+        "type": "boolean | StarChartDataLabelOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Values written on the marks: `true`, or `StarChartDataLabelOptions`. Default off."
+      },
+      {
+        "name": "annotations",
+        "type": "readonly StarChartAnnotation[] | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Bar, stacked bar, line and area: reference lines, bands and marked points."
+      },
+      {
         "name": "plugins",
         "type": "readonly StarChartPlugin[]",
         "default": "[]",
@@ -3667,6 +3695,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "plot",
       "graphic",
       "sliceItem",
+      "dataLabel",
       "totalText",
       "totalLabel",
       "centerPanel",
@@ -3685,12 +3714,16 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "sectorItem",
       "axisLabel",
       "pointItem",
+      "annotationBandItem",
       "baselineItem",
       "segmentItem",
       "barItem",
       "areaItem",
       "lineItem",
       "indicatorButton",
+      "annotationLineItem",
+      "annotationPointItem",
+      "annotationLabel",
       "pointsPanel",
       "targetText",
       "tablePanel"
@@ -25499,6 +25532,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "cascade-select/path": "<star-cascade-select\n  [options]=\"places\"\n  optionLabel=\"name\"\n  optionValue=\"code\"\n  [(value)]=\"pathPlace\"\n  placeholder=\"Choose a city\"\n  ariaLabel=\"City with path\"\n  showPath\n  showClear\n/>",
   "cascade-select/states": "<div class=\"docs-stack\">\n  <star-cascade-select\n    [options]=\"places\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    optionDisabled=\"closed\"\n    placeholder=\"One city is closed\"\n    ariaLabel=\"City with a closed office\"\n  />\n  <star-cascade-select\n    [options]=\"places\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    size=\"sm\"\n    disabled\n    placeholder=\"Disabled\"\n    ariaLabel=\"Disabled city\"\n  />\n</div>",
   "chart/area": "<star-chart\n  type=\"area\"\n  title=\"Orders per month, area\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
+  "chart/axes": "<star-chart\n  type=\"bar\"\n  title=\"Revenue per region against the target\"\n  [labels]=\"regions\"\n  [series]=\"revenue\"\n  [format]=\"thousands\"\n  [dataLabels]=\"true\"\n  [axes]=\"revenueAxes\"\n  [annotations]=\"target\"\n/>\n<star-chart\n  type=\"line\"\n  title=\"Sign-ups per day, placed by date\"\n  [labels]=\"signupDays\"\n  [series]=\"signups\"\n  [axes]=\"timeAxes\"\n  [annotations]=\"launch\"\n/>\n<star-chart\n  type=\"bar\"\n  title=\"Requests per endpoint, log scale\"\n  [horizontal]=\"true\"\n  [labels]=\"endpoints\"\n  [series]=\"requests\"\n  [axes]=\"logAxes\"\n/>",
   "chart/bar": "<star-chart\n  type=\"bar\"\n  title=\"Orders per month\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  categoryLabel=\"Month\"\n/>",
   "chart/combo": "<star-chart type=\"bar\" title=\"Orders and return rate\" [labels]=\"months\" [series]=\"combo\" />",
   "chart/custom-doughnut": "<star-chart\n  type=\"doughnut\"\n  title=\"Cases by status\"\n  [labels]=\"statuses\"\n  [series]=\"cases\"\n  palette=\"status\"\n  [colorMap]=\"statusColors\"\n  [arc]=\"{ innerRadius: '62%', cornerRadius: 6, padAngle: 1.5, hoverOffset: 8 }\"\n  [maxSlices]=\"null\"\n  [(highlighted)]=\"focusedStatus\"\n>\n  <ng-template starChartCenter let-total let-highlighted=\"highlighted\">\n    <span>{{ highlighted?.value ?? total }}</span>\n    <small>{{ highlighted?.label ?? 'cases' }}</small>\n  </ng-template>\n</star-chart>\n<p>Highlighted: {{ focusedStatus() === null ? 'none' : statuses[focusedStatus()!] }}</p>",

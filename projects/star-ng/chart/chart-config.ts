@@ -38,7 +38,176 @@ export interface StarChartOptions {
    * Default 4: the first 4 categorical colors stay apart in every pair.
    */
   readonly maxSlices?: number | null;
+  /**
+   * Formatter functions: values (tooltip, table, legend, data labels, accessible names), axis
+   * ticks, category names and shares. Without them, `valueFormat` and `locale` apply.
+   */
+  readonly format?: StarChartFormatOptions;
+  /** Bar, stacked bar, line and area charts: the value axes and the category axis. */
+  readonly axes?: StarChartAxesOptions;
+  /** Values written on the marks: bars, stacked segments, line points and slices. Off by default. */
+  readonly dataLabels?: StarChartDataLabelOptions;
+  /**
+   * Bar, stacked bar, line and area charts: reference lines, bands and marked points. Their
+   * labels are read out with the description of the chart.
+   */
+  readonly annotations?: readonly StarChartAnnotation[];
 }
+
+/** What a formatter function knows about the value it formats. */
+export interface StarChartFormatContext {
+  /**
+   * Where the text goes: `'value'` (tooltip, table, legend, accessible names), `'tick'` (an axis),
+   * `'label'` (a data label) or `'total'` (a total of a stack or a doughnut).
+   */
+  readonly target: 'value' | 'tick' | 'label' | 'total';
+  /** Ticks: the axis. */
+  readonly axis?: 'value' | 'secondary';
+  /** Category of the value, when it has one. */
+  readonly index?: number;
+  /** Series of the value, when it has one (its position in `series`). */
+  readonly seriesIndex?: number;
+  /** Data labels of doughnut and pie slices: the share of the slice, 0 to 100. */
+  readonly percent?: number;
+}
+
+/** Turns a number into text. */
+export type StarChartValueFormatter = (value: number, context: StarChartFormatContext) => string;
+
+/** Formatter functions. A missing one keeps the default text. */
+export interface StarChartFormatOptions {
+  /** Values: tooltip, table, legend, data labels, totals and accessible names. */
+  readonly value?: StarChartValueFormatter;
+  /**
+   * Ticks of the value axes (an axis `format` wins). Default: `value`, else `valueFormat` with
+   * just enough decimals for the ticks.
+   */
+  readonly tick?: StarChartValueFormatter;
+  /**
+   * Category names on the axis, in the tooltip, in the table and in accessible names (the
+   * category axis `format` wins).
+   */
+  readonly category?: (label: string, index: number) => string;
+  /** Shares in percent (doughnut and pie legend, percent stacks): `percent` is 0 to 100. */
+  readonly percent?: (percent: number) => string;
+}
+
+/** A value axis. */
+export interface StarChartValueAxisOptions {
+  /** `false` hides the tick text and gives the room to the plot. Default `true`. */
+  readonly show?: boolean;
+  /** Grid lines at the ticks. Default `true`. */
+  readonly grid?: boolean;
+  /** Lower end. Default: from the data (with 0 on a linear axis). */
+  readonly min?: number | null;
+  /** Upper end. Default: from the data. */
+  readonly max?: number | null;
+  /** Distance between the ticks (linear axis). Default: a round step. */
+  readonly stepSize?: number | null;
+  /**
+   * `'linear'` (default) or `'log'`: powers of ten are the same distance apart. A log axis draws
+   * values that are 0 or less at its lower end.
+   */
+  readonly scale?: 'linear' | 'log';
+  /** Larger values at the bottom (or at the start of a horizontal bar chart). Default `false`. */
+  readonly reverse?: boolean;
+  /** Title of the axis, written along it. Default none (the secondary axis: its series names). */
+  readonly title?: string | null;
+  /** Text of the ticks of this axis. */
+  readonly format?: StarChartValueFormatter;
+}
+
+/** The category axis. */
+export interface StarChartCategoryAxisOptions {
+  /** `false` hides the category names and gives the room to the plot. Default `true`. */
+  readonly show?: boolean;
+  /** A grid line at each category. Default `false`. */
+  readonly grid?: boolean;
+  /**
+   * Last category first. `'rtl'` reverses the axis only when the chart is in a right-to-left
+   * context, so time runs the way the page reads. Default `false`.
+   */
+  readonly reverse?: boolean | 'rtl';
+  /** Title of the axis. Default none. */
+  readonly title?: string | null;
+  /**
+   * `'time'`: the labels are dates (ISO 8601 text, such as `'2026-03-01'`). They are shown with
+   * `dateFormat`, and line and area charts place the points by date, so a gap in time is a gap
+   * on the axis. Default `'category'`.
+   */
+  readonly type?: 'category' | 'time';
+  /** Time axis: `Intl.DateTimeFormat` options of the dates. Default: day and short month. */
+  readonly dateFormat?: Intl.DateTimeFormatOptions;
+  /** Text of each category. */
+  readonly format?: (label: string, index: number) => string;
+}
+
+/** The axes of bar, stacked bar, line and area charts. */
+export interface StarChartAxesOptions {
+  /** The value axis (the secondary series have their own). */
+  readonly value?: StarChartValueAxisOptions;
+  /** The second value axis, at the end of the plot (series with `axis: 'secondary'`). */
+  readonly secondary?: StarChartValueAxisOptions;
+  /** The category axis. */
+  readonly category?: StarChartCategoryAxisOptions;
+}
+
+/** Values written on the marks. */
+export interface StarChartDataLabelOptions {
+  /** Draws the labels. Default `false`. */
+  readonly show?: boolean;
+  /**
+   * `'auto'` (default): after the end of a bar, in the middle of a segment or a slice, above a
+   * line point. `'inside'`: inside the end of a bar. `'center'`: in the middle of a bar.
+   * `'outside'`: after the end of a bar, and outside a slice.
+   */
+  readonly position?: 'auto' | 'inside' | 'outside' | 'center';
+  /** Slices smaller than this angle, in degrees, have no label. Default 14. */
+  readonly minAngle?: number;
+  /** Bars and segments shorter than this, in plot units, have no label inside. Default 16. */
+  readonly minSize?: number;
+  /** Text of the labels. Default: the value format. */
+  readonly format?: StarChartValueFormatter;
+}
+
+/** Common fields of the annotations. */
+export interface StarChartAnnotationBase {
+  /** Text drawn next to the annotation and read with the description of the chart. */
+  readonly label?: string;
+  /** A CSS color or a status key. Default: `--star-chart-annotation`. */
+  readonly color?: string;
+}
+
+/**
+ * A reference line. On a value axis at a value (`axis: 'value'`, default, or `'secondary'`); on
+ * the category axis at a category index (fractions fall between two categories).
+ */
+export interface StarChartLineAnnotation extends StarChartAnnotationBase {
+  readonly type: 'line';
+  readonly value: number;
+  readonly axis?: 'value' | 'secondary' | 'category';
+  /** Dash pattern. Default `'4 4'`; `null` is solid. */
+  readonly dash?: string | null;
+}
+
+/** A band between two values of an axis (category axis: two category indexes). */
+export interface StarChartBandAnnotation extends StarChartAnnotationBase {
+  readonly type: 'band';
+  readonly from: number;
+  readonly to: number;
+  readonly axis?: 'value' | 'secondary' | 'category';
+}
+
+/** A marked point: a category (index or label) and a value. */
+export interface StarChartPointAnnotation extends StarChartAnnotationBase {
+  readonly type: 'point';
+  readonly index: number | string;
+  readonly value: number;
+  readonly axis?: 'value' | 'secondary';
+}
+
+export type StarChartAnnotation =
+  StarChartLineAnnotation | StarChartBandAnnotation | StarChartPointAnnotation;
 
 /** A palette: a built-in name, a name of `provideStarCharts({ palettes })`, or CSS colors. */
 export type StarChartPalette = 'categorical' | 'status' | (string & {}) | readonly string[];
@@ -64,7 +233,11 @@ export interface StarChartArcOptions {
   readonly innerRadius?: number | `${number}%`;
   /** Rounded corners of each slice, in plot units. Smaller slices get smaller corners. Default 4. */
   readonly cornerRadius?: number;
-  /** Gap between the slices, in degrees. Default 1.2 (polar area: 0). */
+  /**
+   * Gap between the slices, in degrees at the rim. The gap has the same width all the way to the
+   * center (its edges are parallel), so a pie keeps a gap at its center. Default 1.2 (polar
+   * area: 0).
+   */
   readonly padAngle?: number;
   /** Where the first slice starts. Default 0 (the top). */
   readonly startAngle?: number;
@@ -165,6 +338,12 @@ export function starChartLibraryDefaults(type: string): StarChartOptions {
     bar: { cornerRadius: 4, maxWidth: 28, widthRatio: 0.7, gap: 2 },
     line: { width: 2, curve: 'linear', dash: null },
     legend: { position: round ? 'end' : 'top', display: round ? 'detail' : 'label' },
+    axes: {
+      value: { show: true, grid: true, scale: 'linear', reverse: false },
+      secondary: { show: true, grid: false, scale: 'linear', reverse: false },
+      category: { show: true, grid: false, reverse: false, type: 'category' },
+    },
+    dataLabels: { show: false, position: 'auto', minAngle: 14, minSize: 16 },
   };
 }
 

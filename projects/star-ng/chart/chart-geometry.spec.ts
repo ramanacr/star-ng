@@ -6,8 +6,10 @@ import {
   cleanPoints,
   labelAnchor,
   labelOffset,
+  labelTimes,
   linearRadius,
   linePath,
+  logScale,
   markerPath,
   niceScale,
   niceTicks,
@@ -17,6 +19,7 @@ import {
   ringPath,
   roundedSectorPath,
   scalePosition,
+  scaleShare,
   scatterScales,
   sectorPath,
   stackColumns,
@@ -538,6 +541,33 @@ describe('roundedSectorPath', () => {
     expect(values.every(Number.isFinite)).toBe(true);
   });
 
+  it('keeps a gap of one width from the rim to the center', () => {
+    const points = (d: string) =>
+      d
+        .split(/[MALZ]/)
+        .filter((part) => part.trim())
+        .map((part) => {
+          const n = nums(part);
+          return { x: n[n.length - 2], y: n[n.length - 1] };
+        });
+    // A pie wedge from 0 to 1 rad with a gap of 4: its tip leaves the center, on the bisector.
+    const wedge = roundedSectorPath(0, 110, 0, 1, 0, 4);
+    expect(wedge).not.toContain('L0,0');
+    const tip = points(wedge).at(-1)!;
+    expect(Math.hypot(tip.x, tip.y)).toBeCloseTo(2 / Math.sin(0.5), 1);
+    expect(Math.atan2(tip.y, tip.x)).toBeCloseTo(0.5, 2);
+    // A doughnut segment: every corner on the first edge is 2 from the radius at angle 0,
+    // at the rim and at the hole alike.
+    const ring = points(roundedSectorPath(70, 110, 0, 1, 0, 4));
+    expect(ring[0].y).toBeCloseTo(2, 1);
+    expect(ring.at(-1)!.y).toBeCloseTo(2, 1);
+    // The same gap with rounded corners stays finite, and a thin slice still gets a shape.
+    expect(nums(roundedSectorPath(70, 110, 0.3, 2.1, 6, 4)).every(Number.isFinite)).toBe(true);
+    const thin = roundedSectorPath(70, 110, 0, 0.02, 6, 4);
+    expect(thin).not.toBe('');
+    expect(nums(thin).every(Number.isFinite)).toBe(true);
+  });
+
   it('shrinks the corners to fit a thin slice, so the path stays finite', () => {
     const d = roundedSectorPath(70, 110, 0, 0.01, 20);
     expect(nums(d).every(Number.isFinite)).toBe(true);
@@ -576,5 +606,44 @@ describe('linePath', () => {
     });
     // A flat segment stays flat.
     expect(curves[2]).toContain(',5 ');
+  });
+});
+
+describe('logScale, scaleShare and labelTimes', () => {
+  it('puts the ends at powers of ten and a tick at each one', () => {
+    expect(logScale(3, 900).ticks).toEqual([1, 10, 100, 1000]);
+    expect(logScale(3, 40).ticks).toEqual([1, 2, 5, 10, 20, 50, 100]);
+    expect(logScale(0, 0)).toEqual(expect.objectContaining({ min: 1, max: 10 }));
+  });
+
+  it('keeps given ends that are above 0', () => {
+    const scale = logScale(3, 900, { min: 2, max: 500 });
+    expect(scale.min).toBe(2);
+    expect(scale.max).toBe(500);
+    expect(scale.ticks[0]).toBe(2);
+    expect(scale.ticks.at(-1)).toBe(500);
+  });
+
+  it('thins the ticks of a long log axis', () => {
+    expect(logScale(1, 1e20).ticks.length).toBeLessThanOrEqual(12);
+  });
+
+  it('gives the share of a value on a linear and a log scale', () => {
+    const linear = { min: 0, max: 100, step: 25, ticks: [0, 25, 50, 75, 100] };
+    expect(scaleShare(25, linear)).toBe(0.25);
+    expect(scaleShare(200, linear)).toBe(1);
+    const log = logScale(1, 1000);
+    expect(scaleShare(10, log, true)).toBeCloseTo(1 / 3, 9);
+    expect(scaleShare(0, log, true)).toBe(0);
+    expect(scaleShare(-5, log, true)).toBe(0);
+  });
+
+  it('reads dates, or null when a label is not one', () => {
+    expect(labelTimes(['2026-01-01', '2026-01-02'])).toEqual([
+      Date.UTC(2026, 0, 1),
+      Date.UTC(2026, 0, 2),
+    ]);
+    expect(labelTimes(['2026-01-01', 'soon'])).toBeNull();
+    expect(labelTimes([])).toBeNull();
   });
 });

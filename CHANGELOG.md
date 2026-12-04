@@ -39,6 +39,28 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
   - `ng-template starChartLegendItem` fills a legend item. The chart keeps the button, its name, toggle and highlight.
 - Chart: in development mode, a warning instead of silence. It fires for more than 8 series, of which only 8 are drawn, and for a palette name that `provideStarCharts` does not have.
 - The Chart page has the examples "Your own colors, slices and center" and "Options for the whole app", and a section on options from minimal to full control.
+- Chart: axes for bar, stacked bar, line and area charts, through the new `axes` input and option (`StarChartAxesOptions`).
+  - `axes.value` and `axes.secondary` take `min`, `max`, `stepSize`, `scale: 'log'`, `reverse`, `grid`, `show`, `title` and a tick `format`. On a log axis, values of 0 or below are drawn at the lower end; in development mode the chart warns about them. Stacked bars keep a linear axis.
+  - `axes.category` takes `reverse`, `grid`, `show`, `title`, `format` and `type: 'time'`. A time axis reads the labels as ISO dates and shows them with `dateFormat`. Line and area charts place the points by date and leave out labels that would overlap; charts with bars keep the categories evenly apart.
+  - `reverse: 'rtl'` reverses the category axis only in a right-to-left context. The arrow keys follow a reversed axis. `refresh()` now also measures the direction again.
+  - The `min`, `max` and `stepSize` inputs stay; they set `axes.value`.
+  - The secondary axis title is `axes.secondary.title` when set, else the series names as before.
+- Chart: formatter functions, through the new `format` input and option (`StarChartFormatOptions`).
+  - `value` formats the tooltip, the table, the legend, totals, data labels and the accessible point names.
+  - `tick` formats the axis ticks. Without it, `value` does, else `valueFormat`.
+  - `category` formats the category names, and `percent` formats the shares.
+  - Each function gets a `StarChartFormatContext` saying where the text goes.
+- Chart: data labels, through the new `dataLabels` input and option (`true` or `StarChartDataLabelOptions`).
+  - They label bars, stacked segments, line points, and doughnut and pie slices.
+  - `position` is `'auto'`, `'inside'`, `'outside'` or `'center'`. `minAngle` and `minSize` leave out labels for small slices and segments. `format` sets the text, and slices get their share in the context.
+  - Labels have a halo of the surface color, so they read on any fill. They are hidden from assistive technology, because the values are already in the point names and the table.
+- Chart: annotations, through the new `annotations` input and option: reference lines (`type: 'line'`), bands (`'band'`) and marked points (`'point'`).
+  - They work on the value axis, the secondary axis or the category axis.
+  - The value axis grows to include them.
+  - Their labels are added to the accessible description, through the new UI text `chartAnnotations` ("Marked: …"), in German and Spanish too.
+  - New tokens `--star-chart-annotation` and `--star-chart-annotation-band-opacity`.
+- New exports: the axis, format, data label and annotation option types (`StarChartAxesOptions`, `StarChartValueAxisOptions`, `StarChartCategoryAxisOptions`, `StarChartFormatOptions`, `StarChartFormatContext`, `StarChartValueFormatter`, `StarChartDataLabelOptions`, `StarChartAnnotation` and its three kinds).
+- The Chart page has the example "Axes, data labels and annotations" and a section on them.
 
 ### Changed
 
@@ -49,6 +71,9 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
   - To keep the old look: `provideStarCharts({ types: { doughnut: { arc: { cornerRadius: 0, padAngle: 1.15, hoverOffset: 0 }, legend: { display: 'label', position: 'top' } }, pie: { … } } })`.
 - Chart: a side legend (`legendPosition` `'start'` or `'end'`) now wraps over or under the plot when the chart is too narrow for both.
 - Chart: a negative value in a doughnut or pie counts as 0. It used to bend the slices.
+- Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
+- Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
+- Chart: the gap between doughnut, pie and polar area slices (`arc.padAngle`) has one width from the rim to the centre: the straight edges of a slice are parallel to its neighbours'. It was an angle, so the gaps of a pie narrowed to nothing at the centre, where all the tips met, and the gaps of a doughnut were wider outside than inside. `padAngle` keeps its unit, now measured at the rim, so the gap at the rim is as before. A pie's slices now end in a tip just off the centre.
 
 ## [0.12.0] - 2026-12-03
 

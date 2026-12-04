@@ -144,6 +144,32 @@ test.describe('chart', () => {
     expect(Math.max(...widths)).toBeLessThanOrEqual(20.01);
   });
 
+  test('axes, data labels and annotations', async ({ page }) => {
+    await openPage(page, PATH, 'Chart');
+    const live = example(page, 'Axes, data labels and annotations');
+    const charts = live.locator('star-chart');
+    const revenue = charts.nth(0);
+    await expect(revenue.locator('.star-chart__data-label')).toHaveText([
+      '€48k',
+      '€32k',
+      '€27k',
+      '€41k',
+    ]);
+    await expect(revenue.locator('.star-chart__annotation-label')).toHaveText('Target €30k');
+    await expect(revenue.locator('.star-chart__axis-title')).toHaveText(['Revenue', 'Region']);
+    await expect(revenue.locator('figure p.star-sr-only')).toContainText('Marked: Target €30k');
+    // The time axis places the points by date: 9 March is farther from 4 March than 3 from 2.
+    const left = await charts
+      .nth(1)
+      .locator('[data-point]')
+      .evaluateAll((els) => els.map((el) => parseFloat((el as HTMLElement).style.left)));
+    expect(left[3] - left[2]).toBeGreaterThan((left[1] - left[0]) * 4);
+    await expect(charts.nth(1).locator('.star-chart__annotation-band')).toHaveCount(1);
+    await expect(
+      charts.nth(2).locator('.star-chart__axis:not(.star-chart__axis--category)'),
+    ).toHaveText(['10', '100', '1,000', '10,000', '100,000', '1,000,000']);
+  });
+
   test('a pie chart draws wedges without a hole or a total', async ({ page }) => {
     await openPage(page, PATH, 'Chart');
     const live = example(page, 'Pie chart');

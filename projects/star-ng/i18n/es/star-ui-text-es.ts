@@ -443,6 +443,7 @@ export const STAR_UI_TEXT_ES: StarUiText = {
   chartTypeScatter: 'Gráfico de dispersión',
   chartDescription: (kind, series, items, min, max) =>
     `${kind} con ${series} ${series === 1 ? 'serie' : 'series'} y ${items} ${items === 1 ? 'elemento' : 'elementos'}, valores de ${min} a ${max}. Los mismos datos están en la tabla.`,
+  chartAnnotations: (items) => `Marcado: ${items}.`,
   chartOther: 'Otros',
   chartCategory: 'Categoría',
   chartValue: 'Valor',
