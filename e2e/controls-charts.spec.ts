@@ -724,6 +724,38 @@ test.describe('chart', () => {
     });
   }
 
+  test('selection, responsive legend and the entry animation', async ({ page }) => {
+    await openPage(page, PATH, 'Chart');
+    const section = example(page, 'Selection, responsive rules and animation');
+    const chart = section.locator('star-chart');
+    await chart.scrollIntoViewIfNeeded();
+    await expect(chart).toHaveClass(/star-chart--animate/);
+    const bar = chart.locator('.star-chart__bar').first();
+    expect(await bar.evaluate((node) => getComputedStyle(node).animationName)).toBe(
+      'star-chart-grow-y',
+    );
+    const targets = chart.locator('.star-chart__target');
+    // The targets let the pointer through: a click on the plot selects the nearest point.
+    const clickPoint = async (n: number) => {
+      await targets.nth(n).scrollIntoViewIfNeeded();
+      const box = (await targets.nth(n).boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await clickPoint(1);
+    await clickPoint(3);
+    await expect(section.getByRole('status')).toHaveText('Selected: Opened Support, Opened Mobile');
+    await expect(chart.locator('.star-chart__bar.star-chart__mark--selected')).toHaveCount(2);
+    await expect(targets.nth(1)).toHaveAttribute('aria-label', /, selected$/);
+    await targets.nth(1).focus();
+    await page.keyboard.press('Enter');
+    await expect(section.getByRole('status')).toHaveText('Selected: Opened Mobile');
+
+    // Below 480px the rule moves the legend under the plot.
+    await expect(chart).not.toHaveClass(/star-chart--legend-bottom/);
+    await page.setViewportSize({ width: 420, height: 900 });
+    await expect(chart).toHaveClass(/star-chart--legend-bottom/);
+  });
+
   test('marks do not animate when the user prefers reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPage(page, PATH, 'Chart');
@@ -739,5 +771,10 @@ test.describe('chart', () => {
         .evaluate((node) => getComputedStyle(node).transitionDuration);
       expect(duration).toBe('0s');
     }
+    const animation = await example(page, 'Selection, responsive rules and animation')
+      .locator('.star-chart__bar')
+      .first()
+      .evaluate((node) => getComputedStyle(node).animationName);
+    expect(animation).toBe('none');
   });
 });

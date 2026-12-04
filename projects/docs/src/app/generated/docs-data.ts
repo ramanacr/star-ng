@@ -3624,6 +3624,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Bar, stacked bar, line and area: reference lines, bands and marked points."
       },
       {
+        "name": "animation",
+        "type": "boolean | StarChartAnimationOptions | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "The entry animation of the marks: `false` turns it off, an object sets its `duration`, `easing` and `stagger`. Reduced motion turns it off. Chart.js `animation`."
+      },
+      {
+        "name": "selectionMode",
+        "type": "'none' | 'single' | 'multiple' | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Which data points a click, Enter or Space selects (`selection.mode`). Default `'none'`."
+      },
+      {
+        "name": "responsive",
+        "type": "readonly StarChartResponsiveRule[] | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Options by chart width (`responsive`), over all the other options."
+      },
+      {
         "name": "plugins",
         "type": "readonly StarChartPlugin[]",
         "default": "[]",
@@ -3661,6 +3682,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Index of the highlighted category, slice or point: the one under the pointer or the focus. The marks, the legend and the tooltip follow it; set it to highlight one from outside, `null` clears it."
+      },
+      {
+        "name": "selected",
+        "type": "readonly StarChartPointRef[]",
+        "default": "[]",
+        "required": false,
+        "description": "The selected data points, with `selectionMode` `'single'` or `'multiple'`. Their marks are outlined and their names say \"selected\". Set it to select points from outside."
       }
     ],
     "outputs": [
@@ -25543,6 +25571,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chart/legend": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders by channel\"\n    [labels]=\"months\"\n    [series]=\"channelOrders\"\n    [(hiddenSeries)]=\"hiddenChannels\"\n    legendPosition=\"end\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Hidden series: {{ hiddenChannels().join(', ') || 'none' }}\n  </p>\n</div>",
   "chart/line": "<star-chart\n  type=\"line\"\n  title=\"Orders per month, line\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
   "chart/long-labels": "<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"stacked-bar\"\n    title=\"Orders by region\"\n    [labels]=\"longRegions\"\n    [series]=\"regionChannels\"\n  />\n</div>\n<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"radar\"\n    title=\"Detailed ratings\"\n    [labels]=\"longCriteria\"\n    [series]=\"ratings\"\n  />\n</div>",
+  "chart/motion": "<star-chart\n  type=\"bar\"\n  title=\"Tickets per team, select to compare\"\n  [labels]=\"teams\"\n  [series]=\"tickets\"\n  selectionMode=\"multiple\"\n  [(selected)]=\"selectedPoints\"\n  [responsive]=\"narrowLegend\"\n  [animation]=\"slowMotion\"\n/>\n<p class=\"docs-output\" role=\"status\">\n  Selected: {{ selectedText() }}\n</p>",
   "chart/options": "<star-chart\n  type=\"bar\"\n  title=\"Orders per month, rounded\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  [options]=\"barOptions\"\n/>\n<star-chart\n  type=\"line\"\n  title=\"Orders per month, smooth\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n  [line]=\"{ curve: 'monotone', width: 3 }\"\n/>",
   "chart/pie": "<star-chart type=\"pie\" title=\"Revenue by region\" [labels]=\"regions\" [series]=\"revenue\" />",
   "chart/polar-area": "<star-chart\n  type=\"polar-area\"\n  title=\"Visits by weekday\"\n  [labels]=\"weekdays\"\n  [series]=\"weekdayVisits\"\n  categoryLabel=\"Weekday\"\n/>",

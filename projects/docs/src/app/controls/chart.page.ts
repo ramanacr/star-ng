@@ -1,13 +1,22 @@
-import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+  ViewEncapsulation,
+} from '@angular/core';
 import {
   StarChart,
+  StarChartAnimationOptions,
   StarChartAnnotation,
   StarChartAxesOptions,
   StarChartCenter,
   StarChartFormatOptions,
   StarChartOptions,
+  StarChartPointRef,
   StarChartPointSelectEvent,
   StarChartPointSeries,
+  StarChartResponsiveRule,
   StarChartSeries,
   StarChartTooltip,
 } from '@star-ng/ui/chart';
@@ -161,6 +170,25 @@ import { DOCS, DocsRow } from '../shared/docs';
           [series]="requests"
           [axes]="logAxes"
         />
+      </docs-example>
+
+      <docs-example
+        heading="Selection, responsive rules and animation"
+        source="chart/motion"
+        [script]="motionScript"
+        note="selectionMode single or multiple lets a click, Enter or Space select points; the selected model holds them, and their marks are outlined. responsive merges options by the width of the chart: here the legend moves under the plot below 480px. animation sets the entry animation, or turns it off; reduced motion turns it off too."
+      >
+        <star-chart
+          type="bar"
+          title="Tickets per team, select to compare"
+          [labels]="teams"
+          [series]="tickets"
+          selectionMode="multiple"
+          [(selected)]="selectedPoints"
+          [responsive]="narrowLegend"
+          [animation]="slowMotion"
+        />
+        <p class="docs-output" role="status">Selected: {{ selectedText() }}</p>
       </docs-example>
 
       <docs-example
@@ -537,6 +565,30 @@ import { DOCS, DocsRow } from '../shared/docs';
         carried by color alone: the legend names each series and every chart offers the data table.
       </p>
 
+      <h2>Selection, responsive rules and animation</h2>
+      <p>
+        With <code>selectionMode</code> (or <code>selection.mode</code>) set to
+        <code>'single'</code> or <code>'multiple'</code>, a click or Enter or Space on a data point
+        selects it or clears it. <code>selected</code> is a model of
+        <code>{{ '{' }} seriesIndex, index {{ '}' }}</code> references: bind it two-way, or set it
+        to select points from outside. Selected bars, segments, slices and points are outlined in
+        <code>--star-chart-selected</code>, the focus target keeps a ring, and its name ends in
+        "selected". <code>pointSelect</code> still fires for every point.
+      </p>
+      <p>
+        <code>responsive</code> is a list of rules with <code>maxWidth</code> and
+        <code>minWidth</code> in CSS pixels and the <code>options</code> to use: every rule that
+        holds for the width of the chart element is merged over the other options, in order. Rules
+        can be set in <code>provideStarCharts</code>, in <code>options</code> or with the input.
+      </p>
+      <p>
+        The marks come in once, when they are added: bars grow from their base, lines and areas are
+        drawn from the start of the category axis, and slices, sectors and points fade in.
+        <code>animation</code> takes <code>false</code>, or <code>duration</code>,
+        <code>easing</code> and <code>stagger</code> (delay per category, at most 600ms in all). The
+        animation never runs when the user prefers reduced motion.
+      </p>
+
       <h2>Right-to-left</h2>
       <p>
         The plot keeps its left-to-right geometry in a right-to-left page, as numeric axes do. The
@@ -677,6 +729,11 @@ readonly barOptions: StarChartOptions = {
     { label: 'Requests', data: [182000, 9400, 1250, 38] },
   ];
   protected readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };
+  protected readonly motionScript = `readonly selectedPoints = signal<readonly StarChartPointRef[]>([]);
+readonly narrowLegend: StarChartResponsiveRule[] = [
+  { maxWidth: 480, options: { legend: { position: 'bottom' } } },
+];
+readonly slowMotion: StarChartAnimationOptions = { duration: 700, stagger: 60 };`;
   protected readonly axesScript = `readonly thousands: StarChartFormatOptions = {
   value: (value) => \`€\${Math.round(value / 1000)}k\`,
 };
@@ -811,6 +868,23 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     },
   ];
   protected readonly regions = ['North', 'South', 'East', 'West'];
+  protected readonly teams = ['Billing', 'Support', 'Platform', 'Mobile', 'Data'];
+  protected readonly tickets: StarChartSeries[] = [
+    { label: 'Opened', data: [42, 65, 28, 37, 19] },
+    { label: 'Closed', data: [38, 58, 31, 30, 22] },
+  ];
+  protected readonly selectedPoints = signal<readonly StarChartPointRef[]>([]);
+  protected readonly selectedText = computed(() => {
+    const picked = this.selectedPoints();
+    if (!picked.length) return 'none';
+    return picked
+      .map((p) => `${this.tickets[p.seriesIndex]?.label} ${this.teams[p.index]}`)
+      .join(', ');
+  });
+  protected readonly narrowLegend: StarChartResponsiveRule[] = [
+    { maxWidth: 480, options: { legend: { position: 'bottom' } } },
+  ];
+  protected readonly slowMotion: StarChartAnimationOptions = { duration: 700, stagger: 60 };
   protected readonly revenue: StarChartSeries[] = [
     { label: 'Revenue', data: [48000, 32000, 27000, 41000] },
   ];
@@ -834,6 +908,11 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
     {
       name: '--star-chart-annotation-band-opacity',
       description: 'Opacity of an annotation band. Default 0.12.',
+    },
+    {
+      name: '--star-chart-selected',
+      description:
+        'Outline of a selected mark and ring of a selected point. Default --star-text-strong.',
     },
     {
       name: '--star-chart-round-size',
