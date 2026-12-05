@@ -13,7 +13,8 @@
     gap: 0.25rem;
     box-sizing: border-box;
     min-height: var(--star-chip-height, auto);
-    max-width: var(--star-chip-max-width, 100%);
+    // Never wider than the container, also with a larger --star-chip-max-width (WCAG 1.4.10).
+    max-width: min(var(--star-chip-max-width, 100%), 100%);
     padding: 0.25rem var(--star-chip-padding-inline, 0.625rem);
     border-radius: var(--star-radius-pill);
     background: var(--star-accent-soft);

@@ -552,6 +552,14 @@ docs-nav {
   --star-page-outline-text-color: var(--docs-text-muted);
 }
 
+// At 320 CSS pixels (a 1280px window at 400 % zoom) the header items fit with smaller gaps.
+@media (max-width: 400px) {
+  .docs-header {
+    gap: var(--star-space-1);
+    padding-inline: var(--star-space-2);
+  }
+}
+
 @media (max-width: 800px) {
   .docs-header__menu {
     display: inline-grid;
@@ -610,6 +618,7 @@ docs-nav {
     background: color-mix(in srgb, var(--star-border) 55%, transparent);
     color: var(--star-text-strong);
     font-size: 0.85em;
+    overflow-wrap: anywhere;
   }
 }
 .docs-page__header {
@@ -912,6 +921,8 @@ docs-nav {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--star-space-4);
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 // Rows of compact form controls side by side (for example the small sizes): a grid, so the boxes of
 // one row share their top edge and can be compared.

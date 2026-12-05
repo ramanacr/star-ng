@@ -322,6 +322,10 @@
   // are round. A direct child is a `star-button`, a `.star-btn` or a `star-split-button`.
   .star-button-group {
     display: inline-flex;
+    // A group wider than its container (a phone, 400 % zoom) wraps instead of making the page
+    // scroll sideways (WCAG 1.4.10 Reflow).
+    flex-wrap: wrap;
+    max-inline-size: 100%;
     align-items: stretch;
     vertical-align: middle;
 

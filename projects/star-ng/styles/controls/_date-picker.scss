@@ -289,6 +289,8 @@
   .star-calendar {
     display: block;
     width: var(--star-calendar-width, 18.5rem);
+    // Never wider than the container: at 320 CSS pixels the day grid still fits (WCAG 1.4.10).
+    max-inline-size: 100%;
     font: var(--star-type-body-lg);
     color: var(--star-text);
   }
@@ -394,8 +396,11 @@
     border-radius: var(--star-radius-pill);
   }
   .star-calendar__day {
-    width: var(--star-calendar-day-size, 2.25rem);
-    height: var(--star-calendar-day-size, 2.25rem);
+    // A day keeps its size, and gets smaller (still round) when the grid is narrower than seven
+    // days, for example at 320 CSS pixels (WCAG 1.4.10 Reflow).
+    width: min(var(--star-calendar-day-size, 2.25rem), 100%);
+    height: auto;
+    aspect-ratio: 1;
     padding: 0;
     border: 1px solid transparent;
     border-radius: 50%;

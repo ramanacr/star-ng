@@ -228,7 +228,7 @@ The target is WCAG 2.2 level AA. CI runs an automated axe scan on every docs pag
 
 One manual screen-reader pass exists: Windows Narrator with Chrome, on 22 November 2026, for the busy state of a field with a text box, a select, a date picker, checkboxes and a radio group. The pass found that Narrator did not read the hint and the error of a radio group, and that it did not say "busy". Both are fixed. NVDA, JAWS, VoiceOver, and Narrator with Edge and Firefox are not tested.
 
-Forced colors: a test checks, with forced colors emulated in Chromium, that the focus rings stay visible. Not tested: screen-reader output of all other controls and readers, zoom, and a full review in forced-colors mode. An automated scan finds only some problems. Your application must also name every control and set the page language. See the [accessibility guide](https://ramanacr.github.io/star-ng/guides/accessibility).
+Forced colors: a test checks, with forced colors emulated in Chromium, that the focus rings stay visible. Reflow: a test opens every docs page at 320 CSS pixels wide (a 1280px window at 400 % zoom) and fails if the page scrolls sideways. Not tested: screen-reader output of all other controls and readers, zoom without reflow, text spacing, and a full review in forced-colors mode. An automated scan finds only some problems. Your application must also name every control and set the page language. See the [accessibility guide](https://ramanacr.github.io/star-ng/guides/accessibility).
 
 ## Use with AI coding agents
 
