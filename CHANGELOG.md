@@ -6,6 +6,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Added
 
+#### Public API
+
+- API report: `api/star-ng-ui.api.json` lists the public API of the package: the exported names of every entry point with their kind, and the selector, inputs, models and outputs of each component and directive. `tools/api-report.test.mjs` fails when the source no longer matches the report and lists the added, removed and changed names. After a deliberate change, run `corepack pnpm api:update` (new script). From 1.0, a breaking change of the reported API comes only in a major version; README "Versioning and stability" and CONTRIBUTING "The API report" describe the rules.
+
 #### Chart
 
 - Chart: options for every layer, from zero configuration to full control. A chart still needs only `type`, `title`, `labels` and `series`. Everything else merges in layers, later over earlier, objects key by key:
@@ -117,6 +121,22 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Editor: Ctrl+B, Ctrl+I and Ctrl+U (Cmd on macOS) run the bold, italic and underline commands of the toolbar instead of the browser shortcut. Firefox did not apply them in the editable area.
 - App sidebar: the scrollable body is no longer a tab stop of its own in Firefox (`tabindex="-1"`). The links keep one tab stop and the arrow keys.
 - Docs: the Content Security Policy of the docs site allows `https://tile.openstreetmap.org` in `img-src`, so the tile layer example loads its tiles when switched on. The Map page says to add the tile host to `img-src`.
+
+### Removed
+
+These are breaking changes. See "Migrating from 0.12" below.
+
+- `formatFileSize` (`@star-ng/ui/file-upload`), deprecated since 0.4.0. Use `starFormatFileSize` from `@star-ng/ui/core` or the `starFileSize` pipe from `@star-ng/ui/utility`.
+- Table export and print helpers are no longer exported from `@star-ng/ui/table`: `buildXlsx`, `buildPrintDocument`, `printContext`, `printColumnAlign`, `printFitStyle`, `fitPrintDocument`, `stylePrintDocument`, `addPrintStyle`, `PRINT_STYLE` and `PRINT_FIT_STEPS`. They were never documented and were public only through `export *`. Their types (`StarExportCell`, `StarPrintOptions`, `StarPrintContext`, `StarPrintAlign`, `StarPrintStyle`, `StarPrintFitStep`, `StarPrintFitMeasure`) stay public. Use the table methods `exportCsv()`, `exportExcel()` and `print()` instead.
+- Option helpers of `@star-ng/ui/core` are internal and take the `ɵ` prefix: `compareValues`, `matchesFilter`, `optionText` and `readOption`. They were never documented; the controls share them across entry points. For text matching, use `starFilterMatch`; for sorting, `Intl.Collator`.
+
+### Migrating from 0.12
+
+Read this list when you update from `0.12.x`. Each item is in the `Removed` section above. Search your code for the names; the compiler reports every one that is left.
+
+1. Replace `formatFileSize(bytes, locale)` with `starFormatFileSize(bytes, locale)` from `@star-ng/ui/core`, or use the `starFileSize` pipe. The new helper also formats terabytes and petabytes, and returns `''` for `null`, `undefined` and `NaN` (the old one wrote "NaN byte").
+2. Remove imports of the table print and export helpers. Call `exportCsv()`, `exportExcel()` or `print()` on the `star-table` instance.
+3. Remove imports of `compareValues`, `matchesFilter`, `optionText` and `readOption` from `@star-ng/ui/core`, and copy the few lines you need into your application. The `ɵ` names can change in any version.
 
 ## [0.12.0] - 2026-12-03
 

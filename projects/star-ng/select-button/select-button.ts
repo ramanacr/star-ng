@@ -16,8 +16,8 @@ import {
 } from '@angular/core';
 import type { FormCheckboxControl, FormValueControl } from '@angular/forms/signals';
 import {
-  optionText,
-  readOption,
+  ɵoptionText,
+  ɵreadOption,
   STAR_SLOT_HOST,
   StarIconContext,
   starInlineKey,
@@ -166,17 +166,17 @@ export class StarSelectButton<TOption = unknown, TValue = TOption> implements Fo
   );
 
   protected labelOf(option: TOption): string {
-    return optionText(option, this.optionLabel());
+    return ɵoptionText(option, this.optionLabel());
   }
   protected iconOf(option: TOption): string | null {
     const key = this.optionIcon();
-    return key ? ((readOption(option, key) as string) ?? null) : null;
+    return key ? ((ɵreadOption(option, key) as string) ?? null) : null;
   }
   /** The count of an option as text (`{ text }`, so a count of `0` still renders), else `null`. */
   protected countOf(option: TOption): { readonly text: string } | null {
     const key = this.optionCount();
     if (!key) return null;
-    const count = readOption(option, key);
+    const count = ɵreadOption(option, key);
     return count === null || count === undefined ? null : { text: String(count) };
   }
   /** Accessible name with the count ("Label, 2"); `null` (the content names it) without a count. */
@@ -186,10 +186,10 @@ export class StarSelectButton<TOption = unknown, TValue = TOption> implements Fo
   }
   protected isDisabled(option: TOption): boolean {
     const key = this.optionDisabled();
-    return key ? !!readOption(option, key) : false;
+    return key ? !!ɵreadOption(option, key) : false;
   }
   private valueOf(option: TOption): TValue {
-    return readOption(option, this.optionValue()) as TValue;
+    return ɵreadOption(option, this.optionValue()) as TValue;
   }
 
   protected isSelected(option: TOption): boolean {

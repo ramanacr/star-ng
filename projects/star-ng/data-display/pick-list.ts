@@ -14,8 +14,8 @@ import {
   signal,
 } from '@angular/core';
 import {
-  optionText,
-  readOption,
+  ɵoptionText,
+  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarAnnouncer,
@@ -516,7 +516,7 @@ export class StarPickList<T = unknown> {
   }
 
   protected labelOf(item: T): string {
-    return optionText(item, this.optionLabel());
+    return ɵoptionText(item, this.optionLabel());
   }
   protected itemContext(side: StarPickListSide, item: T, index: number): StarItemContext<T> {
     return { $implicit: item, index, selected: this.isPicked(side, item), list: side };
@@ -661,6 +661,6 @@ export class StarPickList<T = unknown> {
 
   /** Reads a value with an optional key (exposed for custom templates). */
   read(item: T, key: StarOptionKey<T>): unknown {
-    return readOption(item, key);
+    return ɵreadOption(item, key);
   }
 }

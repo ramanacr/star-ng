@@ -20,8 +20,8 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import {
   injectStarControlDefaults,
-  optionText,
-  readOption,
+  ɵoptionText,
+  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarDirectionService,
@@ -343,17 +343,17 @@ export class StarCascadeSelect<
   }
 
   private childrenOf(option: TOption): readonly TOption[] {
-    const children = readOption(option, this.optionChildren());
+    const children = ɵreadOption(option, this.optionChildren());
     return Array.isArray(children) ? (children as readonly TOption[]) : [];
   }
 
   private labelOf(option: TOption): string {
-    return optionText(option, this.optionLabel() ?? null);
+    return ɵoptionText(option, this.optionLabel() ?? null);
   }
 
   /** The label of a parent option: `optionGroupLabel`, else `optionLabel`. */
   private groupLabelOf(option: TOption): string {
-    return optionText(option, this.optionGroupLabel() ?? this.optionLabel() ?? null);
+    return ɵoptionText(option, this.optionGroupLabel() ?? this.optionLabel() ?? null);
   }
 
   /** Every leaf with its path, in display order. */
@@ -367,7 +367,7 @@ export class StarCascadeSelect<
         else {
           out.push({
             option,
-            value: readOption(option, this.optionValue()) as TValue,
+            value: ɵreadOption(option, this.optionValue()) as TValue,
             path: next,
           });
         }
@@ -437,7 +437,7 @@ export class StarCascadeSelect<
       options.map((option, index) => {
         const children = this.childrenOf(option);
         const hasChildren = children.length > 0;
-        const disabled = disabledKey ? !!readOption(option, disabledKey) : false;
+        const disabled = disabledKey ? !!ɵreadOption(option, disabledKey) : false;
         const chosen = !hasChildren && option === selected;
         const entry = { option, level, index, hasChildren, selected: chosen };
         return hasChildren
@@ -487,7 +487,7 @@ export class StarCascadeSelect<
   }
 
   private choose(option: TOption): void {
-    this.value.set(readOption(option, this.optionValue()) as TValue);
+    this.value.set(ɵreadOption(option, this.optionValue()) as TValue);
     this.optionSelect.emit(option);
   }
 

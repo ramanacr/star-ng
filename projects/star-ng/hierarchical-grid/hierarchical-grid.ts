@@ -24,7 +24,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import {
-  readOption,
+  ɵreadOption,
   STAR_UI_TEXT,
   StarOptionKey,
   StarPart,
@@ -69,7 +69,7 @@ function rowEvent<T>(row: T, level: number, island: StarRowIsland | null) {
 
 /** The key of a row as `star-table` tracks it: the `dataKey` value, else the row object. */
 function keyOf<T>(row: T, dataKey: StarOptionKey<T> | null): unknown {
-  const key = readOption(row, dataKey);
+  const key = ɵreadOption(row, dataKey);
   return key === null || key === undefined ? row : key;
 }
 
@@ -626,7 +626,7 @@ export class StarHierarchicalChild {
     const island = this.island();
     if (!island.childData()) {
       const key = island.key();
-      const value = key ? readOption(this.parentRow(), key as never) : null;
+      const value = key ? ɵreadOption(this.parentRow(), key as never) : null;
       return { kind: 'ready', rows: Array.isArray(value) ? (value as readonly unknown[]) : [] };
     }
     const kept = this.keptRows();

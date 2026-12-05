@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
-  readOption,
+  ɵreadOption,
   STAR_SLOT_HOST,
   starFilterMatchAny,
   starListKeyboardTarget,
@@ -388,7 +388,7 @@ export class StarMultiColumnCombobox<TOption = unknown, TValue = TOption>
   }
 
   protected cellText(option: TOption, column: StarComboboxColumn<TOption>): string {
-    const value = readOption(option, column.field);
+    const value = ɵreadOption(option, column.field);
     return value === null || value === undefined ? '' : String(value);
   }
 
@@ -401,7 +401,7 @@ export class StarMultiColumnCombobox<TOption = unknown, TValue = TOption>
     if (!fields && this.filterBy()) return super.matchesQuery(option, query);
     const keys = fields ?? this.columns().map((column) => column.field);
     return starFilterMatchAny(
-      keys.map((key) => readOption(option, key)),
+      keys.map((key) => ɵreadOption(option, key)),
       query,
       this.filterMatchMode(),
       this.filterLocale(),

@@ -243,7 +243,12 @@ StarNG gives coding agents (Claude Code, Cursor, Copilot, Codex and others) its 
 
 ## Versioning and stability
 
-The package follows semantic versioning. In `0.x` versions, the API can change between minor versions. Read the [changelog](CHANGELOG.md) before you update. The dist-tag `latest` is for releases. The dist-tag `next` is for prereleases.
+The package follows semantic versioning. Read the [changelog](CHANGELOG.md) before you update. The dist-tag `latest` is for releases. The dist-tag `next` is for prereleases.
+
+- The public API is every name that an entry point exports, and the selector, inputs, models and outputs of each component and directive. The file [`api/star-ng-ui.api.json`](https://github.com/ramanacr/star-ng/blob/main/api/star-ng-ui.api.json) lists it, and a test fails when it changes without an update of that file.
+- From 1.0, a breaking change of the public API comes only in a major version: removing or renaming an export, an input, a model or an output, narrowing a type, or adding a required input. Before a removal, a minor version marks the name `@deprecated` and the changelog names the replacement.
+- Names with the `ɵ` prefix, files that an entry point does not export, the DOM structure and the class names of the controls are not public API. Style through the `--star-*` tokens, `pt` and the `data-star-part` hooks (see [Styling hooks](#styling-hooks)).
+- In `0.x` versions, the API can change between minor versions.
 
 ## Known limits
 

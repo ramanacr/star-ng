@@ -85,6 +85,12 @@ Every other helper is internal. Do not export it from `index.ts`, or, when anoth
 
 Exception: the entry points that the docs shell loads at start (the `@star-ng/ui/*` imports of `projects/docs/src/app/app.ts` and the shell files, and the entry points they import, for example `core`, `utility`, `dialog`, `toast`, `theme-switch` and `theme`) re-export values in `index.ts` with `export *` only (`export type { ... }` is fine). A named value re-export there makes the docs build keep every file of the entry point in the initial bundle, which went over its budget before; with `export *`, every exported name of a re-exported file is public API. So in these entry points, an internal helper takes the `ɵ` prefix or goes into a file that `index.ts` does not re-export (for example `utility/key-filter-rules.ts`). `tools/barrels.test.mjs` derives the list from the shell imports, checks the syntax, and compares the public names with `tools/shell-public-api.json`; a new public name needs a deliberate update of that file (`UPDATE_SHELL_API=1 node --test tools/barrels.test.mjs`). Other entry points keep explicit export lists.
 
+### The API report
+
+`api/star-ng-ui.api.json` lists the public API of every entry point: each exported name with its kind, and the selector, inputs, models and outputs (name, type, required) of each component and directive. `tools/api-report.mjs` writes it; `tools/api-report.test.mjs` (part of `pnpm test:tools`) fails when the source no longer matches and prints the names that were added (`+`), removed (`-`, breaking) or changed (`~`).
+
+After a deliberate API change, run `corepack pnpm api:update`, commit the report with the change, and describe the change in `CHANGELOG.md`. A removal, a rename, a narrowed type or a new required input is breaking: from 1.0 it waits for a major version, and the name is first marked `@deprecated` in a minor version.
+
 ## Example data rules
 
 Examples in the docs, tests and comments use neutral, fictional data: orders, invoices, projects, cities. E-mail addresses and host names use `example.com`. Do not use real people, real companies or domain-specific words (for example medical words).

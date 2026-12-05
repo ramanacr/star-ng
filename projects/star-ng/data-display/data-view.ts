@@ -20,8 +20,8 @@ import {
   untracked,
 } from '@angular/core';
 import {
-  compareValues,
-  readOption,
+  ɵcompareValues,
+  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarEmptyContext,
@@ -355,7 +355,7 @@ export class StarDataView<T = unknown> {
     const field = this.sortField();
     if (field !== null) {
       const order = this.sortOrder();
-      items.sort((a, b) => order * compareValues(readOption(a, field), readOption(b, field)));
+      items.sort((a, b) => order * ɵcompareValues(ɵreadOption(a, field), ɵreadOption(b, field)));
     }
     return items;
   });

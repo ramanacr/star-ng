@@ -23,8 +23,8 @@ import {
 } from '@angular/core';
 import {
   injectStarControlDefaults,
-  optionText,
-  readOption,
+  ɵoptionText,
+  ɵreadOption,
   STAR_UI_TEXT,
   StarDirectionService,
   StarEmptyContext,
@@ -600,26 +600,26 @@ export abstract class StarOptionListBase<TOption, TValue> {
   labelOf(option: TOption): string {
     // An option that a `lazy` list has not loaded yet is `undefined`: accessor functions must not see it.
     if (option === undefined) return '';
-    return optionText(option, this.optionLabel() ?? null);
+    return ɵoptionText(option, this.optionLabel() ?? null);
   }
 
   protected groupOf(option: TOption): string {
     if (option === undefined) return '';
     const key = this.optionGroup();
-    const group = key ? readOption(option, key) : null;
+    const group = key ? ɵreadOption(option, key) : null;
     return group === null || group === undefined ? '' : String(group);
   }
 
   protected valueOf(option: TOption): TValue {
     if (option === undefined) return undefined as TValue;
-    return readOption(option, this.optionValue()) as TValue;
+    return ɵreadOption(option, this.optionValue()) as TValue;
   }
 
   /** Disabled options, and options that are not loaded yet (`lazy`), cannot be chosen. */
   protected isDisabled(option: TOption): boolean {
     if (option === undefined) return true;
     const key = this.optionDisabled();
-    return key ? !!readOption(option, key) : false;
+    return key ? !!ɵreadOption(option, key) : false;
   }
 
   protected equals(a: TValue, b: TValue): boolean {

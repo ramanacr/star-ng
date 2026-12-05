@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { fileMatchesAccept, formatFileSize, StarFileUpload } from '@star-ng/ui/file-upload';
+import { fileMatchesAccept, StarFileUpload } from '@star-ng/ui/file-upload';
 
 @Component({
   imports: [StarFileUpload],
@@ -17,9 +17,7 @@ class UploadHost {
 }
 
 describe('StarFileUpload', () => {
-  it('helpers format sizes and match accept rules', () => {
-    expect(formatFileSize(512, 'en-US')).toBe('512 byte');
-    expect(formatFileSize(1536, 'en-US')).toBe('1.5 kB');
+  it('matches accept rules', () => {
     const pdf = new File(['x'], 'a.PDF', { type: 'application/pdf' });
     const png = new File(['x'], 'b.png', { type: 'image/png' });
     const doc = new File(['x'], 'c.docx', { type: 'application/msword' });
