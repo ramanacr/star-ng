@@ -929,6 +929,12 @@ docs-nav {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+// A native file input is as wide as its button and file name (in WebKit about 350px): it may be
+// narrower than that in a narrow row (WCAG 1.4.10).
+.docs-row input[type='file'] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
 // Rows of compact form controls side by side (for example the small sizes): a grid, so the boxes of
 // one row share their top edge and can be compared.
 .docs-form-grid {

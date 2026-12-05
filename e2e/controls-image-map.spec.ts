@@ -29,13 +29,20 @@ test.describe('image editor', () => {
     const text = await description(editor);
     await expect(text).toHaveText('Image 960 × 600 pixels. No edits.');
 
-    // The canvas has the pixels of the screen: CSS size times devicePixelRatio.
-    const pixels = await editor.locator('canvas').evaluate((canvas: HTMLCanvasElement) => ({
-      ok:
-        Math.abs(canvas.width - canvas.getBoundingClientRect().width * window.devicePixelRatio) <=
-        1,
-    }));
-    expect(pixels.ok).toBe(true);
+    // The canvas has the pixels of the screen: CSS size times devicePixelRatio. It follows its box
+    // through a ResizeObserver, which reports after a layout (a late font can move it once more).
+    await expect
+      .poll(() =>
+        editor
+          .locator('canvas')
+          .evaluate(
+            (canvas: HTMLCanvasElement) =>
+              Math.abs(
+                canvas.width - canvas.getBoundingClientRect().width * window.devicePixelRatio,
+              ) <= 1,
+          ),
+      )
+      .toBe(true);
 
     // The toolbar is one tab stop; the arrow keys move to Rotate right.
     await crop.focus();

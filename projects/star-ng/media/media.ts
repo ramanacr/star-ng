@@ -508,12 +508,24 @@ export class StarCarousel<T = unknown> {
       motion?.addEventListener?.('change', onMotion);
       inject(DestroyRef).onDestroy(() => motion?.removeEventListener?.('change', onMotion));
       const onResize = () => this.width.set(view.innerWidth);
+      let settleFrame = 0;
+      const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
       // After the first render, so the client starts with the prerendered markup.
       afterNextRender(() => {
         onResize();
         view.addEventListener('resize', onResize, { passive: true });
+        // The fade transition starts one frame after the first render: a style that arrives late
+        // (a stylesheet that loads after the page, hydration) does not fade the slides at load.
+        // The class is set on the element directly: it changes no binding, so no render runs.
+        const settle = () => host.classList.add('star-carousel--settled');
+        if (typeof view.requestAnimationFrame === 'function')
+          settleFrame = view.requestAnimationFrame(settle);
+        else settle();
       });
-      inject(DestroyRef).onDestroy(() => view.removeEventListener('resize', onResize));
+      inject(DestroyRef).onDestroy(() => {
+        view.removeEventListener('resize', onResize);
+        if (settleFrame) view.cancelAnimationFrame?.(settleFrame);
+      });
     }
   }
 

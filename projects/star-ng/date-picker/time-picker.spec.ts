@@ -69,6 +69,23 @@ describe('time picker panel', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('follows a complete time on input (WebKit fires change only on blur), not a partial one', async () => {
+    const { el, host, fixture } = await setup();
+    const input = el.querySelector<HTMLInputElement>('star-time-picker input')!;
+    input.value = '10:30';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(host.cutOff()).toBe('10:30');
+    // A part of the field is being typed: the value stays until change.
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(host.cutOff()).toBe('10:30');
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(host.cutOff()).toBeNull();
+  });
+
   it('opens a StarNG panel with hour and minute columns, focused on the chosen hour', async () => {
     const { toggle, open } = await setup();
     await open();
