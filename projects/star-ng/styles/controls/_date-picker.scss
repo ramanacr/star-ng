@@ -307,6 +307,9 @@
   }
   .star-calendar__title {
     display: flex;
+    // In a narrow calendar the month and year buttons wrap, and the arrows keep their place.
+    flex-wrap: wrap;
+    min-inline-size: 0;
     gap: 0.25rem;
     margin: 0;
     font: var(--star-type-title-sm);
@@ -334,6 +337,7 @@
   }
   .star-calendar__nav {
     display: inline-grid;
+    flex: none;
     place-items: center;
     width: 2rem;
     height: 2rem;

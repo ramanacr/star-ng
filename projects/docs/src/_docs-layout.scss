@@ -607,6 +607,8 @@ docs-nav {
   p,
   li {
     max-width: 46rem;
+    // A long token (a URL, an RRULE, a CSS value) breaks instead of widening a narrow page.
+    overflow-wrap: anywhere;
   }
   p:where(:not(.star-empty-state--sm *, .star-empty-state--lg *)),
   li {
@@ -762,6 +764,7 @@ docs-nav {
 }
 .docs-example__note {
   margin: 0 0 var(--star-space-3);
+  overflow-wrap: anywhere;
   color: var(--docs-text-muted);
 }
 // The live area and its source form one raised card on the canvas.

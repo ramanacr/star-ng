@@ -102,13 +102,14 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
 - Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
 - Chart: the gap between doughnut, pie and polar area slices (`arc.padAngle`) has one width from the rim to the centre: the straight edges of a slice are parallel to its neighbours'. It was an angle, so the gaps of a pie narrowed to nothing at the centre, where all the tips met, and the gaps of a doughnut were wider outside than inside. `padAngle` keeps its unit, now measured at the rim, so the gap at the rim is as before. A pie's slices now end in a tip just off the centre.
-- Tests: a new end-to-end test opens every docs page at 320 CSS pixels wide and fails if the page scrolls sideways (`e2e/reflow.spec.ts`). The Accessibility guide and the README describe it. The docs header uses smaller gaps below 400px, so it fits at 320px.
+- Tests: a new end-to-end test opens every docs page at 320 CSS pixels wide and fails if the page scrolls sideways (`e2e/reflow.spec.ts`). The Accessibility guide and the README describe it. The docs header uses smaller gaps below 400px, so it fits at 320px, and long tokens in docs text (a URL, an RRULE) break instead of widening the page.
 - README (in the repository and in the package): a status note, highlights, a table of contents, a control overview by group, a browser-support table that says what runs in each engine, and known limits linked to their issues. The setup sections keep their headings.
 
 ### Fixed
 
-- Reflow (WCAG 1.4.10): six controls no longer make a narrow page (320 CSS pixels, a 1280px window at 400 % zoom) scroll sideways.
-  - Calendar: never wider than its container (`max-inline-size: 100%`). In a grid narrower than seven days the days get smaller and stay round: a day is `min(--star-calendar-day-size, 100%)` wide with `aspect-ratio: 1`. At the normal size nothing changes (36 × 36 px).
+- Reflow (WCAG 1.4.10): seven controls no longer make a narrow page (320 CSS pixels, a 1280px window at 400 % zoom) scroll sideways.
+  - Calendar: never wider than its container (`max-inline-size: 100%`). In a grid narrower than seven days the days get smaller and stay round: a day is `min(--star-calendar-day-size, 100%)` wide with `aspect-ratio: 1`. At the normal size nothing changes (36 × 36 px). In a narrow header the month and year buttons wrap and the arrows keep their place.
+  - Map: the hidden data table no longer widens the page. A table box ignores `overflow`, so the cells of the visually hidden table stuck out of its 1px box. The wrapper around the table (new part `frame`, class `star-map__frame`) is now the hidden box, and a long cell text breaks when the table is shown.
   - Button group: wraps when it is wider than its container.
   - Rating: the stars wrap when they are wider than the container.
   - Chip: never wider than its container, also with a larger `--star-chip-max-width`.

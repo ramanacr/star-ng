@@ -497,33 +497,37 @@ const classColor = (index: number, count: number) =>
       </div>
     }
 
-    <table data-star-part="tablePanel" class="star-map__table" [class.star-sr-only]="!showTable()">
-      <caption class="star-sr-only">
-        {{
-          ariaLabel() ?? text.map
-        }}
-      </caption>
-      <thead data-star-part="head">
-        <tr data-star-part="tableHeadRow">
-          <th data-star-part="tableHeader" scope="col">{{ text.mapFeature }}</th>
-          <th data-star-part="tableHeader" scope="col">{{ text.mapLayer }}</th>
-          <th data-star-part="tableHeader" scope="col">{{ text.chartValue }}</th>
-        </tr>
-      </thead>
-      <tbody data-star-part="body">
-        @for (item of ordered(); track item.key) {
-          <tr data-star-part="tableBodyRow">
-            <th data-star-part="tableHeader" scope="row">{{ item.label }}</th>
-            <td data-star-part="tableCell">
-              {{ layerTitle(item.layer) }}
-            </td>
-            <td data-star-part="tableCell">
-              {{ item.value === null ? text.missingData : format(item.value) }}
-            </td>
+    <!-- The wrapper is hidden, not the table: a table box ignores overflow, so a hidden table's
+         cells would stick out and widen the page. -->
+    <div data-star-part="frame" class="star-map__frame" [class.star-sr-only]="!showTable()">
+      <table data-star-part="tablePanel" class="star-map__table">
+        <caption class="star-sr-only">
+          {{
+            ariaLabel() ?? text.map
+          }}
+        </caption>
+        <thead data-star-part="head">
+          <tr data-star-part="tableHeadRow">
+            <th data-star-part="tableHeader" scope="col">{{ text.mapFeature }}</th>
+            <th data-star-part="tableHeader" scope="col">{{ text.mapLayer }}</th>
+            <th data-star-part="tableHeader" scope="col">{{ text.chartValue }}</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody data-star-part="body">
+          @for (item of ordered(); track item.key) {
+            <tr data-star-part="tableBodyRow">
+              <th data-star-part="tableHeader" scope="row">{{ item.label }}</th>
+              <td data-star-part="tableCell">
+                {{ layerTitle(item.layer) }}
+              </td>
+              <td data-star-part="tableCell">
+                {{ item.value === null ? text.missingData : format(item.value) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   `,
 })
 export class StarMap {
