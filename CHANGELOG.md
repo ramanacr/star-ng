@@ -85,6 +85,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - The workflow `cross-browser-audit.yml` (run by hand: branch, browsers) runs the whole end-to-end suite in Firefox and WebKit, four shards per browser, with one retry, and uploads JSON results and an HTML report per shard. `E2E_CROSS_BROWSER_ALL` drops the `@cross-browser` filter of the `firefox` and `webkit` projects. The CI job `e2e-cross-browser` is unchanged ([#35](https://github.com/ramanacr/star-ng/issues/35)). The inputs `grep` and `debug` run a subset with browser logs. Tests of a Chromium-only feature (PDF printing, clipboard permissions, edge refraction) skip the other browsers, and the forced colors tests skip WebKit, which has no forced colors mode.
 - The theming test "an appearance wins over a variant restyled by a later theme" restyles the variant inside `@layer starng` with transitions off; it passed without checking anything in Chromium before.
 - The virtual table tests scroll the scroll area into view, not the table: the table is as tall as all its rows, and Firefox and WebKit brought its middle into view, which scrolled the page past the scroll area. The tree table Tab test waits for the end of the wheel scroll, which Firefox animates.
+- The time picker arrow-key test clicks the hour part of the native field: `focus()` alone selects no part in WebKit.
 
 ### Changed
 

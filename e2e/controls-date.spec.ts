@@ -617,7 +617,10 @@ test.describe('time picker', () => {
     await openPage(page, '/controls/time-picker', 'Time picker');
     const live = example(page, 'Time of day');
     const input = live.getByLabel('Meeting time');
-    await input.focus();
+    // A click on the start of the field selects the hour part. focus() alone selects no part in
+    // WebKit, and the arrow keys then change nothing.
+    const box = (await input.boundingBox())!;
+    await input.click({ position: { x: 24, y: box.height / 2 } });
     // The first part of a time field is the hour in every locale of the browser.
     await page.keyboard.press('ArrowUp');
     await expect(live.getByRole('status')).toHaveText('Meeting: 10:30');
