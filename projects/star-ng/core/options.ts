@@ -8,7 +8,7 @@ export type StarSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'warn'
 
 export type StarSize = 'sm' | 'md' | 'lg';
 
-export function readOption<T, R>(option: T, key: StarOptionKey<T, R> | null | undefined): unknown {
+export function ɵreadOption<T, R>(option: T, key: StarOptionKey<T, R> | null | undefined): unknown {
   if (key === null || key === undefined) return option;
   if (typeof key === 'function') return key(option);
   return option !== null && typeof option === 'object'
@@ -17,15 +17,15 @@ export function readOption<T, R>(option: T, key: StarOptionKey<T, R> | null | un
 }
 
 /** Text shown for an option. Falls back to the option itself for primitive options. */
-export function optionText<T>(option: T, key: StarOptionKey<T> | null | undefined): string {
-  const value = readOption(option, key ?? null);
+export function ɵoptionText<T>(option: T, key: StarOptionKey<T> | null | undefined): string {
+  const value = ɵreadOption(option, key ?? null);
   return value === null || value === undefined ? '' : String(value);
 }
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 /** Locale-aware compare used by sorting: numbers and dates numerically, text with Intl.Collator. */
-export function compareValues(a: unknown, b: unknown): number {
+export function ɵcompareValues(a: unknown, b: unknown): number {
   const aEmpty = a === null || a === undefined;
   const bEmpty = b === null || b === undefined;
   if (aEmpty && bEmpty) return 0;
@@ -37,7 +37,7 @@ export function compareValues(a: unknown, b: unknown): number {
 }
 
 /** Case- and accent-insensitive "contains" match used by filters. */
-export function matchesFilter(text: string, query: string): boolean {
+export function ɵmatchesFilter(text: string, query: string): boolean {
   if (!query) return true;
   const normalize = (value: string) =>
     value

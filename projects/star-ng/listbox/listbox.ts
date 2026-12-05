@@ -32,8 +32,6 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import {
   injectStarControlDefaults,
-  optionText,
-  readOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarEmptyContext,
@@ -61,6 +59,8 @@ import {
   StarSlot,
   StarStyled,
   StarWindowRow,
+  ɵoptionText,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import {
@@ -673,7 +673,7 @@ export class StarListbox<TOption = unknown, TValue = TOption> implements FormVal
     // An option that a `lazy` list has not loaded yet is `undefined`: accessor functions must not see it.
     if (option === undefined) return '';
     const key = this.optionGroup();
-    const group = key ? readOption(option, key) : null;
+    const group = key ? ɵreadOption(option, key) : null;
     return group === null || group === undefined ? '' : String(group);
   }
 
@@ -818,17 +818,17 @@ export class StarListbox<TOption = unknown, TValue = TOption> implements FormVal
 
   protected labelOf(option: TOption): string {
     if (option === undefined) return '';
-    return optionText(option, this.optionLabel());
+    return ɵoptionText(option, this.optionLabel());
   }
   /** Disabled options, and options that are not loaded yet (`lazy`), cannot be chosen. */
   protected isDisabled(option: TOption): boolean {
     if (option === undefined) return true;
     const key = this.optionDisabled();
-    return key ? !!readOption(option, key) : false;
+    return key ? !!ɵreadOption(option, key) : false;
   }
   private valueOf(option: TOption): TValue {
     if (option === undefined) return undefined as TValue;
-    return readOption(option, this.optionValue()) as TValue;
+    return ɵreadOption(option, this.optionValue()) as TValue;
   }
   protected isSelected(option: TOption): boolean {
     if (option === undefined) return false;

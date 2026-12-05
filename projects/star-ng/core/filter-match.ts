@@ -1,4 +1,4 @@
-import { readOption, StarOptionKey } from './options';
+import { StarOptionKey, ɵreadOption } from './options';
 
 /**
  * Text match of the list filters (select family, listbox, autocomplete). A pure helper, so the
@@ -127,5 +127,5 @@ export function starFilterTexts<T>(
 ): readonly unknown[] {
   if (filterBy === null || filterBy === undefined) return [label(option)];
   const keys = (Array.isArray(filterBy) ? filterBy : [filterBy]) as readonly StarOptionKey<T>[];
-  return keys.map((key) => readOption(option, key));
+  return keys.map((key) => ɵreadOption(option, key));
 }

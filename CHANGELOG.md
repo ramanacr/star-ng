@@ -6,6 +6,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Added
 
+#### Public API
+
+- API report: `api/star-ng-ui.api.json` lists the public API of the package: the exported names of every entry point with their kind, and the selector, inputs, models and outputs of each component and directive. `tools/api-report.test.mjs` fails when the source no longer matches the report and lists the added, removed and changed names. After a deliberate change, run `corepack pnpm api:update` (new script). From 1.0, a breaking change of the reported API comes only in a major version; README "Versioning and stability" and CONTRIBUTING "The API report" describe the rules.
+
 #### Chart
 
 - Chart: options for every layer, from zero configuration to full control. A chart still needs only `type`, `title`, `labels` and `series`. Everything else merges in layers, later over earlier, objects key by key:
@@ -98,9 +102,18 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
 - Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
 - Chart: the gap between doughnut, pie and polar area slices (`arc.padAngle`) has one width from the rim to the centre: the straight edges of a slice are parallel to its neighbours'. It was an angle, so the gaps of a pie narrowed to nothing at the centre, where all the tips met, and the gaps of a doughnut were wider outside than inside. `padAngle` keeps its unit, now measured at the rim, so the gap at the rim is as before. A pie's slices now end in a tip just off the centre.
+- Tests: a new end-to-end test opens every docs page at 320 CSS pixels wide and fails if the page scrolls sideways (`e2e/reflow.spec.ts`). The Accessibility guide and the README describe it. The docs header uses smaller gaps below 400px, so it fits at 320px, and long tokens in docs text (a URL, an RRULE) break instead of widening the page.
 - README (in the repository and in the package): a status note, highlights, a table of contents, a control overview by group, a browser-support table that says what runs in each engine, and known limits linked to their issues. The setup sections keep their headings.
 
 ### Fixed
+
+- Reflow (WCAG 1.4.10): seven controls no longer make a narrow page (320 CSS pixels, a 1280px window at 400 % zoom) scroll sideways.
+  - Calendar: never wider than its container (`max-inline-size: 100%`). In a grid narrower than seven days the days get smaller and stay round: a day is `min(--star-calendar-day-size, 100%)` wide with `aspect-ratio: 1`. At the normal size nothing changes (36 × 36 px). In a narrow header the month and year buttons wrap and the arrows keep their place.
+  - Map: the hidden data table no longer widens the page. A table box ignores `overflow`, so the cells of the visually hidden table stuck out of its 1px box. The wrapper around the table (new part `frame`, class `star-map__frame`) is now the hidden box, and a long cell text breaks when the table is shown.
+  - Button group: wraps when it is wider than its container.
+  - Rating: the stars wrap when they are wider than the container.
+  - Chip: never wider than its container, also with a larger `--star-chip-max-width`.
+  - Input number and password: `min-inline-size: 0`, so in a flex row they can shrink below the natural width of the native input. Their width is unchanged elsewhere.
 
 - Table and tree table: Shift + Enter on a sort button adds the column to the sort in Firefox too. Firefox gives the click of the Enter key no `shiftKey`, so the column replaced the sort. The key is now handled on keydown in every browser.
 - Field: the tooltip of the label marker (`labelSuffixTooltip`) stays while the focus moves inside the field, for example from the input to a button of an input group. It hid on every focusout.
@@ -109,6 +122,22 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Editor: Ctrl+B, Ctrl+I and Ctrl+U (Cmd on macOS) run the bold, italic and underline commands of the toolbar instead of the browser shortcut. Firefox did not apply them in the editable area.
 - App sidebar: the scrollable body is no longer a tab stop of its own in Firefox (`tabindex="-1"`). The links keep one tab stop and the arrow keys.
 - Docs: the Content Security Policy of the docs site allows `https://tile.openstreetmap.org` in `img-src`, so the tile layer example loads its tiles when switched on. The Map page says to add the tile host to `img-src`.
+
+### Removed
+
+These are breaking changes. See "Migrating from 0.12" below.
+
+- `formatFileSize` (`@star-ng/ui/file-upload`), deprecated since 0.4.0. Use `starFormatFileSize` from `@star-ng/ui/core` or the `starFileSize` pipe from `@star-ng/ui/utility`.
+- Table export and print helpers are no longer exported from `@star-ng/ui/table`: `buildXlsx`, `buildPrintDocument`, `printContext`, `printColumnAlign`, `printFitStyle`, `fitPrintDocument`, `stylePrintDocument`, `addPrintStyle`, `PRINT_STYLE` and `PRINT_FIT_STEPS`. They were never documented and were public only through `export *`. Their types (`StarExportCell`, `StarPrintOptions`, `StarPrintContext`, `StarPrintAlign`, `StarPrintStyle`, `StarPrintFitStep`, `StarPrintFitMeasure`) stay public. Use the table methods `exportCsv()`, `exportExcel()` and `print()` instead.
+- Option helpers of `@star-ng/ui/core` are internal and take the `ɵ` prefix: `compareValues`, `matchesFilter`, `optionText` and `readOption`. They were never documented; the controls share them across entry points. For text matching, use `starFilterMatch`; for sorting, `Intl.Collator`.
+
+### Migrating from 0.12
+
+Read this list when you update from `0.12.x`. Each item is in the `Removed` section above. Search your code for the names; the compiler reports every one that is left.
+
+1. Replace `formatFileSize(bytes, locale)` with `starFormatFileSize(bytes, locale)` from `@star-ng/ui/core`, or use the `starFileSize` pipe. The new helper also formats terabytes and petabytes, and returns `''` for `null`, `undefined` and `NaN` (the old one wrote "NaN byte").
+2. Remove imports of the table print and export helpers. Call `exportCsv()`, `exportExcel()` or `print()` on the `star-table` instance.
+3. Remove imports of `compareValues`, `matchesFilter`, `optionText` and `readOption` from `@star-ng/ui/core`, and copy the few lines you need into your application. The `ɵ` names can change in any version.
 
 ## [0.12.0] - 2026-12-03
 

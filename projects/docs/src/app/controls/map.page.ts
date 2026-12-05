@@ -277,10 +277,11 @@ const CAPITALS: readonly Capital[] = [
       </p>
       <p>
         Tiles in production: the public OpenStreetMap tile servers are for light use only, under the
-        OpenStreetMap tile usage policy (operations.osmfoundation.org/policies/tiles). For an
-        application with real traffic, run your own tile server or use a commercial tile provider,
-        and show the attribution text that its licence asks for. With a Content Security Policy, add
-        the tile host to <code>img-src</code> (these docs allow
+        <a href="https://operations.osmfoundation.org/policies/tiles/"
+          >OpenStreetMap tile usage policy</a
+        >. For an application with real traffic, run your own tile server or use a commercial tile
+        provider, and show the attribution text that its licence asks for. With a Content Security
+        Policy, add the tile host to <code>img-src</code> (these docs allow
         <code>https://tile.openstreetmap.org</code>); without it, the browser blocks every tile.
       </p>
 

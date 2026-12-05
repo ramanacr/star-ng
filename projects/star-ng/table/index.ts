@@ -25,7 +25,16 @@ export {
   type StarRowEditSaveEvent,
   type StarRowEvent,
 } from './table-editing';
-export * from './table-export';
+// The export and print helpers are internal parts of `star-table`; only their types are public.
+export type {
+  StarExportCell,
+  StarPrintAlign,
+  StarPrintContext,
+  StarPrintFitMeasure,
+  StarPrintFitStep,
+  StarPrintOptions,
+  StarPrintStyle,
+} from './table-export';
 export * from './table-interaction';
 export type { StarScrollAlign, StarScrollOptions, StarTableCellRef } from './table-navigation';
 export type { StarTableSearchMatches, StarTableTextPart } from './table-search';

@@ -30,6 +30,7 @@
     "format:check": "prettier --check .",
     "themes:gen": "node tools/gen-themes.mjs",
     "docs:gen": "node tools/gen-docs-data.mjs && node tools/feature-counts.mjs",
+    "api:update": "node tools/api-report.mjs",
     "docs:check": "node tools/gen-docs-data.mjs --check",
     "docs:styles": "node tools/docs-page-styles.mjs",
     "docs:icons": "node tools/docs-icons.mjs",

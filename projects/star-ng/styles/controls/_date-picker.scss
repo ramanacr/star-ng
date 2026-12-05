@@ -289,6 +289,8 @@
   .star-calendar {
     display: block;
     width: var(--star-calendar-width, 18.5rem);
+    // Never wider than the container: at 320 CSS pixels the day grid still fits (WCAG 1.4.10).
+    max-inline-size: 100%;
     font: var(--star-type-body-lg);
     color: var(--star-text);
   }
@@ -309,6 +311,17 @@
     margin: 0;
     font: var(--star-type-title-sm);
     color: var(--star-text-strong);
+  }
+  // In a narrow window (320 CSS pixels, WCAG 1.4.10) the month and year buttons wrap, and the
+  // arrows keep their place.
+  @media (max-width: 400px) {
+    .star-calendar__title {
+      flex-wrap: wrap;
+      min-inline-size: 0;
+    }
+    .star-calendar__nav {
+      flex: none;
+    }
   }
   .star-calendar__title-btn,
   .star-calendar__nav {
@@ -395,7 +408,8 @@
   }
   .star-calendar__day {
     width: var(--star-calendar-day-size, 2.25rem);
-    height: var(--star-calendar-day-size, 2.25rem);
+    height: auto;
+    aspect-ratio: 1;
     padding: 0;
     border: 1px solid transparent;
     border-radius: 50%;
@@ -413,6 +427,14 @@
       background: star-state(calendar-day, active, bg, var(--star-border));
     }
   }
+  // In a narrow window (320 CSS pixels, WCAG 1.4.10) a day gets smaller, still round, when the
+  // grid is narrower than seven days.
+  @media (max-width: 400px) {
+    .star-calendar__day {
+      width: min(var(--star-calendar-day-size, 2.25rem), 100%);
+    }
+  }
+
   // A special date (specialDates) has a dot below the number. The accessible name of the day
   // names the kind and the label, so the dot is not the only sign.
   .star-calendar__day--special {

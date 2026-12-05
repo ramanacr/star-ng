@@ -35,9 +35,7 @@ import {
 import { StarButton } from '@star-ng/ui/button';
 import { StarCheckbox } from '@star-ng/ui/checkbox';
 import {
-  compareValues,
   injectStarControlDefaults,
-  readOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarAnnouncer,
@@ -52,6 +50,8 @@ import {
   starSlot,
   starSlotMap,
   StarStyled,
+  ɵcompareValues,
+  ɵreadOption,
   ɵSTAR_MIN_COLUMN_WIDTH,
   ɵSTAR_PART_HOST,
   ɵstarAriaSort,
@@ -1136,7 +1136,7 @@ export class StarTable<T> extends StarTableInteraction<T> implements ɵStarTable
     if (sorts.length) {
       rows = [...rows].sort((a, b) => {
         for (const { column, order } of sorts) {
-          const result = compareValues(this.cellValue(a, column), this.cellValue(b, column));
+          const result = ɵcompareValues(this.cellValue(a, column), this.cellValue(b, column));
           if (result) return order * result;
         }
         return 0;
@@ -2036,7 +2036,7 @@ export class StarTable<T> extends StarTableInteraction<T> implements ɵStarTable
 
   protected groupOf(row: T): string {
     const key = this.groupBy();
-    const group = key ? readOption(row, key) : null;
+    const group = key ? ɵreadOption(row, key) : null;
     return group === null || group === undefined ? '' : String(group);
   }
 
@@ -2084,7 +2084,7 @@ export class StarTable<T> extends StarTableInteraction<T> implements ɵStarTable
   }
 
   protected trackKey(row: T): unknown {
-    const key = readOption(row, this.dataKey());
+    const key = ɵreadOption(row, this.dataKey());
     // A new row (`addRow`) can have no key yet: its object is the key.
     return key === null || key === undefined ? row : key;
   }
@@ -3222,7 +3222,7 @@ export class StarTable<T> extends StarTableInteraction<T> implements ɵStarTable
       texts.delete('');
       map.set(
         column.field,
-        [...texts].sort((a, b) => compareValues(a, b)),
+        [...texts].sort((a, b) => ɵcompareValues(a, b)),
       );
     }
     return map;

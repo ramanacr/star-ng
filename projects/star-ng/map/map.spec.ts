@@ -382,7 +382,10 @@ describe('StarMap', () => {
   it('has a data table of every feature, shown with the table button', async () => {
     const { root, stable } = await setup();
     const table = root.querySelector('table')!;
-    expect(table.classList).toContain('star-sr-only');
+    // The wrapper is visually hidden, not the table (a table box ignores overflow).
+    const wrap = table.parentElement!;
+    expect(wrap.classList).toContain('star-sr-only');
+    expect(table.classList).not.toContain('star-sr-only');
     const rows = [...table.querySelectorAll('tbody tr')].map((tr) =>
       [...tr.children].map((cell) => cell.textContent?.trim()),
     );
@@ -395,7 +398,7 @@ describe('StarMap', () => {
     )!;
     toggle.click();
     await stable();
-    expect(table.classList).not.toContain('star-sr-only');
+    expect(wrap.classList).not.toContain('star-sr-only');
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(toggle.textContent?.trim()).toBe('Map');
   });

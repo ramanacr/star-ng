@@ -140,6 +140,9 @@
   // Rating
   .star-rating {
     display: inline-flex;
+    // Many stars in a narrow container wrap instead of making the page scroll sideways.
+    flex-wrap: wrap;
+    max-inline-size: 100%;
     gap: 0.125rem;
   }
   .star-rating__star {

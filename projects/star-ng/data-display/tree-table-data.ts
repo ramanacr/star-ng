@@ -3,7 +3,7 @@
 // or signal state, so they are unit tested without layout. They never change the nodes they get:
 // a sort or a filter returns new arrays (and copies of the nodes whose children changed).
 // This file is internal and is not exported from the entry point.
-import { compareValues, matchesFilter, type ɵStarSortRule } from '@star-ng/ui/core';
+import { ɵcompareValues, ɵmatchesFilter, type ɵStarSortRule } from '@star-ng/ui/core';
 
 // The check, lock and filter helpers live in the tree entry point and serve both controls.
 export {
@@ -47,7 +47,7 @@ export function sortTree<N extends DataNode<N>>(
     [...list]
       .sort((a, b) => {
         for (const { field, order } of rules) {
-          const result = compareValues(a.data?.[field], b.data?.[field]);
+          const result = ɵcompareValues(a.data?.[field], b.data?.[field]);
           if (result) return order * result;
         }
         return 0;
@@ -75,8 +75,8 @@ export function nodeMatches(
 ): boolean {
   const first = fields[0];
   const text = (field: string) => cellText(node, field, field === first);
-  if (global && !fields.some((field) => matchesFilter(text(field), global))) return false;
-  return columns.every(({ field, query }) => matchesFilter(text(field), query));
+  if (global && !fields.some((field) => ɵmatchesFilter(text(field), global))) return false;
+  return columns.every(({ field, query }) => ɵmatchesFilter(text(field), query));
 }
 
 /** The top-level nodes of one page. A `first` past the end shows the last page. */

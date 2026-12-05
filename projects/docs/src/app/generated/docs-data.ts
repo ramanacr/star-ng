@@ -12906,6 +12906,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "legendList",
       "legendItem",
       "swatchText",
+      "frame",
       "tablePanel",
       "head",
       "tableHeadRow",

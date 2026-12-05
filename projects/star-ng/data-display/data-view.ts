@@ -20,8 +20,6 @@ import {
   untracked,
 } from '@angular/core';
 import {
-  compareValues,
-  readOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarEmptyContext,
@@ -34,6 +32,8 @@ import {
   StarSlot,
   starSlotMap,
   StarStyled,
+  ɵcompareValues,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import { StarEmptyState } from '@star-ng/ui/empty-state';
@@ -355,7 +355,7 @@ export class StarDataView<T = unknown> {
     const field = this.sortField();
     if (field !== null) {
       const order = this.sortOrder();
-      items.sort((a, b) => order * compareValues(readOption(a, field), readOption(b, field)));
+      items.sort((a, b) => order * ɵcompareValues(ɵreadOption(a, field), ɵreadOption(b, field)));
     }
     return items;
   });

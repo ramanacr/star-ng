@@ -19,12 +19,12 @@ import {
   TemplateRef,
 } from '@angular/core';
 import {
-  optionText,
   STAR_UI_TEXT,
   StarAnnouncer,
   starInlineKey,
   StarOptionKey,
   StarStyled,
+  ɵoptionText,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 
@@ -179,7 +179,7 @@ export class StarChipsArea<T = unknown> {
   );
 
   protected labelOf(item: T): string {
-    return optionText(item, this.optionLabel());
+    return ɵoptionText(item, this.optionLabel());
   }
 
   protected onKeydown(event: KeyboardEvent, index: number): void {

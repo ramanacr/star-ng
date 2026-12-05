@@ -14,7 +14,6 @@ import {
   signal,
 } from '@angular/core';
 import {
-  optionText,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarEmptyContext,
@@ -28,6 +27,7 @@ import {
   StarSlot,
   starSlotMap,
   StarStyled,
+  ɵoptionText,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import {
@@ -294,7 +294,7 @@ export class StarOrderList<T = unknown> {
   protected readonly emptyContext = computed<StarEmptyContext>(() => ({ $implicit: this.query() }));
 
   protected labelOf(item: T): string {
-    return optionText(item, this.optionLabel());
+    return ɵoptionText(item, this.optionLabel());
   }
 
   protected itemContext(item: T, index: number): StarItemContext<T> {

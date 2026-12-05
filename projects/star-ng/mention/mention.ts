@@ -30,7 +30,6 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import {
-  optionText,
   STAR_UI_TEXT,
   StarAnnouncer,
   StarDirectionService,
@@ -38,6 +37,7 @@ import {
   StarFilterMatchMode,
   StarOptionKey,
   StarStyled,
+  ɵoptionText,
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
@@ -379,7 +379,7 @@ export class StarMention<T = unknown> {
 
   /** Text of a suggestion. */
   labelOf(item: T): string {
-    return optionText(item, this.optionLabel());
+    return ɵoptionText(item, this.optionLabel());
   }
 
   /** Id of the option at `index`. */

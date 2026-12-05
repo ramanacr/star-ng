@@ -22,12 +22,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
-  readOption,
   STAR_SLOT_HOST,
   StarPart,
   StarSlot,
   starSlot,
   StarStyled,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
   ɵstarKeyed,
   ɵstarLeaveWithClass,
@@ -314,7 +314,7 @@ export abstract class StarAutoCompleteBase<TOption, TValue> extends StarOptionLi
   protected iconOf(option: TOption): string | null {
     const key = this.optionIcon();
     if (!key || option === undefined) return null;
-    const icon = readOption(option, key);
+    const icon = ɵreadOption(option, key);
     return typeof icon === 'string' && icon ? icon : null;
   }
 

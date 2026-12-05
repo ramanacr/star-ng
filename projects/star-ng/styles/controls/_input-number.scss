@@ -38,6 +38,10 @@
   .star-number,
   .star-password {
     display: block;
+    // In a flex row (a toolbar, a form row) the field may shrink below the natural width of its
+    // native input, so a narrow container (a phone, 400 % zoom) does not scroll sideways
+    // (WCAG 1.4.10 Reflow).
+    min-inline-size: 0;
   }
   .star-number__input,
   .star-password__input {

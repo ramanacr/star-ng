@@ -388,11 +388,6 @@ send(files: readonly File[]): void {
         'RxJS operator: HttpClient upload events to StarUploadResult values (uploading with progress, done with the response body, error with a message).',
     },
     {
-      name: 'formatFileSize(bytes, locale?)',
-      description:
-        'Deprecated: use starFormatFileSize from @star-ng/ui/core (or the starFileSize pipe). Text such as "512 byte" or "1.5 kB" from a number of bytes.',
-    },
-    {
       name: 'fileMatchesAccept(file, accept)',
       description: 'True when the file fits an accept list such as ".pdf,image/*".',
     },

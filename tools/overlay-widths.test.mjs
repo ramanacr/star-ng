@@ -31,7 +31,8 @@ const SURFACES = {
   '.star-mega-menu__panel': ['max-width'],
   '.star-dropdown': ['min-width'],
   '.star-calendar': ['width'],
-  '.star-calendar__day': ['width', 'height'],
+  // The height of a day follows its width (aspect-ratio 1), so it can shrink in a narrow grid.
+  '.star-calendar__day': ['width'],
   '.star-color__panel': ['width'],
   '.star-dialog': ['width'],
   '.star-dialog--sm': ['width'],
@@ -172,4 +173,14 @@ test('every control of the select family that opens a panel has panelMinWidth', 
     assert.match(input.type, /string/, `${name}: panelMinWidth takes a CSS length`);
     assert.match(input.type, /number/, `${name}: panelMinWidth takes a number of pixels`);
   }
+});
+
+test('a calendar day is square: its height follows the width token', () => {
+  const declarations = all
+    .filter((rule) => rule.selectors.includes('.star-calendar__day'))
+    .flatMap((rule) => rule.declarations);
+  assert.ok(
+    declarations.some(([name, value]) => name === 'aspect-ratio' && value === '1'),
+    '.star-calendar__day has no aspect-ratio: 1',
+  );
 });

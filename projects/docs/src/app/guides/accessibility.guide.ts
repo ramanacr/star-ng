@@ -348,6 +348,15 @@ import { DOCS } from '../shared/docs';
         Chromium.
       </p>
 
+      <h3>Reflow</h3>
+      <p>
+        A test opens every page of these docs at 320 CSS pixels wide, the width of a 1280px window
+        at 400 % zoom, and fails if the page scrolls sideways (WCAG 1.4.10). Content that needs two
+        dimensions, such as a table, a chart or a code block, may scroll in its own box. The test
+        runs in Chromium. It does not check text spacing (WCAG 1.4.12) or zoom without reflow (WCAG
+        1.4.4).
+      </p>
+
       <h3>What an automated scan cannot find</h3>
       <p>
         An automated scan finds only a part of the accessibility problems. It does not replace
@@ -356,8 +365,8 @@ import { DOCS } from '../shared/docs';
       <ul>
         <li>What a screen reader says, and whether the names and the text make sense.</li>
         <li>
-          Zoom and reflow (WCAG 1.4.4 and 1.4.10), text spacing, and the use of the controls in a
-          small window.
+          Zoom (WCAG 1.4.4), text spacing, and the use of the controls in a small window. The reflow
+          test above covers only sideways scrolling at 320 CSS pixels.
         </li>
         <li>High-contrast mode and forced colors.</li>
         <li>
