@@ -1,34 +1,42 @@
 import { expect, test } from '@playwright/test';
+import { openPage } from './support';
 
 // TEMPORARY probe for #245 (Firefox content process crash). Removed before merge.
 const variants: Record<string, string> = {
   baseline: '',
   'no-text-wrap': '*, *::before, *::after { text-wrap: wrap !important; }',
-  'no-outline': '.star-page-outline, docs-outline, .docs-outline { display: none !important; }',
+  'no-overflow-wrap': '*, *::before, *::after { overflow-wrap: normal !important; }',
   'no-motion':
     '*, *::before, *::after { transition: none !important; animation: none !important; }',
-  'no-overflow-wrap': '*, *::before, *::after { overflow-wrap: normal !important; }',
+  'no-thumb': '.star-page-outline__thumb, .star-page-outline__track { display: none !important; }',
 };
 
-for (const [name, css] of Object.entries(variants)) {
-  for (const width of [1280, 1024]) {
-    test(`ffprobe ${name} ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      if (css)
-        await page.addInitScript((text) => {
-          document.addEventListener('DOMContentLoaded', () => {
-            const style = document.createElement('style');
-            style.textContent = text;
-            document.head.append(style);
-          });
-        }, css);
-      await page.goto('/controls/button');
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      for (let i = 0; i < 6; i++) {
-        await page.mouse.wheel(0, 600);
-        await page.waitForTimeout(300);
-        expect(await page.evaluate(() => document.title.length)).toBeGreaterThan(0);
-      }
-    });
+test.describe('ffprobe', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  for (const [name, css] of Object.entries(variants)) {
+    for (const how of ['role', 'dom', 'css-only']) {
+      test(`ffprobe ${name} ${how}`, async ({ page }) => {
+        if (css)
+          await page.addInitScript((text) => {
+            document.addEventListener('DOMContentLoaded', () => {
+              const style = document.createElement('style');
+              style.textContent = text;
+              document.head.append(style);
+            });
+          }, css);
+        await openPage(page, '/controls/button', 'Button');
+        const nav = page.getByRole('navigation', { name: 'On this page' });
+        await expect(nav).toBeVisible();
+        for (let i = 0; i < 5; i++) {
+          if (how === 'role') await nav.getByRole('link').allTextContents();
+          else if (how === 'dom')
+            await page.evaluate(() =>
+              [...document.querySelectorAll('.star-page-outline a')].map((a) => a.textContent),
+            );
+          else await page.locator('.star-page-outline a').allTextContents();
+          await page.waitForTimeout(200);
+        }
+      });
+    }
   }
-}
+});
