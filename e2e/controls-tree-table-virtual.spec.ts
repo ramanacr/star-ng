@@ -44,6 +44,22 @@ async function openTable(page: Page): Promise<Parts> {
   return { ...parts, rowHeight };
 }
 
+/** Waits until the scroll position of the scroll area stays the same for 200 ms. */
+async function waitForScrollEnd(scroller: Locator): Promise<void> {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const top = await scroller.evaluate((element) => element.scrollTop);
+        const same = top === last;
+        last = top;
+        return same;
+      },
+      { intervals: [200] },
+    )
+    .toBe(true);
+}
+
 /** Sets the scroll position of the scroll area. */
 async function scrollTo(scroller: Locator, top: number): Promise<void> {
   await scroller.evaluate((element, value) => {
@@ -351,6 +367,8 @@ test.describe('windowed tree table', () => {
     await scroller.hover();
     await page.mouse.wheel(0, -60000);
     await expect(scroller).toBeFocused();
+    // Firefox animates a wheel scroll: wait until it ends, or it carries the row out of view later.
+    await waitForScrollEnd(scroller);
     // The scroll area is the one Tab stop: Shift+Tab leaves, Tab comes back to the active row.
     await page.keyboard.press('Shift+Tab');
     await expect(scroller).not.toBeFocused();
