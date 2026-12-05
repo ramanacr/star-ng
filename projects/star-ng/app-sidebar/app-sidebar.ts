@@ -89,7 +89,9 @@ const LINK = '.star-app-sidebar__link';
         (focusin)="onFocusin($event)"
       >
         <ng-content select="star-app-sidebar-header" />
-        <div data-star-part="body" class="star-app-sidebar__body"><ng-content /></div>
+        <!-- tabindex -1: Firefox makes a scrollable box a tab stop of its own, before the links.
+             The links (one tab stop, arrow keys) scroll the body as they take the focus. -->
+        <div data-star-part="body" class="star-app-sidebar__body" tabindex="-1"><ng-content /></div>
         <ng-content select="star-app-sidebar-footer" />
       </nav>
     </ng-template>
