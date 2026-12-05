@@ -619,10 +619,10 @@ docs-nav {
     color: var(--star-text-strong);
     font-size: 0.85em;
   }
-  // A long token in running text breaks instead of widening a narrow page (WCAG 1.4.10). Not in a
-  // table: there it would change the column widths (tables scroll in their own box).
-  :is(p, li, .docs-example__note):not(td *, th *),
-  :is(p, li, .docs-example__note):not(td *, th *) code {
+  // A long token in a heading or running text breaks instead of widening a narrow page (WCAG
+  // 1.4.10). Not in a table: there it would change the column widths (tables scroll in their box).
+  :is(h1, h2, h3, h4, p, li, .docs-example__note):not(td *, th *),
+  :is(h1, h2, h3, h4, p, li, .docs-example__note):not(td *, th *) code {
     overflow-wrap: break-word;
   }
 }

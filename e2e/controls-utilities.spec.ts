@@ -412,7 +412,8 @@ test.describe('float label', () => {
     const live = example(page, 'Text input and textarea');
     const input = live.getByLabel('Customer name');
     const label = live.locator('.star-float__label').first();
-    const top = async () => (await label.boundingBox())!.y;
+    // Relative to the input, so that a shift of the page (focus scrolls, late layout) doesn't count.
+    const top = async () => (await label.boundingBox())!.y - (await input.boundingBox())!.y;
     const resting = await top();
     await input.focus();
     await expect.poll(top).toBeLessThan(resting - 5);
