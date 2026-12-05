@@ -107,8 +107,9 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Fixed
 
+- Time picker: in WebKit (Safari) the value follows the arrow keys at once. WebKit fires `change` only when the field loses focus, so the value now also follows `input` when the field holds a complete time ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Reflow (WCAG 1.4.10): seven controls no longer make a narrow page (320 CSS pixels, a 1280px window at 400 % zoom) scroll sideways.
-  - Calendar: never wider than its container (`max-inline-size: 100%`). In a grid narrower than seven days the days get smaller and stay round: a day is `min(--star-calendar-day-size, 100%)` wide with `aspect-ratio: 1`. At the normal size nothing changes (36 × 36 px). In a narrow header the month and year buttons wrap and the arrows keep their place.
+  - Calendar: never wider than its container (`max-inline-size: 100%`). A day is square (`aspect-ratio: 1`, the height follows `--star-calendar-day-size`). In a window up to 400px wide the days get smaller in a grid narrower than seven days (`min(--star-calendar-day-size, 100%)`), and the month and year buttons wrap while the arrows keep their place. In wider windows nothing changes (36 × 36 px days).
   - Map: the hidden data table no longer widens the page. A table box ignores `overflow`, so the cells of the visually hidden table stuck out of its 1px box. The wrapper around the table (new part `frame`, class `star-map__frame`) is now the hidden box, and a long cell text breaks when the table is shown.
   - Button group: wraps when it is wider than its container.
   - Rating: the stars wrap when they are wider than the container.
