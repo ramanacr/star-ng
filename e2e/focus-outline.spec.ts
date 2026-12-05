@@ -11,7 +11,8 @@ import { DOCS_PAGES } from './support';
  * draws nothing and does not count.
  */
 test('no text field of a control draws an outline of its own when focused', async ({ page }) => {
-  test.slow();
+  // Every page of the docs: a time budget per page (WebKit on CI needs about a second for one).
+  test.setTimeout(DOCS_PAGES.length * 2_000);
   const outlined: string[] = [];
   for (const path of DOCS_PAGES) {
     await page.goto(`/${path}`);

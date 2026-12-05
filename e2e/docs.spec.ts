@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectErrors, example, openPage } from './support';
+import { collectErrors, DOCS_PAGES, example, openPage } from './support';
 
 test.describe('docs application', () => {
   test('opens the home page with the grouped navigation', async ({ page }) => {
@@ -34,7 +34,8 @@ test.describe('docs application', () => {
   });
 
   test('opens every page of the navigation without an error', async ({ page }) => {
-    test.slow();
+    // Every page of the navigation: a time budget per page (WebKit on CI needs about a second).
+    test.setTimeout(DOCS_PAGES.length * 2_000);
     const errors = collectErrors(page);
     await openPage(page, '/', 'StarNG');
     const nav = page.getByRole('navigation', { name: 'Pages' });
@@ -53,7 +54,8 @@ test.describe('docs application', () => {
         const link = links.nth(index);
         const label = ((await link.textContent()) ?? '').trim();
         await link.click();
-        await expect(link).toHaveAttribute('aria-current', 'page');
+        // The largest pages (Kanban, Gantt ...) take a few seconds to render in WebKit on CI.
+        await expect(link).toHaveAttribute('aria-current', 'page', { timeout: 15_000 });
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page).toHaveTitle(`${label} · StarNG`);
         opened++;
@@ -64,7 +66,8 @@ test.describe('docs application', () => {
   });
 
   test('every control page has live examples, their source and an API table', async ({ page }) => {
-    test.slow();
+    // Every control page: a time budget per page (WebKit on CI needs about a second for one).
+    test.setTimeout(DOCS_PAGES.length * 2_000);
     await openPage(page, '/', 'StarNG');
     const paths = await page
       .getByRole('navigation', { name: 'Pages' })
