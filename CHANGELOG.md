@@ -99,6 +99,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
 - Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
 - Chart: the gap between doughnut, pie and polar area slices (`arc.padAngle`) has one width from the rim to the centre: the straight edges of a slice are parallel to its neighbours'. It was an angle, so the gaps of a pie narrowed to nothing at the centre, where all the tips met, and the gaps of a doughnut were wider outside than inside. `padAngle` keeps its unit, now measured at the rim, so the gap at the rim is as before. A pie's slices now end in a tip just off the centre.
+- README (in the repository and in the package): a status note, highlights, a table of contents, a control overview by group, a browser-support table that says what runs in each engine, and known limits linked to their issues. The setup sections keep their headings.
 
 ### Fixed
 

@@ -13,15 +13,52 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Socket Badge](https://badge.socket.dev/npm/package/@star-ng/ui)](https://socket.dev/npm/package/@star-ng/ui)
 
-StarNG is a library of accessible Angular controls. It uses signals, Signal Forms and the Angular CDK. The npm package is `@star-ng/ui`. The selector prefix is `star-` and the CSS token prefix is `--star-`. Each control group is one entry point, for example `@star-ng/ui/button`, so an application bundles only what it imports. The library does not use Angular Material or another UI kit.
+StarNG is a library of accessible Angular controls, built on signals, Signal Forms and the Angular CDK. The npm package is `@star-ng/ui`. Each control group is its own entry point, for example `@star-ng/ui/button`, so an application bundles only what it imports. The library does not depend on Angular Material or another UI kit.
 
-> Status: `@star-ng/ui` has `0.x` versions. The API can change between minor versions (see "Versioning and stability").
+> **Status:** `@star-ng/ui` is in `0.x`. The API can still change between minor versions. The work toward 1.0 (an API freeze, a full browser check and screen-reader checks) is tracked in the issues below. See [Versioning and stability](#versioning-and-stability).
+
+**[Documentation and live examples](https://ramanacr.github.io/star-ng/)** · [Getting started](https://ramanacr.github.io/star-ng/guides/getting-started) · [Changelog](CHANGELOG.md)
+
+## Highlights
+
+- **Modern Angular:** standalone components, signal inputs and models, `OnPush`, no `zone.js`. The controls render on the server and hydrate without a mismatch.
+- **Forms:** the form controls implement the Signal Forms control interfaces (`[formField]`), work with two-way binding, and work in Reactive Forms through the compat layer.
+- **Accessible by default:** the target is WCAG 2.2 AA. Every docs page and 189 opened states are scanned with axe in CI, and the keyboard handling and right-to-left layout are tested.
+- **Themeable:** `--star-*` design tokens, light and dark themes, a theme factory, and every rule in the cascade layer `starng`, so your own CSS always wins.
+- **Styling hooks:** public part names (`data-star-part`), pass-through attributes (`pt`) and an `unstyled` mode for utility CSS such as Tailwind.
+- **Broad coverage:** 94 entry points, from buttons and inputs to a virtual-scrolling table, a tree table, a spreadsheet, a scheduler, a Gantt chart and charts.
+- **Agent-ready:** `llms.txt` files and an MCP server give coding agents the API and example markup.
+
+## Contents
+
+- [What is in the package](#what-is-in-the-package)
+- [Requirements](#requirements) · [Install](#install) · [Include the styles](#include-the-styles) · [Use a control](#use-a-control) · [Forms](#forms)
+- [Theme and dark mode](#theme-and-dark-mode) · [Styling hooks](#styling-hooks)
+- [Language packs](#language-packs) · [Right-to-left](#right-to-left)
+- [Browser support](#browser-support) · [Accessibility](#accessibility)
+- [Use with AI coding agents](#use-with-ai-coding-agents)
+- [Versioning and stability](#versioning-and-stability) · [Known limits](#known-limits) · [Community](#community)
 
 ## What is in the package
 
-The package has 93 entry points. The docs have 135 control pages. Each page has live examples and an API table.
+The package has 94 entry points. The docs have 135 control pages and 12 guides. Each control page has live examples, their source and an API table.
 
-Control groups: buttons; forms (field, input, checkbox, radio, switch, number, password, mask, one-time code, tags, slider, rating, knob, color picker, select button); selection (select, multi-select, cascade select, listbox, autocomplete, tree, tree select); date and time; table; menus; overlays (dialog, confirm, drawer, popover, tooltip, toast); panels and navigation; data display and charts; media (file upload, editor, carousel, galleria, image); app shell (app bar, app sidebar, bottom navigation); data tools (query builder, pivot grid, hierarchical grid, spreadsheet, scheduler, Gantt chart, kanban); drag and drop (the `starDraggable` and `starDroppable` directives in `@star-ng/ui/drag-drop`); icons (`star-icon` in `@star-ng/ui/icon`); utilities.
+| Group                 | Controls                                                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Buttons               | button, button group, split button, speed dial                                                                                                                                                   |
+| Forms                 | field and input, in-field label, checkbox, radio, toggle switch, input number, password, input mask, one-time code, tags field, slider, rating, knob, color picker, select button, signature pad |
+| Selection             | select, multi-select, cascade select, listbox, autocomplete, multi-column combobox, mention, tree, tree select                                                                                   |
+| Date and time         | date picker, calendar, time picker, scheduler                                                                                                                                                    |
+| Table                 | table (sorting, filtering, paging, selection, editing, columns, export), tree table, hierarchical grid, pivot grid, spreadsheet, query builder                                                   |
+| Menus                 | menu, drop-down, menubar, context menu, mega menu, panel menu, command palette, ribbon                                                                                                           |
+| Panels and navigation | accordion, card, tabs, stepper, toolbar, tile layout, kanban board, app bar, app sidebar, breadcrumb, bottom navigation, paginator                                                               |
+| Overlays and feedback | dialog, confirm, drawer, window, bottom sheet, popover, tooltip, toast, message, banner, progress bar, skeleton                                                                                  |
+| Data display          | icon, tag, badge, avatar, chip, timeline, list, virtual scroller, data view, organization chart, file manager, Gantt chart                                                                       |
+| Charts                | chart, sparkline, gauge, barcode, QR code, map, diagram                                                                                                                                          |
+| Media                 | file upload, editor, document viewer, carousel, galleria, image, image editor                                                                                                                    |
+| Utilities             | splitter, drag and drop, focus trap, scroll panel, theme switch, terminal, and more                                                                                                              |
+
+The docs navigation has the full, current list.
 
 ## Requirements
 
@@ -167,23 +204,31 @@ Set `dir="rtl"` on `<html>`. The styles use logical properties, the arrow keys f
 
 ## Browser support
 
-Chromium runs the full end-to-end and visual test suite (Playwright). Firefox and WebKit (the engine of Safari) run a focused subset in the required CI job `e2e-cross-browser`: the tests tagged `@cross-browser`. These tests cover focus return and outside clicks of menus, and the select, popover, dialog service, tooltip and leave motion. The other tests do not run in Firefox or WebKit, and no real Safari is tested. The library uses these modern CSS and platform features. Check them against your browser targets.
+| Engine                                 | What runs                                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chromium                               | The full end-to-end, accessibility and visual suites (Playwright), on every pull request.                                                                                                                                                                                 |
+| Firefox, WebKit (the engine of Safari) | The tests tagged `@cross-browser` in the required CI job `e2e-cross-browser`: focus return, outside clicks, menus, select, popover, dialog service, tooltip and leave motion. The whole suite also runs in both engines in the manual workflow `cross-browser-audit.yml`. |
+
+The full Firefox and WebKit runs found real bugs, and these are fixed in the [changelog](CHANGELOG.md): table sorting with Shift+Enter, the field tooltip with date inputs, right-to-left arrow keys, editor shortcuts, a tab stop in the app sidebar. The remaining failures are tracked in [#35](https://github.com/ramanacr/star-ng/issues/35). A crash of Playwright's Firefox build is tracked in [#245](https://github.com/ramanacr/star-ng/issues/245). No real Safari on macOS or iOS is tested.
+
+The library uses these modern CSS and platform features. Check them against your browser targets.
 
 - `:has()` and `:dir()`
 - container queries
 - `@starting-style`
-- `field-sizing`
+- `field-sizing` (with a script fallback for an auto-sized text area)
 - `color-mix()`
 - logical properties
+- cascade layers
 - the native `<dialog>` element and popover behavior (through the Angular CDK)
 
 ## Accessibility
 
-The target is WCAG 2.2 level AA. CI runs an automated axe scan on every docs page in the light and dark themes, and on 172 opened states (for example panels, menus, dialogs and a field with an error). Unit tests and keyboard tests cover roles, states and key handling. While an async validator runs, every control that links to a field sets `aria-busy`, and the field says "Checking…" in a polite live region, because most screen readers do not announce `aria-busy`. A test reads the accessibility tree of Chromium for this busy state.
+The target is WCAG 2.2 level AA. CI runs an automated axe scan on every docs page in the light and dark themes, at desktop and phone widths, and on 189 opened states (for example panels, menus, dialogs and a field with an error). Unit tests and keyboard tests cover roles, states and key handling. While an async validator runs, every control that links to a field sets `aria-busy`, and the field says "Checking…" in a polite live region, because most screen readers do not announce `aria-busy`. A test reads the accessibility tree of Chromium for this busy state.
 
 One manual screen-reader pass exists: Windows Narrator with Chrome, on 22 November 2026, for the busy state of a field with a text box, a select, a date picker, checkboxes and a radio group. The pass found that Narrator did not read the hint and the error of a radio group, and that it did not say "busy". Both are fixed. NVDA, JAWS, VoiceOver, and Narrator with Edge and Firefox are not tested.
 
-Not tested: screen-reader output of all other controls and readers, zoom and reflow, forced-colors mode. An automated scan finds only some problems. Your application must also name every control and set the page language. See the [accessibility guide](https://ramanacr.github.io/star-ng/guides/accessibility).
+Forced colors: a test checks, with forced colors emulated in Chromium, that the focus rings stay visible. Not tested: screen-reader output of all other controls and readers, zoom, and a full review in forced-colors mode. An automated scan finds only some problems. Your application must also name every control and set the page language. See the [accessibility guide](https://ramanacr.github.io/star-ng/guides/accessibility).
 
 ## Use with AI coding agents
 
@@ -202,9 +247,9 @@ The package follows semantic versioning. In `0.x` versions, the API can change b
 
 ## Known limits
 
-- Firefox and WebKit run only the focused `@cross-browser` subset. No real Safari is tested.
+- Firefox and WebKit run the full suite only in the manual audit; the required CI job runs the `@cross-browser` subset. No real Safari is tested ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - The German and Spanish text packs have no native-speaker review.
-- Screen-reader output is checked only by the one Narrator pass for the busy state of fields. There are no NVDA, JAWS or VoiceOver tests, and no zoom, reflow or forced-colors tests.
+- Screen-reader output is checked only by the one Narrator pass for the busy state of fields. There are no NVDA, JAWS or VoiceOver tests ([#36](https://github.com/ramanacr/star-ng/issues/36)).
 - The editor and the file upload do not protect your server. See [SECURITY.md](SECURITY.md).
 
 ## Community
