@@ -35,9 +35,7 @@ import {
 import { StarButton } from '@star-ng/ui/button';
 import { StarCheckbox } from '@star-ng/ui/checkbox';
 import {
-  ɵcompareValues,
   injectStarControlDefaults,
-  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarAnnouncer,
@@ -52,6 +50,8 @@ import {
   starSlot,
   starSlotMap,
   StarStyled,
+  ɵcompareValues,
+  ɵreadOption,
   ɵSTAR_MIN_COLUMN_WIDTH,
   ɵSTAR_PART_HOST,
   ɵstarAriaSort,

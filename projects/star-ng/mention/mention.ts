@@ -30,7 +30,6 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import {
-  ɵoptionText,
   STAR_UI_TEXT,
   StarAnnouncer,
   StarDirectionService,
@@ -38,6 +37,7 @@ import {
   StarFilterMatchMode,
   StarOptionKey,
   StarStyled,
+  ɵoptionText,
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';

@@ -23,8 +23,6 @@ import {
 } from '@angular/core';
 import {
   injectStarControlDefaults,
-  ɵoptionText,
-  ɵreadOption,
   STAR_UI_TEXT,
   StarDirectionService,
   StarEmptyContext,
@@ -49,6 +47,8 @@ import {
   starSlot,
   starSlotMap,
   StarWindowRow,
+  ɵoptionText,
+  ɵreadOption,
 } from '@star-ng/ui/core';
 import { StarField, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { STAR_SELECT_DEFAULTS } from './select-defaults';

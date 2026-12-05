@@ -15,7 +15,6 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
-  ɵreadOption,
   STAR_SLOT_HOST,
   starFilterMatchAny,
   starListKeyboardTarget,
@@ -25,6 +24,7 @@ import {
   StarSlot,
   starSlot,
   StarStyled,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';

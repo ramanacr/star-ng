@@ -14,8 +14,6 @@ import {
   signal,
 } from '@angular/core';
 import {
-  ɵoptionText,
-  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarAnnouncer,
@@ -32,6 +30,8 @@ import {
   starSlotMap,
   StarStyled,
   starViewportWidth,
+  ɵoptionText,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import {

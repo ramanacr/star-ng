@@ -20,8 +20,6 @@ import {
   untracked,
 } from '@angular/core';
 import {
-  ɵcompareValues,
-  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarEmptyContext,
@@ -34,6 +32,8 @@ import {
   StarSlot,
   starSlotMap,
   StarStyled,
+  ɵcompareValues,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import { StarEmptyState } from '@star-ng/ui/empty-state';

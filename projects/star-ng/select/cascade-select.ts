@@ -20,8 +20,6 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import {
   injectStarControlDefaults,
-  ɵoptionText,
-  ɵreadOption,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarDirectionService,
@@ -32,6 +30,8 @@ import {
   starSlot,
   starSlotMap,
   StarStyled,
+  ɵoptionText,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';

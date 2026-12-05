@@ -19,12 +19,12 @@ import {
   TemplateRef,
 } from '@angular/core';
 import {
-  ɵoptionText,
   STAR_UI_TEXT,
   StarAnnouncer,
   starInlineKey,
   StarOptionKey,
   StarStyled,
+  ɵoptionText,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 

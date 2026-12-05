@@ -22,12 +22,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import {
-  ɵreadOption,
   STAR_SLOT_HOST,
   StarPart,
   StarSlot,
   starSlot,
   StarStyled,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
   ɵstarKeyed,
   ɵstarLeaveWithClass,

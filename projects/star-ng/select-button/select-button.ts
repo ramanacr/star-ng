@@ -16,8 +16,6 @@ import {
 } from '@angular/core';
 import type { FormCheckboxControl, FormValueControl } from '@angular/forms/signals';
 import {
-  ɵoptionText,
-  ɵreadOption,
   STAR_SLOT_HOST,
   StarIconContext,
   starInlineKey,
@@ -26,6 +24,8 @@ import {
   starSlot,
   starSlotMap,
   StarStyled,
+  ɵoptionText,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import {

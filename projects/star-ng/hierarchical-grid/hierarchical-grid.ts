@@ -24,11 +24,11 @@ import {
   WritableSignal,
 } from '@angular/core';
 import {
-  ɵreadOption,
   STAR_UI_TEXT,
   StarOptionKey,
   StarPart,
   StarStyled,
+  ɵreadOption,
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import { StarSpinner } from '@star-ng/ui/spinner';

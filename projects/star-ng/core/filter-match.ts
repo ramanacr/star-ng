@@ -1,4 +1,4 @@
-import { ɵreadOption, StarOptionKey } from './options';
+import { StarOptionKey, ɵreadOption } from './options';
 
 /**
  * Text match of the list filters (select family, listbox, autocomplete). A pure helper, so the
