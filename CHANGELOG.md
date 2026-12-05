@@ -98,6 +98,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Chart: the hover targets of a category axis now reach from one category to the middle of the next, which is the same on an even axis and has no gaps on a time axis. Category names, tooltips, the table and point names use the `format.category` and `axes.category` text when it is set.
 - Chart: doughnut and pie charts draw in a square box, as wide as the chart up to the new token `--star-chart-round-size` (default `16rem`), centred. They used the wide 640 × 280 box of the other charts, so on a phone the circle was about 110px across. Point targets and the centre content follow the new box.
 - Chart: the gap between doughnut, pie and polar area slices (`arc.padAngle`) has one width from the rim to the centre: the straight edges of a slice are parallel to its neighbours'. It was an angle, so the gaps of a pie narrowed to nothing at the centre, where all the tips met, and the gaps of a doughnut were wider outside than inside. `padAngle` keeps its unit, now measured at the rim, so the gap at the rim is as before. A pie's slices now end in a tip just off the centre.
+- README (in the repository and in the package): a status note, highlights, a table of contents, a control overview by group, a browser-support table that says what runs in each engine, and known limits linked to their issues. The setup sections keep their headings.
 
 ### Fixed
 
@@ -105,6 +106,9 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Field: the tooltip of the label marker (`labelSuffixTooltip`) stays while the focus moves inside the field, for example from the input to a button of an input group. It hid on every focusout.
 - Field: the label marker tooltip also shows when a date or time input takes the focus in Safari (WebKit fires no `focusin` for these inputs). The field now listens to `focus` and `blur` in the capture phase.
 - Slider, range slider and rating: in right-to-left, the left and right arrow keys follow the visual direction in Safari too (left raises the value or moves to the next star, as in Chromium and Firefox). WebKit stepped native range and radio inputs by the key name.
+- Editor: Ctrl+B, Ctrl+I and Ctrl+U (Cmd on macOS) run the bold, italic and underline commands of the toolbar instead of the browser shortcut. Firefox did not apply them in the editable area.
+- App sidebar: the scrollable body is no longer a tab stop of its own in Firefox (`tabindex="-1"`). The links keep one tab stop and the arrow keys.
+- Docs: the Content Security Policy of the docs site allows `https://tile.openstreetmap.org` in `img-src`, so the tile layer example loads its tiles when switched on. The Map page says to add the tile host to `img-src`.
 
 ## [0.12.0] - 2026-12-03
 

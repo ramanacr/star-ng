@@ -202,6 +202,35 @@ describe('StarEditor toolbar', () => {
     ]);
   });
 
+  it('runs bold, italic and underline for Ctrl+B, Ctrl+I and Ctrl+U, not the browser shortcut', async () => {
+    const { area } = await setup();
+    const calls: unknown[][] = [];
+    const original = document.execCommand;
+    document.execCommand = ((...args: unknown[]) => {
+      calls.push(args);
+      return true;
+    }) as typeof document.execCommand;
+    const press = (key: string, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', { key, ctrlKey: true, cancelable: true, ...init });
+      area.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    try {
+      select(area.querySelector('p')!, 0, 5);
+      expect(press('b')).toBe(true);
+      expect(press('I')).toBe(true);
+      expect(press('u', { ctrlKey: false, metaKey: true })).toBe(true);
+      expect(press('b', { shiftKey: true })).toBe(false);
+    } finally {
+      document.execCommand = original;
+    }
+    expect(calls).toEqual([
+      ['bold', false, undefined],
+      ['italic', false, undefined],
+      ['underline', false, undefined],
+    ]);
+  });
+
   it('turns the toolbar off when read-only', async () => {
     const { el, area, host, fixture } = await setup((h) => h.readonly.set(true));
     const controls = [...el.querySelectorAll<HTMLButtonElement>('[data-editor-control]')];

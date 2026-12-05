@@ -141,6 +141,13 @@ import {
 /** Inline formats that `document.queryCommandState` reports. */
 const NATIVE_STATES = ['bold', 'italic', 'underline', 'strikeThrough'] as const;
 
+/** The format shortcuts of the area (with Ctrl or Cmd). */
+const FORMAT_KEYS: Readonly<Record<string, 'bold' | 'italic' | 'underline'>> = {
+  b: 'bold',
+  i: 'italic',
+  u: 'underline',
+};
+
 /** Tag names that mean a format is on at the caret (the selection walk). */
 const FORMAT_TAGS: Readonly<Record<string, StarEditorCommand>> = {
   B: 'bold',
@@ -867,6 +874,15 @@ export class StarEditor implements FormValueControl<string> {
     if (event.key === 'Escape' && this.fullScreen()) {
       event.preventDefault();
       this.fullScreen.set(false);
+      return;
+    }
+    // Bold, italic and underline run the toolbar command, not the browser shortcut: Firefox does
+    // not apply every one of them in an editable area, and the command keeps the history and the
+    // button states in step.
+    const format = mod && !event.altKey && !event.shiftKey ? FORMAT_KEYS[key] : undefined;
+    if (format) {
+      event.preventDefault();
+      this.exec(format);
       return;
     }
     if (mod && !event.altKey && (key === 'z' || key === 'y')) {
