@@ -152,6 +152,10 @@
   .star-carousel--fade .star-carousel__slide {
     grid-row: 1;
     grid-column: var(--star-carousel-slot, 1);
+  }
+  // The cross-fade runs from one frame after the first render (class `star-carousel--settled`):
+  // at load, the slides of the other pages are hidden at once.
+  .star-carousel--fade.star-carousel--settled .star-carousel__slide {
     transition:
       opacity var(--star-carousel-fade-duration, var(--star-duration-slow)) ease-in-out,
       visibility 0s linear var(--star-carousel-fade-duration, var(--star-duration-slow));
@@ -162,7 +166,7 @@
     pointer-events: none;
   }
   // Shows at once and fades in; a slide that leaves hides after its fade.
-  .star-carousel--fade .star-carousel__slide--on {
+  .star-carousel--fade.star-carousel--settled .star-carousel__slide--on {
     transition-delay: 0s;
   }
   .star-carousel--vertical.star-carousel--fade .star-carousel__track {
@@ -175,7 +179,7 @@
   }
   // Reduced motion: the page changes at once.
   @include star-reduced-motion {
-    .star-carousel--fade .star-carousel__slide {
+    .star-carousel--fade.star-carousel--settled .star-carousel__slide {
       transition: none;
     }
   }

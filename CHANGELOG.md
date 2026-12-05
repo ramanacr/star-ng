@@ -107,6 +107,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Fixed
 
+- Carousel: with `transition="fade"` the slides of the other pages no longer fade out when the page loads (seen in WebKit). The cross-fade starts one frame after the first render; until then the host has no `star-carousel--settled` class and the slides change at once ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Time picker: in WebKit (Safari) the value follows the arrow keys at once. WebKit fires `change` only when the field loses focus, so the value now also follows `input` when the field holds a complete time ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Reflow (WCAG 1.4.10): seven controls no longer make a narrow page (320 CSS pixels, a 1280px window at 400 % zoom) scroll sideways.
   - Calendar: never wider than its container (`max-inline-size: 100%`). A day is square (`aspect-ratio: 1`, the height follows `--star-calendar-day-size`). In a window up to 400px wide the days get smaller in a grid narrower than seven days (`min(--star-calendar-day-size, 100%)`), and the month and year buttons wrap while the arrows keep their place. In wider windows nothing changes (36 × 36 px days).
