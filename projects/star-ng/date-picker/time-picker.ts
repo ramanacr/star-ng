@@ -99,6 +99,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
         [attr.aria-describedby]="fieldDescribedBy()"
         [attr.aria-busy]="fieldBusy()"
         [attr.aria-invalid]="showInvalid() || null"
+        (input)="onInput(input.value)"
         (change)="onChange(input.value)"
         (keydown)="onInputKeydown($event)"
         (blur)="touch.emit()"
@@ -254,6 +255,15 @@ export class StarTimePicker implements FormValueControl<string | null> {
 
   private readonly minuteStep = computed(() => Math.max(1, Math.floor(this.stepMinute())));
   private readonly timeColumns = viewChild(StarTimeColumns);
+
+  /**
+   * A complete time while the user edits. WebKit fires `change` only on blur when the arrow keys
+   * step a part of the field, so the value follows `input` too. A partly typed or empty field
+   * waits for `change`: writing it back would clear the parts the user is typing.
+   */
+  protected onInput(text: string): void {
+    if (/^\d{2}:\d{2}/.test(text)) this.onChange(text);
+  }
 
   protected onChange(text: string): void {
     // The native input gives `HH:mm` or `HH:mm:ss`; empty text clears the value.

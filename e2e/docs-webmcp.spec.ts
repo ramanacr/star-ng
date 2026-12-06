@@ -167,7 +167,8 @@ test.describe('docs WebMCP tools', () => {
       }
       const bodies: Promise<string>[] = [];
       page.on('response', (response) => {
-        if (response.request().resourceType() === 'script') {
+        // By the file name: WebKit does not report a dynamic import() as a `script` resource.
+        if (new URL(response.url()).pathname.endsWith('.js')) {
           bodies.push(response.text().catch(() => ''));
         }
       });

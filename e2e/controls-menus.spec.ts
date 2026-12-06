@@ -196,11 +196,11 @@ test.describe('menu', () => {
     await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
     await page.keyboard.press('Home');
     await expect(menu.getByRole('menuitem', { name: 'Preview' })).toBeFocused();
-    // Below-end: the end edges of the popup and the trigger line up.
-    const t = (await trigger.boundingBox())!;
+    // Below-end: the end edges of the popup and the trigger line up. Both are read in each try:
+    // the page may still scroll while the overlay settles.
     await expect
       .poll(async () => {
-        const m = (await menu.boundingBox())!;
+        const [t, m] = [(await trigger.boundingBox())!, (await menu.boundingBox())!];
         return Math.abs(m.x + m.width - (t.x + t.width)) < 2 && m.y >= t.y + t.height;
       })
       .toBe(true);

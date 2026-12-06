@@ -426,6 +426,13 @@ describe('StarCarousel autoplay, controls and fade', () => {
     expect(scrolls).not.toHaveBeenCalled();
   });
 
+  it('fade: the cross-fade starts one frame after the first render, not at load', () => {
+    const t = setup((h) => h.transition.set('fade'));
+    expect(t.carousel.classList).not.toContain('star-carousel--settled');
+    t.wait(50);
+    expect(t.carousel.classList).toContain('star-carousel--settled');
+  });
+
   it('slide (the default) keeps the scrolling track', () => {
     const t = setup();
     expect(t.carousel.classList).not.toContain('star-carousel--fade');
