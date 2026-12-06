@@ -57,6 +57,11 @@ export abstract class StarDialogBase {
   /** Accessible name when there is no visible header title. */
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that names the dialog, for example your own heading in a headless dialog. */
+  readonly ariaLabelledBy = input<string | null>(null);
+  /**
+   * Old spelling of `ariaLabelledBy`.
+   * @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0.
+   */
   readonly ariaLabelledby = input<string | null>(null);
   /**
    * Stops the page behind from scrolling while open, and gives the scroll back after the close
@@ -83,7 +88,10 @@ export abstract class StarDialogBase {
 
   /** `aria-labelledby`: the given id, or the header title when it is shown. */
   protected readonly labelledBy = computed(
-    () => this.ariaLabelledby() ?? (this.header() && this.titleShown() ? this.titleIds() : null),
+    () =>
+      this.ariaLabelledBy() ??
+      this.ariaLabelledby() ??
+      (this.header() && this.titleShown() ? this.titleIds() : null),
   );
   /** `aria-label` when nothing labels the dialog by id: `ariaLabel`, or the hidden `header`. */
   protected readonly label = computed(() =>

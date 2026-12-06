@@ -3,8 +3,8 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1452,
-      "files": 132
+      "uses": 1480,
+      "files": 135
     },
     "inputRequired": {
       "uses": 86,
@@ -19,8 +19,8 @@ export const FEATURE_COUNTS = {
       "files": 1
     },
     "output": {
-      "uses": 265,
-      "files": 93
+      "uses": 269,
+      "files": 95
     },
     "viewChild": {
       "uses": 101,
@@ -39,16 +39,16 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 345,
-      "files": 95
+      "uses": 349,
+      "files": 97
     },
     "computed": {
-      "uses": 966,
-      "files": 112
+      "uses": 986,
+      "files": 115
     },
     "linkedSignal": {
-      "uses": 31,
-      "files": 20
+      "uses": 33,
+      "files": 21
     },
     "resource": {
       "uses": 3,
@@ -59,8 +59,8 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "untracked": {
-      "uses": 92,
-      "files": 36
+      "uses": 94,
+      "files": 37
     },
     "effect": {
       "uses": 75,
@@ -71,24 +71,24 @@ export const FEATURE_COUNTS = {
       "files": 25
     },
     "afterNextRender": {
-      "uses": 95,
-      "files": 55
+      "uses": 96,
+      "files": 56
     },
     "afterEveryRender": {
       "uses": 7,
       "files": 6
     },
     "inject": {
-      "uses": 628,
-      "files": 138
+      "uses": 640,
+      "files": 141
     },
     "takeUntilDestroyed": {
       "uses": 8,
       "files": 7
     },
     "isPlatformBrowser": {
-      "uses": 23,
-      "files": 22
+      "uses": 26,
+      "files": 25
     },
     "toSignal": {
       "uses": 1,
@@ -107,12 +107,12 @@ export const FEATURE_COUNTS = {
       "files": 28
     },
     "if": {
-      "uses": 866,
-      "files": 111
+      "uses": 878,
+      "files": 114
     },
     "for": {
-      "uses": 263,
-      "files": 79
+      "uses": 266,
+      "files": 81
     },
     "switch": {
       "uses": 12,
@@ -123,24 +123,24 @@ export const FEATURE_COUNTS = {
       "files": 27
     },
     "host": {
-      "uses": 172,
-      "files": 125
+      "uses": 175,
+      "files": 128
     },
     "onPush": {
-      "uses": 171,
-      "files": 126
+      "uses": 174,
+      "files": 129
     },
     "destroyRef": {
-      "uses": 125,
-      "files": 52
+      "uses": 131,
+      "files": 55
     },
     "booleanAttribute": {
-      "uses": 559,
-      "files": 102
+      "uses": 571,
+      "files": 105
     },
     "numberAttribute": {
-      "uses": 66,
-      "files": 25
+      "uses": 68,
+      "files": 26
     }
   },
   "docs": {
@@ -181,8 +181,8 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1051,
-      "files": 128
+      "uses": 1055,
+      "files": 130
     },
     "computed": {
       "uses": 47,
@@ -269,8 +269,8 @@ export const FEATURE_COUNTS = {
       "files": 3
     },
     "onPush": {
-      "uses": 192,
-      "files": 157
+      "uses": 198,
+      "files": 160
     },
     "destroyRef": {
       "uses": 28,
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 292,
-  "pages": 148
+  "specFiles": 295,
+  "pages": 151
 } as const;

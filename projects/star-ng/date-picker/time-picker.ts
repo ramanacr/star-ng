@@ -52,7 +52,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
  * part and the picker on a phone work as the browser gives them. The clock button opens a StarNG
  * panel (not the popup of the browser) with an hour, a minute and, in the 12-hour clock, an
  * am / pm column, and a second column with `showSeconds`. Times outside `min` … `max` are disabled,
- * and the columns follow `stepHour`, `stepMinute` and `stepSecond`. With `panel="clock"` the panel is
+ * and the columns follow `stepHour`, `stepMinute` and `stepSecond`. With `timePanel="clock"` the panel is
  * a clock face instead: the hour, then the minute, on a round dial (pick or drag), on every device.
  *
  * `<star-time-picker [formField]="form.callAt" min="08:00" max="18:00" [stepMinute]="15" />`
@@ -146,7 +146,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
       <div
         starPart="panel"
         class="star-panel star-date__panel star-time__panel"
-        [class.star-time__panel--clock]="panel() === 'clock'"
+        [class.star-time__panel--clock]="timePanel() === 'clock'"
         (animate.leave)="leavePanel($event)"
         role="dialog"
         [id]="panelId"
@@ -156,7 +156,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
         @if (headerSlot(); as header) {
           <ng-container *ngTemplateOutlet="header" />
         }
-        @if (panel() === 'clock') {
+        @if (timePanel() === 'clock') {
           <star-time-clock
             [(value)]="value"
             [min]="min()"
@@ -239,7 +239,7 @@ export class StarTimePicker implements FormValueControl<string | null> {
    * The same on every device. Default: `timePanel` of `provideStarDatePickerDefaults`, else
    * `'columns'`.
    */
-  readonly panel = input<'columns' | 'clock'>(
+  readonly timePanel = input<'columns' | 'clock'>(
     inject(STAR_DATE_PICKER_DEFAULTS).timePanel ?? 'columns',
   );
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */

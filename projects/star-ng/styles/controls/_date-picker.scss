@@ -605,7 +605,7 @@
     border-color: var(--star-primary);
     color: var(--star-on-tone);
   }
-  // Clock face of the time picker (`panel="clock"`): a header with the time and a round dial. The
+  // Clock face of the time picker (`timePanel="clock"`): a header with the time and a round dial. The
   // dial is never mirrored in right-to-left (a clock reads the same everywhere). Size:
   // `--star-time-clock-size`.
   .star-time-clock {

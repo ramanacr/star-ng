@@ -4,11 +4,26 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+This section is the first 1.0 release candidate (`1.0.0-rc.0`, dist-tag `next`). The public API in `api/star-ng-ui.api.json` is the 1.0 contract; `api/REVIEW-1.0.md` records the review behind it. Updating from 0.12: see "Migrating to 1.0" at the end of this section.
+
 ### Added
+
+#### Accessibility testing
+
+- Screen-reader proxy tests: `e2e/aria-snapshots.spec.ts` checks the accessibility tree of key controls in their main states, with Playwright ARIA snapshots. It covers role, name, state and value for the checkbox, radio, switch, slider, input number, date input, tabs, accordion, select, menu, dialog, date picker, timer and stopwatch. Collapsed accordion panels are checked against Chromium's own accessibility tree.
+- `docs/screen-reader-test-script.md`: a manual NVDA, VoiceOver, JAWS and TalkBack script with expected announcements per scenario and a results table, for [#36](https://github.com/ramanacr/star-ng/issues/36).
 
 #### Public API
 
 - API report: `api/star-ng-ui.api.json` lists the public API of the package: the exported names of every entry point with their kind, and the selector, inputs, models and outputs of each component and directive. `tools/api-report.test.mjs` fails when the source no longer matches the report and lists the added, removed and changed names. After a deliberate change, run `corepack pnpm api:update` (new script). From 1.0, a breaking change of the reported API comes only in a major version; README "Versioning and stability" and CONTRIBUTING "The API report" describe the rules.
+
+#### Clock, stopwatch and timer
+
+- Clock (`star-clock`, class `StarClockDisplay` in `@star-ng/ui/utility`): the current time as a small utility, live in the browser. `face` is `'digital'` (the default) or `'analog'` (a dial with hour, minute and second hands). `timeZone` takes an IANA name, so several clocks make a world clock; `hourFormat`, `showSeconds`, `showDate`, `showTimeZone`, `showNumbers`, `label`, `size` and `locale`. `time` shows a fixed time and stops the ticking. The host is a `timer` live region (not announced on every tick); the analog face is `aria-hidden` and the time stays in a `<time datetime>` element. On the server it renders the time of the render; in the browser it ticks outside the zone, aligned to the next second. The class is `StarClockDisplay` because `StarClock` is already the clock service of `@star-ng/ui/core`.
+- Stopwatch (`star-stopwatch`, `StarStopwatch`): counts up with Start, Pause, Resume, Lap and Reset. Laps are an ordered list, newest first, with each lap time and the total. Inputs `label`, `ariaLabel`, `showHundredths`, `showLaps`, `locale`, `size`; outputs `stateChange` and `lapRecorded` (`StarStopwatchLap`); signals `state`, `elapsed`, `laps`; methods `start()`, `pause()`, `lap()`, `reset()`.
+- Timer (`star-timer`, `StarTimer`): counts down from `duration` (seconds) with Start, Pause, Resume and Reset and a progress ring (`showProgress`). At zero it emits `completed` and `stateChange('done')` and announces "Time is up" (assertive, `announceDone`). `autoStart` starts it after the first render. Signals `state`, `remaining`; methods `start()`, `pause()`, `reset()`. New type `StarTimerState`.
+- New UI text keys `stopwatch`, `timer`, `timerStart`, `timerPause`, `timerResume`, `timerReset`, `stopwatchLap`, `stopwatchLaps`, `stopwatchLapLabel(lap, time, total)` and `timerDone`, in German and Spanish too. New token `--star-timer-disabled-opacity`, `--star-clock-size` and `--star-timer-size`.
+- Docs: pages Clock, Stopwatch and Timer in the Utilities group.
 
 #### Chart
 
@@ -86,7 +101,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 #### Time picker
 
-- Time picker: a clock face panel on every device, with the new input `panel` (`'columns'`, the default, or `'clock'`). The clock has a header with the time and a round dial:
+- Time picker: a clock face panel on every device, with the new input `timePanel` (`'columns'`, the default, or `'clock'`). The clock has a header with the time and a round dial:
   - Pick or drag the hour on the dial; the dial then moves on to the minutes (and the seconds with `showSeconds`). The hour, minute and second in the header are buttons that choose what the dial sets.
   - The 12-hour clock has one ring (1–12) and AM / PM buttons. The 24-hour clock puts 0–11 on the outer ring and 12–23 on the inner one.
   - Times outside `min` … `max` or off `stepHour` / `stepMinute` / `stepSecond` are dimmed and cannot be chosen. A drag snaps to the step.
@@ -117,8 +132,13 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Tests: a new end-to-end test opens every docs page at 320 CSS pixels wide and fails if the page scrolls sideways (`e2e/reflow.spec.ts`). The Accessibility guide and the README describe it. The docs header uses smaller gaps below 400px, so it fits at 320px, and long tokens in docs text (a URL, an RRULE) break instead of widening the page.
 - README (in the repository and in the package): a status note, highlights, a table of contents, a control overview by group, a browser-support table that says what runs in each engine, and known limits linked to their issues. The setup sections keep their headings.
 
+### Deprecated
+
+- Dialog, drawer and popover: the input `ariaLabelledby` is deprecated in favour of `ariaLabelledBy`, the spelling of every other control. The old name still works and wins only when `ariaLabelledBy` is not set. It will be removed in 2.0. See `api/REVIEW-1.0.md` for the full API review before 1.0.
+
 ### Fixed
 
+- Calendar and date pickers: the day grid is now named by its month ("November 2026"). A single-month grid used to take its name from the heading, so a screen reader announced "Choose month, November 2026 Choose year, 2026" ([#36](https://github.com/ramanacr/star-ng/issues/36)).
 - Tree table (windowed): Tab back into the table brings the active row into the window in Firefox too. The row is focused without the browser's own scroll, so the page was not scrolled to it; the tree table now scrolls the page by the least amount and keeps its own scroll position ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Carousel: with `transition="fade"` the slides of the other pages no longer fade out when the page loads (seen in WebKit). The cross-fade starts one frame after the first render; until then the host has no `star-carousel--settled` class and the slides change at once ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Time picker: in WebKit (Safari) the value follows the arrow keys at once. WebKit fires `change` only when the field loses focus, so the value now also follows `input` when the field holds a complete time ([#35](https://github.com/ramanacr/star-ng/issues/35)).
@@ -140,19 +160,22 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Removed
 
-These are breaking changes. See "Migrating from 0.12" below.
+These are breaking changes. See "Migrating to 1.0" below.
 
 - `formatFileSize` (`@star-ng/ui/file-upload`), deprecated since 0.4.0. Use `starFormatFileSize` from `@star-ng/ui/core` or the `starFileSize` pipe from `@star-ng/ui/utility`.
 - Table export and print helpers are no longer exported from `@star-ng/ui/table`: `buildXlsx`, `buildPrintDocument`, `printContext`, `printColumnAlign`, `printFitStyle`, `fitPrintDocument`, `stylePrintDocument`, `addPrintStyle`, `PRINT_STYLE` and `PRINT_FIT_STEPS`. They were never documented and were public only through `export *`. Their types (`StarExportCell`, `StarPrintOptions`, `StarPrintContext`, `StarPrintAlign`, `StarPrintStyle`, `StarPrintFitStep`, `StarPrintFitMeasure`) stay public. Use the table methods `exportCsv()`, `exportExcel()` and `print()` instead.
 - Option helpers of `@star-ng/ui/core` are internal and take the `ɵ` prefix: `compareValues`, `matchesFilter`, `optionText` and `readOption`. They were never documented; the controls share them across entry points. For text matching, use `starFilterMatch`; for sorting, `Intl.Collator`.
 
-### Migrating from 0.12
+### Migrating to 1.0
 
-Read this list when you update from `0.12.x`. Each item is in the `Removed` section above. Search your code for the names; the compiler reports every one that is left.
+Read this list when you update from `0.12.x`. Items 1 to 3 are in the `Removed` section above, item 4 in `Deprecated`. Search your code for the names; the compiler reports every removed one that is left. Then check the visual changes under `Changed` (the doughnut and pie look, the legend wrapping) and, if you style the map's data table, its new wrapper `star-map__frame`.
+
+After 1.0.0, a breaking change waits for 2.0, and a minor version first marks the old name `@deprecated`.
 
 1. Replace `formatFileSize(bytes, locale)` with `starFormatFileSize(bytes, locale)` from `@star-ng/ui/core`, or use the `starFileSize` pipe. The new helper also formats terabytes and petabytes, and returns `''` for `null`, `undefined` and `NaN` (the old one wrote "NaN byte").
 2. Remove imports of the table print and export helpers. Call `exportCsv()`, `exportExcel()` or `print()` on the `star-table` instance.
 3. Remove imports of `compareValues`, `matchesFilter`, `optionText` and `readOption` from `@star-ng/ui/core`, and copy the few lines you need into your application. The `ɵ` names can change in any version.
+4. Optional now, required in 2.0: rename `ariaLabelledby` to `ariaLabelledBy` on `star-dialog`, `star-drawer` and `star-popover`.
 
 ## [0.12.0] - 2026-12-03
 

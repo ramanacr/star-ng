@@ -188,8 +188,7 @@ export function isoWeek(date: Date): number {
               data-star-part="grid"
               class="star-calendar__grid"
               role="grid"
-              [attr.aria-labelledby]="monthCount() > 1 ? null : titleId"
-              [attr.aria-label]="monthCount() > 1 ? grid.label : null"
+              [attr.aria-label]="grid.label"
               (keydown)="onDayKeydown($event)"
             >
               @if (monthCount() > 1) {

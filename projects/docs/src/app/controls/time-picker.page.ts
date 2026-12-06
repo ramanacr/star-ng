@@ -13,7 +13,7 @@ import { DOCS, DocsRow } from '../shared/docs';
   template: `
     <docs-page
       heading="Time picker"
-      lead="A time of day without a date. You type in the native time input, so the browser gives the keyboard model of the field and the 12 or 24-hour display of the locale. The clock button opens a StarNG panel with an hour, a minute, an optional second and an am / pm column, or a clock face with panel='clock'. The value is 24-hour text (HH:mm, or HH:mm:ss with showSeconds), or null. This is the PrimeNG p-datepicker with the timeOnly option."
+      lead="A time of day without a date. You type in the native time input, so the browser gives the keyboard model of the field and the 12 or 24-hour display of the locale. The clock button opens a StarNG panel with an hour, a minute, an optional second and an am / pm column, or a clock face with timePanel='clock'. The value is 24-hour text (HH:mm, or HH:mm:ss with showSeconds), or null. This is the PrimeNG p-datepicker with the timeOnly option."
       importFrom="import { StarTimePicker } from '@star-ng/ui/date-picker';"
     >
       <docs-example
@@ -63,18 +63,18 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Clock face"
         source="time-picker/clock"
         [script]="clockScript"
-        note="panel='clock' gives the panel a clock face on every device: pick or drag the hour on the dial, and the dial goes on to the minutes. In the 24-hour clock, 0–11 are on the outer ring and 12–23 on the inner one. The dial is a slider for the keyboard: the arrow keys move to the next time that can be chosen, and Enter goes on to the minutes. To give every time picker of the app the clock, set timePanel in provideStarDatePickerDefaults."
+        note="timePanel='clock' gives the panel a clock face on every device: pick or drag the hour on the dial, and the dial goes on to the minutes. In the 24-hour clock, 0–11 are on the outer ring and 12–23 on the inner one. The dial is a slider for the keyboard: the arrow keys move to the next time that can be chosen, and Enter goes on to the minutes. To give every time picker of the app the clock, set timePanel in provideStarDatePickerDefaults."
       >
         <div class="docs-row">
           <star-time-picker
             [(value)]="alarm"
-            panel="clock"
+            timePanel="clock"
             hourFormat="12"
             ariaLabel="Alarm time (12-hour clock)"
           />
           <star-time-picker
             [(value)]="shift"
-            panel="clock"
+            timePanel="clock"
             hourFormat="24"
             min="06:00"
             max="22:00"
@@ -224,7 +224,7 @@ readonly slot = form(this.slotModel, (path) => {
     },
     {
       name: '--star-time-clock-size',
-      description: 'Width of the clock face (panel="clock"). Default 16rem.',
+      description: 'Width of the clock face (timePanel="clock"). Default 16rem.',
     },
     {
       name: '--star-time-disabled-opacity',

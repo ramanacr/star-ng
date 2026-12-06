@@ -971,6 +971,22 @@ export interface StarUiText {
   readonly hierarchicalLoadError: string;
   /** Name of a child grid: the island label and the label of the parent row. */
   readonly hierarchicalChildGrid: (label: string, parent: string) => string;
+  // Clock, timer and stopwatch
+  /** Default name of `star-stopwatch`. */
+  readonly stopwatch: string;
+  /** Default name of `star-timer`. */
+  readonly timer: string;
+  readonly timerStart: string;
+  readonly timerPause: string;
+  readonly timerResume: string;
+  readonly timerReset: string;
+  readonly stopwatchLap: string;
+  /** Name of the list of laps. */
+  readonly stopwatchLaps: string;
+  /** One lap in the list: its number, its own time and the total time. */
+  readonly stopwatchLapLabel: (lap: number, time: string, total: string) => string;
+  /** Live announcement when a countdown reaches zero. */
+  readonly timerDone: string;
 }
 
 export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
@@ -1751,6 +1767,16 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   hierarchicalGrid: 'Hierarchical grid',
   hierarchicalLoadError: 'The rows could not be loaded.',
   hierarchicalChildGrid: (label, parent) => `${label} of ${parent}`,
+  stopwatch: 'Stopwatch',
+  timer: 'Timer',
+  timerStart: 'Start',
+  timerPause: 'Pause',
+  timerResume: 'Resume',
+  timerReset: 'Reset',
+  stopwatchLap: 'Lap',
+  stopwatchLaps: 'Laps',
+  stopwatchLapLabel: (lap, time, total) => `Lap ${lap}: ${time}, total ${total}`,
+  timerDone: 'Time is up',
 };
 
 /** Parameter names of the function entries, in call order (used for `{{ name }}` in translations). */

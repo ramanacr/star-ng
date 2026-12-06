@@ -172,8 +172,8 @@ function popoverPositions(position: StarPopoverPosition): ConnectedPosition[] {
         [id]="panelId"
         [attr.role]="role()"
         [attr.aria-modal]="role() === 'alertdialog' ? 'false' : null"
-        [attr.aria-label]="ariaLabelledby() ? null : ariaLabel()"
-        [attr.aria-labelledby]="ariaLabelledby()"
+        [attr.aria-label]="labelledBy() ? null : ariaLabel()"
+        [attr.aria-labelledby]="labelledBy()"
         (keydown.escape)="closeOnEscape() && hide()"
       >
         @if (headerSlot(); as header) {
@@ -196,7 +196,13 @@ export class StarPopover {
 
   readonly ariaLabel = input<string | null>(null);
   /** Id of the element that names the popover. Wins over `ariaLabel`. */
+  readonly ariaLabelledBy = input<string | null>(null);
+  /**
+   * Old spelling of `ariaLabelledBy`.
+   * @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0.
+   */
   readonly ariaLabelledby = input<string | null>(null);
+  protected readonly labelledBy = computed(() => this.ariaLabelledBy() ?? this.ariaLabelledby());
   /** `alertdialog` for a question that needs an answer (the confirm popup). */
   readonly role = input<'dialog' | 'alertdialog'>('dialog');
   /** Moves focus into the popover when it opens. */

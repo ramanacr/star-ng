@@ -10,7 +10,7 @@ import { StarTimePicker } from './time-picker';
   template: `
     <star-time-picker
       ariaLabel="Cut-off"
-      panel="clock"
+      timePanel="clock"
       [min]="min()"
       max="18:00"
       [stepMinute]="stepMinute()"

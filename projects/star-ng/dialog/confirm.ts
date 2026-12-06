@@ -281,7 +281,7 @@ export class StarConfirmService {
     <star-popover
       #popover
       [role]="'alertdialog'"
-      [ariaLabelledby]="popup ? popupMessageId : null"
+      [ariaLabelledBy]="popup ? popupMessageId : null"
       (hidden)="onPopupHidden()"
     >
       @if (popup) {

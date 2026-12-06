@@ -191,6 +191,8 @@
     "STAR_PIPES",
     "StarAnimateOnScroll",
     "StarBlockUi",
+    "StarClockDisplay",
+    "StarClockFace",
     "StarCopy",
     "StarDock",
     "StarFileSizePipe",
@@ -223,8 +225,12 @@
     "StarSplitter",
     "StarSplitterGutter",
     "StarSplitterResizeEvent",
+    "StarStopwatch",
+    "StarStopwatchLap",
     "StarTerminal",
     "StarTerminalEntry",
-    "StarTerminalHandler"
+    "StarTerminalHandler",
+    "StarTimer",
+    "StarTimerState"
   ]
 }
