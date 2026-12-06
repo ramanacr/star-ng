@@ -64,6 +64,10 @@ const REQUIRED = [
   'styles/themes/glass.css',
   'styles/themes/glass.unlayered.css',
   'theme/star-theme-first-paint.js',
+  // `ng update @star-ng/ui` migrations (package.json "ng-update").
+  'schematics/migration.json',
+  'schematics/package.json',
+  'schematics/update-1/index.js',
 ];
 for (const file of REQUIRED) {
   if (!existsSync(join(dir, file))) fail(`missing file: ${file}`);

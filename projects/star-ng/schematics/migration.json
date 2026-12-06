@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "update-1-0-0": {
+      "version": "1.0.0-rc.0",
+      "description": "Updates code from @star-ng/ui 0.12 to 1.0: ariaLabelledby to ariaLabelledBy, formatFileSize to starFormatFileSize, and a report of the removed helpers that need a manual change.",
+      "factory": "./update-1/index#migrate"
+    }
+  }
+}

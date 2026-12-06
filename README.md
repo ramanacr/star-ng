@@ -250,7 +250,7 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 - Names with the `ɵ` prefix, files that an entry point does not export, the DOM structure and the class names of the controls are not public API. Style through the `--star-*` tokens, `pt` and the `data-star-part` hooks (see [Styling hooks](#styling-hooks)).
 - In `0.x` versions, the API can change between minor versions.
 - During the 1.0 release candidates (`1.0.0-rc.N`, dist-tag `next`) the API is frozen: a new candidate brings fixes and additions only. A breaking change is made only when a release-candidate finding needs one, and the changelog then says so.
-- Updating from `0.12`: follow "Migrating to 1.0" in the [changelog](CHANGELOG.md).
+- Updating from `0.12`: run `ng update @star-ng/ui`. It makes the automatic changes and lists what needs a manual change. Then read "Migrating to 1.0" in the [changelog](CHANGELOG.md).
 
 ## Known limits
 
