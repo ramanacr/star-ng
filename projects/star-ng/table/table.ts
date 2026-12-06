@@ -1750,10 +1750,8 @@ export class StarTable<T> extends StarTableInteraction<T> implements ɵStarTable
     if (index < 0) return;
     const key = this.keyOfItem(index);
     if (!Object.is(this.focusedKey()?.key, key)) this.focusedKey.set({ key });
-    // Chromium and WebKit scroll a focused row into view; Firefox does not for a table row that
-    // Tab reaches. Scroll it the least amount that shows it (nothing when it is in view already).
-    this.revealElement(event.target as HTMLElement);
-    // Render the rows around the focused element now, so the next Tab finds the next row.
+    // The browser scrolled the focused element into view: render the rows around it now, so the
+    // next Tab finds the next row.
     const scroller = this.scroller()?.nativeElement;
     if (scroller) {
       this.scrollTop.set(scroller.scrollTop);

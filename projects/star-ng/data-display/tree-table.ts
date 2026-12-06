@@ -1669,7 +1669,25 @@ export class StarTreeTable implements ɵStarTableCellHost {
     if (target === event.currentTarget) this.focusCell.set(null);
     else if (target.matches('td[data-col]')) this.focusCell.set(Number(target.dataset['col']));
     // A row that the keyboard or a click focuses may sit under the sticky header.
-    if (target === event.currentTarget && this.windowed()) this.revealRow(key);
+    if (target === event.currentTarget && this.windowed()) {
+      this.revealRow(key);
+      this.revealInPage(target);
+    }
+  }
+
+  /**
+   * The row is focused without the browser's own scroll (that would move the scroll area by the
+   * wrong amount under the sticky header), so the page is not scrolled to it either: a row at the
+   * bottom of a tall table can sit below the window (Firefox, after Tab back into the table).
+   * Scroll the page by the least amount, and leave the scroll area where `revealRow` put it.
+   */
+  private revealInPage(row: HTMLElement): void {
+    const scroller = this.scroller()?.nativeElement;
+    if (!scroller || typeof row.scrollIntoView !== 'function') return;
+    const { scrollTop, scrollLeft } = scroller;
+    row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    scroller.scrollTop = scrollTop;
+    scroller.scrollLeft = scrollLeft;
   }
 
   /**
