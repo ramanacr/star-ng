@@ -5151,6 +5151,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "timePanel",
+        "type": "'columns' | 'clock'",
+        "default": "'columns'",
+        "required": false,
+        "description": "Look of the time part with `showTime`: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock face below the calendar: the hour, then the minute, on a round dial). Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`."
+      },
+      {
         "name": "stepHour",
         "type": "number",
         "default": "1",
@@ -5527,6 +5534,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "timePanel",
+        "type": "'columns' | 'clock'",
+        "default": "'columns'",
+        "required": false,
+        "description": "Look of the time part with `showTime`: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock face below the calendar: the hour, then the minute, on a round dial). Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -5992,6 +6007,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "timePanel",
+        "type": "'columns' | 'clock'",
+        "default": "'columns'",
+        "required": false,
+        "description": "Look of the time part with `showTime`: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock face below the calendar: the hour, then the minute, on a round dial). Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -14802,6 +14825,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "timePanel",
+        "type": "'columns' | 'clock'",
+        "default": "'columns'",
+        "required": false,
+        "description": "Look of the time part with `showTime`: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock face below the calendar: the hour, then the minute, on a round dial). Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "stepHour",
         "type": "number",
         "default": "1",
@@ -16908,6 +16939,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "timePanel",
+        "type": "'columns' | 'clock'",
+        "default": "'columns'",
+        "required": false,
+        "description": "Look of the time part with `showTime`: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock face below the calendar: the hour, then the minute, on a round dial). Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -25779,6 +25818,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "date-picker/special-dates": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"paymentDate\"\n    locale=\"en-GB\"\n    [specialDates]=\"companyDays\"\n    ariaLabel=\"Payment date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Payment: {{ iso(paymentDate()) }}</p>\n</div>",
   "date-picker/states": "<div class=\"docs-stack\">\n  <star-date-picker size=\"sm\" locale=\"en-GB\" ariaLabel=\"Small date picker\" />\n  <star-date-picker disabled locale=\"en-GB\" ariaLabel=\"Disabled date picker\" />\n  <star-date-picker\n    [value]=\"delivery()\"\n    readonly\n    locale=\"en-GB\"\n    ariaLabel=\"Read-only date picker\"\n  />\n</div>",
   "date-picker/time": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"meeting\"\n    locale=\"en-GB\"\n    showTime\n    [stepMinute]=\"15\"\n    ariaLabel=\"Meeting start\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Meeting: {{ iso(meeting()) }} {{ clock(meeting()) }}\n  </p>\n</div>",
+  "date-picker/time-clock": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"appointment\"\n    locale=\"en-GB\"\n    showTime\n    timePanel=\"clock\"\n    hourFormat=\"12\"\n    [stepMinute]=\"5\"\n    ariaLabel=\"Appointment\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Appointment: {{ iso(appointment()) }} {{ clock(appointment()) }}\n  </p>\n</div>",
   "date-picker/time-limits": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"visit\"\n    locale=\"en-GB\"\n    showTime\n    minTime=\"08:00\"\n    maxTime=\"18:30\"\n    [stepMinute]=\"15\"\n    ariaLabel=\"Site visit\"\n  />\n  <p class=\"docs-output\" role=\"status\">Visit: {{ iso(visit()) }} {{ clock(visit()) }}</p>\n</div>",
   "date-picker/time-range": "<div class=\"docs-stack\">\n  <star-date-range-picker\n    [(value)]=\"shift\"\n    locale=\"en-GB\"\n    showTime\n    [stepMinute]=\"15\"\n    ariaLabel=\"Shift\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Shift: {{ iso(shift()?.start) }} {{ clock(shift()?.start) }} to {{ iso(shift()?.end) }}\n    {{ clock(shift()?.end) }}\n  </p>\n</div>",
   "date-picker/touch": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"touchDate\"\n    locale=\"en-GB\"\n    touchUI\n    ariaLabel=\"Delivery date, touch\"\n  />\n  <star-date-picker\n    [(value)]=\"touchDate\"\n    locale=\"en-GB\"\n    breakpoint=\"640px\"\n    ariaLabel=\"Delivery date, small window\"\n  />\n  <p class=\"docs-output\" role=\"status\">Delivery: {{ iso(touchDate()) }}</p>\n</div>",

@@ -294,6 +294,28 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Date and time on a clock face"
+        source="date-picker/time-clock"
+        [script]="clockScript"
+        note="timePanel='clock' replaces the time columns with the clock face of the time picker, below the calendar: pick or drag the hour on the dial, then the minutes. It waits for a date, as the columns do. A range gets a start and an end clock. Set it for every picker of the app, the time picker included, with provideStarDatePickerDefaults({ timePanel: 'clock' })."
+      >
+        <div class="docs-stack">
+          <star-date-picker
+            [(value)]="appointment"
+            locale="en-GB"
+            showTime
+            timePanel="clock"
+            hourFormat="12"
+            [stepMinute]="5"
+            ariaLabel="Appointment"
+          />
+          <p class="docs-output" role="status">
+            Appointment: {{ iso(appointment()) }} {{ clock(appointment()) }}
+          </p>
+        </div>
+      </docs-example>
+
+      <docs-example
         heading="Seconds and steps"
         source="date-picker/seconds"
         [script]="secondsScript"
@@ -845,6 +867,7 @@ export class DatePickerPageContent {
     { date: '2026-12-04', label: 'Company day', kind: 'holiday' },
     { date: '2026-12-15', label: 'Invoice due', kind: 'event' },
   ];
+  protected readonly appointment = signal<Date | null>(new Date(2026, 10, 19, 15, 45));
   protected readonly invoiceSent = signal<Date | null>(new Date(2026, 10, 17, 14, 30, 15));
   protected readonly reportMonth = signal<Date | null>(new Date(2026, 10, 1));
   protected readonly reportYear = signal<Date | null>(new Date(2026, 0, 1));
@@ -966,6 +989,7 @@ readonly longFormat: Intl.DateTimeFormatOptions = {
   start: new Date(2026, 10, 16, 8, 0),
   end: new Date(2026, 10, 20, 17, 30),
 });`;
+  protected readonly clockScript = `readonly appointment = signal<Date | null>(new Date(2026, 10, 19, 15, 45));`;
   protected readonly timeLimitsScript = `readonly visit = signal<Date | null>(new Date(2026, 10, 18, 10, 0));`;
   protected readonly displayFormatScript = `readonly dueDate = signal<Date | null>(new Date(2026, 11, 15));
 readonly displayLong: Intl.DateTimeFormatOptions = { dateStyle: 'long' };

@@ -88,6 +88,7 @@ export const STAR_DATE_TEMPLATE = `
       class="star-panel star-date__panel"
       (animate.leave)="leavePanel($event)"
       [class.star-date__panel--time]="timeEnabled()"
+      [class.star-date__panel--clock]="timeEnabled() && timePanel() === 'clock'"
       [class.star-date__panel--months]="numberOfMonths() > 1"
       [class.star-date__panel--sheet]="sheet.active()"
       [attr.role]="sheet.active() ? null : 'dialog'"
@@ -151,19 +152,34 @@ export const STAR_DATE_TEMPLATE = `
           @for (field of timeFields(); track field.label) {
             <div data-star-part="timePanel" class="star-date__time-field" role="group" [attr.aria-label]="field.label">
               <span data-star-part="timeLabel" class="star-date__time-label" aria-hidden="true">{{ field.label }}</span>
-              <star-time-columns
-                [value]="field.value || null"
-                [min]="field.min"
-                [max]="field.max"
-                [stepHour]="stepHour()"
-                [stepMinute]="timeStep() / 60"
-                [stepSecond]="stepSecond()"
-                [showSeconds]="showSeconds()"
-                [hourFormat]="hourFormat()"
-                [disabled]="!field.value"
-                [cellTemplate]="timeCellSlot()"
-                (valueChange)="$event && field.set($event)"
-              />
+              @if (timePanel() === 'clock') {
+                <star-time-clock
+                  [value]="field.value || null"
+                  [min]="field.min"
+                  [max]="field.max"
+                  [stepHour]="stepHour()"
+                  [stepMinute]="timeStep() / 60"
+                  [stepSecond]="stepSecond()"
+                  [showSeconds]="showSeconds()"
+                  [hourFormat]="hourFormat()"
+                  [disabled]="!field.value"
+                  (valueChange)="$event && field.set($event)"
+                />
+              } @else {
+                <star-time-columns
+                  [value]="field.value || null"
+                  [min]="field.min"
+                  [max]="field.max"
+                  [stepHour]="stepHour()"
+                  [stepMinute]="timeStep() / 60"
+                  [stepSecond]="stepSecond()"
+                  [showSeconds]="showSeconds()"
+                  [hourFormat]="hourFormat()"
+                  [disabled]="!field.value"
+                  [cellTemplate]="timeCellSlot()"
+                  (valueChange)="$event && field.set($event)"
+                />
+              }
             </div>
           }
         </div>
