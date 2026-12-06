@@ -136,11 +136,40 @@ jobs:
       # One retry: a test that passes on the retry is reported as flaky, not as failed. A shard
       # with no test left by the grep passes.
       - name: End-to-end tests in ${{ matrix.browser }} (shard ${{ matrix.shard }} of 4)
+        if: inputs.debug != 'core'
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: results/results.json
         run: >-
           pnpm e2e --project="$BROWSER" --shard="$SHARD/4" --retries=1 --workers=2
           --reporter=line,json,html --pass-with-no-tests ${GREP:+--grep "$GREP"}
+
+      # debug=core: keep the core dump of a crashed browser process and print its stack (#245).
+      - name: Enable core dumps
+        if: inputs.debug == 'core'
+        run: |
+          sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
+          sudo apt-get install -y gdb >/dev/null
+
+      - name: End-to-end tests with core dumps
+        if: inputs.debug == 'core'
+        continue-on-error: true
+        env:
+          DEBUG: ''
+        run: |
+          ulimit -c unlimited
+          pnpm e2e --project="$BROWSER" --shard="$SHARD/4" --retries=0 --workers=1 \
+            --reporter=line --pass-with-no-tests ${GREP:+--grep "$GREP"}
+
+      - name: Stacks of the core dumps
+        if: always() && inputs.debug == 'core'
+        run: |
+          shopt -s nullglob
+          for core in $(ls /tmp/core.* | head -3); do
+            exe=$(find ~/.cache/ms-playwright -type f -name "$BROWSER" -path '*/firefox/*' | head -1)
+            [ "$BROWSER" = firefox ] || exe=$(find ~/.cache/ms-playwright -type f -name pw_run.sh | head -1)
+            echo "== $core ($exe)"
+            gdb -batch -ex 'thread apply all bt 25' "$exe" "$core" 2>&1 | grep -v '^\[New LWP' | head -200
+          done
 
       - name: Upload the results
         if: always()
