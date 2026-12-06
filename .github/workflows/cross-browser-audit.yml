@@ -32,12 +32,17 @@ on:
         required: false
         default: ''
         type: string
+      firefox_prefs:
+        description: Extra Firefox preferences as a JSON object, or empty
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: cross-browser-audit-${{ inputs.branch }}
+  group: cross-browser-audit-${{ inputs.branch }}-${{ inputs.firefox_prefs }}
   cancel-in-progress: true
 
 jobs:
@@ -86,6 +91,7 @@ jobs:
       # Inputs reach the shell through the environment, never through the script text.
       GREP: ${{ inputs.grep }}
       DEBUG: ${{ inputs.debug }}
+      E2E_FIREFOX_PREFS: ${{ inputs.firefox_prefs }}
     strategy:
       fail-fast: false
       matrix:
