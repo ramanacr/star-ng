@@ -3,16 +3,16 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1442,
-      "files": 131
+      "uses": 1451,
+      "files": 132
     },
     "inputRequired": {
       "uses": 86,
       "files": 46
     },
     "model": {
-      "uses": 150,
-      "files": 69
+      "uses": 151,
+      "files": 70
     },
     "modelRequired": {
       "uses": 1,
@@ -23,8 +23,8 @@ export const FEATURE_COUNTS = {
       "files": 93
     },
     "viewChild": {
-      "uses": 99,
-      "files": 57
+      "uses": 101,
+      "files": 58
     },
     "viewChildren": {
       "uses": 3,
@@ -39,12 +39,12 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 344,
-      "files": 94
+      "uses": 345,
+      "files": 95
     },
     "computed": {
-      "uses": 941,
-      "files": 111
+      "uses": 966,
+      "files": 112
     },
     "linkedSignal": {
       "uses": 31,
@@ -79,8 +79,8 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 626,
-      "files": 137
+      "uses": 628,
+      "files": 138
     },
     "takeUntilDestroyed": {
       "uses": 8,
@@ -107,12 +107,12 @@ export const FEATURE_COUNTS = {
       "files": 28
     },
     "if": {
-      "uses": 861,
-      "files": 110
+      "uses": 865,
+      "files": 111
     },
     "for": {
-      "uses": 261,
-      "files": 78
+      "uses": 263,
+      "files": 79
     },
     "switch": {
       "uses": 12,
@@ -123,20 +123,20 @@ export const FEATURE_COUNTS = {
       "files": 27
     },
     "host": {
-      "uses": 171,
-      "files": 124
+      "uses": 172,
+      "files": 125
     },
     "onPush": {
-      "uses": 170,
-      "files": 125
+      "uses": 171,
+      "files": 126
     },
     "destroyRef": {
       "uses": 125,
       "files": 52
     },
     "booleanAttribute": {
-      "uses": 556,
-      "files": 101
+      "uses": 559,
+      "files": 102
     },
     "numberAttribute": {
       "uses": 66,
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1045,
+      "uses": 1049,
       "files": 128
     },
     "computed": {
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 291,
+  "specFiles": 292,
   "pages": 148
 } as const;

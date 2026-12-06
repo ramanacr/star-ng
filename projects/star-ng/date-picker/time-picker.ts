@@ -33,7 +33,9 @@ import {
   ɵstarLeaveWithClass,
 } from '@star-ng/ui/core';
 import { injectStarFieldLink, starFieldDescribedBy } from '@star-ng/ui/field';
+import { STAR_DATE_PICKER_DEFAULTS } from './date-picker-defaults';
 import type { StarTimeCellContext } from './date-slots';
+import { StarTimeClock } from './time-clock';
 import { StarTimeColumns } from './time-columns';
 
 const PANEL_POSITIONS: ConnectedPosition[] = [
@@ -50,18 +52,27 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
  * part and the picker on a phone work as the browser gives them. The clock button opens a StarNG
  * panel (not the popup of the browser) with an hour, a minute and, in the 12-hour clock, an
  * am / pm column, and a second column with `showSeconds`. Times outside `min` … `max` are disabled,
- * and the columns follow `stepHour`, `stepMinute` and `stepSecond`.
+ * and the columns follow `stepHour`, `stepMinute` and `stepSecond`. With `panel="clock"` the panel is
+ * a clock face instead: the hour, then the minute, on a round dial (pick or drag), on every device.
  *
  * `<star-time-picker [formField]="form.callAt" min="08:00" max="18:00" [stepMinute]="15" />`
  *
- * Slots (content children): `starHeader` and `starFooter` (above and below the columns in the
- * panel), `starTimeCell` (the content of each hour, minute, second and period cell).
+ * Slots (content children): `starHeader` and `starFooter` (above and below the columns or the
+ * clock in the panel), `starTimeCell` (the content of each hour, minute, second and period cell of
+ * the columns; the clock does not use it).
  */
 @Component({
   selector: 'star-time-picker',
   hostDirectives: [{ directive: StarStyled, inputs: ['pt', 'unstyled'] }],
   viewProviders: [{ provide: ɵSTAR_PART_HOST, useExisting: StarStyled }],
-  imports: [StarPart, CdkConnectedOverlay, CdkOverlayOrigin, StarTimeColumns, NgTemplateOutlet],
+  imports: [
+    StarPart,
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
+    StarTimeColumns,
+    StarTimeClock,
+    NgTemplateOutlet,
+  ],
   providers: [{ provide: STAR_SLOT_HOST, useExisting: forwardRef(() => StarTimePicker) }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -135,6 +146,7 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
       <div
         starPart="panel"
         class="star-panel star-date__panel star-time__panel"
+        [class.star-time__panel--clock]="panel() === 'clock'"
         (animate.leave)="leavePanel($event)"
         role="dialog"
         [id]="panelId"
@@ -144,17 +156,30 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
         @if (headerSlot(); as header) {
           <ng-container *ngTemplateOutlet="header" />
         }
-        <star-time-columns
-          [cellTemplate]="cellSlot()"
-          [(value)]="value"
-          [min]="min()"
-          [max]="max()"
-          [stepHour]="stepHour()"
-          [stepMinute]="stepMinute()"
-          [stepSecond]="stepSecond()"
-          [showSeconds]="showSeconds()"
-          [hourFormat]="hourFormat()"
-        />
+        @if (panel() === 'clock') {
+          <star-time-clock
+            [(value)]="value"
+            [min]="min()"
+            [max]="max()"
+            [stepHour]="stepHour()"
+            [stepMinute]="stepMinute()"
+            [stepSecond]="stepSecond()"
+            [showSeconds]="showSeconds()"
+            [hourFormat]="hourFormat()"
+          />
+        } @else {
+          <star-time-columns
+            [cellTemplate]="cellSlot()"
+            [(value)]="value"
+            [min]="min()"
+            [max]="max()"
+            [stepHour]="stepHour()"
+            [stepMinute]="stepMinute()"
+            [stepSecond]="stepSecond()"
+            [showSeconds]="showSeconds()"
+            [hourFormat]="hourFormat()"
+          />
+        }
         <div data-star-part="barPanel" class="star-time__bar">
           <button
             data-star-part="barButton"
@@ -208,6 +233,15 @@ export class StarTimePicker implements FormValueControl<string | null> {
    * always 24-hour text.
    */
   readonly hourFormat = input<'12' | '24' | undefined>(undefined);
+  /**
+   * Look of the panel: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock
+   * face: the hour, then the minute, on a round dial that takes a pick, a drag or the arrow keys).
+   * The same on every device. Default: `timePanel` of `provideStarDatePickerDefaults`, else
+   * `'columns'`.
+   */
+  readonly panel = input<'columns' | 'clock'>(
+    inject(STAR_DATE_PICKER_DEFAULTS).timePanel ?? 'columns',
+  );
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
   /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
@@ -255,6 +289,7 @@ export class StarTimePicker implements FormValueControl<string | null> {
 
   private readonly minuteStep = computed(() => Math.max(1, Math.floor(this.stepMinute())));
   private readonly timeColumns = viewChild(StarTimeColumns);
+  private readonly timeClock = viewChild(StarTimeClock);
 
   /**
    * A complete time while the user edits. WebKit fires `change` only on blur when the arrow keys
@@ -321,9 +356,14 @@ export class StarTimePicker implements FormValueControl<string | null> {
     }
   }
 
-  /** Moves the focus into the panel, to the chosen hour (or the first one that can be chosen). */
+  /**
+   * Moves the focus into the panel: to the chosen hour (or the first one that can be chosen) of the
+   * columns, or to the dial of the clock.
+   */
   protected focusActive(): void {
-    // The columns are rendered after the panel is attached.
-    afterNextRender(() => this.timeColumns()?.focus(), { injector: this.injector });
+    // The columns and the clock are rendered after the panel is attached.
+    afterNextRender(() => (this.timeClock() ?? this.timeColumns())?.focus(), {
+      injector: this.injector,
+    });
   }
 }

@@ -84,6 +84,17 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Carousel: new tokens `--star-carousel-dash-width` (1.5rem), `-height` (0.25rem), `-gap` (0.375rem), `-radius` (`--star-radius-pill`), `-track` (`--star-border-strong`) and `-color` (`--star-primary`). In forced colors the dash has an outline and a `Highlight` fill.
 - The Carousel page has the example "Progress dashes".
 
+#### Time picker
+
+- Time picker: a clock face panel on every device, with the new input `panel` (`'columns'`, the default, or `'clock'`). The clock has a header with the time and a round dial:
+  - Pick or drag the hour on the dial; the dial then moves on to the minutes (and the seconds with `showSeconds`). The hour, minute and second in the header are buttons that choose what the dial sets.
+  - The 12-hour clock has one ring (1–12) and AM / PM buttons. The 24-hour clock puts 0–11 on the outer ring and 12–23 on the inner one.
+  - Times outside `min` … `max` or off `stepHour` / `stepMinute` / `stepSecond` are dimmed and cannot be chosen. A drag snaps to the step.
+  - The dial is a `role="slider"`: the arrow keys move to the next or the previous time that can be chosen, Home and End go to the first and the last, and Enter goes on to the next part.
+  - The dial never mirrors in right-to-left. Its size is `--star-time-clock-size` (default 16rem). New parts: `clockHeader`, `valuePanel`, `timeButton`, `separator`, `periodPanel`, `periodButton`, `dialPanel`, `handTrack`, `handThumb`, `pivotIcon` and `numberLabel`.
+  - `provideStarDatePickerDefaults({ timePanel: 'clock' })` (new field `timePanel`) gives every time picker of the app the clock.
+  - The `starTimeCell` slot applies to the columns only. The date pickers with `showTime` keep the columns.
+
 #### Test infrastructure (internal)
 
 - The workflow `cross-browser-audit.yml` (run by hand: branch, browsers) runs the whole end-to-end suite in Firefox and WebKit, four shards per browser, with one retry, and uploads JSON results and an HTML report per shard. `E2E_CROSS_BROWSER_ALL` drops the `@cross-browser` filter of the `firefox` and `webkit` projects. The CI job `e2e-cross-browser` is unchanged ([#35](https://github.com/ramanacr/star-ng/issues/35)). The inputs `grep` and `debug` run a subset with browser logs. Tests of a Chromium-only feature (PDF printing, clipboard permissions, edge refraction) skip the other browsers, and the forced colors tests skip WebKit, which has no forced colors mode.

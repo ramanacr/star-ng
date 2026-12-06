@@ -5985,6 +5985,10 @@
             "type": "'12' | '24' | undefined"
           },
           {
+            "name": "panel",
+            "type": "'columns' | 'clock'"
+          },
+          {
             "name": "size",
             "type": "'sm' | 'md'"
           },

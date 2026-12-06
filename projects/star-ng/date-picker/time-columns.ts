@@ -62,12 +62,12 @@ export function starTimeText(total: number, withSeconds = false): string {
 }
 
 /** A whole step of at least 1. */
-function wholeStep(value: number): number {
+export function wholeStep(value: number): number {
   return Math.max(1, Math.floor(value) || 1);
 }
 
 /** `true` when the locale writes the hour in the 12-hour clock (with am and pm). */
-function localeUses12Hours(locale?: string): boolean {
+export function localeUses12Hours(locale?: string): boolean {
   const parts = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).formatToParts(
     new Date(2000, 0, 1, 13),
   );
@@ -75,7 +75,7 @@ function localeUses12Hours(locale?: string): boolean {
 }
 
 /** The locale's names of the morning and the afternoon, for example `AM` and `PM`. */
-function periodNames(locale?: string): readonly [string, string] {
+export function periodNames(locale?: string): readonly [string, string] {
   const name = (hour: number) =>
     new Intl.DateTimeFormat(locale, { hour: 'numeric', hourCycle: 'h12' })
       .formatToParts(new Date(2000, 0, 1, hour))
@@ -211,21 +211,16 @@ export class StarTimeColumns {
    * its first and last offered second. At most 24 x 60 entries: the seconds are computed, not
    * listed, so the second column does not cost 86,400 times.
    */
-  private readonly offeredMinutes = computed(() => {
-    const step = this.secondStep();
-    const lastSecond = this.secondList()[this.secondList().length - 1];
-    const minutes: OfferedMinute[] = [];
-    for (const hour of this.hourList())
-      for (const minute of this.minuteList()) {
-        const start = hour * 3600 + minute * 60;
-        const low = Math.max(this.lower() - start, 0);
-        const high = Math.min(this.upper() - start, lastSecond);
-        const first = Math.ceil(low / step) * step;
-        const last = Math.floor(high / step) * step;
-        if (first <= last) minutes.push({ minute: hour * 60 + minute, first, last });
-      }
-    return minutes;
-  });
+  private readonly offeredMinutes = computed(() =>
+    offeredMinutes(
+      this.hourList(),
+      this.minuteList(),
+      this.secondList(),
+      this.lower(),
+      this.upper(),
+      this.secondStep(),
+    ),
+  );
 
   /** Focused value of each column (roving tab stop). */
   private readonly active = signal<Partial<Record<TimePart, number>>>({});
@@ -420,31 +415,66 @@ export class StarTimeColumns {
 
   /** `time` when the columns offer it, else the offered time that is nearest to it. */
   private nearestAllowed(time: number): number {
-    const step = this.secondStep();
-    let best: number | null = null;
-    for (const entry of this.offeredMinutes()) {
-      // The offered second of this minute that is nearest to `time`.
-      const start = entry.minute * 60;
-      const second = Math.min(
-        entry.last,
-        Math.max(entry.first, Math.round((time - start) / step) * step),
-      );
-      const candidate = start + second;
-      if (candidate === time) return time;
-      if (best === null || Math.abs(candidate - time) < Math.abs(best - time)) best = candidate;
-    }
-    return best ?? time;
+    return nearestOffered(this.offeredMinutes(), time, this.secondStep());
   }
 }
 
 /** A minute of the day (hour * 60 + minute) with its first and last offered second. */
-interface OfferedMinute {
+export interface OfferedMinute {
   readonly minute: number;
   readonly first: number;
   readonly last: number;
 }
 
+/**
+ * Every minute of the day that has an offered time (on the steps, inside `lower` … `upper`
+ * seconds), with its first and last offered second. At most 24 x 60 entries: the seconds are
+ * computed, not listed, so a second step of 1 does not cost 86,400 times.
+ */
+export function offeredMinutes(
+  hours: readonly number[],
+  minutes: readonly number[],
+  seconds: readonly number[],
+  lower: number,
+  upper: number,
+  secondStep: number,
+): OfferedMinute[] {
+  const lastSecond = seconds[seconds.length - 1];
+  const result: OfferedMinute[] = [];
+  for (const hour of hours)
+    for (const minute of minutes) {
+      const start = hour * 3600 + minute * 60;
+      const low = Math.max(lower - start, 0);
+      const high = Math.min(upper - start, lastSecond);
+      const first = Math.ceil(low / secondStep) * secondStep;
+      const last = Math.floor(high / secondStep) * secondStep;
+      if (first <= last) result.push({ minute: hour * 60 + minute, first, last });
+    }
+  return result;
+}
+
+/** `time` (seconds after midnight) when it is offered, else the offered time nearest to it. */
+export function nearestOffered(
+  offered: readonly OfferedMinute[],
+  time: number,
+  secondStep: number,
+): number {
+  let best: number | null = null;
+  for (const entry of offered) {
+    // The offered second of this minute that is nearest to `time`.
+    const start = entry.minute * 60;
+    const second = Math.min(
+      entry.last,
+      Math.max(entry.first, Math.round((time - start) / secondStep) * secondStep),
+    );
+    const candidate = start + second;
+    if (candidate === time) return time;
+    if (best === null || Math.abs(candidate - time) < Math.abs(best - time)) best = candidate;
+  }
+  return best ?? time;
+}
+
 /** 0 … `end` - 1 in steps of `by`. */
-function series(end: number, by: number): number[] {
+export function series(end: number, by: number): number[] {
   return Array.from({ length: Math.ceil(end / by) }, (_, index) => index * by);
 }

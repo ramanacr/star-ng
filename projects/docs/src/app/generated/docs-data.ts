@@ -23485,6 +23485,110 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "models": [],
     "outputs": []
   },
+  "StarTimeClock": {
+    "kind": "component",
+    "selector": "star-time-clock",
+    "entry": "@star-ng/ui/date-picker",
+    "description": "Clock face of a time panel: a header with the time (the hour, the minute and, with `showSeconds`, the second are buttons that choose what the dial sets, and in the 12-hour clock an am / pm choice) and a round dial. `star-time-picker` shows it with `panel=\"clock\"`. The value is 24-hour `HH:mm` text (`HH:mm:ss` with `showSeconds`), or `null`.",
+    "inputs": [
+      {
+        "name": "min",
+        "type": "string | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "Earliest and latest time, `HH:mm` or `HH:mm:ss`."
+      },
+      {
+        "name": "max",
+        "type": "string | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "stepHour",
+        "type": "number",
+        "default": "1",
+        "required": false,
+        "description": "Hours that can be chosen: 0, then every `stepHour` hours."
+      },
+      {
+        "name": "stepMinute",
+        "type": "number",
+        "default": "1",
+        "required": false,
+        "description": "Minutes that can be chosen: 0, then every `stepMinute` minutes."
+      },
+      {
+        "name": "stepSecond",
+        "type": "number",
+        "default": "1",
+        "required": false,
+        "description": "Seconds that can be chosen: 0, then every `stepSecond` seconds."
+      },
+      {
+        "name": "showSeconds",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Adds the seconds; the value is `HH:mm:ss`."
+      },
+      {
+        "name": "hourFormat",
+        "type": "'12' | '24' | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`'24'` (two rings, 0–23) or `'12'` (1–12 and am / pm). Default: the clock of the browser locale. The value is always 24-hour text."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Nothing can be chosen."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "`HH:mm` (or `HH:mm:ss` with `showSeconds`) in the 24-hour clock, or `null`."
+      }
+    ],
+    "outputs": [],
+    "parts": [
+      "root",
+      "clockHeader",
+      "valuePanel",
+      "timeButton",
+      "separator",
+      "periodPanel",
+      "periodButton",
+      "dialPanel",
+      "handTrack",
+      "handThumb",
+      "pivotIcon",
+      "numberLabel"
+    ]
+  },
   "StarTimeColumns": {
     "kind": "component",
     "selector": "star-time-columns",
@@ -23722,6 +23826,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "undefined",
         "required": false,
         "description": "Clock of the panel: `'24'` (an hour column 00–23) or `'12'` (1–12 and an am / pm column). Default: the clock of the browser locale, which is the clock the field shows. The value is always 24-hour text."
+      },
+      {
+        "name": "panel",
+        "type": "'columns' | 'clock'",
+        "default": "'columns'",
+        "required": false,
+        "description": "Look of the panel: `'columns'` (an hour, a minute and an am / pm column) or `'clock'` (a clock face: the hour, then the minute, on a round dial that takes a pick, a drag or the arrow keys). The same on every device. Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`."
       },
       {
         "name": "size",
@@ -26095,6 +26206,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "tile-layout/dashboard": "<div class=\"docs-stack\">\n  <star-tile-layout\n    [columns]=\"3\"\n    rowHeight=\"8rem\"\n    reorderable\n    resizable\n    [(order)]=\"order\"\n    (tileResize)=\"onResize($event)\"\n  >\n    @for (key of order(); track key) {\n      @let tile = dashboard[key];\n      <star-tile\n        [key]=\"key\"\n        [label]=\"tile.title\"\n        [(colSpan)]=\"tile.colSpan\"\n        [(rowSpan)]=\"tile.rowSpan\"\n      >\n        <span starTileHeader>{{ tile.title }}</span>\n        <p class=\"figure\">{{ tile.figure }}</p>\n        <p class=\"caption\">{{ tile.caption }}</p>\n      </star-tile>\n    }\n  </star-tile-layout>\n  <p class=\"docs-output\" role=\"status\">\n    Order: {{ order().join(', ') }}. {{ lastResize() }}\n  </p>\n</div>",
   "tile-layout/responsive": "<star-tile-layout [columns]=\"4\" [breakpoints]=\"{ sm: 1, md: 2 }\" rowHeight=\"6rem\">\n  @for (city of cities; track city) {\n    <star-tile [key]=\"city\" [label]=\"city\">\n      <span starTileHeader>{{ city }}</span>\n    </star-tile>\n  }\n</star-tile-layout>",
   "time-picker/basic": "<div class=\"docs-stack\">\n  <star-time-picker [(value)]=\"meeting\" ariaLabel=\"Meeting time\" />\n  <p class=\"docs-output\" role=\"status\">Meeting: {{ meeting() ?? 'none' }}</p>\n</div>",
+  "time-picker/clock": "<div class=\"docs-row\">\n  <star-time-picker\n    [(value)]=\"alarm\"\n    panel=\"clock\"\n    hourFormat=\"12\"\n    ariaLabel=\"Alarm time (12-hour clock)\"\n  />\n  <star-time-picker\n    [(value)]=\"shift\"\n    panel=\"clock\"\n    hourFormat=\"24\"\n    min=\"06:00\"\n    max=\"22:00\"\n    [stepMinute]=\"5\"\n    ariaLabel=\"Shift start (24-hour clock)\"\n  />\n</div>\n<p class=\"docs-output\" role=\"status\">\n  Alarm: {{ alarm() ?? 'none' }} · Shift: {{ shift() ?? 'none' }}\n</p>",
   "time-picker/form": "<div class=\"docs-stack\">\n  <star-field label=\"Pick-up time\" for=\"time-form-pickup\" [state]=\"slot.pickup()\">\n    <star-time-picker\n      inputId=\"time-form-pickup\"\n      [formField]=\"slot.pickup\"\n      ariaLabel=\"Pick-up time\"\n    />\n  </star-field>\n  <p class=\"docs-output\" role=\"status\">Valid: {{ slot().valid() }}</p>\n</div>",
   "time-picker/hour-format": "<div class=\"docs-stack\">\n  <star-time-picker [(value)]=\"cutOff\" hourFormat=\"12\" ariaLabel=\"Cut-off time\" />\n  <p class=\"docs-output\" role=\"status\">Cut-off: {{ cutOff() ?? 'none' }}</p>\n</div>",
   "time-picker/limits": "<div class=\"docs-stack\">\n  <star-time-picker\n    [(value)]=\"opening\"\n    min=\"08:00\"\n    max=\"18:00\"\n    [stepMinute]=\"15\"\n    hourFormat=\"24\"\n    ariaLabel=\"Opening time\"\n  />\n  <p class=\"docs-output\" role=\"status\">Opening: {{ opening() ?? 'none' }}</p>\n</div>",
