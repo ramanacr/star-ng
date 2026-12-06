@@ -48,6 +48,7 @@ import type { StarTimerState } from './stopwatch';
     '[class.star-timer-base--lg]': "size() === 'lg'",
     '[class.star-timer-base--running]': "state() === 'running'",
     '[class.star-timer--done]': "state() === 'done'",
+    '[class.star-timer--hours]': 'totalMs() >= 3600000',
   },
   template: `
     @if (label()) {

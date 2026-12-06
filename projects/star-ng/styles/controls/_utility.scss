@@ -760,6 +760,16 @@
   .star-timer__dial > * {
     grid-area: 1 / 1;
   }
+  // Inside the ring the time scales with the ring, so it never overflows it (smaller with hours).
+  .star-timer__dial--ring {
+    container-type: inline-size;
+  }
+  .star-timer__dial--ring .star-timer-base__time {
+    font-size: 20cqi;
+  }
+  .star-timer--hours .star-timer__dial--ring .star-timer-base__time {
+    font-size: 15cqi;
+  }
   .star-timer__ring {
     inline-size: 100%;
     block-size: 100%;
