@@ -13,7 +13,7 @@ import { DOCS, DocsRow } from '../shared/docs';
   template: `
     <docs-page
       heading="Time picker"
-      lead="A time of day without a date. You type in the native time input, so the browser gives the keyboard model of the field and the 12 or 24-hour display of the locale. The clock button opens a StarNG panel with an hour, a minute, an optional second and an am / pm column. The value is 24-hour text (HH:mm, or HH:mm:ss with showSeconds), or null. This is the PrimeNG p-datepicker with the timeOnly option."
+      lead="A time of day without a date. You type in the native time input, so the browser gives the keyboard model of the field and the 12 or 24-hour display of the locale. The clock button opens a StarNG panel with an hour, a minute, an optional second and an am / pm column, or a clock face with panel='clock'. The value is 24-hour text (HH:mm, or HH:mm:ss with showSeconds), or null. This is the PrimeNG p-datepicker with the timeOnly option."
       importFrom="import { StarTimePicker } from '@star-ng/ui/date-picker';"
     >
       <docs-example
@@ -57,6 +57,34 @@ import { DOCS, DocsRow } from '../shared/docs';
           <star-time-picker [(value)]="cutOff" hourFormat="12" ariaLabel="Cut-off time" />
           <p class="docs-output" role="status">Cut-off: {{ cutOff() ?? 'none' }}</p>
         </div>
+      </docs-example>
+
+      <docs-example
+        heading="Clock face"
+        source="time-picker/clock"
+        [script]="clockScript"
+        note="panel='clock' gives the panel a clock face on every device: pick or drag the hour on the dial, and the dial goes on to the minutes. In the 24-hour clock, 0–11 are on the outer ring and 12–23 on the inner one. The dial is a slider for the keyboard: the arrow keys move to the next time that can be chosen, and Enter goes on to the minutes. To give every time picker of the app the clock, set timePanel in provideStarDatePickerDefaults."
+      >
+        <div class="docs-row">
+          <star-time-picker
+            [(value)]="alarm"
+            panel="clock"
+            hourFormat="12"
+            ariaLabel="Alarm time (12-hour clock)"
+          />
+          <star-time-picker
+            [(value)]="shift"
+            panel="clock"
+            hourFormat="24"
+            min="06:00"
+            max="22:00"
+            [stepMinute]="5"
+            ariaLabel="Shift start (24-hour clock)"
+          />
+        </div>
+        <p class="docs-output" role="status">
+          Alarm: {{ alarm() ?? 'none' }} · Shift: {{ shift() ?? 'none' }}
+        </p>
       </docs-example>
 
       <docs-example
@@ -137,6 +165,8 @@ export class TimePickerPage {
   protected readonly meeting = signal<string | null>('09:30');
   protected readonly opening = signal<string | null>('08:30');
   protected readonly cutOff = signal<string | null>('17:15');
+  protected readonly alarm = signal<string | null>('08:30');
+  protected readonly shift = signal<string | null>('14:05');
   protected readonly exportAt = signal<string | null>('08:30:20');
 
   protected readonly slotModel = signal<{ pickup: string | null }>({ pickup: null });
@@ -147,6 +177,11 @@ export class TimePickerPage {
   protected readonly basicScript = `readonly meeting = signal<string | null>('09:30');`;
   protected readonly limitsScript = `readonly opening = signal<string | null>('08:30');`;
   protected readonly hourFormatScript = `readonly cutOff = signal<string | null>('17:15');`;
+  protected readonly clockScript = `readonly alarm = signal<string | null>('08:30');
+readonly shift = signal<string | null>('14:05');
+
+// Every time picker of the app with the clock face (app.config.ts):
+// providers: [provideStarDatePickerDefaults({ timePanel: 'clock' })]`;
   protected readonly secondsScript = `readonly exportAt = signal<string | null>('08:30:20');`;
   protected readonly formScript = `readonly slotModel = signal<{ pickup: string | null }>({ pickup: null });
 readonly slot = form(this.slotModel, (path) => {
@@ -156,12 +191,12 @@ readonly slot = form(this.slotModel, (path) => {
   protected readonly slots: readonly DocsRow[] = [
     {
       name: 'ng-template[starHeader] / ng-template[starFooter]',
-      description: 'Content child. Content above and below the columns in the panel.',
+      description: 'Content child. Content above and below the columns or the clock in the panel.',
     },
     {
       name: 'ng-template[starTimeCell]',
       description:
-        'Content child. The content of each cell; let-label (implicit), let-value, let-part (hour, minute, second, period), let-selected, let-disabled. The cell keeps its option role and name.',
+        'Content child. The content of each cell of the columns; let-label (implicit), let-value, let-part (hour, minute, second, period), let-selected, let-disabled. The cell keeps its option role and name. The clock face does not use it.',
     },
   ];
   protected readonly cssVars: readonly DocsRow[] = [
@@ -182,7 +217,15 @@ readonly slot = form(this.slotModel, (path) => {
     { name: '--star-surface', description: 'Background of the panel.' },
     { name: '--star-shadow-lg', description: 'Shadow of the panel.' },
     { name: '--star-radius-lg', description: 'Corner radius of the panel.' },
-    { name: '--star-primary', description: 'Background of the chosen hour, minute and period.' },
+    {
+      name: '--star-primary',
+      description:
+        'Background of the chosen hour, minute and period, and of the header, hand and knob of the clock face.',
+    },
+    {
+      name: '--star-time-clock-size',
+      description: 'Width of the clock face (panel="clock"). Default 16rem.',
+    },
     {
       name: '--star-time-disabled-opacity',
       description:
@@ -212,6 +255,15 @@ readonly slot = form(this.slotModel, (path) => {
     {
       name: 'Panel: Enter / Space',
       description: 'Chooses the cell. A disabled cell does nothing.',
+    },
+    {
+      name: 'Clock: Arrow keys',
+      description:
+        'Moves the dial to the next or the previous time that can be chosen (hour, minute or second). Home and End go to the first and the last.',
+    },
+    {
+      name: 'Clock: Enter',
+      description: 'Goes on from the hour to the minute (and the second).',
     },
     {
       name: 'Panel: Escape',

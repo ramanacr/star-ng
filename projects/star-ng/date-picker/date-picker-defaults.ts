@@ -15,6 +15,7 @@ import type { StarDateShortcuts } from './date-shortcuts';
  * - `datePattern`: one fixed pattern of the text, for example `'dd-MMM-yyyy'` (see the input).
  * - `shortcuts`: the keys of the date shortcuts of `star-date-picker` and `star-partial-date-picker`
  *   (`{ p: 'yesterday', t: 'today', n: 'tomorrow' }`), or `false` to turn them off.
+ * - `timePanel`: the panel of `star-time-picker`, `'columns'` or `'clock'` (a clock face).
  *
  * Precedence: input in the template, then this token, then `provideStarNg`, then the built-in default.
  */
@@ -27,6 +28,7 @@ export interface StarDatePickerDefaults {
   readonly showWeek?: boolean;
   readonly datePattern?: string | null;
   readonly shortcuts?: StarDateShortcuts | false;
+  readonly timePanel?: 'columns' | 'clock';
 }
 
 /** Defaults of the date pickers. Set it with `provideStarDatePickerDefaults`. */
