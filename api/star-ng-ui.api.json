@@ -6416,6 +6416,11 @@
             "inheritedFrom": "StarDialogBase"
           },
           {
+            "name": "ariaLabelledBy",
+            "type": "string | null",
+            "inheritedFrom": "StarDialogBase"
+          },
+          {
             "name": "ariaLabelledby",
             "type": "string | null",
             "inheritedFrom": "StarDialogBase"
@@ -6575,6 +6580,10 @@
           },
           {
             "name": "ariaLabel",
+            "type": "string | null"
+          },
+          {
+            "name": "ariaLabelledBy",
             "type": "string | null"
           },
           {
@@ -6958,6 +6967,11 @@
           },
           {
             "name": "ariaLabel",
+            "type": "string | null",
+            "inheritedFrom": "StarDialogBase"
+          },
+          {
+            "name": "ariaLabelledBy",
             "type": "string | null",
             "inheritedFrom": "StarDialogBase"
           },
@@ -11603,6 +11617,10 @@
         "inputs": [
           {
             "name": "ariaLabel",
+            "type": "string | null"
+          },
+          {
+            "name": "ariaLabelledBy",
             "type": "string | null"
           },
           {
@@ -16732,7 +16750,7 @@
             "type": "StarTimerState"
           },
           {
-            "name": "complete",
+            "name": "completed",
             "type": "void"
           }
         ]

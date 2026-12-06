@@ -11,7 +11,7 @@ import { StarTimer } from './timer';
       [duration]="duration()"
       [autoStart]="autoStart()"
       (stateChange)="states.push($event)"
-      (complete)="completed = completed + 1"
+      (completed)="completed = completed + 1"
     />
   `,
 })

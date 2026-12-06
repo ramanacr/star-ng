@@ -14,7 +14,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 - Clock (`star-clock`, class `StarClockDisplay` in `@star-ng/ui/utility`): the current time as a small utility, live in the browser. `face` is `'digital'` (the default) or `'analog'` (a dial with hour, minute and second hands). `timeZone` takes an IANA name, so several clocks make a world clock; `hourFormat`, `showSeconds`, `showDate`, `showTimeZone`, `showNumbers`, `label`, `size` and `locale`. `time` shows a fixed time and stops the ticking. The host is a `timer` live region (not announced on every tick); the analog face is `aria-hidden` and the time stays in a `<time datetime>` element. On the server it renders the time of the render; in the browser it ticks outside the zone, aligned to the next second. The class is `StarClockDisplay` because `StarClock` is already the clock service of `@star-ng/ui/core`.
 - Stopwatch (`star-stopwatch`, `StarStopwatch`): counts up with Start, Pause, Resume, Lap and Reset. Laps are an ordered list, newest first, with each lap time and the total. Inputs `label`, `ariaLabel`, `showHundredths`, `showLaps`, `locale`, `size`; outputs `stateChange` and `lapRecorded` (`StarStopwatchLap`); signals `state`, `elapsed`, `laps`; methods `start()`, `pause()`, `lap()`, `reset()`.
-- Timer (`star-timer`, `StarTimer`): counts down from `duration` (seconds) with Start, Pause, Resume and Reset and a progress ring (`showProgress`). At zero it emits `complete` and `stateChange('done')` and announces "Time is up" (assertive, `announceDone`). `autoStart` starts it after the first render. Signals `state`, `remaining`; methods `start()`, `pause()`, `reset()`. New type `StarTimerState`.
+- Timer (`star-timer`, `StarTimer`): counts down from `duration` (seconds) with Start, Pause, Resume and Reset and a progress ring (`showProgress`). At zero it emits `completed` and `stateChange('done')` and announces "Time is up" (assertive, `announceDone`). `autoStart` starts it after the first render. Signals `state`, `remaining`; methods `start()`, `pause()`, `reset()`. New type `StarTimerState`.
 - New UI text keys `stopwatch`, `timer`, `timerStart`, `timerPause`, `timerResume`, `timerReset`, `stopwatchLap`, `stopwatchLaps`, `stopwatchLapLabel(lap, time, total)` and `timerDone`, in German and Spanish too. New token `--star-timer-disabled-opacity`, `--star-clock-size` and `--star-timer-size`.
 - Docs: pages Clock, Stopwatch and Timer in the Utilities group.
 
@@ -125,6 +125,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - Tests: a new end-to-end test opens every docs page at 320 CSS pixels wide and fails if the page scrolls sideways (`e2e/reflow.spec.ts`). The Accessibility guide and the README describe it. The docs header uses smaller gaps below 400px, so it fits at 320px, and long tokens in docs text (a URL, an RRULE) break instead of widening the page.
 - README (in the repository and in the package): a status note, highlights, a table of contents, a control overview by group, a browser-support table that says what runs in each engine, and known limits linked to their issues. The setup sections keep their headings.
 
+### Deprecated
+
+- Dialog, drawer and popover: the input `ariaLabelledby` is deprecated in favour of `ariaLabelledBy`, the spelling of every other control. The old name still works and wins only when `ariaLabelledBy` is not set. It will be removed in 2.0. See `api/REVIEW-1.0.md` for the full API review before 1.0.
+
 ### Fixed
 
 - Tree table (windowed): Tab back into the table brings the active row into the window in Firefox too. The row is focused without the browser's own scroll, so the page was not scrolled to it; the tree table now scrolls the page by the least amount and keeps its own scroll position ([#35](https://github.com/ramanacr/star-ng/issues/35)).
@@ -161,6 +165,7 @@ Read this list when you update from `0.12.x`. Each item is in the `Removed` sect
 1. Replace `formatFileSize(bytes, locale)` with `starFormatFileSize(bytes, locale)` from `@star-ng/ui/core`, or use the `starFileSize` pipe. The new helper also formats terabytes and petabytes, and returns `''` for `null`, `undefined` and `NaN` (the old one wrote "NaN byte").
 2. Remove imports of the table print and export helpers. Call `exportCsv()`, `exportExcel()` or `print()` on the `star-table` instance.
 3. Remove imports of `compareValues`, `matchesFilter`, `optionText` and `readOption` from `@star-ng/ui/core`, and copy the few lines you need into your application. The `ɵ` names can change in any version.
+4. Optional now, required in 2.0: rename `ariaLabelledby` to `ariaLabelledBy` on `star-dialog`, `star-drawer` and `star-popover`.
 
 ## [0.12.0] - 2026-12-03
 

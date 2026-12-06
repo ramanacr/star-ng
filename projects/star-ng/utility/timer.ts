@@ -26,10 +26,10 @@ import type { StarTimerState } from './stopwatch';
 
 /**
  * Timer: counts down from a `duration` (seconds) with Start, Pause, Resume and Reset, and a
- * progress ring around the time. When it reaches zero it emits `complete` and announces the
+ * progress ring around the time. When it reaches zero it emits `completed` and announces the
  * `timerDone` UI text ("Time is up") to screen readers. PrimeNG: none; Material: none.
  *
- * `<star-timer label="Tea" [duration]="180" (complete)="ring()" />`
+ * `<star-timer label="Tea" [duration]="180" (completed)="ring()" />`
  *
  * The time is a `timer` (not announced on every tick). A new `duration` resets an idle or finished
  * timer. Methods `start()`, `pause()` and `reset()` drive it from code; `remaining` and `state`
@@ -132,7 +132,7 @@ export class StarTimer {
   /** Emits the new state after Start, Pause, Resume, Reset and the end of the countdown. */
   readonly stateChange = output<StarTimerState>();
   /** Emits when the countdown reaches zero. */
-  readonly complete = output<void>();
+  readonly completed = output<void>();
 
   protected readonly totalMs = computed(() => {
     const seconds = this.duration();
@@ -228,7 +228,7 @@ export class StarTimer {
     this.zone.run(() => {
       this._state.set('done');
       this.stateChange.emit('done');
-      this.complete.emit();
+      this.completed.emit();
       if (this.announceDone()) {
         void this.announcer.announce(this.text.timerDone, 'assertive', { source: 'starTimer' });
       }

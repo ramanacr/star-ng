@@ -9,17 +9,17 @@ import { DOCS, DocsRow } from '../shared/docs';
   template: `
     <docs-page
       heading="Timer"
-      lead="Counts down from a duration with Start, Pause, Resume and Reset, and a progress ring around the time. At zero it emits complete and announces “Time is up” to screen readers. The time is a timer (not announced on every tick)."
+      lead="Counts down from a duration with Start, Pause, Resume and Reset, and a progress ring around the time. At zero it emits completed and announces “Time is up” to screen readers. The time is a timer (not announced on every tick)."
       importFrom="import { StarTimer } from '@star-ng/ui/utility';"
     >
       <docs-example
         heading="Countdown"
         source="timer/basic"
         [script]="basicScript"
-        note="duration is in seconds. complete fires at zero; stateChange emits running, paused, idle and done. A new duration resets an idle or finished timer."
+        note="duration is in seconds. completed fires at zero; stateChange emits running, paused, idle and done. A new duration resets an idle or finished timer."
       >
         <div class="docs-row docs-timer-row">
-          <star-timer label="Tea" [duration]="180" (complete)="done.set(done() + 1)" />
+          <star-timer label="Tea" [duration]="180" (completed)="done.set(done() + 1)" />
           <p class="docs-output" role="status">Finished: {{ done() }}</p>
         </div>
       </docs-example>

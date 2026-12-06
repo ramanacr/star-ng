@@ -514,7 +514,7 @@ describe('StarDialog blockScroll, focusOnShow and breakpoints', () => {
 @Component({
   imports: [StarDialog],
   template: `
-    <star-dialog [(visible)]="open" headless ariaLabelledby="own-title" header="Ignored">
+    <star-dialog [(visible)]="open" headless ariaLabelledBy="own-title" header="Ignored">
       <h2 id="own-title">Shipping label</h2>
       <button type="button" (click)="open.set(false)">Done</button>
       <span starDialogHeader>Header slot</span>

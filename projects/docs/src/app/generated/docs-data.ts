@@ -6804,11 +6804,19 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDialogBase"
       },
       {
-        "name": "ariaLabelledby",
+        "name": "ariaLabelledBy",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "Id of the element that names the dialog, for example your own heading in a headless dialog.",
+        "inheritedFrom": "StarDialogBase"
+      },
+      {
+        "name": "ariaLabelledby",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Old spelling of `ariaLabelledBy`. @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0.",
         "inheritedFrom": "StarDialogBase"
       },
       {
@@ -6916,7 +6924,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "boolean",
         "default": "false",
         "required": false,
-        "description": "Renders only your content in the dialog box: no header, no title and no close button (PrimeNG `headless` template). Your content must name the dialog (`ariaLabel`, or `ariaLabelledby` with the id of your heading) and give a way to close it; Escape still closes it when `closeOnEscape` is on."
+        "description": "Renders only your content in the dialog box: no header, no title and no close button (PrimeNG `headless` template). Your content must name the dialog (`ariaLabel`, or `ariaLabelledBy` with the id of your heading) and give a way to close it; Escape still closes it when `closeOnEscape` is on."
       },
       {
         "name": "pt",
@@ -7098,11 +7106,18 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Accessible name when there is no visible header title."
       },
       {
-        "name": "ariaLabelledby",
+        "name": "ariaLabelledBy",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "Id of the element that names the dialog, for example your own heading in a headless dialog."
+      },
+      {
+        "name": "ariaLabelledby",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Old spelling of `ariaLabelledBy`. @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0."
       },
       {
         "name": "blockScroll",
@@ -7737,11 +7752,19 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDialogBase"
       },
       {
-        "name": "ariaLabelledby",
+        "name": "ariaLabelledBy",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "Id of the element that names the dialog, for example your own heading in a headless dialog.",
+        "inheritedFrom": "StarDialogBase"
+      },
+      {
+        "name": "ariaLabelledby",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Old spelling of `ariaLabelledBy`. @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0.",
         "inheritedFrom": "StarDialogBase"
       },
       {
@@ -17958,11 +17981,18 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
-        "name": "ariaLabelledby",
+        "name": "ariaLabelledBy",
         "type": "string | null",
         "default": "null",
         "required": false,
         "description": "Id of the element that names the popover. Wins over `ariaLabel`."
+      },
+      {
+        "name": "ariaLabelledby",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Old spelling of `ariaLabelledBy`. @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0."
       },
       {
         "name": "role",
@@ -24223,7 +24253,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "component",
     "selector": "star-timer",
     "entry": "@star-ng/ui/utility",
-    "description": "Timer: counts down from a `duration` (seconds) with Start, Pause, Resume and Reset, and a progress ring around the time. When it reaches zero it emits `complete` and announces the `timerDone` UI text (\"Time is up\") to screen readers. PrimeNG: none; Material: none.",
+    "description": "Timer: counts down from a `duration` (seconds) with Start, Pause, Resume and Reset, and a progress ring around the time. When it reaches zero it emits `completed` and announces the `timerDone` UI text (\"Time is up\") to screen readers. PrimeNG: none; Material: none.",
     "inputs": [
       {
         "name": "duration",
@@ -24308,7 +24338,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Emits the new state after Start, Pause, Resume, Reset and the end of the countdown."
       },
       {
-        "name": "complete",
+        "name": "completed",
         "type": "void",
         "default": null,
         "required": false,
@@ -26171,7 +26201,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "dialog/drag": "<div class=\"docs-stack\">\n  <p class=\"docs-output\" role=\"status\">Last position: {{ dragNote() }}</p>\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"dragOpen.set(true)\">\n      Open movable dialog\n    </star-button>\n  </div>\n</div>\n<star-dialog\n  [(visible)]=\"dragOpen\"\n  header=\"Movable dialog\"\n  draggable\n  (dragEnd)=\"dragNote.set($event.x + ', ' + $event.y)\"\n>\n  <p>Drag the header, or focus the move button and press Alt with an arrow key.</p>\n</star-dialog>",
   "dialog/focus": "<div class=\"docs-row\">\n  <star-button variant=\"secondary\" (pressed)=\"defaultFocusOpen.set(true)\">\n    First focusable\n  </star-button>\n  <star-button variant=\"secondary\" (pressed)=\"markedFocusOpen.set(true)\">\n    Marked field\n  </star-button>\n</div>\n<star-dialog [(visible)]=\"defaultFocusOpen\" header=\"Default focus\">\n  <p>The focus starts on the close button.</p>\n  <star-field label=\"Reference\"><input starInput value=\"ORD-1042\" /></star-field>\n</star-dialog>\n<star-dialog [(visible)]=\"markedFocusOpen\" header=\"Marked focus\">\n  <star-field label=\"Reference\">\n    <input starInput value=\"ORD-1042\" data-autofocus />\n  </star-field>\n</star-dialog>",
   "dialog/header": "<div class=\"docs-stack\">\n  <p class=\"docs-output\" role=\"status\">Header action result: {{ previewResult() }}</p>\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"restoreOpen.set(true)\">\n      Restore record\n    </star-button>\n    <star-button variant=\"secondary\" (pressed)=\"previewOpen.set(true)\">\n      Preview record\n    </star-button>\n    <star-button variant=\"secondary\" (pressed)=\"openPreview()\">\n      Preview from code\n    </star-button>\n  </div>\n</div>\n<star-dialog\n  [(visible)]=\"restoreOpen\"\n  header=\"Restore record\"\n  subheader=\"REC-2041\"\n  icon=\"ph-bold ph-arrow-counter-clockwise\"\n  iconTone=\"warn\"\n  headerDivider\n>\n  <p>The record comes back with its notes and attachments.</p>\n  <div starDialogFooter class=\"star-dialog__footer\">\n    <star-button variant=\"ghost\" (pressed)=\"restoreOpen.set(false)\">Cancel</star-button>\n    <star-button (pressed)=\"restoreOpen.set(false)\">Restore</star-button>\n  </div>\n</star-dialog>\n<star-dialog\n  [(visible)]=\"previewOpen\"\n  header=\"Preview\"\n  subheader=\"REC-2041\"\n  icon=\"ph-bold ph-file-text\"\n  iconTone=\"info\"\n  headerDivider\n  [closable]=\"false\"\n>\n  <star-button\n    starDialogHeaderActions\n    size=\"sm\"\n    variant=\"secondary\"\n    (pressed)=\"previewOpen.set(false)\"\n    >Close</star-button\n  >\n  <p>The printer on the second floor jams on thick paper.</p>\n</star-dialog>",
-  "dialog/headless": "<star-button variant=\"secondary\" (pressed)=\"headlessOpen.set(true)\">\n  Open headless dialog\n</star-button>\n<star-dialog [(visible)]=\"headlessOpen\" headless ariaLabelledby=\"docs-headless-title\">\n  <div class=\"docs-stack docs-headless\">\n    <h2 id=\"docs-headless-title\">Shipping label for ORD-1042</h2>\n    <p>Your content draws its own heading, padding and buttons.</p>\n    <div class=\"docs-row\">\n      <star-button (pressed)=\"headlessOpen.set(false)\">Done</star-button>\n    </div>\n  </div>\n</star-dialog>",
+  "dialog/headless": "<star-button variant=\"secondary\" (pressed)=\"headlessOpen.set(true)\">\n  Open headless dialog\n</star-button>\n<star-dialog [(visible)]=\"headlessOpen\" headless ariaLabelledBy=\"docs-headless-title\">\n  <div class=\"docs-stack docs-headless\">\n    <h2 id=\"docs-headless-title\">Shipping label for ORD-1042</h2>\n    <p>Your content draws its own heading, padding and buttons.</p>\n    <div class=\"docs-row\">\n      <star-button (pressed)=\"headlessOpen.set(false)\">Done</star-button>\n    </div>\n  </div>\n</star-dialog>",
   "dialog/maximize": "<div class=\"docs-stack\">\n  <p class=\"docs-output\" role=\"status\">Maximized: {{ maximizedState() ? 'yes' : 'no' }}</p>\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"maximizeOpen.set(true)\">\n      Open order lines\n    </star-button>\n  </div>\n</div>\n<star-dialog\n  [(visible)]=\"maximizeOpen\"\n  [(maximized)]=\"maximizedState\"\n  header=\"Order lines\"\n  size=\"lg\"\n  maximizable\n>\n  <p>ORD-1042 has 12 lines. Maximize the dialog to see more of them at once.</p>\n</star-dialog>",
   "dialog/popups": "<star-button variant=\"secondary\" (pressed)=\"popupsOpen.set(true)\">\n  Open order dialog\n</star-button>\n<star-dialog [(visible)]=\"popupsOpen\" header=\"Order ORD-1042\" size=\"md\">\n  <div class=\"docs-stack\">\n    <star-field label=\"Shipping city\" hint=\"Menus and cascade selects open above the modal\">\n      <star-cascade-select\n        [options]=\"places\"\n        optionLabel=\"name\"\n        optionValue=\"code\"\n        [(value)]=\"place\"\n        ariaLabel=\"Dialog city\"\n        showPath\n      />\n    </star-field>\n    <div class=\"docs-row\">\n      <star-button size=\"sm\" variant=\"secondary\" [starMenuTrigger]=\"actionsMenu\">\n        More actions\n      </star-button>\n      <star-menu\n        #actionsMenu\n        [items]=\"actionItems\"\n        (itemClick)=\"lastAction.set($event.label ?? '')\"\n      />\n      <span class=\"docs-output\" tabindex=\"0\" [starContextMenu]=\"actionsMenu\">\n        Last action: {{ lastAction() }}\n      </span>\n    </div>\n  </div>\n  <div starDialogFooter class=\"star-dialog__footer\">\n    <star-button (pressed)=\"popupsOpen.set(false)\">Done</star-button>\n  </div>\n</star-dialog>",
   "dialog/position": "<div class=\"docs-row\">\n  @for (item of positions; track item) {\n    <star-button variant=\"secondary\" (pressed)=\"openAt(item)\">{{ item }}</star-button>\n  }\n</div>\n<star-dialog\n  [(visible)]=\"positionOpen\"\n  [position]=\"position()\"\n  size=\"sm\"\n  [header]=\"'Position ' + position()\"\n>\n  <p>This dialog is at the {{ position() }} position.</p>\n</star-dialog>",
@@ -26595,7 +26625,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "timeline/basic": "<star-timeline [events]=\"events\" ariaLabel=\"Order history\" />",
   "timeline/content": "<star-timeline [events]=\"events\" ariaLabel=\"Order history, custom\">\n  <ng-template starTimelineContent let-event let-i=\"index\">\n    <strong>{{ i + 1 }}. {{ event.title }}</strong>\n  </ng-template>\n</star-timeline>",
   "timeline/horizontal": "<star-timeline\n  [events]=\"events\"\n  layout=\"horizontal\"\n  ariaLabel=\"Order history, horizontal\"\n/>",
-  "timer/basic": "<div class=\"docs-row docs-timer-row\">\n  <star-timer label=\"Tea\" [duration]=\"180\" (complete)=\"done.set(done() + 1)\" />\n  <p class=\"docs-output\" role=\"status\">Finished: {{ done() }}</p>\n</div>",
+  "timer/basic": "<div class=\"docs-row docs-timer-row\">\n  <star-timer label=\"Tea\" [duration]=\"180\" (completed)=\"done.set(done() + 1)\" />\n  <p class=\"docs-output\" role=\"status\">Finished: {{ done() }}</p>\n</div>",
   "timer/variants": "<div class=\"docs-row docs-timer-row\">\n  <star-timer size=\"sm\" ariaLabel=\"Quick break\" [duration]=\"10\" [showProgress]=\"false\" />\n  <star-timer size=\"lg\" label=\"Exam\" [duration]=\"5400\" />\n</div>",
   "toast/closed": "<div class=\"docs-stack\">\n  <p class=\"docs-output\" role=\"status\">Last close: {{ lastClose() }}</p>\n  <div class=\"docs-row\">\n    <star-button size=\"sm\" variant=\"secondary\" (pressed)=\"shortNote()\">\n      Show a 3 second note\n    </star-button>\n    <star-button size=\"sm\" variant=\"ghost\" (pressed)=\"toasts.clear('events')\">\n      Clear notes\n    </star-button>\n  </div>\n</div>\n<star-toast\n  position=\"top-end\"\n  key=\"events\"\n  [breakpoints]=\"{ '640px': {} }\"\n  (closed)=\"lastClose.set($event.message.summary + ': ' + $event.reason)\"\n/>",
   "toast/corners": "<star-button size=\"sm\" variant=\"secondary\" (pressed)=\"corner('start')\">\n  Message at the start\n</star-button>\n<star-button size=\"sm\" variant=\"secondary\" (pressed)=\"corner('end')\">\n  Message at the end\n</star-button>\n<star-toast position=\"bottom-start\" key=\"start\" />\n<star-toast position=\"bottom-end\" key=\"end\" />",

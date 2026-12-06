@@ -305,7 +305,7 @@ export class StarDialog extends StarDialogBase {
   /**
    * Renders only your content in the dialog box: no header, no title and no close button
    * (PrimeNG `headless` template). Your content must name the dialog (`ariaLabel`, or
-   * `ariaLabelledby` with the id of your heading) and give a way to close it; Escape still closes
+   * `ariaLabelledBy` with the id of your heading) and give a way to close it; Escape still closes
    * it when `closeOnEscape` is on.
    */
   readonly headless = input(false, { transform: booleanAttribute });
