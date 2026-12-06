@@ -2,6 +2,9 @@ import { expect, Page, test } from '@playwright/test';
 import { collectErrors, example, openPage } from './support';
 
 const PAGES: readonly [path: string, heading: string][] = [
+  ['/controls/clock', 'Clock'],
+  ['/controls/stopwatch', 'Stopwatch'],
+  ['/controls/timer', 'Timer'],
   ['/controls/splitter', 'Splitter'],
   ['/controls/speed-dial', 'Speed dial'],
   ['/controls/dock', 'Dock'],
@@ -657,5 +660,53 @@ test.describe('drag and drop directives', () => {
     await expect(page.locator('.cdk-live-announcer-element')).toHaveText(
       'No drop zone accepts this item',
     );
+  });
+});
+
+test.describe('clock, stopwatch and timer', () => {
+  test('the world clock shows each city in its own time zone', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-06-15T10:00:00Z'));
+    await openPage(page, '/controls/clock', 'Clock');
+    const world = example(page, 'World clock');
+    const tokyo = world.getByRole('timer', { name: 'Tokyo' });
+    await expect(tokyo.locator('time')).toHaveText(/^7:00:00\sPM$/);
+    await expect(tokyo.locator('time')).toHaveAttribute('datetime', '2026-06-15T10:00:00.000Z');
+    await expect(world.getByRole('timer', { name: 'New York' }).locator('time')).toHaveText(
+      /^6:00:00\sAM$/,
+    );
+    await expect(world.getByRole('timer', { name: 'Berlin' })).toContainText(/12:00\sPM/);
+  });
+
+  test('the stopwatch counts, records a lap and resets', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-06-15T10:00:00Z') });
+    await openPage(page, '/controls/stopwatch', 'Stopwatch');
+    const live = example(page, 'Laps');
+    const group = live.getByRole('group', { name: 'Run' });
+    await group.getByRole('button', { name: 'Start' }).click();
+    await page.clock.runFor(2000);
+    await group.getByRole('button', { name: 'Lap' }).click();
+    await expect(group.getByRole('list', { name: 'Laps' }).getByRole('listitem')).toHaveCount(1);
+    await expect(live.getByRole('status')).toContainText('Lap 1');
+    await group.getByRole('button', { name: 'Pause' }).click();
+    await expect(group.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await group.getByRole('button', { name: 'Reset' }).click();
+    await expect(group.getByRole('timer')).toHaveText('00:00.00');
+    await expect(group.getByRole('list', { name: 'Laps' })).toHaveCount(0);
+  });
+
+  test('the timer counts down, finishes and announces it', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-06-15T10:00:00Z') });
+    await openPage(page, '/controls/timer', 'Timer');
+    const group = example(page, 'Without the ring, short and long').getByRole('group', {
+      name: 'Quick break',
+    });
+    await expect(group.getByRole('timer')).toHaveText('00:10');
+    await group.getByRole('button', { name: 'Start' }).press('Enter');
+    await page.clock.runFor(4000);
+    await expect(group.getByRole('timer')).toHaveText('00:06');
+    await page.clock.runFor(7000);
+    await expect(group.getByRole('timer')).toHaveText('00:00');
+    await expect(page.locator('.cdk-live-announcer-element')).toContainText('Time is up');
+    await expect(group.getByRole('button', { name: 'Start' })).toBeDisabled();
   });
 });

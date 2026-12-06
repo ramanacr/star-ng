@@ -10,6 +10,14 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 - API report: `api/star-ng-ui.api.json` lists the public API of the package: the exported names of every entry point with their kind, and the selector, inputs, models and outputs of each component and directive. `tools/api-report.test.mjs` fails when the source no longer matches the report and lists the added, removed and changed names. After a deliberate change, run `corepack pnpm api:update` (new script). From 1.0, a breaking change of the reported API comes only in a major version; README "Versioning and stability" and CONTRIBUTING "The API report" describe the rules.
 
+#### Clock, stopwatch and timer
+
+- Clock (`star-clock`, class `StarClockDisplay` in `@star-ng/ui/utility`): the current time as a small utility, live in the browser. `face` is `'digital'` (the default) or `'analog'` (a dial with hour, minute and second hands). `timeZone` takes an IANA name, so several clocks make a world clock; `hourFormat`, `showSeconds`, `showDate`, `showTimeZone`, `showNumbers`, `label`, `size` and `locale`. `time` shows a fixed time and stops the ticking. The host is a `timer` live region (not announced on every tick); the analog face is `aria-hidden` and the time stays in a `<time datetime>` element. On the server it renders the time of the render; in the browser it ticks outside the zone, aligned to the next second. The class is `StarClockDisplay` because `StarClock` is already the clock service of `@star-ng/ui/core`.
+- Stopwatch (`star-stopwatch`, `StarStopwatch`): counts up with Start, Pause, Resume, Lap and Reset. Laps are an ordered list, newest first, with each lap time and the total. Inputs `label`, `ariaLabel`, `showHundredths`, `showLaps`, `locale`, `size`; outputs `stateChange` and `lapRecorded` (`StarStopwatchLap`); signals `state`, `elapsed`, `laps`; methods `start()`, `pause()`, `lap()`, `reset()`.
+- Timer (`star-timer`, `StarTimer`): counts down from `duration` (seconds) with Start, Pause, Resume and Reset and a progress ring (`showProgress`). At zero it emits `complete` and `stateChange('done')` and announces "Time is up" (assertive, `announceDone`). `autoStart` starts it after the first render. Signals `state`, `remaining`; methods `start()`, `pause()`, `reset()`. New type `StarTimerState`.
+- New UI text keys `stopwatch`, `timer`, `timerStart`, `timerPause`, `timerResume`, `timerReset`, `stopwatchLap`, `stopwatchLaps`, `stopwatchLapLabel(lap, time, total)` and `timerDone`, in German and Spanish too. New token `--star-timer-disabled-opacity`, `--star-clock-size` and `--star-timer-size`.
+- Docs: pages Clock, Stopwatch and Timer in the Utilities group.
+
 #### Chart
 
 - Chart: options for every layer, from zero configuration to full control. A chart still needs only `type`, `title`, `labels` and `series`. Everything else merges in layers, later over earlier, objects key by key:
@@ -86,7 +94,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 #### Time picker
 
-- Time picker: a clock face panel on every device, with the new input `panel` (`'columns'`, the default, or `'clock'`). The clock has a header with the time and a round dial:
+- Time picker: a clock face panel on every device, with the new input `timePanel` (`'columns'`, the default, or `'clock'`). The clock has a header with the time and a round dial:
   - Pick or drag the hour on the dial; the dial then moves on to the minutes (and the seconds with `showSeconds`). The hour, minute and second in the header are buttons that choose what the dial sets.
   - The 12-hour clock has one ring (1–12) and AM / PM buttons. The 24-hour clock puts 0–11 on the outer ring and 12–23 on the inner one.
   - Times outside `min` … `max` or off `stepHour` / `stepMinute` / `stepSecond` are dimmed and cannot be chosen. A drag snaps to the step.

@@ -897,6 +897,24 @@ export const DOCS_NAV: readonly DocsNavGroup[] = [
         load: () => import('./controls/splitter.page').then((m) => m.SplitterPage),
       },
       {
+        label: 'Clock',
+        path: 'controls/clock',
+        keywords: 'time world clock analog digital time zone watch',
+        load: () => import('./controls/clock.page').then((m) => m.ClockPage),
+      },
+      {
+        label: 'Stopwatch',
+        path: 'controls/stopwatch',
+        keywords: 'elapsed time laps count up chronometer',
+        load: () => import('./controls/stopwatch.page').then((m) => m.StopwatchPage),
+      },
+      {
+        label: 'Timer',
+        path: 'controls/timer',
+        keywords: 'countdown time up alarm duration progress',
+        load: () => import('./controls/timer.page').then((m) => m.TimerPage),
+      },
+      {
         label: 'Speed dial',
         path: 'controls/speed-dial',
         keywords: 'floating action button fab quick actions',

@@ -558,6 +558,239 @@
     }
   }
 
+  // Clock (`star-clock`): the current time, digital or on an analog face. Sizes: `--star-clock-size`
+  // (the analog face, default 9rem; 6rem small, 12rem large) and the font size of the digital time.
+  .star-clock {
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.25rem;
+    color: var(--star-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .star-clock__label {
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
+  .star-clock__time {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .star-clock--sm .star-clock__time {
+    font-size: 1.25rem;
+  }
+  .star-clock--lg .star-clock__time {
+    font-size: 3rem;
+  }
+  // The analog face shows the time with its hands; the text stays for a screen reader.
+  .star-clock__time--hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .star-clock__detail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--star-text-muted);
+  }
+  .star-clock__face {
+    inline-size: var(--star-clock-size, 9rem);
+    block-size: var(--star-clock-size, 9rem);
+  }
+  .star-clock--sm .star-clock__face {
+    inline-size: var(--star-clock-size, 6rem);
+    block-size: var(--star-clock-size, 6rem);
+  }
+  .star-clock--lg .star-clock__face {
+    inline-size: var(--star-clock-size, 12rem);
+    block-size: var(--star-clock-size, 12rem);
+  }
+  .star-clock__dial {
+    fill: var(--star-surface);
+    stroke: var(--star-border);
+    stroke-width: 1.5;
+  }
+  .star-clock__tick {
+    stroke: var(--star-text-soft);
+    stroke-width: 0.6;
+  }
+  .star-clock__tick--major {
+    stroke: var(--star-text-muted);
+    stroke-width: 1.4;
+  }
+  .star-clock__number {
+    fill: var(--star-text);
+    font-size: 8px;
+    font-weight: 600;
+  }
+  .star-clock__hand {
+    stroke: var(--star-text);
+    stroke-linecap: round;
+  }
+  .star-clock__hour {
+    stroke-width: 3.5;
+  }
+  .star-clock__minute {
+    stroke-width: 2.25;
+  }
+  .star-clock__second {
+    stroke: var(--star-primary);
+    stroke-width: 1;
+  }
+  .star-clock__pivot {
+    fill: var(--star-primary);
+  }
+
+  // Stopwatch (`star-stopwatch`) and timer (`star-timer`) share `.star-timer-base`: a label, the
+  // time, then Start/Pause/Resume, Lap and Reset. `--star-timer-size` sizes the ring of the timer
+  // (default 10rem; 7rem small, 13rem large).
+  .star-timer-base {
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.75rem;
+    color: var(--star-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .star-timer-base__label {
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
+  .star-timer-base__time {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .star-timer-base--sm .star-timer-base__time {
+    font-size: 1.25rem;
+  }
+  .star-timer-base--lg .star-timer-base__time {
+    font-size: 3rem;
+  }
+  .star-timer-base__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .star-timer-base__button {
+    min-inline-size: 5.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-button-radius, var(--star-radius-md));
+    background: var(--star-surface);
+    color: var(--star-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--star-duration-fast, 120ms) ease,
+      border-color var(--star-duration-fast, 120ms) ease;
+    &:hover:not(:disabled) {
+      background: var(--star-surface-muted);
+    }
+    &:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--star-focus-ring);
+    }
+    &:disabled {
+      @include star-disabled-opacity(timer);
+      cursor: not-allowed;
+    }
+  }
+  .star-timer-base__button--primary {
+    border-color: transparent;
+    background: var(--star-primary-fill);
+    color: var(--star-on-tone);
+    &:hover:not(:disabled) {
+      background: var(--star-primary-fill);
+      filter: brightness(0.92);
+    }
+  }
+  .star-timer-base--sm .star-timer-base__button {
+    min-inline-size: 4.5rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  .star-stopwatch__laps {
+    display: grid;
+    gap: 0.25rem;
+    inline-size: 100%;
+    min-inline-size: 16rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .star-stopwatch__lap {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    padding: 0.375rem 0.5rem;
+    border-block-end: 1px solid var(--star-border);
+    font-size: 0.875rem;
+  }
+  .star-stopwatch__lap-name,
+  .star-stopwatch__lap-total {
+    color: var(--star-text-muted);
+  }
+  .star-timer__dial {
+    display: grid;
+    place-items: center;
+  }
+  .star-timer__dial--ring {
+    inline-size: var(--star-timer-size, 10rem);
+    block-size: var(--star-timer-size, 10rem);
+  }
+  .star-timer-base--sm .star-timer__dial--ring {
+    inline-size: var(--star-timer-size, 7rem);
+    block-size: var(--star-timer-size, 7rem);
+  }
+  .star-timer-base--lg .star-timer__dial--ring {
+    inline-size: var(--star-timer-size, 13rem);
+    block-size: var(--star-timer-size, 13rem);
+  }
+  .star-timer__dial > * {
+    grid-area: 1 / 1;
+  }
+  .star-timer__ring {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .star-timer__track,
+  .star-timer__progress {
+    fill: none;
+    stroke-width: 6;
+  }
+  .star-timer__track {
+    stroke: var(--star-border);
+  }
+  .star-timer__progress {
+    stroke: var(--star-primary);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    transition: stroke-dashoffset 0.2s linear;
+  }
+  .star-timer--done .star-timer__progress {
+    stroke: var(--star-danger);
+  }
+  .star-timer--done .star-timer-base__time {
+    color: var(--star-danger);
+  }
+  @include star-reduced-motion {
+    .star-timer__progress,
+    .star-timer-base__button {
+      transition: none;
+    }
+  }
+
   // `starKeyFilter` with `validateOnly`: a value with a character that is not allowed.
   .star-input.star-key-filter--invalid {
     border-color: var(--star-danger);

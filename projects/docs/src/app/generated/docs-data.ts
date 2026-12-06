@@ -4311,6 +4311,132 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "models": [],
     "outputs": []
   },
+  "StarClockDisplay": {
+    "kind": "component",
+    "selector": "star-clock",
+    "entry": "@star-ng/ui/utility",
+    "description": "Clock: the current time as a small utility, live in the browser. A digital clock (the time as text) or an analog face with hour, minute and second hands, in the local time or in any IANA `timeZone`, so several clocks make a world clock. It can show the date, the name of the time zone and a label (`London`). PrimeNG: none; Material: none.",
+    "inputs": [
+      {
+        "name": "face",
+        "type": "StarClockFace",
+        "default": "'digital'",
+        "required": false,
+        "description": "`digital` (the time as text, the default) or `analog` (a face with hands)."
+      },
+      {
+        "name": "timeZone",
+        "type": "string | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "IANA time zone, for example `Europe/London`. Default: the time zone of the browser."
+      },
+      {
+        "name": "hourFormat",
+        "type": "'12' | '24' | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`'24'` (14:30) or `'12'` (2:30 PM). Default: the clock of the locale."
+      },
+      {
+        "name": "showSeconds",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the seconds (and the second hand). With it off, the clock moves once a minute."
+      },
+      {
+        "name": "showDate",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Shows the date under the time, for example `Monday 16 November`."
+      },
+      {
+        "name": "showTimeZone",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Shows the name of the time zone, for example `GMT+1` or `PST`."
+      },
+      {
+        "name": "showNumbers",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the numbers 1–12 on the analog face."
+      },
+      {
+        "name": "label",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "A name above the clock, for example a city. It is also the accessible name."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Accessible name when there is no `label`. Default: the time zone, else none."
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "BCP 47 locale of the text. Default: `locale` of `provideStarNg`, else the browser locale."
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "default": "'md'",
+        "required": false,
+        "description": "Size. Default: `size` of `provideStarNg`, else `md`."
+      },
+      {
+        "name": "time",
+        "type": "Date | number | string | null",
+        "default": "null",
+        "required": false,
+        "description": "A fixed time to show (a `Date`, milliseconds, or ISO text) instead of the current time. While it is set, the clock does not tick."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [],
+    "outputs": [],
+    "parts": [
+      "root",
+      "nameLabel",
+      "graphic",
+      "dialTrack",
+      "tickItem",
+      "numberText",
+      "hourHandle",
+      "minuteHandle",
+      "secondHandle",
+      "pivotIcon",
+      "timeText",
+      "detailText",
+      "dateText",
+      "zoneText"
+    ]
+  },
   "StarColorPicker": {
     "kind": "component",
     "selector": "star-color-picker",
@@ -21716,6 +21842,103 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "lineText"
     ]
   },
+  "StarStopwatch": {
+    "kind": "component",
+    "selector": "star-stopwatch",
+    "entry": "@star-ng/ui/utility",
+    "description": "Stopwatch: counts up from zero with Start, Pause, Resume, Lap and Reset. The laps are an ordered list under the time (newest first), each with its own time and the total. PrimeNG: none; Material: none.",
+    "inputs": [
+      {
+        "name": "label",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "A name above the time. It is also the accessible name of the group."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Accessible name when there is no `label`. Default: the `stopwatch` UI text."
+      },
+      {
+        "name": "showHundredths",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows hundredths of a second (default `true`)."
+      },
+      {
+        "name": "showLaps",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the Lap button and the list of laps (default `true`)."
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "BCP 47 locale of the digits. Default: `locale` of `provideStarNg`."
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "default": "'md'",
+        "required": false,
+        "description": "Size. Default: `size` of `provideStarNg`, else `md`."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [],
+    "outputs": [
+      {
+        "name": "stateChange",
+        "type": "StarTimerState",
+        "default": null,
+        "required": false,
+        "description": "Emits the new state after Start, Pause, Resume and Reset."
+      },
+      {
+        "name": "lapRecorded",
+        "type": "StarStopwatchLap",
+        "default": null,
+        "required": false,
+        "description": "Emits each new lap."
+      }
+    ],
+    "parts": [
+      "root",
+      "nameLabel",
+      "timeText",
+      "actionsPanel",
+      "startButton",
+      "lapButton",
+      "resetButton",
+      "lapList",
+      "lapItem",
+      "lapLabel",
+      "lapText",
+      "totalText"
+    ]
+  },
   "StarStyled": {
     "kind": "directive",
     "selector": "[starStyled]",
@@ -23867,7 +24090,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Clock of the panel: `'24'` (an hour column 00–23) or `'12'` (1–12 and an am / pm column). Default: the clock of the browser locale, which is the clock the field shows. The value is always 24-hour text."
       },
       {
-        "name": "panel",
+        "name": "timePanel",
         "type": "'columns' | 'clock'",
         "default": "'columns'",
         "required": false,
@@ -23994,6 +24217,115 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "panel",
       "barPanel",
       "barButton"
+    ]
+  },
+  "StarTimer": {
+    "kind": "component",
+    "selector": "star-timer",
+    "entry": "@star-ng/ui/utility",
+    "description": "Timer: counts down from a `duration` (seconds) with Start, Pause, Resume and Reset, and a progress ring around the time. When it reaches zero it emits `complete` and announces the `timerDone` UI text (\"Time is up\") to screen readers. PrimeNG: none; Material: none.",
+    "inputs": [
+      {
+        "name": "duration",
+        "type": "number",
+        "default": "60",
+        "required": false,
+        "description": "Length of the countdown in seconds (default 60)."
+      },
+      {
+        "name": "autoStart",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Starts the countdown as soon as the timer is shown (in the browser)."
+      },
+      {
+        "name": "showProgress",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the progress ring around the time (default `true`)."
+      },
+      {
+        "name": "announceDone",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Announces the `timerDone` UI text when time is up (default `true`)."
+      },
+      {
+        "name": "label",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "A name above the timer. It is also the accessible name of the group."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Accessible name when there is no `label`. Default: the `timer` UI text."
+      },
+      {
+        "name": "locale",
+        "type": "string | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "BCP 47 locale of the digits. Default: `locale` of `provideStarNg`."
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "default": "'md'",
+        "required": false,
+        "description": "Size. Default: `size` of `provideStarNg`, else `md`."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [],
+    "outputs": [
+      {
+        "name": "stateChange",
+        "type": "StarTimerState",
+        "default": null,
+        "required": false,
+        "description": "Emits the new state after Start, Pause, Resume, Reset and the end of the countdown."
+      },
+      {
+        "name": "complete",
+        "type": "void",
+        "default": null,
+        "required": false,
+        "description": "Emits when the countdown reaches zero."
+      }
+    ],
+    "parts": [
+      "root",
+      "nameLabel",
+      "dialPanel",
+      "graphic",
+      "ringTrack",
+      "progressTrack",
+      "timeText",
+      "actionsPanel",
+      "startButton",
+      "resetButton"
     ]
   },
   "StarToast": {
@@ -25770,6 +26102,10 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chip/basic": "<star-chip label=\"Design\" />\n<star-chip label=\"Travel\" icon=\"ph-bold ph-airplane\" />\n<star-chip label=\"Team\">(4)</star-chip>",
   "chip/filters": "<div class=\"docs-stack\">\n  <div\n    class=\"docs-row\"\n    style=\"\n      --star-chip-height: 30px;\n      --star-chip-font: 13px/18px var(--star-font-sans);\n      --star-chip-max-width: 340px;\n      --star-chip-remove-surface: color-mix(in srgb, currentColor 14%, transparent);\n    \"\n  >\n    @for (filter of filters(); track filter.key) {\n      <star-chip\n        [severity]=\"filter.tone\"\n        clickable\n        removable\n        (chipClick)=\"edit(filter.key)\"\n        (removed)=\"removeFilter(filter.key)\"\n        ><b>{{ filter.key }}:</b> {{ filter.value }}</star-chip\n      >\n    }\n  </div>\n  <p class=\"docs-output\" role=\"status\">{{ filterStatus() }}</p>\n</div>",
   "chip/removable": "<div class=\"docs-row\">\n  @for (name of names(); track name) {\n    <star-chip [label]=\"name\" removable (removed)=\"remove(name)\" />\n  }\n</div>\n<p class=\"docs-output\" role=\"status\">{{ names().length }} chips left.</p>",
+  "clock/analog": "<div class=\"docs-row docs-clock-row\">\n  <star-clock face=\"analog\" ariaLabel=\"Local time\" />\n  <star-clock face=\"analog\" ariaLabel=\"Local time, no numbers\" [showNumbers]=\"false\" />\n</div>",
+  "clock/digital": "<div class=\"docs-row docs-clock-row\">\n  <star-clock ariaLabel=\"Local time\" />\n  <star-clock ariaLabel=\"Local time, 12-hour\" hourFormat=\"12\" [showSeconds]=\"false\" />\n</div>",
+  "clock/fixed": "<div class=\"docs-row docs-clock-row\">\n  <star-clock\n    size=\"sm\"\n    label=\"Opens\"\n    time=\"2026-06-15T08:30:00Z\"\n    timeZone=\"UTC\"\n    [showSeconds]=\"false\"\n  />\n  <star-clock\n    size=\"lg\"\n    label=\"Closes\"\n    time=\"2026-06-15T18:00:00Z\"\n    timeZone=\"UTC\"\n    [showSeconds]=\"false\"\n  />\n  <star-clock\n    face=\"analog\"\n    size=\"lg\"\n    label=\"Lunch\"\n    time=\"2026-06-15T12:30:00Z\"\n    timeZone=\"UTC\"\n    [showSeconds]=\"false\"\n  />\n</div>",
+  "clock/world": "<div class=\"docs-row docs-clock-row\">\n  <star-clock face=\"analog\" size=\"sm\" label=\"London\" timeZone=\"Europe/London\" showDate />\n  <star-clock\n    face=\"analog\"\n    size=\"sm\"\n    label=\"New York\"\n    timeZone=\"America/New_York\"\n    showDate\n  />\n  <star-clock face=\"analog\" size=\"sm\" label=\"Tokyo\" timeZone=\"Asia/Tokyo\" showDate />\n</div>\n<div class=\"docs-row docs-clock-row\">\n  <star-clock label=\"Berlin\" timeZone=\"Europe/Berlin\" showTimeZone [showSeconds]=\"false\" />\n  <star-clock\n    label=\"Sydney\"\n    timeZone=\"Australia/Sydney\"\n    showTimeZone\n    [showSeconds]=\"false\"\n  />\n</div>",
   "color-picker/basic": "<star-color-picker [(value)]=\"color\" ariaLabel=\"Label color\" />\n<p class=\"docs-output\" role=\"status\">Value: {{ color() }}</p>",
   "color-picker/disabled": "<star-color-picker value=\"#64748b\" disabled ariaLabel=\"Locked color\" />",
   "color-picker/format": "<star-color-picker [(value)]=\"rgbColor\" format=\"rgb\" ariaLabel=\"Label color\" />\n<p class=\"docs-output\" role=\"status\">Value: {{ rgbColor() }}</p>",
@@ -26155,6 +26491,9 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "spreadsheet/sheets": "<star-spreadsheet\n  [(sheets)]=\"sheets\"\n  [(activeSheet)]=\"activeSheet\"\n  [rows]=\"20\"\n  [columns]=\"6\"\n  [columnWidths]=\"{ A: 140 }\"\n  height=\"14rem\"\n  ariaLabel=\"Cost summary\"\n  locale=\"en-IE\"\n  [showToolbar]=\"false\"\n/>",
   "stepper/basic": "<div class=\"docs-stack\">\n  <star-stepper [(value)]=\"step\" ariaLabel=\"Checkout steps\">\n    <star-step value=\"cart\" label=\"Cart\" description=\"Review items\" completed>\n      Three items in the cart.\n    </star-step>\n    <star-step value=\"address\" label=\"Address\" description=\"Where to ship\">\n      Enter the delivery address.\n    </star-step>\n    <star-step value=\"pay\" label=\"Payment\">Choose a way to pay.</star-step>\n  </star-stepper>\n  <p class=\"docs-output\" role=\"status\">Active step: {{ step() ?? 'cart' }}</p>\n</div>",
   "stepper/linear": "<div class=\"docs-stack\">\n  <star-stepper #wizard [(value)]=\"wizardStep\" linear ariaLabel=\"Account setup\">\n    <star-step value=\"name\" label=\"Name\" [completed]=\"name().trim().length > 0\">\n      <star-field label=\"Your name\">\n        <input starInput [value]=\"name()\" (input)=\"name.set($any($event.target).value)\" />\n      </star-field>\n    </star-step>\n    <star-step value=\"confirm\" label=\"Confirm\">\n      Welcome, {{ name() }}. Your account is ready.\n    </star-step>\n  </star-stepper>\n  <div class=\"docs-row\">\n    <star-button\n      variant=\"secondary\"\n      [disabled]=\"wizard.isFirst()\"\n      (pressed)=\"wizard.previous()\"\n    >\n      Back\n    </star-button>\n    <star-button [disabled]=\"wizard.isLast() || !name().trim()\" (pressed)=\"wizard.next()\">\n      Next\n    </star-button>\n  </div>\n</div>",
+  "stopwatch/basic": "<div class=\"docs-stack\">\n  <star-stopwatch label=\"Run\" (lapRecorded)=\"lastLap.set($event)\" />\n  <p class=\"docs-output\" role=\"status\">\n    Last lap:\n    {{ lastLap() ? 'Lap ' + lastLap()!.index + ', ' + lastLap()!.time + ' ms' : 'none' }}\n  </p>\n</div>",
+  "stopwatch/code": "<div class=\"docs-stack\">\n  <star-stopwatch #watch ariaLabel=\"Task time\" [showLaps]=\"false\" />\n  <p class=\"docs-output\" role=\"status\">State: {{ watch.state() }}</p>\n</div>",
+  "stopwatch/simple": "<div class=\"docs-row\">\n  <star-stopwatch size=\"sm\" ariaLabel=\"Break\" [showLaps]=\"false\" [showHundredths]=\"false\" />\n</div>",
   "styling-hooks/pt": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-select [options]=\"cities\" [(value)]=\"city\" ariaLabel=\"City\" [pt]=\"selectPt\" />\n</div>",
   "styling-hooks/unstyled": "<div class=\"docs-row\">\n  <star-button variant=\"primary\" (pressed)=\"count.set(count() + 1)\">Save</star-button>\n  <star-button variant=\"primary\" unstyled [pt]=\"buttonPt\" (pressed)=\"count.set(count() + 1)\"\n    >Save</star-button\n  >\n</div>\n<p class=\"docs-output\" role=\"status\">Pressed {{ count() }} times</p>",
   "styling-hooks/unstyled-select": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-select\n    [options]=\"cities\"\n    [(value)]=\"plainCity\"\n    ariaLabel=\"Plain city\"\n    unstyled\n    [pt]=\"plainSelectPt\"\n  />\n</div>",
@@ -26246,7 +26585,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "tile-layout/dashboard": "<div class=\"docs-stack\">\n  <star-tile-layout\n    [columns]=\"3\"\n    rowHeight=\"8rem\"\n    reorderable\n    resizable\n    [(order)]=\"order\"\n    (tileResize)=\"onResize($event)\"\n  >\n    @for (key of order(); track key) {\n      @let tile = dashboard[key];\n      <star-tile\n        [key]=\"key\"\n        [label]=\"tile.title\"\n        [(colSpan)]=\"tile.colSpan\"\n        [(rowSpan)]=\"tile.rowSpan\"\n      >\n        <span starTileHeader>{{ tile.title }}</span>\n        <p class=\"figure\">{{ tile.figure }}</p>\n        <p class=\"caption\">{{ tile.caption }}</p>\n      </star-tile>\n    }\n  </star-tile-layout>\n  <p class=\"docs-output\" role=\"status\">\n    Order: {{ order().join(', ') }}. {{ lastResize() }}\n  </p>\n</div>",
   "tile-layout/responsive": "<star-tile-layout [columns]=\"4\" [breakpoints]=\"{ sm: 1, md: 2 }\" rowHeight=\"6rem\">\n  @for (city of cities; track city) {\n    <star-tile [key]=\"city\" [label]=\"city\">\n      <span starTileHeader>{{ city }}</span>\n    </star-tile>\n  }\n</star-tile-layout>",
   "time-picker/basic": "<div class=\"docs-stack\">\n  <star-time-picker [(value)]=\"meeting\" ariaLabel=\"Meeting time\" />\n  <p class=\"docs-output\" role=\"status\">Meeting: {{ meeting() ?? 'none' }}</p>\n</div>",
-  "time-picker/clock": "<div class=\"docs-row\">\n  <star-time-picker\n    [(value)]=\"alarm\"\n    panel=\"clock\"\n    hourFormat=\"12\"\n    ariaLabel=\"Alarm time (12-hour clock)\"\n  />\n  <star-time-picker\n    [(value)]=\"shift\"\n    panel=\"clock\"\n    hourFormat=\"24\"\n    min=\"06:00\"\n    max=\"22:00\"\n    [stepMinute]=\"5\"\n    ariaLabel=\"Shift start (24-hour clock)\"\n  />\n</div>\n<p class=\"docs-output\" role=\"status\">\n  Alarm: {{ alarm() ?? 'none' }} · Shift: {{ shift() ?? 'none' }}\n</p>",
+  "time-picker/clock": "<div class=\"docs-row\">\n  <star-time-picker\n    [(value)]=\"alarm\"\n    timePanel=\"clock\"\n    hourFormat=\"12\"\n    ariaLabel=\"Alarm time (12-hour clock)\"\n  />\n  <star-time-picker\n    [(value)]=\"shift\"\n    timePanel=\"clock\"\n    hourFormat=\"24\"\n    min=\"06:00\"\n    max=\"22:00\"\n    [stepMinute]=\"5\"\n    ariaLabel=\"Shift start (24-hour clock)\"\n  />\n</div>\n<p class=\"docs-output\" role=\"status\">\n  Alarm: {{ alarm() ?? 'none' }} · Shift: {{ shift() ?? 'none' }}\n</p>",
   "time-picker/form": "<div class=\"docs-stack\">\n  <star-field label=\"Pick-up time\" for=\"time-form-pickup\" [state]=\"slot.pickup()\">\n    <star-time-picker\n      inputId=\"time-form-pickup\"\n      [formField]=\"slot.pickup\"\n      ariaLabel=\"Pick-up time\"\n    />\n  </star-field>\n  <p class=\"docs-output\" role=\"status\">Valid: {{ slot().valid() }}</p>\n</div>",
   "time-picker/hour-format": "<div class=\"docs-stack\">\n  <star-time-picker [(value)]=\"cutOff\" hourFormat=\"12\" ariaLabel=\"Cut-off time\" />\n  <p class=\"docs-output\" role=\"status\">Cut-off: {{ cutOff() ?? 'none' }}</p>\n</div>",
   "time-picker/limits": "<div class=\"docs-stack\">\n  <star-time-picker\n    [(value)]=\"opening\"\n    min=\"08:00\"\n    max=\"18:00\"\n    [stepMinute]=\"15\"\n    hourFormat=\"24\"\n    ariaLabel=\"Opening time\"\n  />\n  <p class=\"docs-output\" role=\"status\">Opening: {{ opening() ?? 'none' }}</p>\n</div>",
@@ -26256,6 +26595,8 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "timeline/basic": "<star-timeline [events]=\"events\" ariaLabel=\"Order history\" />",
   "timeline/content": "<star-timeline [events]=\"events\" ariaLabel=\"Order history, custom\">\n  <ng-template starTimelineContent let-event let-i=\"index\">\n    <strong>{{ i + 1 }}. {{ event.title }}</strong>\n  </ng-template>\n</star-timeline>",
   "timeline/horizontal": "<star-timeline\n  [events]=\"events\"\n  layout=\"horizontal\"\n  ariaLabel=\"Order history, horizontal\"\n/>",
+  "timer/basic": "<div class=\"docs-row docs-timer-row\">\n  <star-timer label=\"Tea\" [duration]=\"180\" (complete)=\"done.set(done() + 1)\" />\n  <p class=\"docs-output\" role=\"status\">Finished: {{ done() }}</p>\n</div>",
+  "timer/variants": "<div class=\"docs-row docs-timer-row\">\n  <star-timer size=\"sm\" ariaLabel=\"Quick break\" [duration]=\"10\" [showProgress]=\"false\" />\n  <star-timer size=\"lg\" label=\"Exam\" [duration]=\"5400\" />\n</div>",
   "toast/closed": "<div class=\"docs-stack\">\n  <p class=\"docs-output\" role=\"status\">Last close: {{ lastClose() }}</p>\n  <div class=\"docs-row\">\n    <star-button size=\"sm\" variant=\"secondary\" (pressed)=\"shortNote()\">\n      Show a 3 second note\n    </star-button>\n    <star-button size=\"sm\" variant=\"ghost\" (pressed)=\"toasts.clear('events')\">\n      Clear notes\n    </star-button>\n  </div>\n</div>\n<star-toast\n  position=\"top-end\"\n  key=\"events\"\n  [breakpoints]=\"{ '640px': {} }\"\n  (closed)=\"lastClose.set($event.message.summary + ': ' + $event.reason)\"\n/>",
   "toast/corners": "<star-button size=\"sm\" variant=\"secondary\" (pressed)=\"corner('start')\">\n  Message at the start\n</star-button>\n<star-button size=\"sm\" variant=\"secondary\" (pressed)=\"corner('end')\">\n  Message at the end\n</star-button>\n<star-toast position=\"bottom-start\" key=\"start\" />\n<star-toast position=\"bottom-end\" key=\"end\" />",
   "toast/duplicates": "<star-button size=\"sm\" variant=\"secondary\" (pressed)=\"twice()\">Save twice</star-button>",

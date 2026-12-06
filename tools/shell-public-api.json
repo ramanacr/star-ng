@@ -156,9 +156,18 @@
     "StarSplitButton",
     "keepMenuInsideDialog"
   ],
-  "page-outline": ["StarPageOutline", "StarPageOutlineItem"],
-  "popover": ["StarPopover", "StarPopoverPosition", "StarPopoverSize"],
-  "spinner": ["StarSpinner"],
+  "page-outline": [
+    "StarPageOutline",
+    "StarPageOutlineItem"
+  ],
+  "popover": [
+    "StarPopover",
+    "StarPopoverPosition",
+    "StarPopoverSize"
+  ],
+  "spinner": [
+    "StarSpinner"
+  ],
   "theme": [
     "STAR_THEME_DEFAULT_STORAGE_KEY",
     "STAR_THEME_FIRST_PAINT_HASH",
@@ -170,7 +179,9 @@
     "starThemeFirstPaintHash",
     "starThemeFirstPaintScript"
   ],
-  "theme-switch": ["StarThemeSwitch"],
+  "theme-switch": [
+    "StarThemeSwitch"
+  ],
   "toast": [
     "STAR_TOAST_DEFAULTS",
     "StarToast",
@@ -191,6 +202,8 @@
     "STAR_PIPES",
     "StarAnimateOnScroll",
     "StarBlockUi",
+    "StarClockDisplay",
+    "StarClockFace",
     "StarCopy",
     "StarDock",
     "StarFileSizePipe",
@@ -223,8 +236,12 @@
     "StarSplitter",
     "StarSplitterGutter",
     "StarSplitterResizeEvent",
+    "StarStopwatch",
+    "StarStopwatchLap",
     "StarTerminal",
     "StarTerminalEntry",
-    "StarTerminalHandler"
+    "StarTerminalHandler",
+    "StarTimer",
+    "StarTimerState"
   ]
 }

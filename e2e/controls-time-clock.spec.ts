@@ -1,7 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import { collectErrors, example, openPage } from './support';
 
-// The clock face of the time picker (`panel="clock"`), on the docs example "Clock face".
+// The clock face of the time picker (`timePanel="clock"`), on the docs example "Clock face".
 
 async function openClock(page: Page, name: string) {
   await openPage(page, '/controls/time-picker', 'Time picker');

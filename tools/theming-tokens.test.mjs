@@ -267,6 +267,7 @@ const DISABLED = {
   switch: 'toggle-switch',
   'order-list': 'order-list',
   'pick-list': 'pick-list',
+  timer: 'timer',
 };
 for (const [control, page] of Object.entries(DISABLED)) {
   add(`${page}.page.ts`, {

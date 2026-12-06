@@ -191,6 +191,8 @@
       "StarChipsAreaReorderEvent": "interface",
       "StarClipboard": "class",
       "StarClock": "class",
+      "StarClockDisplay": "class",
+      "StarClockFace": "type",
       "StarColorPicker": "class",
       "StarColumn": "interface",
       "StarColumnCellContext": "interface",
@@ -747,6 +749,8 @@
       "StarSpreadsheetSheet": "interface",
       "StarStep": "class",
       "StarStepper": "class",
+      "StarStopwatch": "class",
+      "StarStopwatchLap": "interface",
       "StarStyled": "class",
       "StarSummaryKind": "type",
       "StarTab": "class",
@@ -808,6 +812,8 @@
       "StarTimeline": "class",
       "StarTimelineContent": "class",
       "StarTimelineEvent": "interface",
+      "StarTimer": "class",
+      "StarTimerState": "type",
       "StarToast": "class",
       "StarToastCloseEvent": "interface",
       "StarToastCloseReason": "type",
@@ -6009,7 +6015,7 @@
             "type": "'12' | '24' | undefined"
           },
           {
-            "name": "panel",
+            "name": "timePanel",
             "type": "'columns' | 'clock'"
           },
           {
@@ -15901,6 +15907,8 @@
       "STAR_PIPES": "const",
       "StarAnimateOnScroll": "class",
       "StarBlockUi": "class",
+      "StarClockDisplay": "class",
+      "StarClockFace": "type",
       "StarCopy": "class",
       "StarDock": "class",
       "StarFileSizePipe": "class",
@@ -15933,9 +15941,13 @@
       "StarSplitter": "class",
       "StarSplitterGutter": "class",
       "StarSplitterResizeEvent": "interface",
+      "StarStopwatch": "class",
+      "StarStopwatchLap": "interface",
       "StarTerminal": "class",
       "StarTerminalEntry": "interface",
-      "StarTerminalHandler": "type"
+      "StarTerminalHandler": "type",
+      "StarTimer": "class",
+      "StarTimerState": "type"
     },
     "controls": {
       "StarAnimateOnScroll": {
@@ -15961,6 +15973,72 @@
           {
             "name": "message",
             "type": "string"
+          },
+          {
+            "name": "pt",
+            "type": "StarPassThrough | null",
+            "inheritedFrom": "StarStyled"
+          },
+          {
+            "name": "unstyled",
+            "type": "boolean | undefined",
+            "inheritedFrom": "StarStyled"
+          }
+        ],
+        "models": [],
+        "outputs": []
+      },
+      "StarClockDisplay": {
+        "kind": "component",
+        "selector": "star-clock",
+        "inputs": [
+          {
+            "name": "face",
+            "type": "StarClockFace"
+          },
+          {
+            "name": "timeZone",
+            "type": "string | undefined"
+          },
+          {
+            "name": "hourFormat",
+            "type": "'12' | '24' | undefined"
+          },
+          {
+            "name": "showSeconds",
+            "type": "boolean"
+          },
+          {
+            "name": "showDate",
+            "type": "boolean"
+          },
+          {
+            "name": "showTimeZone",
+            "type": "boolean"
+          },
+          {
+            "name": "showNumbers",
+            "type": "boolean"
+          },
+          {
+            "name": "label",
+            "type": "string | null"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string | null"
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined"
+          },
+          {
+            "name": "size",
+            "type": "'sm' | 'md' | 'lg'"
+          },
+          {
+            "name": "time",
+            "type": "Date | number | string | null"
           },
           {
             "name": "pt",
@@ -16510,6 +16588,57 @@
         "models": [],
         "outputs": []
       },
+      "StarStopwatch": {
+        "kind": "component",
+        "selector": "star-stopwatch",
+        "inputs": [
+          {
+            "name": "label",
+            "type": "string | null"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string | null"
+          },
+          {
+            "name": "showHundredths",
+            "type": "boolean"
+          },
+          {
+            "name": "showLaps",
+            "type": "boolean"
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined"
+          },
+          {
+            "name": "size",
+            "type": "'sm' | 'md' | 'lg'"
+          },
+          {
+            "name": "pt",
+            "type": "StarPassThrough | null",
+            "inheritedFrom": "StarStyled"
+          },
+          {
+            "name": "unstyled",
+            "type": "boolean | undefined",
+            "inheritedFrom": "StarStyled"
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "stateChange",
+            "type": "StarTimerState"
+          },
+          {
+            "name": "lapRecorded",
+            "type": "StarStopwatchLap"
+          }
+        ]
+      },
       "StarTerminal": {
         "kind": "component",
         "selector": "star-terminal",
@@ -16546,6 +16675,65 @@
           {
             "name": "commandRun",
             "type": "string"
+          }
+        ]
+      },
+      "StarTimer": {
+        "kind": "component",
+        "selector": "star-timer",
+        "inputs": [
+          {
+            "name": "duration",
+            "type": "number"
+          },
+          {
+            "name": "autoStart",
+            "type": "boolean"
+          },
+          {
+            "name": "showProgress",
+            "type": "boolean"
+          },
+          {
+            "name": "announceDone",
+            "type": "boolean"
+          },
+          {
+            "name": "label",
+            "type": "string | null"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string | null"
+          },
+          {
+            "name": "locale",
+            "type": "string | undefined"
+          },
+          {
+            "name": "size",
+            "type": "'sm' | 'md' | 'lg'"
+          },
+          {
+            "name": "pt",
+            "type": "StarPassThrough | null",
+            "inheritedFrom": "StarStyled"
+          },
+          {
+            "name": "unstyled",
+            "type": "boolean | undefined",
+            "inheritedFrom": "StarStyled"
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "stateChange",
+            "type": "StarTimerState"
+          },
+          {
+            "name": "complete",
+            "type": "void"
           }
         ]
       }
