@@ -6,6 +6,11 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Added
 
+#### Accessibility testing
+
+- Screen-reader proxy tests: `e2e/aria-snapshots.spec.ts` checks the accessibility tree of key controls in their main states, with Playwright ARIA snapshots. It covers role, name, state and value for the checkbox, radio, switch, slider, input number, date input, tabs, accordion, select, menu, dialog, date picker, timer and stopwatch. Collapsed accordion panels are checked against Chromium's own accessibility tree.
+- `docs/screen-reader-test-script.md`: a manual NVDA, VoiceOver, JAWS and TalkBack script with expected announcements per scenario and a results table, for [#36](https://github.com/ramanacr/star-ng/issues/36).
+
 #### Public API
 
 - API report: `api/star-ng-ui.api.json` lists the public API of the package: the exported names of every entry point with their kind, and the selector, inputs, models and outputs of each component and directive. `tools/api-report.test.mjs` fails when the source no longer matches the report and lists the added, removed and changed names. After a deliberate change, run `corepack pnpm api:update` (new script). From 1.0, a breaking change of the reported API comes only in a major version; README "Versioning and stability" and CONTRIBUTING "The API report" describe the rules.
@@ -131,6 +136,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Fixed
 
+- Calendar and date pickers: the day grid is now named by its month ("November 2026"). A single-month grid used to take its name from the heading, so a screen reader announced "Choose month, November 2026 Choose year, 2026" ([#36](https://github.com/ramanacr/star-ng/issues/36)).
 - Tree table (windowed): Tab back into the table brings the active row into the window in Firefox too. The row is focused without the browser's own scroll, so the page was not scrolled to it; the tree table now scrolls the page by the least amount and keeps its own scroll position ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Carousel: with `transition="fade"` the slides of the other pages no longer fade out when the page loads (seen in WebKit). The cross-fade starts one frame after the first render; until then the host has no `star-carousel--settled` class and the slides change at once ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Time picker: in WebKit (Safari) the value follows the arrow keys at once. WebKit fires `change` only when the field loses focus, so the value now also follows `input` when the field holds a complete time ([#35](https://github.com/ramanacr/star-ng/issues/35)).
