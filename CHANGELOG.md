@@ -93,7 +93,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
   - The dial is a `role="slider"`: the arrow keys move to the next or the previous time that can be chosen, Home and End go to the first and the last, and Enter goes on to the next part.
   - The dial never mirrors in right-to-left. Its size is `--star-time-clock-size` (default 16rem). New parts: `clockHeader`, `valuePanel`, `timeButton`, `separator`, `periodPanel`, `periodButton`, `dialPanel`, `handTrack`, `handThumb`, `pivotIcon` and `numberLabel`.
   - `provideStarDatePickerDefaults({ timePanel: 'clock' })` (new field `timePanel`) gives every time picker of the app the clock.
-  - The `starTimeCell` slot applies to the columns only. The date pickers with `showTime` keep the columns.
+  - The `starTimeCell` slot applies to the columns only.
+- Date pickers with `showTime` (`star-date-picker`, `star-date-range-picker`, `star-multi-date-picker`): the same clock face for the time part, with the new input `timePanel` (`'columns'`, the default, or `'clock'`). The clock sits below the calendar, never in the row layout next to it; a range gets a start and an end clock side by side where they fit. It waits for a date, as the columns do. `timePanel` of `provideStarDatePickerDefaults` now sets the time pickers and the date pickers together. In the panel the clock is 14rem wide by default (`--star-time-clock-size`), and the panel gets the class `star-date__panel--clock`.
 
 #### Test infrastructure (internal)
 

@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { StarDatePicker, StarDateRangePicker } from './date-picker';
 import { provideStarDatePickerDefaults } from './date-picker-defaults';
+import type { StarDateRange } from './date-utils';
 import { StarTimePicker } from './time-picker';
 
 @Component({
@@ -216,5 +218,86 @@ describe('time picker clock panel', () => {
       .click();
     await fixture.whenStable();
     expect(document.querySelector('.star-time-clock__dial')).not.toBeNull();
+  });
+});
+
+@Component({
+  imports: [StarDatePicker, StarDateRangePicker],
+  template: `
+    <star-date-picker
+      locale="en-GB"
+      showTime
+      timePanel="clock"
+      hourFormat="24"
+      ariaLabel="Pickup"
+      [stepMinute]="15"
+      [(value)]="pickup"
+    />
+    <star-date-range-picker
+      locale="en-GB"
+      showTime
+      timePanel="clock"
+      ariaLabel="Stay"
+      [(value)]="stay"
+    />
+  `,
+})
+class DateHost {
+  readonly pickup = signal<Date | null>(null);
+  readonly stay = signal<StarDateRange<Date> | null>({
+    start: new Date(2026, 10, 20, 14, 0),
+    end: new Date(2026, 10, 22, 11, 0),
+  });
+}
+
+describe('date pickers with showTime and timePanel="clock"', () => {
+  async function setup(index: number) {
+    const fixture = TestBed.createComponent(DateHost);
+    await fixture.whenStable();
+    const input = (fixture.nativeElement as HTMLElement).querySelectorAll('input')[index];
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }),
+    );
+    await fixture.whenStable();
+    return { fixture, host: fixture.componentInstance };
+  }
+  const dialIn = (label: string) =>
+    document.querySelector<HTMLElement>(
+      `.star-date__time-field[aria-label="${label}"] .star-time-clock__dial`,
+    )!;
+
+  afterEach(() => document.querySelectorAll('.star-date__panel').forEach((item) => item.remove()));
+
+  it('shows a clock instead of the columns; it waits for a date, then sets its time', async () => {
+    const { fixture, host } = await setup(0);
+    expect(document.querySelector('.star-date__panel--clock')).not.toBeNull();
+    expect(document.querySelector('.star-date__time star-time-columns')).toBeNull();
+    const dial = dialIn('Time');
+    expect(dial.getAttribute('aria-disabled')).toBe('true');
+    expect(dial.getAttribute('tabindex')).toBe('-1');
+
+    host.pickup.set(new Date(2026, 10, 22, 9, 0));
+    await fixture.whenStable();
+    expect(dial.getAttribute('aria-disabled')).toBeNull();
+    dial.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await fixture.whenStable();
+    expect(host.pickup()).toEqual(new Date(2026, 10, 22, 10, 0));
+    dial.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fixture.whenStable();
+    dial.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await fixture.whenStable();
+    // stepMinute 15.
+    expect(host.pickup()).toEqual(new Date(2026, 10, 22, 10, 15));
+  });
+
+  it('a range has a start and an end clock', async () => {
+    const { fixture, host } = await setup(1);
+    expect(document.querySelectorAll('.star-date__time .star-time-clock')).toHaveLength(2);
+    dialIn('End time').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }),
+    );
+    await fixture.whenStable();
+    expect(host.stay()?.end).toEqual(new Date(2026, 10, 22, 12, 0));
+    expect(host.stay()?.start).toEqual(new Date(2026, 10, 20, 14, 0));
   });
 });

@@ -4707,6 +4707,10 @@
             "type": "string | null"
           },
           {
+            "name": "timePanel",
+            "type": "'columns' | 'clock'"
+          },
+          {
             "name": "stepHour",
             "type": "number"
           },
@@ -4934,6 +4938,11 @@
           {
             "name": "maxTime",
             "type": "string | null",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "timePanel",
+            "type": "'columns' | 'clock'",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -5223,6 +5232,11 @@
           {
             "name": "maxTime",
             "type": "string | null",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "timePanel",
+            "type": "'columns' | 'clock'",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -5521,6 +5535,11 @@
             "inheritedFrom": "StarDateInputBase"
           },
           {
+            "name": "timePanel",
+            "type": "'columns' | 'clock'",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
             "name": "stepHour",
             "type": "number",
             "inheritedFrom": "StarDateInputBase"
@@ -5791,6 +5810,11 @@
           {
             "name": "maxTime",
             "type": "string | null",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "timePanel",
+            "type": "'columns' | 'clock'",
             "inheritedFrom": "StarDateInputBase"
           },
           {

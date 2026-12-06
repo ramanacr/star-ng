@@ -93,6 +93,7 @@ import {
   startOfDay,
 } from './date-utils';
 import type { StarDatePrecision } from './partial-date';
+import { StarTimeClock } from './time-clock';
 import { StarTimeColumns } from './time-columns';
 
 const PANEL_POSITIONS: ConnectedPosition[] = [
@@ -247,6 +248,12 @@ export abstract class StarDateInputBase<TValue> {
    */
   readonly minTime = input<string | null>(null);
   readonly maxTime = input<string | null>(null);
+  /**
+   * Look of the time part with `showTime`: `'columns'` (an hour, a minute and an am / pm column)
+   * or `'clock'` (a clock face below the calendar: the hour, then the minute, on a round dial).
+   * Default: `timePanel` of `provideStarDatePickerDefaults`, else `'columns'`.
+   */
+  readonly timePanel = input<'columns' | 'clock'>(this.defaults.timePanel ?? 'columns');
   /** Hour step of the time columns with `showTime` (PrimeNG `stepHour`). */
   readonly stepHour = input(1);
   /** Second step of the time columns with `showSeconds` (PrimeNG `stepSecond`). */
@@ -789,6 +796,7 @@ export interface StarTimeField {
     NgTemplateOutlet,
     StarCalendar,
     StarTimeColumns,
+    StarTimeClock,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: STAR_SLOT_HOST, useExisting: forwardRef(() => StarDatePicker) }],
@@ -940,6 +948,7 @@ export class StarDatePicker<T extends Date | string = Date>
     NgTemplateOutlet,
     StarCalendar,
     StarTimeColumns,
+    StarTimeClock,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: STAR_SLOT_HOST, useExisting: forwardRef(() => StarDateRangePicker) }],
@@ -1116,6 +1125,7 @@ export class StarDateRangePicker<T extends Date | string = Date>
     NgTemplateOutlet,
     StarCalendar,
     StarTimeColumns,
+    StarTimeClock,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: STAR_SLOT_HOST, useExisting: forwardRef(() => StarMultiDatePicker) }],

@@ -30,6 +30,7 @@ import {
   starPartialDatePrecision,
   starPartialDateToDate,
 } from './partial-date';
+import { StarTimeClock } from './time-clock';
 import { StarTimeColumns } from './time-columns';
 
 /** The precisions from the finest to the coarsest. */
@@ -68,6 +69,7 @@ const PRECISIONS: readonly StarDatePrecision[] = ['day', 'month', 'year'];
     NgTemplateOutlet,
     StarCalendar,
     StarTimeColumns,
+    StarTimeClock,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: STAR_SLOT_HOST, useExisting: forwardRef(() => StarPartialDatePicker) }],

@@ -160,6 +160,15 @@
   .star-date__time .star-time__column {
     max-height: 9rem;
   }
+  // The clock face of `timePanel="clock"`: below the calendar (a dial is too high for the row
+  // layout), a start and an end clock side by side where they fit. A little smaller than in the
+  // time picker; `--star-time-clock-size` still sets it.
+  .star-date__panel--clock .star-date__time {
+    justify-content: center;
+  }
+  .star-date__panel--clock .star-time-clock {
+    inline-size: var(--star-time-clock-size, 14rem);
+  }
   .star-date__done {
     display: flex;
     justify-content: flex-end;
@@ -213,13 +222,13 @@
 @include layer.wrap {
   // One month and the time columns: about 30rem wide.
   @media (width >= 36rem) {
-    .star-date__panel--time:not(.star-date__panel--months) {
+    .star-date__panel--time:not(.star-date__panel--months, .star-date__panel--clock) {
       @include time-row;
     }
   }
   // Several months and the time columns: about 43rem wide for two months.
   @media (width >= 54rem) {
-    .star-date__panel--time.star-date__panel--months {
+    .star-date__panel--time.star-date__panel--months:not(.star-date__panel--clock) {
       @include time-row;
     }
   }
