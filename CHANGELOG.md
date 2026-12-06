@@ -4,6 +4,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+This section is the first 1.0 release candidate (`1.0.0-rc.0`, dist-tag `next`). The public API in `api/star-ng-ui.api.json` is the 1.0 contract; `api/REVIEW-1.0.md` records the review behind it. Updating from 0.12: see "Migrating to 1.0" at the end of this section.
+
 ### Added
 
 #### Accessibility testing
@@ -158,15 +160,17 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Removed
 
-These are breaking changes. See "Migrating from 0.12" below.
+These are breaking changes. See "Migrating to 1.0" below.
 
 - `formatFileSize` (`@star-ng/ui/file-upload`), deprecated since 0.4.0. Use `starFormatFileSize` from `@star-ng/ui/core` or the `starFileSize` pipe from `@star-ng/ui/utility`.
 - Table export and print helpers are no longer exported from `@star-ng/ui/table`: `buildXlsx`, `buildPrintDocument`, `printContext`, `printColumnAlign`, `printFitStyle`, `fitPrintDocument`, `stylePrintDocument`, `addPrintStyle`, `PRINT_STYLE` and `PRINT_FIT_STEPS`. They were never documented and were public only through `export *`. Their types (`StarExportCell`, `StarPrintOptions`, `StarPrintContext`, `StarPrintAlign`, `StarPrintStyle`, `StarPrintFitStep`, `StarPrintFitMeasure`) stay public. Use the table methods `exportCsv()`, `exportExcel()` and `print()` instead.
 - Option helpers of `@star-ng/ui/core` are internal and take the `ɵ` prefix: `compareValues`, `matchesFilter`, `optionText` and `readOption`. They were never documented; the controls share them across entry points. For text matching, use `starFilterMatch`; for sorting, `Intl.Collator`.
 
-### Migrating from 0.12
+### Migrating to 1.0
 
-Read this list when you update from `0.12.x`. Each item is in the `Removed` section above. Search your code for the names; the compiler reports every one that is left.
+Read this list when you update from `0.12.x`. Items 1 to 3 are in the `Removed` section above, item 4 in `Deprecated`. Search your code for the names; the compiler reports every removed one that is left. Then check the visual changes under `Changed` (the doughnut and pie look, the legend wrapping) and, if you style the map's data table, its new wrapper `star-map__frame`.
+
+After 1.0.0, a breaking change waits for 2.0, and a minor version first marks the old name `@deprecated`.
 
 1. Replace `formatFileSize(bytes, locale)` with `starFormatFileSize(bytes, locale)` from `@star-ng/ui/core`, or use the `starFileSize` pipe. The new helper also formats terabytes and petabytes, and returns `''` for `null`, `undefined` and `NaN` (the old one wrote "NaN byte").
 2. Remove imports of the table print and export helpers. Call `exportCsv()`, `exportExcel()` or `print()` on the `star-table` instance.

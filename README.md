@@ -15,7 +15,7 @@
 
 StarNG is a library of accessible Angular controls, built on signals, Signal Forms and the Angular CDK. The npm package is `@star-ng/ui`. Each control group is its own entry point, for example `@star-ng/ui/button`, so an application bundles only what it imports. The library does not depend on Angular Material or another UI kit.
 
-> **Status:** `@star-ng/ui` is in `0.x`. The API can still change between minor versions. The work toward 1.0 (an API freeze, a full browser check and screen-reader checks) is tracked in the issues below. See [Versioning and stability](#versioning-and-stability).
+> **Status:** 1.0 release candidate. The public API is frozen for 1.0 (see [`api/REVIEW-1.0.md`](api/REVIEW-1.0.md)). Try it with `npm install @star-ng/ui@next` and report problems before 1.0.0. `latest` stays on `0.x` until 1.0.0 is out. The checks still open before 1.0.0 are listed in [Known limits](#known-limits). See [Versioning and stability](#versioning-and-stability).
 
 **[Documentation and live examples](https://ramanacr.github.io/star-ng/)** · [Getting started](https://ramanacr.github.io/star-ng/guides/getting-started) · [Changelog](CHANGELOG.md)
 
@@ -249,12 +249,14 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 - From 1.0, a breaking change of the public API comes only in a major version: removing or renaming an export, an input, a model or an output, narrowing a type, or adding a required input. Before a removal, a minor version marks the name `@deprecated` and the changelog names the replacement.
 - Names with the `ɵ` prefix, files that an entry point does not export, the DOM structure and the class names of the controls are not public API. Style through the `--star-*` tokens, `pt` and the `data-star-part` hooks (see [Styling hooks](#styling-hooks)).
 - In `0.x` versions, the API can change between minor versions.
+- During the 1.0 release candidates (`1.0.0-rc.N`, dist-tag `next`) the API is frozen: a new candidate brings fixes and additions only. A breaking change is made only when a release-candidate finding needs one, and the changelog then says so.
+- Updating from `0.12`: follow "Migrating to 1.0" in the [changelog](CHANGELOG.md).
 
 ## Known limits
 
 - Firefox and WebKit run the full suite only in the manual audit; the required CI job runs the `@cross-browser` subset. No real Safari is tested ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - The German and Spanish text packs have no native-speaker review.
-- Screen-reader output is checked only by the one Narrator pass for the busy state of fields. There are no NVDA, JAWS or VoiceOver tests ([#36](https://github.com/ramanacr/star-ng/issues/36)).
+- Screen-reader output is checked automatically through the accessibility tree (`e2e/aria-snapshots.spec.ts`) and by one Narrator pass for the busy state of fields. No NVDA, JAWS or VoiceOver run has been recorded yet; [`docs/screen-reader-test-script.md`](docs/screen-reader-test-script.md) is the script for it ([#36](https://github.com/ramanacr/star-ng/issues/36)).
 - The editor and the file upload do not protect your server. See [SECURITY.md](SECURITY.md).
 
 ## Community
