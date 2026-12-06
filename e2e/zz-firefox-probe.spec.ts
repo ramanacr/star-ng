@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
 import { openPage } from './support';
 
@@ -21,51 +20,70 @@ const idle = async (page: Page) => {
   }
 };
 
-const STEPS: Record<string, (page: Page) => Promise<void>> = {
-  s1Visible: async (page) => {
-    await expect(nav(page)).toBeVisible();
-    await idle(page);
-  },
-  s2GetByText: async (page) => {
-    await expect(nav(page).getByText('On this page', { exact: true })).toBeVisible();
-    await idle(page);
-  },
-  s3Headings: async (page) => {
-    await headings(page);
-    await idle(page);
-  },
-  s4LinkTextsOnce: async (page) => {
-    await linkTexts(page);
-    await idle(page);
-  },
-  s5Poll: async (page) => {
-    const h = await headings(page);
-    await expect.poll(() => linkTexts(page)).toEqual(h);
-    await idle(page);
-  },
-  s6Full: async (page) => {
-    await expect(nav(page)).toBeVisible();
-    await expect(nav(page).getByText('On this page', { exact: true })).toBeVisible();
-    const h = await headings(page);
-    await expect.poll(() => linkTexts(page)).toEqual(h);
-    await idle(page);
-  },
-  s7Axe: async (page) => {
-    await new AxeBuilder({ page }).analyze();
-    await idle(page);
-  },
-  s8AxeInclude: async (page) => {
-    await new AxeBuilder({ page }).include('docs-example').analyze();
-    await idle(page);
-  },
+async function css(page: Page, text: string): Promise<void> {
+  await page.addInitScript((content) => {
+    const add = () => {
+      const style = document.createElement('style');
+      style.textContent = content;
+      document.documentElement.append(style);
+    };
+    if (document.documentElement) add();
+    else document.addEventListener('DOMContentLoaded', add);
+  }, text);
+}
+
+const VARIANTS: Record<string, (page: Page) => Promise<void>> = {
+  base: async () => undefined,
+  noBackdrop: (page) =>
+    css(page, '*,*::before,*::after,::backdrop{backdrop-filter:none!important}'),
+  noContentVisibility: (page) => css(page, '*{content-visibility:visible!important}'),
+  noMotion: (page) =>
+    css(page, '*,*::before,*::after{animation:none!important;transition:none!important}'),
+  noSticky: (page) => css(page, '*{position:static!important}'),
+  noContainer: (page) => css(page, '*{container-type:normal!important}'),
+  noFilters: (page) =>
+    css(
+      page,
+      '*,*::before,*::after{filter:none!important;mask:none!important;clip-path:none!important}',
+    ),
+  noTransform: (page) =>
+    css(page, '*,*::before,*::after{transform:none!important;translate:none!important}'),
+  noIntersectionObserver: (page) =>
+    page.addInitScript(() => {
+      window.IntersectionObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() {
+          return [];
+        }
+      } as unknown as typeof IntersectionObserver;
+    }),
+  noResizeObserver: (page) =>
+    page.addInitScript(() => {
+      window.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+    }),
 };
+
+async function steps(page: Page): Promise<void> {
+  await expect(nav(page)).toBeVisible();
+  await expect(nav(page).getByText('On this page', { exact: true })).toBeVisible();
+  const h = await headings(page);
+  await expect.poll(() => linkTexts(page)).toEqual(h);
+  await idle(page);
+}
 
 test.describe('firefox probe', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-  for (const [name, step] of Object.entries(STEPS)) {
+  for (const [name, setup] of Object.entries(VARIANTS)) {
     test(`firefox probe ${name}`, async ({ page }) => {
+      await setup(page);
       await openPage(page, '/controls/button', 'Button');
-      await step(page);
+      await steps(page);
       expect(await page.evaluate(() => document.title)).toContain('Button');
     });
   }
