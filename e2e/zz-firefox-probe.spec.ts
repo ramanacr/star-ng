@@ -77,9 +77,39 @@ async function steps(page: Page): Promise<void> {
   await idle(page);
 }
 
+const STATIC = `<!doctype html><html><head><title>Button</title></head><body>
+<main id="main"><h1>Button</h1>${['Variants', 'Sizes', 'Icons', 'Loading', 'API']
+  .map((t) => `<h2>${t}</h2><p>${'text '.repeat(400)}</p>`)
+  .join('')}</main>
+<nav aria-label="On this page"><p>On this page</p><ul>${[
+  'Variants',
+  'Sizes',
+  'Icons',
+  'Loading',
+  'API',
+]
+  .map((t) => `<li><a href="#${t}">${t}</a></li>`)
+  .join('')}</ul></nav></body></html>`;
+
+test.describe('firefox probe pages', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test('firefox probe page staticHtml', async ({ page }) => {
+    await page.setContent(STATIC);
+    await steps(page);
+  });
+  test('firefox probe page gettingStarted', async ({ page }) => {
+    await openPage(page, '/guides/getting-started', 'Getting started');
+    await steps(page);
+  });
+  test('firefox probe page radio', async ({ page }) => {
+    await openPage(page, '/controls/radio', 'Radio');
+    await steps(page);
+  });
+});
+
 test.describe('firefox probe', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-  for (const [name, setup] of Object.entries(VARIANTS)) {
+  for (const [name, setup] of Object.entries({ base: VARIANTS['base']! })) {
     test(`firefox probe ${name}`, async ({ page }) => {
       await setup(page);
       await openPage(page, '/controls/button', 'Button');
