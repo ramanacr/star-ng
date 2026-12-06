@@ -107,6 +107,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Fixed
 
+- Table and tree table (virtual scroll): Tab back into the table scrolls the active row into view in Firefox too. Firefox does not scroll a focused table row into view by itself; the table now does, by the least amount ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Carousel: with `transition="fade"` the slides of the other pages no longer fade out when the page loads (seen in WebKit). The cross-fade starts one frame after the first render; until then the host has no `star-carousel--settled` class and the slides change at once ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Time picker: in WebKit (Safari) the value follows the arrow keys at once. WebKit fires `change` only when the field loses focus, so the value now also follows `input` when the field holds a complete time ([#35](https://github.com/ramanacr/star-ng/issues/35)).
 - Reflow (WCAG 1.4.10): seven controls no longer make a narrow page (320 CSS pixels, a 1280px window at 400 % zoom) scroll sideways.
