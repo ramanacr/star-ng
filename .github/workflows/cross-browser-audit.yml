@@ -147,7 +147,7 @@ jobs:
       - name: Enable core dumps
         if: inputs.debug == 'core'
         run: |
-          sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
+          sudo sysctl -w kernel.core_pattern=/tmp/core.%p
           sudo apt-get install -y gdb >/dev/null
 
       - name: End-to-end tests with core dumps
@@ -164,7 +164,8 @@ jobs:
         if: always() && inputs.debug == 'core'
         run: |
           shopt -s nullglob
-          for core in $(ls /tmp/core.* | head -3); do
+          cores=(/tmp/core.*)
+          for core in "${cores[@]:0:3}"; do
             exe=$(find ~/.cache/ms-playwright -type f -name "$BROWSER" -path '*/firefox/*' | head -1)
             [ "$BROWSER" = firefox ] || exe=$(find ~/.cache/ms-playwright -type f -name pw_run.sh | head -1)
             echo "== $core ($exe)"
