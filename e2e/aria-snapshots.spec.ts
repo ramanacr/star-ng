@@ -112,7 +112,10 @@ test.describe('screen-reader proxy: disclosure and navigation', () => {
 
   test('accordion: the browser hides a collapsed panel from assistive technology', async ({
     page,
+    browserName,
   }) => {
+    // The browser's accessibility tree is read over CDP, which only Chromium has.
+    test.skip(browserName !== 'chromium', 'reads the accessibility tree over CDP');
     // Playwright's snapshot does not model `inert`; the browser's own tree does, and it is the
     // tree a screen reader reads.
     await openPage(page, '/controls/accordion', 'Accordion');

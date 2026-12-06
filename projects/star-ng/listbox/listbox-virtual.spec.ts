@@ -1,5 +1,7 @@
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { StarListbox } from './listbox';
 
 interface Order {
@@ -165,6 +167,30 @@ describe('listbox virtual scroll', () => {
     expect(host.flat()).toBe(1);
     await press('PageDown');
     expect(host.flat()).toBeGreaterThan(1);
+  });
+
+  it('End then Home at once scrolls back to the top when the browser applies a scroll late', async () => {
+    const { fixture, box, host } = await setup();
+    const viewport = box('flat').querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
+    // As in WebKit: a scroll is applied a frame later, so the offset still reads the old value.
+    const cdk = fixture.debugElement
+      .query(By.css('#flat cdk-virtual-scroll-viewport'))
+      .injector.get(CdkVirtualScrollViewport);
+    const queued: number[] = [];
+    const spy = vi.spyOn(cdk, 'scrollToOffset').mockImplementation((top) => {
+      queued.push(top);
+    });
+    // jsdom has no layout: the viewport has a height of 0, which never scrolls.
+    const size = vi.spyOn(cdk, 'getViewportSize').mockReturnValue(320);
+    viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    spy.mockRestore();
+    size.mockRestore();
+    for (const top of queued) viewport.scrollTop = top;
+    await fixture.whenStable();
+    expect(host.flat()).toBe(1);
+    expect(queued.length).toBe(2);
+    expect(viewport.scrollTop).toBe(0);
   });
 
   it('keeps Page up and Page down to the browser without virtualScroll', async () => {

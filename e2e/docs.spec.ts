@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { collectErrors, DOCS_PAGES, example, openPage } from './support';
 
+/** The groups of the docs navigation. */
+const NAV_GROUPS = 15;
+
 test.describe('docs application', () => {
   test('opens the home page with the grouped navigation', async ({ page }) => {
     await openPage(page, '/', 'StarNG');
@@ -33,23 +36,26 @@ test.describe('docs application', () => {
     await expect(nav.getByRole('status')).toHaveText('No page matches “no-such-page”.');
   });
 
-  test('opens every page of the navigation without an error', async ({ page }) => {
-    // Every page of the navigation: a time budget per page (WebKit on CI needs about a second).
-    test.setTimeout(DOCS_PAGES.length * 2_000);
-    const errors = collectErrors(page);
+  test('the navigation has 15 groups', async ({ page }) => {
     await openPage(page, '/', 'StarNG');
     const nav = page.getByRole('navigation', { name: 'Pages' });
-    const groups = nav.locator('button[aria-expanded]');
-    const groupCount = await groups.count();
-    expect(groupCount).toBe(15);
+    await expect(nav.locator('button[aria-expanded]')).toHaveCount(NAV_GROUPS);
+  });
 
-    let opened = 0;
-    for (let group = 0; group < groupCount; group++) {
-      const button = groups.nth(group);
+  // One test per navigation group, so each group has its own time budget and the groups run in
+  // parallel. One test for all 150 pages ran out of time in WebKit on CI (#35).
+  for (let group = 0; group < NAV_GROUPS; group++) {
+    test(`opens every page of navigation group ${group + 1} without an error`, async ({ page }) => {
+      const errors = collectErrors(page);
+      await openPage(page, '/', 'StarNG');
+      const nav = page.getByRole('navigation', { name: 'Pages' });
+      const button = nav.locator('button[aria-expanded]').nth(group);
       if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
       const links = nav.locator('.docs-nav__group').nth(group).locator('a.star-app-sidebar__link');
       const count = await links.count();
       expect(count).toBeGreaterThan(0);
+      // A time budget per page (WebKit on CI needs about two seconds for a large page).
+      test.setTimeout(30_000 + count * 4_000);
       for (let index = 0; index < count; index++) {
         const link = links.nth(index);
         const label = ((await link.textContent()) ?? '').trim();
@@ -58,12 +64,10 @@ test.describe('docs application', () => {
         await expect(link).toHaveAttribute('aria-current', 'page', { timeout: 15_000 });
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page).toHaveTitle(`${label} · StarNG`);
-        opened++;
       }
-    }
-    expect(opened).toBeGreaterThan(100);
-    expect(errors).toEqual([]);
-  });
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('every control page has live examples, their source and an API table', async ({ page }) => {
     // Every control page: a time budget per page (WebKit on CI needs about a second for one).

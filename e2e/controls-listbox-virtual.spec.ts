@@ -82,7 +82,7 @@ test.describe('listbox with virtual scroll: 10,000 options', () => {
     await expect(last).toHaveAttribute('aria-selected', 'true');
     await expect(last).toHaveAttribute('aria-posinset', '10000');
     await expect(list).toHaveAttribute('aria-activedescendant', /star-listbox-.*-9999$/);
-    expect(await activeElementExists(list)).toBe(true);
+    await expect.poll(() => activeElementExists(list)).toBe(true);
     await expect(list).toBeFocused();
 
     await page.keyboard.press('Home');
@@ -115,7 +115,7 @@ test.describe('listbox with virtual scroll: 10,000 options', () => {
     await expect(status).toHaveText(`Invoice: ${orderNumber(1 + page_)}`);
     await page.keyboard.press('PageDown');
     await expect(status).toHaveText(`Invoice: ${orderNumber(1 + 2 * page_)}`);
-    expect(await activeElementExists(list)).toBe(true);
+    await expect.poll(() => activeElementExists(list)).toBe(true);
     await expect(list).toBeFocused();
 
     // Many presses in a row reach rows that were never drawn before.
@@ -123,7 +123,7 @@ test.describe('listbox with virtual scroll: 10,000 options', () => {
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowDown');
     await expect(status).toHaveText(`Invoice: ${orderNumber(31)}`);
     await expect(list.getByRole('option', { name: orderNumber(31), exact: true })).toBeVisible();
-    expect(await activeElementExists(list)).toBe(true);
+    await expect.poll(() => activeElementExists(list)).toBe(true);
   });
 
   test('type-ahead finds an option far down the list', async ({ page }) => {
@@ -135,7 +135,7 @@ test.describe('listbox with virtual scroll: 10,000 options', () => {
     await expect(option).toBeVisible();
     await expect(option).toHaveAttribute('aria-posinset', '7500');
     await expect(list).toHaveAttribute('aria-activedescendant', /star-listbox-.*-7499$/);
-    expect(await activeElementExists(list)).toBe(true);
+    await expect.poll(() => activeElementExists(list)).toBe(true);
     await expect(list).toBeFocused();
   });
 
@@ -223,7 +223,7 @@ test.describe('listbox with virtual scroll: groups, checkboxes, disabled options
     await expect(last).toHaveAttribute('aria-posinset', '10000');
     // The heading of the group is 2,000 rows away and not in the DOM, so no dangling reference.
     await expect(last).not.toHaveAttribute('aria-describedby');
-    expect(await activeElementExists(list)).toBe(true);
+    await expect.poll(() => activeElementExists(list)).toBe(true);
     await page.keyboard.press('Space');
     await expect(status).toHaveText('Picked: 1');
     await expect(list).toBeFocused();
@@ -264,7 +264,7 @@ test.describe('listbox with virtual scroll: groups, checkboxes, disabled options
     await expect(heading).toHaveText('Central');
     await expect(heading).toBeInViewport();
     expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
-    expect(await activeElementExists(list)).toBe(true);
+    await expect.poll(() => activeElementExists(list)).toBe(true);
   });
 });
 

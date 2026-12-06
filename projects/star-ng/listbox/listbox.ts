@@ -796,6 +796,14 @@ export class StarListbox<TOption = unknown, TValue = TOption> implements FormVal
       const range = viewport.renderedRangeStream.subscribe((next) =>
         afterNextRender(() => this.renderedRange.set({ ...next }), { injector: this.injector }),
       );
+      const scrolled = viewport.elementScrolled().subscribe(() => {
+        if (
+          this.pendingOffset !== null &&
+          Math.abs(viewport.measureScrollOffset() - this.pendingOffset) < 1
+        ) {
+          this.pendingOffset = null;
+        }
+      });
       afterNextRender(
         () =>
           element
@@ -811,6 +819,8 @@ export class StarListbox<TOption = unknown, TValue = TOption> implements FormVal
       observer?.observe(element);
       onCleanup(() => {
         range.unsubscribe();
+        scrolled.unsubscribe();
+        clearTimeout(this.pendingTimer);
         observer?.disconnect();
       });
     });
@@ -905,11 +915,22 @@ export class StarListbox<TOption = unknown, TValue = TOption> implements FormVal
       first,
       last,
       this.itemSize(),
-      viewport.measureScrollOffset(),
+      // A scroll that was asked for and not applied yet counts as done: WebKit applies it a frame
+      // later, so End then Home at once would measure the old offset and not scroll back up.
+      this.pendingOffset ?? viewport.measureScrollOffset(),
       viewport.getViewportSize(),
     );
-    if (offset !== null) viewport.scrollToOffset(offset);
+    if (offset === null) return;
+    this.pendingOffset = offset;
+    clearTimeout(this.pendingTimer);
+    // The fallback when the browser never reaches the offset (a clamp, or the visitor scrolled).
+    this.pendingTimer = setTimeout(() => (this.pendingOffset = null), 500);
+    viewport.scrollToOffset(offset);
   }
+
+  /** The offset of the last scroll that `reveal` asked for, until the viewport reaches it. */
+  private pendingOffset: number | null = null;
+  private pendingTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** First loaded option from `start` in the direction `step` (then back), or -1. */
   private loadedFrom(options: readonly TOption[], start: number, step: 1 | -1): number {

@@ -23,6 +23,14 @@ const CROSS_BROWSER = !!process.env['E2E_CROSS_BROWSER'];
  * `@cross-browser` (the workflow `cross-browser-audit.yml`, run by hand).
  */
 const CROSS_BROWSER_GREP = process.env['E2E_CROSS_BROWSER_ALL'] ? {} : { grep: /@cross-browser/ };
+/**
+ * E2E_FIREFOX_PREFS: extra Firefox preferences as a JSON object (the `firefox_prefs` input of
+ * `cross-browser-audit.yml`), to find out which browser feature a Firefox failure depends on.
+ */
+const FIREFOX_PREFS = JSON.parse(process.env['E2E_FIREFOX_PREFS'] || '{}') as Record<
+  string,
+  string | number | boolean
+>;
 
 /**
  * End-to-end tests of the library, run against the docs application. By default Playwright
@@ -49,7 +57,14 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     ...(CROSS_BROWSER
       ? [
-          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, ...CROSS_BROWSER_GREP },
+          {
+            name: 'firefox',
+            use: {
+              ...devices['Desktop Firefox'],
+              launchOptions: { firefoxUserPrefs: FIREFOX_PREFS },
+            },
+            ...CROSS_BROWSER_GREP,
+          },
           { name: 'webkit', use: { ...devices['Desktop Safari'] }, ...CROSS_BROWSER_GREP },
         ]
       : []),

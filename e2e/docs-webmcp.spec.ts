@@ -156,7 +156,13 @@ test.describe('docs WebMCP tools', () => {
         });
       } else {
         await page.addInitScript(() => {
-          const modelContext = { registerTool: () => Promise.resolve() };
+          window.__webMcpTools = [];
+          const modelContext = {
+            registerTool: (tool: StubTool) => {
+              window.__webMcpTools.push(tool);
+              return Promise.resolve();
+            },
+          };
           for (const host of [document, navigator]) {
             Object.defineProperty(host, 'modelContext', {
               value: modelContext,
@@ -165,16 +171,29 @@ test.describe('docs WebMCP tools', () => {
           }
         });
       }
-      const bodies: Promise<string>[] = [];
+      const urls = new Set<string>();
       page.on('response', (response) => {
         // By the file name: WebKit does not report a dynamic import() as a `script` resource.
-        if (new URL(response.url()).pathname.endsWith('.js')) {
-          bodies.push(response.text().catch(() => ''));
-        }
+        if (new URL(response.url()).pathname.endsWith('.js')) urls.add(response.url());
       });
       await openPage(page, '/', 'StarNG');
+      if (withApi) {
+        // The tools module loads after the application is stable: wait until it registered.
+        await expect
+          .poll(() => page.evaluate(() => window.__webMcpTools.length))
+          .toBe(TOOL_NAMES.length);
+      }
       await page.waitForLoadState('networkidle');
-      const texts = await Promise.all(bodies);
+      // The bodies are read again from the server: WebKit does not always keep the body of a
+      // module script for `response.text()`.
+      const texts = await Promise.all(
+        [...urls].map((url) =>
+          context.request
+            .get(url)
+            .then((response) => response.text())
+            .catch(() => ''),
+        ),
+      );
       await context.close();
       return texts.some((text) => text.includes('star_ng_open_docs_page'));
     };
