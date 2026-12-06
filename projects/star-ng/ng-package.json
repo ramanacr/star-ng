@@ -11,6 +11,11 @@
       "glob": "star-theme-first-paint.js",
       "input": "theme",
       "output": "theme"
+    },
+    {
+      "glob": "**/*.{js,json}",
+      "input": "schematics",
+      "output": "schematics"
     }
   ],
   "lib": {

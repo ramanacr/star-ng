@@ -8,6 +8,10 @@ This section is the first 1.0 release candidate (`1.0.0-rc.0`, dist-tag `next`).
 
 ### Added
 
+#### Migration
+
+- `ng update @star-ng/ui` runs a migration from 0.12 to 1.0 (`schematics/migration.json`, declared in `ng-update` of the package). It renames `ariaLabelledby` to `ariaLabelledBy` on `star-dialog`, `star-drawer` and `star-popover` (HTML templates and inline templates), and moves `formatFileSize` from `@star-ng/ui/file-upload` to `starFormatFileSize` from `@star-ng/ui/core`. It lists the uses of the removed table helpers and the internal core helpers as warnings with the file, because they need a manual change. The migration has no dependency: it runs with the schematics engine of the Angular CLI.
+
 #### Accessibility testing
 
 - Screen-reader proxy tests: `e2e/aria-snapshots.spec.ts` checks the accessibility tree of key controls in their main states, with Playwright ARIA snapshots. It covers role, name, state and value for the checkbox, radio, switch, slider, input number, date input, tabs, accordion, select, menu, dialog, date picker, timer and stopwatch. Collapsed accordion panels are checked against Chromium's own accessibility tree.
@@ -167,6 +171,8 @@ These are breaking changes. See "Migrating to 1.0" below.
 - Option helpers of `@star-ng/ui/core` are internal and take the `ɵ` prefix: `compareValues`, `matchesFilter`, `optionText` and `readOption`. They were never documented; the controls share them across entry points. For text matching, use `starFilterMatch`; for sorting, `Intl.Collator`.
 
 ### Migrating to 1.0
+
+Run `ng update @star-ng/ui` first: it makes items 1 and 4 for you and lists the files that need items 2 and 3. To run it again later: `ng update @star-ng/ui --migrate-only --from=0.12.0`.
 
 Read this list when you update from `0.12.x`. Items 1 to 3 are in the `Removed` section above, item 4 in `Deprecated`. Search your code for the names; the compiler reports every removed one that is left. Then check the visual changes under `Changed` (the doughnut and pie look, the legend wrapping) and, if you style the map's data table, its new wrapper `star-map__frame`.
 

@@ -65,5 +65,11 @@
       "default": "./styles/*"
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "ng-update": {
+    "migrations": "./schematics/migration.json",
+    "packageGroup": [
+      "@star-ng/ui"
+    ]
+  }
 }
