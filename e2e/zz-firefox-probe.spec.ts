@@ -97,6 +97,23 @@ test.describe('firefox probe pages', () => {
     await page.setContent(STATIC);
     await steps(page);
   });
+  test('firefox probe page staticWithAppCss', async ({ page }) => {
+    const index = await (await page.request.get('/')).text();
+    const link = index.match(/<link rel="stylesheet" href="[^"]+">/)?.[0] ?? '';
+    await page.route('**/probe-static.html', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: STATIC.replace('</head>', `${link}</head>`),
+      }),
+    );
+    await page.goto('/probe-static.html');
+    await steps(page);
+  });
+  test('firefox probe page appWithoutCss', async ({ page }) => {
+    await page.route('**/*.css', (route) => route.abort());
+    await openPage(page, '/controls/button', 'Button');
+    await steps(page);
+  });
   test('firefox probe page gettingStarted', async ({ page }) => {
     await openPage(page, '/guides/getting-started', 'Getting started');
     await steps(page);
