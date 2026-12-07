@@ -66,6 +66,24 @@ export default defineConfig({
             ...CROSS_BROWSER_GREP,
           },
           { name: 'webkit', use: { ...devices['Desktop Safari'] }, ...CROSS_BROWSER_GREP },
+          // The official Firefox (E2E_FIREFOX_STOCK: its executable) over WebDriver BiDi, to tell
+          // a bug of Playwright's patched Firefox from one of Firefox (#245).
+          ...(process.env['E2E_FIREFOX_STOCK']
+            ? [
+                {
+                  name: 'moz-firefox',
+                  use: {
+                    ...devices['Desktop Firefox'],
+                    channel: 'moz-firefox',
+                    launchOptions: {
+                      executablePath: process.env['E2E_FIREFOX_STOCK'],
+                      firefoxUserPrefs: FIREFOX_PREFS,
+                    },
+                  },
+                  ...CROSS_BROWSER_GREP,
+                },
+              ]
+            : []),
         ]
       : []),
   ],
