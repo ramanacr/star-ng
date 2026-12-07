@@ -4,7 +4,11 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.0-rc.0] - 2026-12-07
+
 This section is the first 1.0 release candidate (`1.0.0-rc.0`, dist-tag `next`). The public API in `api/star-ng-ui.api.json` is the 1.0 contract; `api/REVIEW-1.0.md` records the review behind it. Updating from 0.12: see "Migrating to 1.0" at the end of this section.
+
+Known issues in this release candidate: about 30 end-to-end tests crash the Firefox content process ([#245](https://github.com/ramanacr/star-ng/issues/245)). This is a Firefox bug that a sequence of test-tool queries triggers; pages and page scripts do not crash. No NVDA, JAWS or VoiceOver run is recorded yet ([#36](https://github.com/ramanacr/star-ng/issues/36)). The README section "Known limits" lists all open gaps before 1.0.0.
 
 ### Added
 
