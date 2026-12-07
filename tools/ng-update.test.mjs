@@ -104,6 +104,32 @@ test('reports the removed table helpers and the internal core helpers', () => {
   assert.match(log.lines.warn[1], /compareValues is internal/);
 });
 
+test('lists doughnut and pie charts, and charts with a bound type, without changing them (#260)', () => {
+  const html = [
+    '<star-chart type="doughnut" title="A" [labels]="l" [series]="s" />',
+    '<star-chart\n  type=\'pie\'\n  [series]="s"></star-chart>',
+    '<star-chart type="bar" [series]="s" />',
+    '<star-chart [type]="kind()" [series]="s" />',
+    '<my-chart type="pie"></my-chart>',
+  ].join('\n');
+  const tree = memoryTree({
+    '/src/c.html': html,
+    '/src/d.ts':
+      '@Component({ template: `<star-chart type="pie" [series]="s" />` })\nexport class D {}\n',
+  });
+  const log = logger();
+  const summary = run(tree, log);
+  assert.equal(summary.visual, 4);
+  assert.equal(summary.manual, 0);
+  assert.match(log.lines.warn[0], /^\/src\/c\.html: <star-chart type="doughnut">: .*legend.*8rem/);
+  assert.match(log.lines.warn[1], /<star-chart type="pie">/);
+  assert.match(log.lines.warn[2], /<star-chart \[type\]>: if it is a doughnut or pie/);
+  assert.match(log.lines.warn[3], /^\/src\/d\.ts: <star-chart type="pie">/);
+  assert.match(log.lines.info[0], /4 chart\(s\) to check/);
+  // A report only: the files are not changed.
+  assert.equal(tree.text('/src/c.html'), html);
+});
+
 test('skips node_modules and leaves unrelated files untouched', () => {
   const source = '<star-dialog ariaLabelledby="t"></star-dialog>';
   const tree = memoryTree({ '/node_modules/x/a.html': source, '/src/plain.ts': 'export {};' });

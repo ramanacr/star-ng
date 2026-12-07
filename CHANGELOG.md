@@ -4,6 +4,42 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `ng update @star-ng/ui` (0.12 to 1.0) lists every `<star-chart type="doughnut">` and `type="pie"`, and every chart with a bound `[type]`, in `.html` files and inline templates. It does not change them: from 1.0 these charts are about twice as high in a narrow card ([#260](https://github.com/ramanacr/star-ng/issues/260)). The warning says how to keep the 0.12 size.
+- Docs: the chart page has the example "Compact doughnut, the size of 0.12", with the settings for one chart and for the whole app.
+
+### Changed
+
+- Chart: a doughnut or pie legend above or below the plot (`legend.position` `'top'` or `'bottom'`) with the display `'label'`, `'value'` or `'percent'` puts its rows side by side and wraps them, as the doughnut legend of 0.12 did. Each row took a line of its own. The default legend (`'detail'`, at the end) and the side positions are unchanged ([#260](https://github.com/ramanacr/star-ng/issues/260)).
+
+### Migrating to 1.0
+
+This adds item 5 to the list in 1.0.0-rc.0 below.
+
+5. Doughnut and pie charts look different, with no change to your code ([#260](https://github.com/ramanacr/star-ng/issues/260)). `ng update` lists the charts to check.
+   - The plot is a square, as wide as the chart up to `--star-chart-round-size` (default `16rem`). In 0.12 it was a wide, low box.
+   - The legend has a row per slice with the value, the share and a bar, at the end of the plot. In a narrow card the rows wrap under the plot. A chart in a card about 300px wide is about twice as high: 309px to 581px for the card in #260.
+   - The legend rows are buttons now (hover and focus highlight a slice), so their text has the color `--star-text`. The 0.12 legend was a static list in `--star-text-muted`.
+   - Cards of a fixed height can overflow. To keep the 0.12 size, use a one-line legend on top and a smaller round size, for the whole app:
+
+     ```ts
+     provideStarCharts({
+       types: {
+         doughnut: { legend: { position: 'top', display: 'label' } },
+         pie: { legend: { position: 'top', display: 'label' } },
+       },
+     });
+     ```
+
+     ```css
+     .star-chart {
+       --star-chart-round-size: 8rem;
+     }
+     ```
+
+     Or on one chart: `[legend]="{ position: 'top', display: 'label' }"` and `style="--star-chart-round-size: 8rem"`. The chart page of the docs has this as an example.
+
 ## [1.0.0-rc.0] - 2026-12-07
 
 This section is the first 1.0 release candidate (`1.0.0-rc.0`, dist-tag `next`). The public API in `api/star-ng-ui.api.json` is the 1.0 contract; `api/REVIEW-1.0.md` records the review behind it. Updating from 0.12: see "Migrating to 1.0" at the end of this section.

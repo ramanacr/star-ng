@@ -485,6 +485,20 @@
     order: 1;
     margin: 0.5rem 0 0;
   }
+  // Doughnut and pie rows above or below the plot, without the detail columns: the rows wrap on
+  // one line, as the legend of 0.12 did, so the legend adds one line and not one line per slice.
+  .star-chart:not(.star-chart--legend-start, .star-chart--legend-end)
+    .star-chart__legend--rows:not(.star-chart__legend--detail) {
+    flex-direction: row;
+    gap: 0.125rem 0.25rem;
+
+    li {
+      display: inline-flex;
+    }
+    .star-chart__legend-row {
+      width: auto;
+    }
+  }
   // Legend at the side. In a narrow chart the plot wraps under (start) or over (end) the legend.
   .star-chart--legend-start,
   .star-chart--legend-end {

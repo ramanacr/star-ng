@@ -170,6 +170,43 @@ test.describe('chart', () => {
     ).toHaveText(['10', '100', '1,000', '10,000', '100,000', '1,000,000']);
   });
 
+  test('a compact doughnut keeps the size of 0.12: a small plot and a wrapped legend on top (#260)', async ({
+    page,
+  }) => {
+    // A narrow card, as in #260: the default doughnut wraps its legend rows under the plot.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, PATH, 'Chart');
+    const measure = (live: Locator) =>
+      live.locator('star-chart').evaluate((chart) => {
+        const box = (selector: string) => chart.querySelector(selector)!.getBoundingClientRect();
+        const rows = [...chart.querySelectorAll('.star-chart__legend li')].map((row) =>
+          Math.round(row.getBoundingClientRect().top),
+        );
+        return {
+          height: chart.getBoundingClientRect().height,
+          plot: box('.star-chart__plot').height,
+          legendTop: box('.star-chart__legend').top,
+          plotTop: box('.star-chart__plot').top,
+          lines: new Set(rows).size,
+          rows: rows.length,
+        };
+      });
+    const standard = await measure(example(page, 'Doughnut chart'));
+    const compact = await measure(example(page, 'Compact doughnut, the size of 0.12'));
+
+    // 0.12 drew the doughnut about 130px high with the legend wrapped on a line or two above it.
+    // The rows sit side by side: how many fit on a line depends on the font of the system.
+    expect(compact.plot).toBeLessThanOrEqual(130);
+    expect(compact.rows).toBe(4);
+    expect(compact.lines).toBeLessThanOrEqual(2);
+    expect(compact.legendTop).toBeLessThan(compact.plotTop);
+    expect(compact.height).toBeLessThan(260);
+    // The 1.0 default stays: a square plot and a line per slice, about twice as high.
+    expect(standard.plot).toBeGreaterThan(200);
+    expect(standard.lines).toBe(4);
+    expect(standard.height).toBeGreaterThan(compact.height * 1.6);
+  });
+
   test('a pie chart draws wedges without a hole or a total', async ({ page }) => {
     await openPage(page, PATH, 'Chart');
     const live = example(page, 'Pie chart');

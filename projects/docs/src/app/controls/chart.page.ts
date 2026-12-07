@@ -92,6 +92,22 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Compact doughnut, the size of 0.12"
+        source="chart/compact-round"
+        [script]="compactScript"
+        note="From 1.0 a doughnut or pie draws in a square up to --star-chart-round-size (16rem) with a legend row per slice beside it, so in a narrow card it is about twice as high as in 0.12. A smaller round size and a one-line legend on top give back the 0.12 size: here on one chart, or for the whole app with provideStarCharts (see the script) and the token in your styles."
+      >
+        <star-chart
+          type="doughnut"
+          title="Traffic by channel"
+          [labels]="channels"
+          [series]="traffic"
+          [legend]="{ position: 'top', display: 'label' }"
+          style="--star-chart-round-size: 8rem"
+        />
+      </docs-example>
+
+      <docs-example
         heading="Your own colors, slices and center"
         source="chart/custom-doughnut"
         [script]="customScript"
@@ -706,6 +722,21 @@ readonly focusedStatus = signal<number | null>(null);`;
     bar: { cornerRadius: 8, maxWidth: 20 },
     legend: { position: 'bottom' },
   };
+  protected readonly compactScript = `// The whole app keeps the 0.12 size of doughnut and pie charts.
+// app.config.ts
+providers: [
+  provideStarCharts({
+    types: {
+      doughnut: { legend: { position: 'top', display: 'label' } },
+      pie: { legend: { position: 'top', display: 'label' } },
+    },
+  }),
+],
+
+// styles.css
+.star-chart {
+  --star-chart-round-size: 8rem;
+}`;
   protected readonly optionsScript = `// app.config.ts: every chart of the app
 providers: [
   provideStarCharts({

@@ -12,6 +12,8 @@
 // What it reports (no safe automatic fix):
 //   3. The removed table print and export helpers.
 //   4. `compareValues`, `matchesFilter`, `optionText` and `readOption` from '@star-ng/ui/core'.
+//   5. Doughnut and pie charts (<star-chart type="doughnut|pie"> or a bound [type]): from 1.0 they
+//      draw in a square with a legend row per slice, about twice as high in a narrow card (#260).
 'use strict';
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.angular', '.git', 'coverage', 'out-tsc']);
@@ -29,6 +31,9 @@ const REMOVED_TABLE = [
   'PRINT_FIT_STEPS',
 ];
 const INTERNAL_CORE = ['compareValues', 'matchesFilter', 'optionText', 'readOption'];
+const CHART_TAG = /<star-chart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+const ROUND_CHART =
+  "a doughnut or pie chart is drawn in a square with a legend row per slice from 1.0, about twice as high in a narrow card. To keep the 0.12 size, set the legend to { position: 'top', display: 'label' } and --star-chart-round-size: 8rem (see \"Migrating to 1.0\" in the changelog).";
 
 /** Named imports from one module: [{ statement, names: [{ imported, local, text }] }]. */
 function namedImports(source, moduleName) {
@@ -138,6 +143,18 @@ function manualFindings(text) {
   return findings;
 }
 
+/** 5. `<star-chart>` tags that draw a doughnut or a pie, or may (a bound `[type]`). */
+function roundChartFindings(text) {
+  const findings = [];
+  for (const [tag] of text.matchAll(CHART_TAG)) {
+    const fixed = /(?:^|\s)type\s*=\s*(["'])(doughnut|pie)\1/.exec(tag);
+    if (fixed) findings.push(`<star-chart type="${fixed[2]}">: ${ROUND_CHART}`);
+    else if (/\[type\]\s*=/.test(tag))
+      findings.push(`<star-chart [type]>: if it is a doughnut or pie, ${ROUND_CHART}`);
+  }
+  return findings;
+}
+
 function visitFiles(tree, visit) {
   const walk = (dir) => {
     for (const name of dir.subfiles) visit(dir.file(name).path);
@@ -148,7 +165,7 @@ function visitFiles(tree, visit) {
 
 /** Runs the migration on a tree. Exported for the tests. */
 function run(tree, logger) {
-  const summary = { ariaLabelledBy: 0, formatFileSize: 0, manual: 0 };
+  const summary = { ariaLabelledBy: 0, formatFileSize: 0, manual: 0, visual: 0 };
   visitFiles(tree, (path) => {
     if (!/\.(ts|html)$/.test(path) || /\.d\.ts$/.test(path)) return;
     const buffer = tree.read(path);
@@ -168,12 +185,17 @@ function run(tree, logger) {
         logger.warn(`${path}: ${finding}`);
       }
     }
+    for (const finding of roundChartFindings(text)) {
+      summary.visual++;
+      logger.warn(`${path}: ${finding}`);
+    }
     if (text !== original) tree.overwrite(path, text);
   });
   logger.info(
     `@star-ng/ui 1.0: renamed ariaLabelledby in ${summary.ariaLabelledBy} place(s), ` +
       `moved formatFileSize in ${summary.formatFileSize} file(s), ` +
-      `${summary.manual} manual change(s) listed above. See "Migrating to 1.0" in the changelog.`,
+      `${summary.manual} manual change(s) and ${summary.visual} chart(s) to check listed above. ` +
+      'See "Migrating to 1.0" in the changelog.',
   );
   return summary;
 }
@@ -185,4 +207,11 @@ function migrate() {
   };
 }
 
-module.exports = { migrate, run, renameAriaLabelledBy, migrateFormatFileSize, manualFindings };
+module.exports = {
+  migrate,
+  run,
+  renameAriaLabelledBy,
+  migrateFormatFileSize,
+  manualFindings,
+  roundChartFindings,
+};
