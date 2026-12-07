@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { openPage } from './support';
+import { openPage, presetStorage } from './support';
 
 /**
  * The docs header stays at the top of the viewport while the page scrolls: on a long page, at
@@ -38,13 +38,8 @@ test.describe('docs header', () => {
           page,
         }) => {
           await page.setViewportSize({ width: size.width, height: size.height });
-          await page.addInitScript(
-            ([name, direction]) => {
-              localStorage.setItem('star-theme', name);
-              localStorage.setItem('star-direction', direction);
-            },
-            [theme, dir],
-          );
+          await presetStorage(page, 'star-theme', theme);
+          await presetStorage(page, 'star-direction', dir);
           await openPage(page, '/controls/select', 'Select');
           await expect(page.locator('html')).toHaveAttribute('dir', dir);
           await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

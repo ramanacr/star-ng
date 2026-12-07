@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { DOCS_PAGES, example, openPage } from './support';
+import { DOCS_PAGES, example, openPage, presetStorage } from './support';
 
 /**
  * Screen-reader text (`.star-sr-only`) has `position: absolute`. Its box is placed by its
@@ -64,7 +64,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
   test.describe(`screen-reader text stays in its scroll area (${dir})`, () => {
     test.beforeEach(async ({ page }) => {
       // The docs application reads this key when it starts.
-      await page.addInitScript((value) => localStorage.setItem('star-direction', value), dir);
+      await presetStorage(page, 'star-direction', dir);
     });
 
     test('a wide editable table does not give the page a sideways scroll', async ({ page }) => {

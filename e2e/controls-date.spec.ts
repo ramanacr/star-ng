@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, example, openPage as openDocsPage } from './support';
+import { collectErrors, example, openPage as openDocsPage, presetStorage } from './support';
 
 /**
  * Opens a docs page and waits until the date controls are hydrated. The page is prerendered, so
@@ -1122,7 +1122,7 @@ test.describe('popups with time columns fit a small window', () => {
   });
 
   test('in right-to-left the time columns are on the left of the calendar', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
     await openPage(page, '/controls/date-picker', 'Date picker');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     const live = example(page, 'Date and time');

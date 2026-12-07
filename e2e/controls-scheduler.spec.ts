@@ -6,6 +6,7 @@ import {
   openFromNav,
   openPage,
   pageTransitionDone,
+  presetStorage,
 } from './support';
 
 /** Drags with the mouse from the centre of `from` by small steps to a point. */
@@ -279,7 +280,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`muted and cancelled events have AA text contrast in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+    await presetStorage(page, 'star-theme', theme);
     await page.goto('/controls/scheduler');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const area = example(page, "Muted and cancelled days off, with the page's own toolbar");

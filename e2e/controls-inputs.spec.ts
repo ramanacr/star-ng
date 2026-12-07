@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, lowContrast, openPage } from './support';
+import { example, lowContrast, openPage, presetStorage } from './support';
 
 /** Puts a pasted text into a box: the clipboard is not available to the test, so it sends the event. */
 async function paste(page: Page, selector: string, text: string): Promise<void> {
@@ -714,7 +714,7 @@ test.describe('color picker', () => {
 
   test('the color panel uses the theme surface in the dark theme', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.addInitScript(() => localStorage.setItem('star-theme', 'dark'));
+    await presetStorage(page, 'star-theme', 'dark');
     await openPage(page, '/controls/color-picker', 'Color picker');
     await example(page, 'Basic').getByRole('button', { name: 'Custom color' }).click();
     const panel = page.getByRole('dialog', { name: 'Custom color' });
@@ -835,7 +835,7 @@ const PAGES = ['/controls/input-tags', '/controls/select-button', '/controls/chi
 
 for (const theme of ['light', 'dark'] as const) {
   test(`chips and selected segments have AA contrast in the ${theme} theme`, async ({ page }) => {
-    await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+    await presetStorage(page, 'star-theme', theme);
     for (const path of PAGES) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -941,7 +941,7 @@ test.describe('autocomplete leading icon (star-icon-field)', () => {
   for (const dir of ['ltr', 'rtl'] as const) {
     test(`the icon sits at the inline start before the text (${dir})`, async ({ page }) => {
       if (dir === 'rtl') {
-        await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+        await presetStorage(page, 'star-direction', 'rtl');
       }
       await openPage(page, '/controls/autocomplete', 'Autocomplete');
       await expect(page.locator('html')).toHaveAttribute('dir', dir);
@@ -996,7 +996,7 @@ test.describe('autocomplete size sm', () => {
       page,
     }) => {
       if (dir === 'rtl') {
-        await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+        await presetStorage(page, 'star-direction', 'rtl');
       }
       await openPage(page, '/controls/autocomplete', 'Autocomplete');
       await expect(page.locator('html')).toHaveAttribute('dir', dir);

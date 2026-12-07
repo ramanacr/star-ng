@@ -1,5 +1,12 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, editorTool, example, expectClose, openPage } from './support';
+import {
+  collectErrors,
+  editorTool,
+  example,
+  expectClose,
+  openPage,
+  presetStorage,
+} from './support';
 
 const pdf = (name: string, size = 1) => ({
   name,
@@ -848,7 +855,7 @@ test.describe('image', () => {
 test.describe('galleria stage surface', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`the stage is opaque and dark in the ${theme} theme`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+      await presetStorage(page, 'star-theme', theme);
       await openPage(page, '/controls/galleria', 'Galleria');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const stage = example(page, 'Images and thumbnails')

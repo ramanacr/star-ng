@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import * as sass from 'sass';
-import { collectErrors, DOCS_PAGES } from './support';
+import { collectErrors, DOCS_PAGES, presetStorage } from './support';
 
 /**
  * Every docs page is prerendered: the production build writes `<route>/index.html` with the
@@ -139,7 +139,7 @@ test.describe('saved text direction on the prerendered page', () => {
     );
 
   test('a saved rtl choice sets dir="rtl" before the application runs', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
     await blockApplication(page);
     await page.goto('/controls/table');
     // The prerendered HTML says dir="ltr": only the first-paint script can have set this.
@@ -179,8 +179,8 @@ test.describe('saved text direction on the prerendered page', () => {
 
   test('the application keeps rtl: no flip, no console error', async ({ page }) => {
     const errors = collectErrors(page);
+    await presetStorage(page, 'star-direction', 'rtl');
     await page.addInitScript(() => {
-      localStorage.setItem('star-direction', 'rtl');
       // Every value that `dir` on <html> gets while the page loads.
       const seen: (string | null)[] = [];
       (window as unknown as { __dirSeen: typeof seen }).__dirSeen = seen;

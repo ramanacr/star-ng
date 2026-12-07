@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Locator, Page, test } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
-import { DOCS_PAGES, example } from './support';
+import { DOCS_PAGES, example, presetStorage } from './support';
 
 /**
  * Automated accessibility scan (axe-core) of the docs application.
@@ -107,7 +107,7 @@ async function scan(page: Page, where: string, rules?: readonly string[]): Promi
 
 /** Opens a docs page in the given theme, without motion, and waits until it has settled. */
 async function openForScan(page: Page, path: string, theme: Theme): Promise<void> {
-  await page.addInitScript((name) => localStorage.setItem('star-theme', name), theme);
+  await presetStorage(page, 'star-theme', theme);
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.goto(path);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

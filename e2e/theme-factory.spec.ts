@@ -1,17 +1,12 @@
 import { expect, Page, test } from '@playwright/test';
-import { collectErrors, example, openPage } from './support';
+import { collectErrors, example, openPage, presetStorage } from './support';
 
 const PATH = 'guides/theme-factory';
 const HEADING = 'Theme factory and glass theme';
 
 async function open(page: Page, theme: 'light' | 'dark', dir: 'ltr' | 'rtl' = 'ltr') {
-  await page.addInitScript(
-    ([t, d]) => {
-      localStorage.setItem('star-theme', t);
-      localStorage.setItem('star-direction', d);
-    },
-    [theme, dir],
-  );
+  await presetStorage(page, 'star-theme', theme);
+  await presetStorage(page, 'star-direction', dir);
   await openPage(page, PATH, HEADING);
 }
 

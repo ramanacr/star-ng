@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { DOCS_PAGES } from './support';
+import { DOCS_PAGES, presetStorage } from './support';
 
 /**
  * A scroll area (`overflow: auto` or `scroll` on an axis) whose content is a few pixels larger
@@ -58,7 +58,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
   test.describe(`no scroll area overflows by a few pixels (${dir})`, () => {
     test.beforeEach(async ({ page }) => {
       // The docs application reads this key when it starts.
-      await page.addInitScript((value) => localStorage.setItem('star-direction', value), dir);
+      await presetStorage(page, 'star-direction', dir);
     });
 
     for (const path of DOCS_PAGES) {

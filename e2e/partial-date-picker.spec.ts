@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, example, openPage as openDocsPage } from './support';
+import { collectErrors, example, openPage as openDocsPage, presetStorage } from './support';
 
 /**
  * `star-partial-date-picker` on the date picker page: typed entry of a full date, a month and
@@ -219,7 +219,7 @@ test.describe('partial date picker', () => {
 
 test.describe('partial date picker, right-to-left', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
   });
 
   test('the precision options run from right to left and the month view keys follow', async ({

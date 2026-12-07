@@ -1,6 +1,6 @@
 import { Browser, BrowserContext, expect, Page, test } from '@playwright/test';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { example, openPage } from './support';
+import { example, openPage, presetStorage } from './support';
 
 // Every test prints with page.pdf(), which only Chromium has.
 test.skip(({ browserName }) => browserName !== 'chromium', 'page.pdf() needs Chromium');
@@ -753,7 +753,7 @@ test.describe('table print: state of the table', () => {
     browser,
   }) => {
     const context = await browser.newContext({ colorScheme: 'dark' });
-    await context.addInitScript(() => localStorage.setItem('star-theme', 'dark'));
+    await presetStorage(context, 'star-theme', 'dark');
     const page = await context.newPage();
     const captured = await capture(page, 'Print invoices', 'Print a long table');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -976,7 +976,7 @@ test.describe('table print: language and direction', () => {
     let printout: Printout;
     test.beforeAll(async ({ browser }) => {
       const context = await browser.newContext();
-      await context.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+      await presetStorage(context, 'star-direction', 'rtl');
       const page = await context.newPage();
       const captured = await capture(page, 'Print invoices', 'Print a long table');
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

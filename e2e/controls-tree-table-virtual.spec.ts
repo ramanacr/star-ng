@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { collectErrors, example, openPage } from './support';
+import { collectErrors, example, openPage, presetStorage } from './support';
 
 // Windowed rendering of the tree table, on the docs example "Large tree table with windowed
 // rendering": 10 sites x 10 warehouses x 10 aisles x 10 bins = 11,110 open rows.
@@ -396,7 +396,7 @@ test.describe('windowed tree table', () => {
 
 test.describe('windowed tree table, right-to-left', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
   });
 
   test('Arrow left opens a branch, Arrow right goes to the parent that is not rendered', async ({

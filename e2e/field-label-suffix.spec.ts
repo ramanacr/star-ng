@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, presetStorage } from './support';
 
 /**
  * Field: marker right after the label text (`labelSuffix`, `labelSuffixTooltip` and
@@ -72,7 +72,7 @@ test.describe('Field label suffix', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`the marker reaches 4.5:1 on its background (${theme})`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+      await presetStorage(page, 'star-theme', theme);
       await openPage(page, '/controls/field', 'Field and input');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const live = example(page, HEADING);
