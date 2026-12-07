@@ -117,6 +117,33 @@ test.describe('firefox crash probe', () => {
     await run(page, [STEPS[0], STEPS[1], STEPS[2], snap, snap, ...STEPS.slice(-2)], 'aria snapshot');
   });
 
+  // CSS overrides on the crashing sequence (#245 suspects: text-wrap pretty and balance).
+  const CSS: Record<string, string> = {
+    'control': '',
+    'no text-wrap': '* { text-wrap: wrap !important; }',
+    'no pretty': '.star-page-outline__link, .docs-page__lead { text-wrap: wrap !important; }',
+    'no balance': '.docs-page__header h1 { text-wrap: wrap !important; }',
+    'no overflow-wrap': '.star-page-outline__link { overflow-wrap: normal !important; }',
+    'no transitions': '*, *::before, *::after { transition: none !important; animation: none !important; }',
+  };
+  for (const [name, css] of Object.entries(CSS)) {
+    test(`css ${name} @firefox-probe`, async ({ page }) => {
+      test.setTimeout(60_000);
+      if (css) {
+        await page.addInitScript((text) => {
+          const add = () => {
+            const style = document.createElement('style');
+            style.textContent = text;
+            (document.head ?? document.documentElement).append(style);
+          };
+          if (document.documentElement) add();
+          else document.addEventListener('DOMContentLoaded', add);
+        }, css);
+      }
+      await run(page, STEPS, `css ${name}`);
+    });
+  }
+
   // Without a viewport change: the default 1280x720 of the device.
   test('default viewport @firefox-probe', async ({ page }) => {
     test.setTimeout(60_000);
