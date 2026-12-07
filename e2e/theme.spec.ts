@@ -1,7 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { example, lowContrast, openPage } from './support';
+import { example, lowContrast, openPage, presetStorage } from './support';
 
 /** Blocks every JavaScript file of the application except the external first-paint file. */
 async function blockAppScripts(page: Page): Promise<void> {
@@ -14,7 +14,7 @@ async function blockAppScripts(page: Page): Promise<void> {
 
 test.describe('theme', () => {
   test('applies the saved dark theme before the application starts', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-theme', 'dark'));
+    await presetStorage(page, 'star-theme', 'dark');
     // Stop the application scripts: only index.html and the external first-paint file run, so
     // the attribute comes from that file.
     await blockAppScripts(page);
@@ -122,7 +122,7 @@ const PAGES = [
 
 for (const theme of ['light', 'dark'] as const) {
   test(`filled controls have AA contrast in the ${theme} theme`, async ({ page }) => {
-    await page.addInitScript((name) => localStorage.setItem('star-theme', name), theme);
+    await presetStorage(page, 'star-theme', theme);
     let measured = 0;
     for (const path of PAGES) {
       await page.goto(path);
@@ -139,7 +139,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`outlined, text and link buttons have AA text on the surface in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.addInitScript((name) => localStorage.setItem('star-theme', name), theme);
+    await presetStorage(page, 'star-theme', theme);
     await page.goto('/controls/button');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const buttons = page.locator('.star-btn--outlined, .star-btn--text, .star-btn--link');
@@ -168,7 +168,7 @@ for (const theme of ['light', 'dark'] as const) {
   });
 
   test(`page text has AA contrast in the ${theme} theme`, async ({ page }) => {
-    await page.addInitScript((name) => localStorage.setItem('star-theme', name), theme);
+    await presetStorage(page, 'star-theme', theme);
     await page.goto('/controls/field');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     // The page loads lazily: wait for a field before reading its colors.

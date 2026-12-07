@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openFromNav, openPage } from './support';
+import { example, openFromNav, openPage, presetStorage } from './support';
 
 /**
  * Right-to-left behavior of the controls in a real browser: key direction, which side a popup
@@ -10,7 +10,7 @@ import { example, openFromNav, openPage } from './support';
 
 test.describe('right-to-left controls', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
   });
 
   const popup = (page: Page) => page.locator('.cdk-overlay-container');
@@ -781,7 +781,7 @@ test.describe('right-to-left controls', () => {
     });
 
     test('mirrored icons stay as they are in left-to-right', async ({ page }) => {
-      await page.addInitScript(() => localStorage.setItem('star-direction', 'ltr'));
+      await presetStorage(page, 'star-direction', 'ltr');
       await openPage(page, '/controls/paginator', 'Paginator');
       const live = example(page, 'Pages of a list');
       expect(await scaleOf(live.locator('[aria-label="Next page"] i'))).toBe('none');
@@ -876,7 +876,7 @@ test.describe('right-to-left controls', () => {
     test('tooltips, menus and the tree follow a switch from ltr to rtl without a reload', async ({
       page,
     }) => {
-      await page.addInitScript(() => localStorage.setItem('star-direction', 'ltr'));
+      await presetStorage(page, 'star-direction', 'ltr');
       await openPage(page, '/controls/tooltip', 'Tooltip');
       const live = example(page, 'Positions');
       const tooltip = page.getByRole('tooltip');

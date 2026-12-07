@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, presetStorage } from './support';
 
 /**
  * Issue #222: radios in the rows of a table, linked to one `star-radio-group` with `group`. The
@@ -94,7 +94,7 @@ test.describe('linked radios in a table (#222)', () => {
   test('right-to-left: Arrow left is the next radio, as in a native radio group', async ({
     page,
   }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await radio(page, 'Invoice').focus();

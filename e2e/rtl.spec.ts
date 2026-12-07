@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { collectErrors, DOCS_PAGES } from './support';
+import { collectErrors, DOCS_PAGES, presetStorage } from './support';
 
 const PAGES = DOCS_PAGES;
 
@@ -94,7 +94,7 @@ async function sweep(page: Page): Promise<Finding[]> {
 test.describe('right-to-left sweep', () => {
   test.beforeEach(async ({ page }) => {
     // The docs application reads this key when it starts, like a product that saves the choice.
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
   });
 
   test('the sweep covers the whole navigation', () => {

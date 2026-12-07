@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openFromNav, openPage } from './support';
+import { example, openFromNav, openPage, presetStorage } from './support';
 
 /**
  * The "On this page" outline of the docs shell (the library's `star-page-outline`, in a third
@@ -205,7 +205,7 @@ test.describe('docs page outline', () => {
   });
 
   test('mirrors in right-to-left', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
     await openPage(page, '/controls/button', 'Button');
     const nav = outline(page);
     await expect(nav).toBeVisible();

@@ -1,7 +1,13 @@
 import { expect, Locator, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectErrors, example, lowContrast, openPage as openDocsPage } from './support';
+import {
+  collectErrors,
+  example,
+  lowContrast,
+  openPage as openDocsPage,
+  presetStorage,
+} from './support';
 
 /**
  * Opens a docs page and waits until the page is hydrated. The page is prerendered, so it is
@@ -1705,7 +1711,7 @@ test.describe('table: row tones', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`toned rows have AA contrast in the ${theme} theme`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+      await presetStorage(page, 'star-theme', theme);
       await openPage(page, '/controls/table', 'Table');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const live = example(page, 'Row tones and row classes');

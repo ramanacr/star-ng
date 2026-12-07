@@ -1,4 +1,4 @@
-import { expect, Locator, Page, test } from '@playwright/test';
+import { BrowserContext, expect, Locator, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -217,4 +217,27 @@ export async function editorTool(live: Locator, name: string): Promise<Locator> 
     await live.getByRole('button', { name: 'More actions' }).click();
   }
   return control;
+}
+
+/**
+ * Stores a value in `localStorage` before the page scripts run, like a product that saved the
+ * visitor's choice (theme, direction). The official Firefox (WebDriver BiDi) also runs init scripts
+ * in the first `about:blank` document, where storage throws "The operation is insecure"; that
+ * document is skipped.
+ */
+export async function presetStorage(
+  target: Page | BrowserContext,
+  key: string,
+  value: string,
+): Promise<void> {
+  await target.addInitScript(
+    ([name, text]) => {
+      try {
+        localStorage.setItem(name, text);
+      } catch {
+        // A document without storage (about:blank): the docs page itself sets it.
+      }
+    },
+    [key, value] as const,
+  );
 }

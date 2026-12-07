@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, presetStorage } from './support';
 
 /**
  * `look="pills"` of `star-select-button` on the select button page: separate pills with counts,
@@ -172,7 +172,7 @@ test.describe('select button pills', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`counts have AA contrast, selected and not, in the ${theme} theme`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+      await presetStorage(page, 'star-theme', theme);
       await openPage(page, PAGE, HEADING);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const group = pills(page);
@@ -187,7 +187,7 @@ test.describe('select button pills', () => {
   test('right-to-left: the first pill is on the right and Arrow left selects the next', async ({
     page,
   }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
     await openPage(page, PAGE, HEADING);
     const group = pills(page);
     const all = group.getByRole('radio', { name: 'All', exact: true });

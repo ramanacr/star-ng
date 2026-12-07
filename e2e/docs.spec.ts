@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectErrors, DOCS_PAGES, example, openPage } from './support';
+import { collectErrors, DOCS_PAGES, example, openPage, presetStorage } from './support';
 
 /** The groups of the docs navigation. */
 const NAV_GROUPS = 15;
@@ -426,7 +426,7 @@ test.describe('docs application', () => {
   test('right-to-left: the guide line and the arrow keys follow the writing direction', async ({
     page,
   }) => {
-    await page.addInitScript(() => localStorage.setItem('star-direction', 'rtl'));
+    await presetStorage(page, 'star-direction', 'rtl');
     await openPage(page, '/controls/table', 'Table');
     const nav = page.getByRole('navigation', { name: 'Pages' });
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

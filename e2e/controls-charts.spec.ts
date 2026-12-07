@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { example, openPage } from './support';
+import { example, openPage, presetStorage } from './support';
 
 const PATH = '/controls/chart';
 
@@ -344,7 +344,7 @@ test.describe('chart', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`series colors come from the tokens in the ${theme} theme`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });
-      await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+      await presetStorage(page, 'star-theme', theme);
       await openPage(page, PATH, 'Chart');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
@@ -673,7 +673,7 @@ test.describe('chart', () => {
       page,
     }) => {
       await page.emulateMedia({ colorScheme: theme });
-      await page.addInitScript((value) => localStorage.setItem('star-theme', value), theme);
+      await presetStorage(page, 'star-theme', theme);
       await openPage(page, PATH, 'Chart');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const fills = (marks: Locator) =>
