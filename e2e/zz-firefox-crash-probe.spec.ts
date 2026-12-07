@@ -144,6 +144,45 @@ test.describe('firefox crash probe', () => {
     });
   }
 
+  // Same sequence with CSS locators, with role locators on another nav, and mixed.
+  const navCss = (p: Page) => p.locator('nav[aria-label="On this page"]');
+  const ENGINE: Record<string, Step[]> = {
+    'css only': [
+      ['css visible', (p) => expect(navCss(p)).toBeVisible()],
+      ['css links', (p) => navCss(p).locator('a').allTextContents()],
+    ],
+    'role visible, css links': [
+      ['role visible', (p) => expect(outline(p)).toBeVisible()],
+      ['css links', (p) => navCss(p).locator('a').allTextContents()],
+    ],
+    'css visible, role links': [
+      ['css visible', (p) => expect(navCss(p)).toBeVisible()],
+      ['role links', (p) => navCss(p).getByRole('link').allTextContents()],
+    ],
+    'role links on main': [
+      ['role main', (p) => expect(p.getByRole('main')).toBeVisible()],
+      ['role links main', (p) => p.getByRole('main').getByRole('link').allTextContents()],
+    ],
+    'role count': [
+      ['role visible', (p) => expect(outline(p)).toBeVisible()],
+      ['role link count', (p) => outline(p).getByRole('link').count()],
+    ],
+    'role links twice': [
+      ['role links', (p) => outline(p).getByRole('link').allTextContents()],
+      ['role links again', (p) => outline(p).getByRole('link').allTextContents()],
+    ],
+    'role visible twice': [
+      ['role visible', (p) => expect(outline(p)).toBeVisible()],
+      ['role visible again', (p) => expect(outline(p)).toBeVisible()],
+    ],
+  };
+  for (const [name, steps] of Object.entries(ENGINE)) {
+    test(`engine ${name} @firefox-probe`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await run(page, [STEPS[0], STEPS[1], STEPS[2], ...steps, ...STEPS.slice(-2)], `engine ${name}`);
+    });
+  }
+
   // Without a viewport change: the default 1280x720 of the device.
   test('default viewport @firefox-probe', async ({ page }) => {
     test.setTimeout(60_000);
