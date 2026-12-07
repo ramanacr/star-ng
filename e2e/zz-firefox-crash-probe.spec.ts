@@ -75,6 +75,48 @@ test.describe('firefox crash probe', () => {
     });
   }
 
+  // Pairs: one earlier step, then the outline links.
+  for (let index = 1; index < 6; index++) {
+    test(`pair ${STEPS[index][0]} + outline links @firefox-probe`, async ({ page }) => {
+      test.setTimeout(60_000);
+      const steps: Step[] = [STEPS[0], STEPS[1], STEPS[2], STEPS[index], STEPS[6], ...STEPS.slice(-2)];
+      await run(page, steps, `pair ${STEPS[index][0]}`);
+    });
+  }
+
+  test('outline links twice @firefox-probe', async ({ page }) => {
+    test.setTimeout(60_000);
+    await run(page, [STEPS[0], STEPS[1], STEPS[2], STEPS[6], STEPS[6], STEPS[6], ...STEPS.slice(-2)], 'links x3');
+  });
+
+  // The same reads in plain DOM code, without the selector engine of Playwright.
+  test('plain DOM @firefox-probe', async ({ page }) => {
+    test.setTimeout(60_000);
+    const dom: Step = [
+      'dom reads',
+      (p) =>
+        p.evaluate(() => {
+          const nav = document.querySelector('nav[aria-label="On this page"]');
+          const out: unknown[] = [nav?.getBoundingClientRect().height];
+          out.push([...document.querySelectorAll('#main h2')].map((h) => h.textContent));
+          out.push([...(nav?.querySelectorAll('a') ?? [])].map((a) => a.textContent));
+          for (const element of document.querySelectorAll('*')) {
+            getComputedStyle(element).display;
+            getComputedStyle(element, '::before').content;
+            getComputedStyle(element, '::after').content;
+          }
+          return out;
+        }),
+    ];
+    await run(page, [STEPS[0], STEPS[1], STEPS[2], dom, dom, ...STEPS.slice(-2)], 'plain DOM');
+  });
+
+  test('aria snapshot @firefox-probe', async ({ page }) => {
+    test.setTimeout(60_000);
+    const snap: Step = ['aria snapshot', (p) => p.locator('body').ariaSnapshot()];
+    await run(page, [STEPS[0], STEPS[1], STEPS[2], snap, snap, ...STEPS.slice(-2)], 'aria snapshot');
+  });
+
   // Without a viewport change: the default 1280x720 of the device.
   test('default viewport @firefox-probe', async ({ page }) => {
     test.setTimeout(60_000);
