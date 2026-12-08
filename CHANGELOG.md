@@ -4,6 +4,12 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-08
+
+This section is the second 1.0 release candidate (`1.0.0-rc.1`, dist-tag `next`). It fixes the size of doughnut and pie charts after an update from 0.12 ([#260](https://github.com/ramanacr/star-ng/issues/260)). The public API is unchanged from 1.0.0-rc.0.
+
+If you already use 1.0.0-rc.0, `ng update` does not run the 1.0 migration again, so it does not list your charts. Check your doughnut and pie charts with item 5 of "Migrating to 1.0" below.
+
 ### Added
 
 - `ng update @star-ng/ui` (0.12 to 1.0) lists every `<star-chart type="doughnut">` and `type="pie"`, and every chart with a bound `[type]`, in `.html` files and inline templates. It does not change them: from 1.0 these charts are about twice as high in a narrow card ([#260](https://github.com/ramanacr/star-ng/issues/260)). The warning says how to keep the 0.12 size.
