@@ -14,9 +14,11 @@ import {
   Service,
   signal,
   viewChild,
+  WritableSignal,
 } from '@angular/core';
 import { StarButton, StarButtonVariant } from '@star-ng/ui/button';
 import {
+  injectStarConfig,
   STAR_SLOT_HOST,
   STAR_UI_TEXT,
   StarSlot,
@@ -61,12 +63,58 @@ export interface StarConfirmOptions {
   readonly target?: HTMLElement | ElementRef<HTMLElement>;
 }
 
+/** Input types of `prompt()`. */
+export type StarPromptInputType =
+  'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url';
+
+/**
+ * Options of `StarConfirmService.prompt()`: the options of `ask()` without `rejectVisible` and
+ * `defaultFocus` (a prompt can always be cancelled, and the field gets the first focus), and the
+ * options of the text field.
+ */
+export interface StarPromptOptions extends Omit<
+  StarConfirmOptions,
+  'rejectVisible' | 'defaultFocus'
+> {
+  /**
+   * Visible label of the field. Without it, the message is the accessible name of the field
+   * (`aria-labelledby`).
+   */
+  readonly label?: string;
+  /** Start value of the field. It is selected when the field gets the focus. Default `''`. */
+  readonly value?: string;
+  readonly placeholder?: string;
+  /** Type of the `input` element. Default `text`. The answer is always a string. */
+  readonly type?: StarPromptInputType;
+  /** Accept with an empty (or blank) value shows the error `valueRequired` of the UI text. */
+  readonly required?: boolean;
+  readonly maxLength?: number;
+  /** `autocomplete` attribute of the field. Default `off`. */
+  readonly autocomplete?: string;
+  /**
+   * Runs on accept, after `required`. Return an error text to keep the question open and show the
+   * text under the field, or `null` to accept the value.
+   */
+  readonly validate?: (value: string) => string | null;
+}
+
+/** State of the text field of a `prompt()` request. */
+interface PromptField {
+  readonly value: WritableSignal<string>;
+  readonly error: WritableSignal<string | null>;
+  /** The start value was selected on the first focus. */
+  selected: boolean;
+}
+
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
-interface PendingConfirm extends StarConfirmOptions {
+interface PendingConfirm
+  extends StarConfirmOptions, Partial<Omit<StarPromptOptions, keyof StarConfirmOptions>> {
   /** `target` as an element, or `null` for a dialog. */
   readonly anchor: HTMLElement | null;
+  /** The text field of a `prompt()` request. */
+  readonly field?: PromptField;
   readonly resolve: (accepted: boolean) => void;
 }
 
@@ -161,14 +209,42 @@ export class StarConfirmService {
   readonly current = computed(() => this.queue()[0] ?? null);
 
   ask(options: StarConfirmOptions): Promise<boolean> {
+    return this.enqueue(options);
+  }
+
+  /**
+   * Queues a question with a text field (AlertifyJS `prompt`, `window.prompt`). Returns a promise
+   * of the value on accept, or `null` on reject, Escape, the close button or a click outside.
+   * Enter in the field accepts. `required` and `validate` keep the question open with an error
+   * under the field. With `target`, the field shows in the popup next to the element.
+   *
+   * ```ts
+   * const name = await this.confirm.prompt({ header: 'Rename file', message: 'New name',
+   *   value: file.name, required: true });
+   * if (name !== null) rename(file, name);
+   * ```
+   */
+  prompt(options: StarPromptOptions): Promise<string | null> {
+    const field: PromptField = {
+      value: signal(options.value ?? ''),
+      error: signal<string | null>(null),
+      selected: false,
+    };
+    return this.enqueue(options, field).then((accepted) => (accepted ? field.value() : null));
+  }
+
+  private enqueue(options: StarConfirmOptions, field?: PromptField): Promise<boolean> {
     const target = options.target;
     const anchor = target instanceof ElementRef ? target.nativeElement : (target ?? null);
     return new Promise<boolean>((resolve) =>
-      this.queue.update((queue) => [...queue, { ...options, anchor, resolve }]),
+      this.queue.update((queue) => [...queue, { ...options, anchor, field, resolve }]),
     );
   }
 
-  /** Resolves the visible request. */
+  /**
+   * Resolves the visible request. The host calls it. For a `prompt()`, `settle(true)` accepts the
+   * current value without `required` and `validate`.
+   */
   settle(accepted: boolean): void {
     const current = this.current();
     if (!current) return;
@@ -216,7 +292,7 @@ export class StarConfirmService {
       <star-button
         [size]="size"
         [variant]="acceptVariant(options)"
-        [attr.data-autofocus]="focus ? '' : null"
+        [attr.data-autofocus]="focus === 'accept' ? '' : null"
         (pressed)="answer(true)"
       >
         @if (parts().get('acceptIcon'); as custom) {
@@ -232,7 +308,7 @@ export class StarConfirmService {
       @if (parts().get('footer'); as custom) {
         <ng-container *ngTemplateOutlet="custom; context: context(options)" />
       } @else {
-        @let accept = focusAccept(options);
+        @let accept = firstFocus(options);
         @let acceptFirst = buttonOrder(options) === 'accept-first';
         @if (acceptFirst) {
           <ng-container
@@ -246,7 +322,7 @@ export class StarConfirmService {
           <star-button
             [size]="size"
             variant="ghost"
-            [attr.data-autofocus]="accept ? null : ''"
+            [attr.data-autofocus]="accept === 'reject' ? '' : null"
             (pressed)="answer(false)"
           >
             @if (parts().get('rejectIcon'); as custom) {
@@ -269,6 +345,43 @@ export class StarConfirmService {
             "
           />
         }
+      }
+    </ng-template>
+    <!-- The text field of a prompt() request, under the message. -->
+    <ng-template #field let-options let-messageId="messageId">
+      @if (options.field; as field) {
+        @let error = field.error();
+        <div data-star-part="promptPanel" class="star-confirm__field">
+          @if (options.label) {
+            <label data-star-part="promptLabel" class="star-confirm__label" [for]="inputId">{{
+              options.label
+            }}</label>
+          }
+          <input
+            data-star-part="promptInput"
+            class="star-confirm__input"
+            [class.star-confirm__input--filled]="filled"
+            data-autofocus
+            [id]="inputId"
+            [type]="options.type ?? 'text'"
+            [value]="field.value()"
+            [attr.placeholder]="options.placeholder ?? null"
+            [attr.maxlength]="options.maxLength ?? null"
+            [attr.autocomplete]="options.autocomplete ?? 'off'"
+            [attr.aria-required]="options.required ? 'true' : null"
+            [attr.aria-labelledby]="options.label ? null : messageId"
+            [attr.aria-invalid]="error ? 'true' : null"
+            [attr.aria-describedby]="error ? errorId : null"
+            (input)="onFieldInput(field, $event)"
+            (focus)="onFieldFocus(field, $event)"
+            (keydown.enter)="onFieldEnter($event)"
+          />
+          @if (error) {
+            <p data-star-part="errorText" class="star-confirm__error" [id]="errorId" role="alert">
+              {{ error }}
+            </p>
+          }
+        </div>
       }
     </ng-template>
     <ng-template #message let-options>
@@ -299,6 +412,9 @@ export class StarConfirmService {
               <ng-container *ngTemplateOutlet="message; context: { $implicit: popup }" />
             </div>
           </div>
+          <ng-container
+            *ngTemplateOutlet="field; context: { $implicit: popup, messageId: popupMessageId }"
+          />
           <div data-star-part="actionList" class="star-confirm__actions">
             <ng-container *ngTemplateOutlet="actions; context: { $implicit: popup, size: 'sm' }" />
           </div>
@@ -327,10 +443,15 @@ export class StarConfirmService {
       @if (request) {
         <div data-star-part="dialogPanel" class="star-confirm">
           <ng-container *ngTemplateOutlet="icon; context: { $implicit: request }" />
-          <div data-star-part="messageText" class="star-confirm__message">
+          <div data-star-part="messageText" class="star-confirm__message" [id]="dialogMessageId">
             <ng-container *ngTemplateOutlet="message; context: { $implicit: request }" />
           </div>
         </div>
+      }
+      @if (request?.field) {
+        <ng-container
+          *ngTemplateOutlet="field; context: { $implicit: request, messageId: dialogMessageId }"
+        />
       }
       <!-- One root element per block: the dialog projects the footer by its attribute. -->
       @if (request) {
@@ -346,7 +467,13 @@ export class StarConfirmHost {
   protected readonly text = inject(STAR_UI_TEXT);
   private readonly defaults = inject(STAR_DIALOG_DEFAULTS);
   private readonly popover = viewChild.required(StarPopover);
-  protected readonly popupMessageId = inject(_IdGenerator).getId('star-confirm-message-');
+  /** The field follows `inputVariant` of `provideStarNg`. */
+  protected readonly filled = injectStarConfig().inputVariant === 'filled';
+  private readonly ids = inject(_IdGenerator);
+  protected readonly popupMessageId = this.ids.getId('star-confirm-message-');
+  protected readonly dialogMessageId = this.ids.getId('star-confirm-message-');
+  protected readonly inputId = this.ids.getId('star-prompt-input-');
+  protected readonly errorId = this.ids.getId('star-prompt-error-');
   private readonly slots = contentChildren(StarSlot, { descendants: true });
   protected readonly messageTemplate = starSlot<StarConfirmMessageContext>(
     this.slots,
@@ -394,9 +521,41 @@ export class StarConfirmHost {
     });
   }
 
-  /** The reject button gets the first focus, unless `defaultFocus` is `accept` or it is hidden. */
-  protected focusAccept(options: StarConfirmOptions): boolean {
-    return options.defaultFocus === 'accept' || options.rejectVisible === false;
+  /**
+   * The element with the first focus: the field of a prompt, else the reject button, unless
+   * `defaultFocus` is `accept` or the reject button is hidden.
+   */
+  protected firstFocus(options: PendingConfirm): 'field' | 'accept' | 'reject' {
+    if (options.field) return 'field';
+    return options.defaultFocus === 'accept' || options.rejectVisible === false
+      ? 'accept'
+      : 'reject';
+  }
+
+  protected onFieldInput(field: PromptField, event: Event): void {
+    field.value.set((event.target as HTMLInputElement).value);
+    field.error.set(null);
+  }
+
+  /** Selects the start value once, so typing replaces it (like `window.prompt`). */
+  protected onFieldFocus(field: PromptField, event: Event): void {
+    if (field.selected) return;
+    field.selected = true;
+    (event.target as HTMLInputElement).select();
+  }
+
+  /** Enter accepts, except while an input method composes text. */
+  protected onFieldEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    this.answer(true);
+  }
+
+  /** The error of the field for an accept: `required`, then `validate`. */
+  private fieldError(request: PendingConfirm, field: PromptField): string | null {
+    const value = field.value();
+    if (request.required && !value.trim()) return this.text.valueRequired;
+    return request.validate?.(value) ?? null;
   }
 
   /** `buttonOrder` of the request, else `confirmButtonOrder` of the dialog defaults. */
@@ -427,11 +586,28 @@ export class StarConfirmHost {
 
   /** A popup button: close the popup first, so the focus returns to the target. */
   protected answer(accepted: boolean): void {
+    const current = this.confirm.current();
+    if (accepted && current?.field) {
+      const error = this.fieldError(current, current.field);
+      if (error) {
+        current.field.error.set(error);
+        this.focusField();
+        return;
+      }
+    }
     if (this.shownPopup && this.shownPopup === this.confirm.current()) {
       this.shownPopup = null;
       this.popover().hide();
     }
     this.confirm.settle(accepted);
+  }
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Back to the field after a failed accept (the dialog or the popup in the top layer). */
+  private focusField(): void {
+    const doc = this.host.nativeElement.ownerDocument;
+    doc.getElementById(this.inputId)?.focus();
   }
 
   /** Outside click or Escape closes the popup: treat as reject. */

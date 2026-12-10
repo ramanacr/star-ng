@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 640,
+      "uses": 641,
       "files": 141
     },
     "takeUntilDestroyed": {
@@ -107,7 +107,7 @@ export const FEATURE_COUNTS = {
       "files": 28
     },
     "if": {
-      "uses": 878,
+      "uses": 882,
       "files": 114
     },
     "for": {
@@ -119,7 +119,7 @@ export const FEATURE_COUNTS = {
       "files": 11
     },
     "let": {
-      "uses": 62,
+      "uses": 63,
       "files": 27
     },
     "host": {
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1055,
+      "uses": 1058,
       "files": 130
     },
     "computed": {
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 295,
+  "specFiles": 296,
   "pages": 151
 } as const;

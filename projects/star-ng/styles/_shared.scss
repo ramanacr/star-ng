@@ -223,3 +223,50 @@ $star-disabled-opacity: 0.5;
     }
   }
 }
+
+// The text box of `.star-input` (`_field.scss`). The prompt field of the confirm host
+// (`_dialog.scss`) uses it too: the dialog partial is critical CSS of an app shell, and the field
+// partial stays out of it.
+@mixin star-text-input($native-types: datetime file number search) {
+  width: 100%;
+  border-radius: var(--star-input-radius);
+  border: 1px solid var(--star-border);
+  background: var(--star-surface-muted);
+  padding: 0.625rem 0.875rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: var(--star-input-font-weight);
+  color: var(--star-text-strong);
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+  // `color` and `range` are not text boxes: use `star-color-picker` and `star-slider`.
+  @include star-native-field-reset($native-types);
+
+  &::placeholder {
+    color: var(--star-text-muted);
+    font-weight: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus {
+    border-color: var(--star-accent);
+    @include star-focus-shadow(var(--star-focus-ring));
+    background: var(--star-surface);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--star-danger);
+  }
+}
+
+// `variant="filled"`: a filled surface with a line at the end of the block instead of a border on
+// every side.
+@mixin star-text-input-filled {
+  border-color: transparent;
+  border-block-end-color: var(--star-border-strong);
+}

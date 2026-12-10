@@ -910,6 +910,27 @@ const STATES: readonly State[] = [
     },
   },
   {
+    name: 'prompt dialog with an error',
+    path: 'controls/confirm',
+    open: async (page) => {
+      await example(page, 'Prompt for a value')
+        .getByRole('button', { name: 'Rename file' })
+        .click();
+      const prompt = page.getByRole('alertdialog');
+      await prompt.getByRole('textbox', { name: 'File name' }).fill('');
+      await prompt.getByRole('button', { name: 'Rename' }).click();
+      await expect(prompt.getByRole('alert')).toBeVisible();
+    },
+  },
+  {
+    name: 'prompt popup',
+    path: 'controls/confirm',
+    open: async (page) => {
+      await example(page, 'Prompt for a value').getByRole('button', { name: 'Add a note' }).click();
+      await expect(page.getByRole('alertdialog')).toBeVisible();
+    },
+  },
+  {
     name: 'confirm popup',
     path: 'controls/confirm',
     open: async (page) => {

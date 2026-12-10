@@ -10,7 +10,7 @@ import { DOCS, DocsRow } from '../shared/docs';
   template: `
     <docs-page
       heading="Confirm"
-      lead="A question that the user answers with accept or reject. StarConfirmService.ask returns a promise: true for accept, false for reject, Escape, the close button or a click outside. One star-confirm-host in the app shell shows the question."
+      lead="A question that the user answers with accept or reject. StarConfirmService.ask returns a promise: true for accept, false for reject, Escape, the close button or a click outside. StarConfirmService.prompt asks for a text and returns the value, or null. One star-confirm-host in the app shell shows the question."
       importFrom="import { StarConfirmHost, StarConfirmService } from '@star-ng/ui/dialog';"
     >
       <docs-example
@@ -53,6 +53,33 @@ import { DOCS, DocsRow } from '../shared/docs';
       >
         <div class="docs-row">
           <star-button variant="secondary" (pressed)="saveDraft()">Save draft</star-button>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Prompt for a value"
+        source="confirm/prompt"
+        [script]="promptScript"
+        note="prompt asks for a text and returns a promise of the value, or null for reject, Escape or the close button. The field gets the first focus with its start value selected, and Enter accepts. required and validate keep the question open and show the error under the field, which is announced. Without label, the message names the field. With target, the field shows in the popup."
+      >
+        <div class="docs-stack">
+          <div class="docs-row">
+            <star-button
+              variant="secondary"
+              leadingIcon="ph-bold ph-pencil-simple"
+              (pressed)="rename()"
+            >
+              Rename file
+            </star-button>
+            <star-button
+              variant="ghost"
+              leadingIcon="ph-bold ph-note-pencil"
+              (pressed)="addNote($event)"
+            >
+              Add a note
+            </star-button>
+          </div>
+          <p class="docs-output" role="status">Prompt result: {{ promptResult() }}</p>
         </div>
       </docs-example>
 
@@ -159,6 +186,8 @@ export class ConfirmPage {
   protected readonly result = signal('none');
   protected readonly popupResult = signal('none');
   protected readonly rowResult = signal('none');
+  protected readonly promptResult = signal('none');
+  protected readonly fileName = signal('Q4 report.pdf');
   protected readonly invoices = signal([
     { id: 'INV-2041', amount: '1,240.00 EUR' },
     { id: 'INV-2042', amount: '310.50 EUR' },
@@ -208,6 +237,32 @@ export class ConfirmPage {
       buttonOrder: 'accept-first',
     });
     this.result.set(accepted ? 'saved' : 'not saved');
+  }
+
+  protected async rename(): Promise<void> {
+    const name = await this.confirm.prompt({
+      header: 'Rename file',
+      message: 'The name shows in the file list and in shared links.',
+      label: 'File name',
+      value: this.fileName(),
+      acceptLabel: 'Rename',
+      required: true,
+      maxLength: 80,
+      validate: (value) =>
+        /[\\/:*?"<>|]/.test(value) ? 'A file name cannot contain \\ / : * ? " < > |' : null,
+    });
+    if (name !== null) this.fileName.set(name.trim());
+    this.promptResult.set(name === null ? 'cancelled' : `renamed to ${name.trim()}`);
+  }
+
+  protected async addNote(event: MouseEvent): Promise<void> {
+    const note = await this.confirm.prompt({
+      message: 'Note for order ORD-1042',
+      placeholder: 'For example: call before delivery',
+      acceptLabel: 'Add',
+      target: event.currentTarget as HTMLElement,
+    });
+    this.promptResult.set(note === null ? 'no note' : `note: ${note || '(empty)'}`);
   }
 
   protected async archive(event: MouseEvent): Promise<void> {
@@ -280,6 +335,32 @@ async acknowledge(): Promise<void> {
 
 // For the whole app, in the providers of the application:
 provideStarDialogDefaults({ confirmButtonOrder: 'accept-first' });`;
+  protected readonly promptScript = `readonly fileName = signal('Q4 report.pdf');
+
+async rename(): Promise<void> {
+  const name = await this.confirm.prompt({
+    header: 'Rename file',
+    message: 'The name shows in the file list and in shared links.',
+    label: 'File name',
+    value: this.fileName(),
+    acceptLabel: 'Rename',
+    required: true,
+    maxLength: 80,
+    validate: (value) =>
+      /[\\\\/:*?"<>|]/.test(value) ? 'A file name cannot contain \\\\ / : * ? " < > |' : null,
+  });
+  if (name !== null) this.fileName.set(name.trim());
+}
+
+// In a popup next to the button: pass target.
+async addNote(event: MouseEvent): Promise<void> {
+  const note = await this.confirm.prompt({
+    message: 'Note for order ORD-1042',
+    placeholder: 'For example: call before delivery',
+    acceptLabel: 'Add',
+    target: event.currentTarget as HTMLElement,
+  });
+}`;
   protected readonly popupScript = `readonly popupResult = signal('none');
 
 async archive(event: MouseEvent): Promise<void> {
@@ -351,7 +432,44 @@ async deleteInvoice(id: string, event: MouseEvent): Promise<void> {
       description:
         'An element or an ElementRef. Shows a popup next to it instead of a dialog. The focus returns to it after an answer or Escape.',
     },
-    { name: 'settle(accepted)', description: 'Resolves the visible request. The host calls it.' },
+    {
+      name: 'prompt(options)',
+      description:
+        'Queues a question with a text field and returns a promise of the value (a string) on accept, or null on reject or dismiss. It takes the options of ask except rejectVisible and defaultFocus, and the options below.',
+    },
+    {
+      name: 'prompt: options.label',
+      description:
+        'Visible label of the field. Without it, the message is the accessible name of the field.',
+    },
+    {
+      name: 'prompt: options.value, options.placeholder',
+      description: 'Start value (selected on the first focus) and placeholder of the field.',
+    },
+    {
+      name: 'prompt: options.type',
+      description:
+        'text (default), email, number, password, search, tel or url. The answer is always a string.',
+    },
+    {
+      name: 'prompt: options.maxLength, options.autocomplete',
+      description: 'Attributes of the input. autocomplete is off by default.',
+    },
+    {
+      name: 'prompt: options.required',
+      description:
+        'Accept with an empty or blank value shows the error valueRequired of the text provider and keeps the question open.',
+    },
+    {
+      name: 'prompt: options.validate',
+      description:
+        'A function of the value that returns an error text, or null to accept. It runs on accept, after required.',
+    },
+    {
+      name: 'settle(accepted)',
+      description:
+        'Resolves the visible request. The host calls it. For a prompt, settle(true) accepts the current value without required and validate.',
+    },
   ];
 
   protected readonly slots: readonly DocsRow[] = [
@@ -379,5 +497,6 @@ async deleteInvoice(id: string, event: MouseEvent): Promise<void> {
       description: 'Moves between the buttons. The dialog and the popup trap the focus.',
     },
     { name: 'Enter / Space', description: 'Presses the focused button.' },
+    { name: 'Enter (prompt field)', description: 'Accepts the prompt, after the checks.' },
   ];
 }

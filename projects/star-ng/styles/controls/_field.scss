@@ -47,40 +47,7 @@
   }
 
   .star-input {
-    width: 100%;
-    border-radius: var(--star-input-radius);
-    border: 1px solid var(--star-border);
-    background: var(--star-surface-muted);
-    padding: 0.625rem 0.875rem;
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: var(--star-input-font-weight);
-    color: var(--star-text-strong);
-    outline: none;
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-    // `color` and `range` are not text boxes: use `star-color-picker` and `star-slider`.
-    @include star-native-field-reset(datetime file number search);
-
-    &::placeholder {
-      color: var(--star-text-muted);
-      font-weight: inherit;
-    }
-
-    &:focus-visible {
-      outline: none;
-    }
-
-    &:focus {
-      border-color: var(--star-accent);
-      @include star-focus-shadow(var(--star-focus-ring));
-      background: var(--star-surface);
-    }
-
-    &[aria-invalid='true'] {
-      border-color: var(--star-danger);
-    }
+    @include star-text-input;
   }
 
   .star-field__error {
@@ -223,7 +190,6 @@
   // line at the end of the block instead of a border on every side. Focus and invalid keep their rules.
   .star-input--filled,
   .star-number--filled .star-number__control {
-    border-color: transparent;
-    border-block-end-color: var(--star-border-strong);
+    @include star-text-input-filled;
   }
 }
