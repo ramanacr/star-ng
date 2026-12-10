@@ -690,6 +690,71 @@ test.describe('confirm', () => {
     await expect(live.getByRole('status')).toHaveText('Result: kept');
   });
 
+  test('prompt focuses the field with the value selected, checks it and resolves the value', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/confirm', 'Confirm');
+    const live = example(page, 'Prompt for a value');
+    const trigger = live.getByRole('button', { name: 'Rename file' });
+    const status = live.getByRole('status');
+    await trigger.click();
+
+    const prompt = page.getByRole('alertdialog', { name: 'Rename file' });
+    const field = prompt.getByRole('textbox', { name: 'File name' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('Q4 report.pdf');
+    // The start value is selected: typing replaces it.
+    expect(
+      await field.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]),
+    ).toEqual([0, 'Q4 report.pdf'.length]);
+    await tabStaysInside(page, prompt, 4);
+
+    // required: an empty value keeps the question open, with an announced error on the field.
+    await field.fill('');
+    await prompt.getByRole('button', { name: 'Rename' }).click();
+    await expect(prompt.getByRole('alert')).toHaveText('Enter a value.');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription('Enter a value.');
+    await expect(field).toBeFocused();
+
+    // validate: the error text of the page.
+    await field.fill('Q4/report.pdf');
+    await expect(prompt.getByRole('alert')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(prompt.getByRole('alert')).toContainText('A file name cannot contain');
+    await expect(prompt).toBeVisible();
+
+    await field.fill('Q4 summary.pdf');
+    await page.keyboard.press('Enter');
+    await expect(prompt).toBeHidden();
+    await expect(status).toHaveText('Prompt result: renamed to Q4 summary.pdf');
+    await expect(trigger).toBeFocused();
+
+    // The next prompt starts with the new name; Escape resolves null.
+    await trigger.click();
+    await expect(field).toHaveValue('Q4 summary.pdf');
+    await page.keyboard.press('Escape');
+    await expect(prompt).toBeHidden();
+    await expect(status).toHaveText('Prompt result: cancelled');
+  });
+
+  test('prompt with a target asks in a popup, named by its message', async ({ page }) => {
+    await openPage(page, '/controls/confirm', 'Confirm');
+    const live = example(page, 'Prompt for a value');
+    const trigger = live.getByRole('button', { name: 'Add a note' });
+    await trigger.click();
+
+    const popup = page.getByRole('alertdialog', { name: 'Note for order ORD-1042' });
+    const field = popup.getByRole('textbox', { name: 'Note for order ORD-1042' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('placeholder', 'For example: call before delivery');
+    await field.fill('Call before delivery');
+    await popup.getByRole('button', { name: 'Add' }).click();
+    await expect(popup).toBeHidden();
+    await expect(live.getByRole('status')).toHaveText('Prompt result: note: Call before delivery');
+    await expect(trigger).toBeFocused();
+  });
+
   test('defaultFocus, labels and acknowledge-only change the buttons', async ({ page }) => {
     await openPage(page, '/controls/confirm', 'Confirm');
     const live = example(page, 'Focus, labels and acknowledge-only');

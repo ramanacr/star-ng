@@ -4,6 +4,17 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+This section adds a feature, with no breaking change. It is meant for 1.1.0: 1.0.0 is released from the API of 1.0.0-rc.1 (see the release notes of the maintainers).
+
+### Added
+
+- `StarConfirmService.prompt(options)` asks for a text in the confirm dialog, or in the confirm popup with `target`. It returns a promise of the value, or `null` for reject, Escape, the close button or a click outside (AlertifyJS `prompt`, `window.prompt`). The field gets the first focus with its start value selected, and Enter accepts. New options next to those of `ask()` (without `rejectVisible` and `defaultFocus`): `label`, `value`, `placeholder`, `type` (`StarPromptInputType`), `required` (error text `valueRequired` of the UI text), `maxLength`, `autocomplete` and `validate`, which returns an error text that keeps the question open. The error shows under the field with `role="alert"`, `aria-invalid` and `aria-describedby`. Without `label`, the message names the field. The field follows `inputVariant: 'filled'` of `provideStarNg`. New types `StarPromptOptions` and `StarPromptInputType`, and the parts `promptPanel`, `promptLabel`, `promptInput` and `errorText` of `star-confirm-host`.
+- Docs: the confirm page has the example "Prompt for a value" (a rename with checks, and a note in a popup).
+
+### Changed
+
+- Styles: the rules of `.star-input` are the Sass mixin `star-text-input` (in `_shared.scss`), which the prompt field uses too. The CSS of `.star-input` is the same. The dialog partial does not load the field partial, so an app shell with `star-confirm-host` keeps the field CSS out of its critical CSS.
+
 ## [1.0.0-rc.1] - 2026-12-08
 
 This section is the second 1.0 release candidate (`1.0.0-rc.1`, dist-tag `next`). It fixes the size of doughnut and pie charts after an update from 0.12 ([#260](https://github.com/ramanacr/star-ng/issues/260)). The public API is unchanged from 1.0.0-rc.0.

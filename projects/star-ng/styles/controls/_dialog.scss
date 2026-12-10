@@ -374,6 +374,37 @@
     margin: 0.5rem 0 0;
     color: var(--star-text-muted);
   }
+  // Text field of `prompt()`, under the message (dialog and popup). The look of `star-field` and
+  // `.star-input`, with classes of its own: this partial is critical CSS of an app shell (the
+  // confirm host), and the field partial stays out of it.
+  .star-confirm__field {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .star-confirm__label {
+    margin: 0;
+    color: var(--star-text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--star-label-font-weight);
+    text-transform: var(--star-label-text-transform);
+    letter-spacing: var(--star-label-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+  // The types of `StarPromptInputType` that need a reset: number and search.
+  .star-confirm__input {
+    @include star-text-input(number search);
+  }
+  .star-confirm__input--filled {
+    @include star-text-input-filled;
+  }
+  .star-confirm__error {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--star-danger);
+    line-height: 1.4;
+  }
 
   // Footer rendered inside the dialog body (dialogs opened with StarDialogService).
   .star-dialog__footer--inline {

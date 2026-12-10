@@ -636,6 +636,8 @@
       "StarPrintOptions": "interface",
       "StarPrintStyle": "interface",
       "StarProgressBar": "class",
+      "StarPromptInputType": "type",
+      "StarPromptOptions": "interface",
       "StarQrCode": "class",
       "StarQrErrorCorrection": "type",
       "StarQrMode": "type",
@@ -6320,6 +6322,8 @@
       "StarDialogRef": "class",
       "StarDialogService": "class",
       "StarDialogSize": "type",
+      "StarPromptInputType": "type",
+      "StarPromptOptions": "interface",
       "provideStarDialogDefaults": "function"
     },
     "controls": {
