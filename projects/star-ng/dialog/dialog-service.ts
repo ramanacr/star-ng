@@ -12,14 +12,17 @@ import {
   Injector,
   input,
   Service,
+  Signal,
   signal,
   Type,
+  WritableSignal,
 } from '@angular/core';
 import { StarButton, StarButtonVariant } from '@star-ng/ui/button';
 import { StarStyled, ɵSTAR_PART_HOST, ɵstarAfterExit } from '@star-ng/ui/core';
 import { StarDialog, StarDialogIconTone, StarDialogPosition } from './dialog';
 import { StarDialogSize } from './dialog-base';
 import { STAR_DIALOG_DEFAULTS, StarDialogTransition } from './dialog-defaults';
+import type { StarDialogDimensions, StarDialogPoint } from './dialog-drag';
 import { ɵStarDialogHeaderTemplates } from './dialog-header-actions';
 
 /** Data passed to the component opened by `StarDialogService.open()`. */
@@ -99,9 +102,19 @@ export interface StarDialogConfig<D = unknown> {
   readonly focusOnShow?: boolean;
 }
 
+/** The writable state behind the signals of a `StarDialogRef` (set by the dialog service). */
+interface StarDialogRefState {
+  readonly position: WritableSignal<StarDialogPoint | null>;
+  readonly size: WritableSignal<StarDialogDimensions | null>;
+  readonly maximized: WritableSignal<boolean>;
+}
+
 /**
  * Handle of a dialog opened from code. The opened component injects it to close itself with a
- * result: `inject(StarDialogRef<Result>).close(result)`.
+ * result: `inject(StarDialogRef<Result>).close(result)`. Its signals follow the dialog as the user
+ * moves (`draggable`), resizes (`resizable`) or maximizes (`maximizable`) it, as the `dragEnd`,
+ * `resizeEnd`, `maximize` and `restore` outputs of `star-dialog` do in a template (AlertifyJS
+ * `onmoved`, `onresized`, `onmaximized` and `onrestored`).
  */
 export class StarDialogRef<R = unknown> {
   private resolve!: (result: R | undefined) => void;
@@ -115,7 +128,35 @@ export class StarDialogRef<R = unknown> {
   private done = false;
   private requested = false;
 
-  constructor(private readonly hide: () => void) {}
+  private readonly state: StarDialogRefState;
+  /**
+   * Top left corner of the dialog after the last drag or keyboard move, in pixels from the window
+   * (`dragEnd` of `star-dialog`). `null` until the user moves it.
+   */
+  readonly position: Signal<StarDialogPoint | null>;
+  /**
+   * Size of the dialog after the last resize, in pixels (`resizeEnd` of `star-dialog`). `null`
+   * until the user resizes it.
+   */
+  readonly size: Signal<StarDialogDimensions | null>;
+  /** The dialog fills the window: the maximize button was pressed (`maximize` / `restore`). */
+  readonly maximized: Signal<boolean>;
+
+  constructor(private readonly hide: () => void) {
+    this.state = {
+      position: signal<StarDialogPoint | null>(null),
+      size: signal<StarDialogDimensions | null>(null),
+      maximized: signal(false),
+    };
+    this.position = this.state.position.asReadonly();
+    this.size = this.state.size.asReadonly();
+    this.maximized = this.state.maximized.asReadonly();
+  }
+
+  /** @internal The state the dialog container writes. */
+  ɵstate(): StarDialogRefState {
+    return this.state;
+  }
 
   close(result?: R): void {
     // The first call wins: a second one during the exit motion (the result comes after it where
@@ -174,6 +215,9 @@ export class StarDialogRef<R = unknown> {
       [focusOnShow]="c.focusOnShow ?? true"
       (visibleChange)="!$event && userClosed()"
       (hidden)="hidden()"
+      (dragEnd)="moved($event)"
+      (resizeEnd)="resized($event)"
+      (maximizedChange)="maximizedChange($event)"
     >
       <!-- Header order: the templates of the opened component, headerActions, headerAction. -->
       <ng-container ngProjectAs="[starDialogHeaderActions]">
@@ -215,6 +259,10 @@ export class StarDialogContainer {
   userClosed: () => void = () => undefined;
   /** Set by the service; closes the dialog with the result of the header action. */
   headerActionPressed: (result: unknown) => void = () => undefined;
+  /** Set by the service; the user moved, resized or maximized the dialog. */
+  moved: (position: StarDialogPoint) => void = () => undefined;
+  resized: (size: StarDialogDimensions) => void = () => undefined;
+  maximizedChange: (maximized: boolean) => void = () => undefined;
 }
 
 /**
@@ -264,6 +312,10 @@ export class StarDialogService {
     host.onDestroy(() => ref.settle());
     host.instance.userClosed = () => ref.markRequested();
     host.instance.headerActionPressed = (result) => ref.close(result as R);
+    const state = ref.ɵstate();
+    host.instance.moved = (position) => state.position.set(position);
+    host.instance.resized = (size) => state.size.set(size);
+    host.instance.maximizedChange = (maximized) => state.maximized.set(maximized);
     host.instance.hidden = () => {
       ref.settle();
       // The close transition (`allow-discrete`) needs the element in the DOM: destroy after it.
