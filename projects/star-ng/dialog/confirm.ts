@@ -11,6 +11,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   Service,
   signal,
   viewChild,
@@ -29,7 +30,11 @@ import {
 } from '@star-ng/ui/core';
 import { StarPopover } from '@star-ng/ui/popover';
 import { StarDialog } from './dialog';
-import { STAR_DIALOG_DEFAULTS, StarConfirmButtonOrder } from './dialog-defaults';
+import {
+  STAR_DIALOG_DEFAULTS,
+  StarConfirmButtonOrder,
+  StarDialogTransition,
+} from './dialog-defaults';
 
 export interface StarConfirmOptions {
   /**
@@ -61,6 +66,12 @@ export interface StarConfirmOptions {
    * modal dialog. Use for low-risk confirmations on a row or button.
    */
   readonly target?: HTMLElement | ElementRef<HTMLElement>;
+  /**
+   * Entry and exit motion of the dialog: `scale`, `fade`, `zoom`, `slide` or `none`. Default:
+   * `transition` of `provideStarDialogDefaults`, else `scale`. The popup (with `target`) keeps
+   * the motion of `star-popover`.
+   */
+  readonly transition?: StarDialogTransition;
 }
 
 /**
@@ -460,6 +471,7 @@ export class StarConfirmService {
       [role]="'alertdialog'"
       size="sm"
       [visible]="!!request"
+      [transition]="dialogTransition()"
       [header]="parts().get('header') ? '' : (request?.header ?? '')"
       [ariaLabel]="
         request?.header && !parts().get('header')
@@ -539,6 +551,17 @@ export class StarConfirmHost {
     return current?.anchor ? current : null;
   });
   private shownPopup: PendingConfirm | null = null;
+  /**
+   * Motion of the dialog. It keeps the value of the last request after an answer, so the exit
+   * runs with the motion of the entry.
+   */
+  protected readonly dialogTransition = linkedSignal<PendingConfirm | null, StarDialogTransition>({
+    source: this.dialogRequest,
+    computation: (request, previous) =>
+      request
+        ? (request.transition ?? this.defaults.transition ?? 'scale')
+        : (previous?.value ?? this.defaults.transition ?? 'scale'),
+  });
 
   constructor() {
     afterRenderEffect({

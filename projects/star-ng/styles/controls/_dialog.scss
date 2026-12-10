@@ -32,8 +32,12 @@
     background: var(--star-surface);
     color: var(--star-text);
     box-shadow: var(--star-shadow-modal);
+    // Closed state of the entry and exit motion (`transition` input): the presets below set it.
+    --star-dialog-enter-scale: 0.96;
+    --star-dialog-enter-translate: none;
     opacity: 0;
-    scale: 0.96;
+    scale: var(--star-dialog-enter-scale);
+    translate: var(--star-dialog-enter-translate);
     transition:
       opacity var(--star-duration-base) $ease,
       scale var(--star-duration-base) $ease,
@@ -44,10 +48,12 @@
     &[open] {
       opacity: 1;
       scale: 1;
+      translate: none;
 
       @starting-style {
         opacity: 0;
-        scale: 0.96;
+        scale: var(--star-dialog-enter-scale);
+        translate: var(--star-dialog-enter-translate);
       }
     }
 
@@ -73,12 +79,30 @@
     &[open][data-star-closing] {
       pointer-events: none;
       opacity: 0;
-      scale: 0.96;
+      scale: var(--star-dialog-enter-scale);
+      translate: var(--star-dialog-enter-translate);
     }
     &[open][data-star-closing]::backdrop {
       pointer-events: none;
       opacity: 0;
     }
+  }
+  // Transition presets (`transition` input). `scale` is the default above. A side sheet keeps its
+  // slide: its rules come later and set the scale and the translate themselves.
+  .star-dialog--transition-fade {
+    --star-dialog-enter-scale: 1;
+  }
+  .star-dialog--transition-zoom {
+    --star-dialog-enter-scale: 0.8;
+  }
+  .star-dialog--transition-slide {
+    --star-dialog-enter-scale: 1;
+    --star-dialog-enter-translate: 0 1.5rem;
+  }
+  // No motion: it shows and hides at once (the exit waits for no transition).
+  .star-dialog--transition-none,
+  .star-dialog--transition-none::backdrop {
+    transition: none;
   }
   .star-dialog--sm {
     width: min(var(--star-dialog-width-sm, 26rem), calc(100vw - 2rem));
