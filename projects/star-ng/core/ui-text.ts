@@ -57,6 +57,8 @@ export interface StarUiText {
   readonly notifications: string;
   readonly accept: string;
   readonly reject: string;
+  /** The one button of `StarConfirmService.alert()`. */
+  readonly alertAccept: string;
   // Select, listbox, autocomplete
   readonly selectPlaceholder: string;
   readonly filterPlaceholder: string;
@@ -1022,6 +1024,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   notifications: 'Notifications',
   accept: 'Confirm',
   reject: 'Cancel',
+  alertAccept: 'OK',
 
   selectPlaceholder: 'Select',
   filterPlaceholder: 'Search',

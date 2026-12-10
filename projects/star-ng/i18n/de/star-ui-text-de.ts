@@ -45,6 +45,7 @@ export const STAR_UI_TEXT_DE: StarUiText = {
   notifications: 'Benachrichtigungen',
   accept: 'Bestätigen',
   reject: 'Abbrechen',
+  alertAccept: 'OK',
 
   selectPlaceholder: 'Auswählen',
   filterPlaceholder: 'Suchen',

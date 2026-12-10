@@ -50,6 +50,7 @@
       "StarAiPrompt": "class",
       "StarAiPromptOutput": "interface",
       "StarAiPromptStatus": "type",
+      "StarAlertOptions": "type",
       "StarAnimateOnScroll": "class",
       "StarAnnounceOptions": "interface",
       "StarAnnouncer": "class",
@@ -6298,6 +6299,7 @@
     "exports": {
       "STAR_DIALOG_DATA": "const",
       "STAR_DIALOG_DEFAULTS": "const",
+      "StarAlertOptions": "type",
       "StarConfirmButtonOrder": "type",
       "StarConfirmHost": "class",
       "StarConfirmMessageContext": "interface",

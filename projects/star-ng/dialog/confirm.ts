@@ -63,6 +63,15 @@ export interface StarConfirmOptions {
   readonly target?: HTMLElement | ElementRef<HTMLElement>;
 }
 
+/**
+ * Options of `StarConfirmService.alert()`: the options of `ask()` without those of the reject
+ * button. The one button says `alertAccept` of the UI text (`OK`) unless `acceptLabel` is set.
+ */
+export type StarAlertOptions = Omit<
+  StarConfirmOptions,
+  'rejectVisible' | 'rejectLabel' | 'defaultFocus' | 'buttonOrder'
+>;
+
 /** Input types of `prompt()`. */
 export type StarPromptInputType =
   'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url';
@@ -115,6 +124,8 @@ interface PendingConfirm
   readonly anchor: HTMLElement | null;
   /** The text field of a `prompt()` request. */
   readonly field?: PromptField;
+  /** An `alert()` request: one button, labelled `alertAccept`. */
+  readonly alert?: boolean;
   readonly resolve: (accepted: boolean) => void;
 }
 
@@ -213,6 +224,26 @@ export class StarConfirmService {
   }
 
   /**
+   * Queues a message with one button (AlertifyJS `alert`, `window.alert`): the confirm dialog, or
+   * the popup with `target`. The promise resolves when the user closes it, with the button,
+   * Escape, the close button or a click outside. Pass a message, with an optional header, or the
+   * options of `ask()` without the reject button.
+   *
+   * ```ts
+   * await this.confirm.alert('The export is ready.', 'Export');
+   * ```
+   */
+  alert(message: string, header?: string): Promise<void>;
+  alert(options: StarAlertOptions): Promise<void>;
+  alert(options: string | StarAlertOptions, header?: string): Promise<void> {
+    const resolved: StarAlertOptions =
+      typeof options === 'string' ? { message: options, header } : options;
+    return this.enqueue({ ...resolved, rejectVisible: false }, undefined, true).then(
+      () => undefined,
+    );
+  }
+
+  /**
    * Queues a question with a text field (AlertifyJS `prompt`, `window.prompt`). Returns a promise
    * of the value on accept, or `null` on reject, Escape, the close button or a click outside.
    * Enter in the field accepts. `required` and `validate` keep the question open with an error
@@ -233,11 +264,15 @@ export class StarConfirmService {
     return this.enqueue(options, field).then((accepted) => (accepted ? field.value() : null));
   }
 
-  private enqueue(options: StarConfirmOptions, field?: PromptField): Promise<boolean> {
+  private enqueue(
+    options: StarConfirmOptions,
+    field?: PromptField,
+    alert?: boolean,
+  ): Promise<boolean> {
     const target = options.target;
     const anchor = target instanceof ElementRef ? target.nativeElement : (target ?? null);
     return new Promise<boolean>((resolve) =>
-      this.queue.update((queue) => [...queue, { ...options, anchor, field, resolve }]),
+      this.queue.update((queue) => [...queue, { ...options, anchor, field, alert, resolve }]),
     );
   }
 
@@ -300,7 +335,7 @@ export class StarConfirmService {
             <ng-container *ngTemplateOutlet="custom; context: context(options)" />
           </span>
         }
-        {{ options.acceptLabel ?? text.accept }}
+        {{ options.acceptLabel ?? (options.alert ? text.alertAccept : text.accept) }}
       </star-button>
     </ng-template>
     <!-- The buttons of the popup and the dialog (or the footer slot). -->

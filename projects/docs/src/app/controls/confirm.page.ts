@@ -10,7 +10,7 @@ import { DOCS, DocsRow } from '../shared/docs';
   template: `
     <docs-page
       heading="Confirm"
-      lead="A question that the user answers with accept or reject. StarConfirmService.ask returns a promise: true for accept, false for reject, Escape, the close button or a click outside. StarConfirmService.prompt asks for a text and returns the value, or null. One star-confirm-host in the app shell shows the question."
+      lead="A question that the user answers with accept or reject. StarConfirmService.ask returns a promise: true for accept, false for reject, Escape, the close button or a click outside. StarConfirmService.alert shows a message with one button, and StarConfirmService.prompt asks for a text and returns the value, or null. One star-confirm-host in the app shell shows the question."
       importFrom="import { StarConfirmHost, StarConfirmService } from '@star-ng/ui/dialog';"
     >
       <docs-example
@@ -37,7 +37,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Focus, labels and acknowledge-only"
         source="confirm/options"
         [script]="optionsScript"
-        note="defaultFocus accept puts the first focus on the accept button. acceptLabel and rejectLabel change the button texts. rejectVisible false hides the reject button, which gives a dialog that the user only acknowledges."
+        note="defaultFocus accept puts the first focus on the accept button. acceptLabel and rejectLabel change the button texts. rejectVisible false hides the reject button, which gives a dialog that the user only acknowledges. alert is the shorthand for that: one button, OK by default, and a promise that resolves when the user closes it."
       >
         <div class="docs-row">
           <star-button variant="secondary" (pressed)="publish()">Publish price list</star-button>
@@ -218,12 +218,11 @@ export class ConfirmPage {
   }
 
   protected async acknowledge(): Promise<void> {
-    await this.confirm.ask({
+    await this.confirm.alert({
       header: 'Maintenance tonight',
       message: 'The portal is read-only from 22:00 to 23:00.',
       icon: 'ph-bold ph-wrench',
       acceptLabel: 'Got it',
-      rejectVisible: false,
     });
     this.result.set('acknowledged');
   }
@@ -312,13 +311,14 @@ async deleteOrder(): Promise<void> {
   this.result.set(accepted ? 'published' : 'not published');
 }
 
+// alert: one button and a promise that resolves on close. The same as ask with
+// rejectVisible: false. The short form is alert('The export is ready.', 'Export').
 async acknowledge(): Promise<void> {
-  await this.confirm.ask({
+  await this.confirm.alert({
     header: 'Maintenance tonight',
     message: 'The portal is read-only from 22:00 to 23:00.',
     icon: 'ph-bold ph-wrench',
     acceptLabel: 'Got it',
-    rejectVisible: false,
   });
   this.result.set('acknowledged');
 }`;
@@ -431,6 +431,11 @@ async deleteInvoice(id: string, event: MouseEvent): Promise<void> {
       name: 'options.target',
       description:
         'An element or an ElementRef. Shows a popup next to it instead of a dialog. The focus returns to it after an answer or Escape.',
+    },
+    {
+      name: 'alert(message, header?), alert(options)',
+      description:
+        'Queues a message with one button and returns a promise that resolves when the user closes it, with the button, Escape, the close button or a click outside. The button says alertAccept of the text provider (OK) unless acceptLabel is set. The options are those of ask without rejectVisible, rejectLabel, defaultFocus and buttonOrder.',
     },
     {
       name: 'prompt(options)',

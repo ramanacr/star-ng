@@ -33,6 +33,8 @@ const SAME_AS_ENGLISH: Record<string, readonly Name[]> = {
     // The dash of an empty value is the same in every language.
     'emptyValue',
     'timer',
+    // "OK" is the usual German button text of a message.
+    'alertAccept',
   ],
   // "Color", "Editor" and "Total" are the Spanish words too. "X" and "Y" are axis names in every
   // language. "No" is the Spanish answer too. A rule summary and a data point only join their
