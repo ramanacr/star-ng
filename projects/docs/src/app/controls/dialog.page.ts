@@ -946,7 +946,7 @@ readonly actionItems: readonly StarMenuItem[] = [
     {
       name: 'open(component, config?, injector?)',
       description:
-        'Opens the component in a modal dialog and returns a StarDialogRef. config has header, subheader, icon, iconTone, headerDivider, headerAction, headerActions, size, width, data, closable, closeOnEscape, dismissableMask, role, ariaLabel, position, sheet, draggable, resizable, maximizable, keepInViewport, breakpoints, blockScroll and focusOnShow.',
+        'Opens the component in a modal dialog and returns a StarDialogRef. config has header, subheader, icon, iconTone, headerDivider, headerAction, headerActions, size, width, data, closable, closeOnEscape, dismissableMask, role, ariaLabel, position, sheet, draggable, resizable, maximizable, keepInViewport, breakpoints, blockScroll, focusOnShow and transition.',
     },
     {
       name: 'StarDialogHeaderAction',
@@ -975,6 +975,11 @@ readonly actionItems: readonly StarMenuItem[] = [
     {
       name: 'StarDialogRef.closed',
       description: 'Promise that resolves after the dialog has closed: the result, or undefined.',
+    },
+    {
+      name: 'StarDialogRef.position, size, maximized',
+      description:
+        'Read-only signals that follow the dialog: position is the top left corner after the last drag or keyboard move (null until moved), size the size after the last resize (null until resized), maximized whether the dialog fills the window. They give a dialog opened from code what the dragEnd, resizeEnd, maximize and restore outputs give in a template.',
     },
     {
       name: 'star-dialog__footer--inline',
