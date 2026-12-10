@@ -113,6 +113,7 @@
   "dialog": [
     "STAR_DIALOG_DATA",
     "STAR_DIALOG_DEFAULTS",
+    "StarAlertOptions",
     "StarConfirmButtonOrder",
     "StarConfirmHost",
     "StarConfirmMessageContext",
