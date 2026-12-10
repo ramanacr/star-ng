@@ -21,6 +21,7 @@ import {
   ɵSTAR_PART_HOST,
 } from '@star-ng/ui/core';
 import { StarDialogBase } from './dialog-base';
+import type { StarDialogTransition } from './dialog-defaults';
 import {
   arrowDelta,
   clampToViewport,
@@ -114,6 +115,10 @@ function starDialogIconClass(icon: string | null | undefined): string | null {
       [class.star-dialog--resized]="free() && sized() !== null"
       [class.star-dialog--maximized]="maximized()"
       [class.star-dialog--headless]="headless()"
+      [class.star-dialog--transition-fade]="transition() === 'fade'"
+      [class.star-dialog--transition-zoom]="transition() === 'zoom'"
+      [class.star-dialog--transition-slide]="transition() === 'slide'"
+      [class.star-dialog--transition-none]="transition() === 'none'"
       [style.width]="cssWidth()"
       [style.height.px]="free() ? sized()?.height : null"
       [style.left.px]="free() ? placed()?.x : null"
@@ -272,6 +277,12 @@ export class StarDialog extends StarDialogBase {
    * `--star-dialog-sheet-reserve` and `--star-dialog-sheet-radius`.
    */
   readonly sheet = input(false, { transform: booleanAttribute });
+  /**
+   * Entry and exit motion (AlertifyJS `transition`): `scale` (default), `fade`, `zoom`, `slide` or
+   * `none`. Default: `transition` of `provideStarDialogDefaults`, else `scale`. Reduced motion shows
+   * and hides every preset at once. A side sheet ignores it and slides in from its edge.
+   */
+  readonly transition = input<StarDialogTransition>(this.defaults.transition ?? 'scale');
   /**
    * Widths per window size (PrimeNG `breakpoints`): `{ '<max-width>': '<width>' }`, for example
    * `{ '960px': '75vw', '640px': '100vw' }`. The smallest matching max-width wins over `width`

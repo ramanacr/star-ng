@@ -1527,3 +1527,39 @@ test.describe('service overlays close when the page goes', () => {
     await expect(editor).toHaveCount(0);
   });
 });
+
+test.describe('dialog transition', () => {
+  test('each preset opens and closes, with its closed state in the custom properties', async ({
+    page,
+  }) => {
+    await openPage(page, '/controls/dialog', 'Dialog');
+    const live = example(page, 'Transition');
+    const expected = {
+      scale: { scale: 0.96, translate: 'none', transition: true },
+      fade: { scale: 1, translate: 'none', transition: true },
+      zoom: { scale: 0.8, translate: 'none', transition: true },
+      slide: { scale: 1, translate: '0 1.5rem', transition: true },
+      none: { scale: 0.96, translate: 'none', transition: false },
+    } as const;
+    for (const [preset, values] of Object.entries(expected)) {
+      const trigger = live.getByRole('button', { name: preset, exact: true });
+      await trigger.click();
+      const dialog = page.getByRole('dialog', { name: `Transition ${preset}` });
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveCSS('opacity', '1');
+      const style = await dialog.evaluate((el) => {
+        const css = getComputedStyle(el);
+        return {
+          // A number: the minified CSS writes .96.
+          scale: Number(css.getPropertyValue('--star-dialog-enter-scale').trim()),
+          translate: css.getPropertyValue('--star-dialog-enter-translate').trim(),
+          transition: css.transitionProperty !== 'none' && css.transitionProperty !== 'all',
+        };
+      });
+      expect(style, preset).toEqual(values);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+  });
+});

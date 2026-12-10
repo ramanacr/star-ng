@@ -19,7 +19,7 @@ import { StarButton, StarButtonVariant } from '@star-ng/ui/button';
 import { StarStyled, ɵSTAR_PART_HOST, ɵstarAfterExit } from '@star-ng/ui/core';
 import { StarDialog, StarDialogIconTone, StarDialogPosition } from './dialog';
 import { StarDialogSize } from './dialog-base';
-import { STAR_DIALOG_DEFAULTS } from './dialog-defaults';
+import { STAR_DIALOG_DEFAULTS, StarDialogTransition } from './dialog-defaults';
 import { ɵStarDialogHeaderTemplates } from './dialog-header-actions';
 
 /** Data passed to the component opened by `StarDialogService.open()`. */
@@ -81,6 +81,8 @@ export interface StarDialogConfig<D = unknown> {
    * the window edges. `width` or `size` set its width. Default false.
    */
   readonly sheet?: boolean;
+  /** Entry and exit motion. Default: `STAR_DIALOG_DEFAULTS`, else `'scale'`. */
+  readonly transition?: StarDialogTransition;
   /** Drag by the header, and Alt + arrow keys on the move button. Default false. */
   readonly draggable?: boolean;
   /** Corner handle that resizes the dialog. Default false. */
@@ -162,6 +164,7 @@ export class StarDialogRef<R = unknown> {
       [ariaLabel]="c.ariaLabel ?? null"
       [position]="c.position ?? 'center'"
       [sheet]="c.sheet ?? false"
+      [transition]="c.transition ?? defaults.transition ?? 'scale'"
       [draggable]="c.draggable ?? false"
       [resizable]="c.resizable ?? false"
       [maximizable]="c.maximizable ?? false"

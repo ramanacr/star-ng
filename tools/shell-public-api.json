@@ -138,6 +138,7 @@
     "StarDialogRef",
     "StarDialogService",
     "StarDialogSize",
+    "StarDialogTransition",
     "StarPromptInputType",
     "StarPromptOptions",
     "provideStarDialogDefaults"

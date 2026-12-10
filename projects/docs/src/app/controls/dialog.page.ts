@@ -12,6 +12,7 @@ import {
   StarDialogPosition,
   StarDialogService,
   StarDialogSize,
+  StarDialogTransition,
 } from '@star-ng/ui/dialog';
 import { StarField, StarInput } from '@star-ng/ui/field';
 import { StarContextMenu, StarMenu, StarMenuItem, StarMenuTrigger } from '@star-ng/ui/menu';
@@ -318,6 +319,27 @@ const POSITIONS: readonly StarDialogPosition[] = [
       </docs-example>
 
       <docs-example
+        heading="Transition"
+        source="dialog/transition"
+        [script]="transitionScript"
+        note="transition sets the entry and exit motion (AlertifyJS transition): scale (default) fades in from 96% of the size, fade only fades, zoom fades in from 80%, slide fades in from 1.5rem lower, and none shows and hides at once. provideStarDialogDefaults sets it for every dialog, StarDialogService and the confirm dialog included. Under reduced motion every preset shows at once. A side sheet always slides in from its edge."
+      >
+        <div class="docs-row">
+          @for (item of transitions; track item) {
+            <star-button variant="secondary" (pressed)="openWith(item)">{{ item }}</star-button>
+          }
+        </div>
+        <star-dialog
+          [(visible)]="transitionOpen"
+          [transition]="transition()"
+          size="sm"
+          [header]="'Transition ' + transition()"
+        >
+          <p>This dialog opened with the {{ transition() }} transition.</p>
+        </star-dialog>
+      </docs-example>
+
+      <docs-example
         heading="Side sheet"
         source="dialog/sheet"
         [script]="sheetScript"
@@ -560,6 +582,15 @@ export class DialogPage {
   protected readonly positions = POSITIONS;
   protected readonly positionOpen = signal(false);
   protected readonly position = signal<StarDialogPosition>('center');
+  protected readonly transitions: readonly StarDialogTransition[] = [
+    'scale',
+    'fade',
+    'zoom',
+    'slide',
+    'none',
+  ];
+  protected readonly transitionOpen = signal(false);
+  protected readonly transition = signal<StarDialogTransition>('scale');
   protected readonly activityOpen = signal(false);
   protected readonly sheetOrderOpen = signal(false);
   protected readonly sheetMessage = signal('none');
@@ -608,6 +639,11 @@ export class DialogPage {
       items: [{ label: 'North queue' }, { label: 'South queue' }],
     },
   ];
+
+  protected openWith(transition: StarDialogTransition): void {
+    this.transition.set(transition);
+    this.transitionOpen.set(true);
+  }
 
   protected openAt(position: StarDialogPosition): void {
     this.position.set(position);
@@ -731,6 +767,22 @@ openAt(position: StarDialogPosition): void {
   this.position.set(position);
   this.positionOpen.set(true);
 }`;
+  protected readonly transitionScript = `readonly transitions: readonly StarDialogTransition[] = [
+  'scale', 'fade', 'zoom', 'slide', 'none',
+];
+readonly transitionOpen = signal(false);
+readonly transition = signal<StarDialogTransition>('scale');
+
+openWith(transition: StarDialogTransition): void {
+  this.transition.set(transition);
+  this.transitionOpen.set(true);
+}
+
+// For every dialog of the app, in the providers of the application:
+provideStarDialogDefaults({ transition: 'fade' });
+
+// One question of the confirm service:
+await this.confirm.ask({ message: 'Discard the draft?', transition: 'zoom' });`;
   protected readonly sheetScript = `private readonly dialogs = inject(StarDialogService);
 readonly activityOpen = signal(false);
 readonly sheetOrderOpen = signal(false);
