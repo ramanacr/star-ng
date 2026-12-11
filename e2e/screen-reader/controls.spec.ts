@@ -133,13 +133,14 @@ test.describe('screen reader', () => {
     await speech.tabTo(file);
     await speech.expectSpoken(/file/i, /menu|pop-?up|button/i);
 
-    await speech.press('Enter');
-    // NVDA leaves out the role of a menu item ("New file, 1 of 4"); Orca says "menu. New file".
-    await speech.expectSpoken(/new file/i, SPEAKS_POSITION ? /menu ?item|1 of 4/i : /menu/i);
     const fileMenu = page
       .getByRole('menu')
       .filter({ has: page.getByRole('menuitem', { name: 'New file' }) });
+    await speech.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'New file' })).toBeFocused();
     await expect(fileMenu.getByRole('menuitem')).toHaveCount(4);
+    // NVDA leaves out the role of a menu item ("New file, 1 of 4"); Orca says "menu. New file".
+    await speech.expectSpoken(/new file/i, SPEAKS_POSITION ? /menu ?item|1 of 4/i : /menu/i);
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/open folder/i);

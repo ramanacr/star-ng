@@ -1,4 +1,8 @@
-import { NVDAKeyCodeCommands, orcaKeyCodeCommands } from '@guidepup/guidepup';
+import {
+  NVDAKeyCodeCommands,
+  orcaKeyCodeCommands,
+  voiceOverKeyCodeCommands,
+} from '@guidepup/guidepup';
 import { screenReaderTest, type ScreenReaderPlaywright } from '@guidepup/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -66,7 +70,7 @@ export class Speech {
    * command after a second of silence, and Orca says the key name ("tab") first, so the
    * announcement of the new focus can come after the recording ended. When a pattern is not met
    * after a few seconds, the screen reader is asked once to report the focus again, as a user
-   * does (NVDA+Tab, Orca "Where am I"); its answer joins the speech of the step.
+   * does (NVDA+Tab, VoiceOver "describe the item with keyboard focus", Orca "Where am I"); its answer joins the speech of the step.
    */
   async expectSpoken(...patterns: RegExp[]): Promise<void> {
     for (const pattern of patterns) {
@@ -120,11 +124,18 @@ export class Speech {
    */
   private async navigateToWebContent(): Promise<void> {
     for (let attempt = 1; attempt <= 3; attempt++) {
+      // The item chooser can also hang instead of failing, so each try has a time limit.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('item chooser timed out')), 20_000);
+      });
       try {
-        await this.screenReader.navigateToWebContent();
+        await Promise.race([this.screenReader.navigateToWebContent(), limit]);
         return;
       } catch {
         await this.page.waitForTimeout(1_000);
+      } finally {
+        clearTimeout(timer);
       }
     }
     this.transcript.push('(VoiceOver item chooser: no "web content"; going on with the focus)\n');
@@ -136,6 +147,11 @@ export class Speech {
     this.reported = true;
     if (SCREEN_READER === 'nvda') {
       await this.screenReader.perform(NVDAKeyCodeCommands.reportCurrentFocus, CAPTURE_ALL);
+    } else if (SCREEN_READER === 'voiceover') {
+      await this.screenReader.perform(
+        voiceOverKeyCodeCommands.describeItemWithKeyboardFocus,
+        CAPTURE_ALL,
+      );
     } else if (SCREEN_READER === 'orca') {
       await this.screenReader.perform(
         orcaKeyCodeCommands.WhereAmIPresenter.WhereAmIBasic,
