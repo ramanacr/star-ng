@@ -6434,6 +6434,11 @@
             "inheritedFrom": "StarDialogBase"
           },
           {
+            "name": "ariaDescribedBy",
+            "type": "string | null",
+            "inheritedFrom": "StarDialogBase"
+          },
+          {
             "name": "blockScroll",
             "type": "boolean | undefined",
             "inheritedFrom": "StarDialogBase"
@@ -6600,6 +6605,10 @@
           },
           {
             "name": "ariaLabelledby",
+            "type": "string | null"
+          },
+          {
+            "name": "ariaDescribedBy",
             "type": "string | null"
           },
           {
@@ -6989,6 +6998,11 @@
           },
           {
             "name": "ariaLabelledby",
+            "type": "string | null",
+            "inheritedFrom": "StarDialogBase"
+          },
+          {
+            "name": "ariaDescribedBy",
             "type": "string | null",
             "inheritedFrom": "StarDialogBase"
           },

@@ -14,6 +14,11 @@ This section adds a feature, with no breaking change. It is meant for 1.1.0: 1.0
 - `StarDialogRef.position`, `size` and `maximized`: read-only signals that follow a dialog opened with `StarDialogService` as the user moves, resizes or maximizes it (AlertifyJS `onmoved`, `onresized`, `onmaximized`, `onrestored`). `position` (`StarDialogPoint | null`) is the top left corner after the last drag or keyboard move, `size` (`StarDialogDimensions | null`) the size after the last resize, and `maximized` whether it fills the window. In a template, the `dragEnd`, `resizeEnd`, `maximize` and `restore` outputs of `star-dialog` already give the same.
 - `StarUiText.alertAccept`: the label of the `alert()` button. An app that implements the whole `StarUiText` interface itself (not with `provideStarUiText`, which takes a partial object) adds this key.
 - Docs: the confirm page has the example "Prompt for a value" (a rename with checks, and a note in a popup).
+- `ariaDescribedBy` input of `star-dialog`: the id of the element that describes the dialog (`aria-describedby`), for example the message of an `alertdialog`.
+
+### Fixed
+
+- The confirm dialog (`ask()`, `alert()`, `prompt()` without `target`) with a `header` now gives its `alertdialog` the message as its description (`aria-describedby`). VoiceOver read only the header and the role, so the question itself was not spoken when the dialog opened; NVDA read it from the content. Found by the new screen-reader tests ([#36](https://github.com/ramanacr/star-ng/issues/36)). Without a header the message is the name of the dialog, as before.
 
 ### Changed
 

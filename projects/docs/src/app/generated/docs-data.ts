@@ -6824,6 +6824,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDialogBase"
       },
       {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Id of the element that describes the dialog (`aria-describedby`), for example the message of an `alertdialog`. A screen reader reads it after the name when the dialog opens.",
+        "inheritedFrom": "StarDialogBase"
+      },
+      {
         "name": "blockScroll",
         "type": "boolean | undefined",
         "default": "undefined",
@@ -7129,6 +7137,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Old spelling of `ariaLabelledBy`. @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0."
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Id of the element that describes the dialog (`aria-describedby`), for example the message of an `alertdialog`. A screen reader reads it after the name when the dialog opens."
       },
       {
         "name": "blockScroll",
@@ -7776,6 +7791,14 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Old spelling of `ariaLabelledBy`. @deprecated Use `ariaLabelledBy`, the spelling of every other control. Removed in 2.0.",
+        "inheritedFrom": "StarDialogBase"
+      },
+      {
+        "name": "ariaDescribedBy",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Id of the element that describes the dialog (`aria-describedby`), for example the message of an `alertdialog`. A screen reader reads it after the name when the dialog opens.",
         "inheritedFrom": "StarDialogBase"
       },
       {

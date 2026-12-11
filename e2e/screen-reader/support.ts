@@ -34,7 +34,7 @@ export class Speech {
     await this.page.goto(path);
     await waitForSettledPage(this.page);
     if (SCREEN_READER === 'orca') await this.navigateOrcaToWebContent();
-    else await this.screenReader.navigateToWebContent();
+    else await this.navigateToWebContent();
     await this.begin(`open ${path}`);
   }
 
@@ -80,6 +80,22 @@ export class Speech {
   async text(): Promise<string> {
     await this.flush();
     return this.transcript.join('\n');
+  }
+
+  /**
+   * VoiceOver reaches the page through its item chooser, which sometimes does not list
+   * "web content" yet. A second try finds it.
+   */
+  private async navigateToWebContent(): Promise<void> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.screenReader.navigateToWebContent();
+        return;
+      } catch (error) {
+        if (attempt === 3) throw error;
+        await this.page.waitForTimeout(1_000);
+      }
+    }
   }
 
   /**

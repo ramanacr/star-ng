@@ -7,8 +7,6 @@ import { SCREEN_READER, expect, test } from './support';
  * position), not the exact sentence.
  */
 
-const NVDA_OR_ORCA = SCREEN_READER !== 'voiceover';
-
 test.describe('screen reader', () => {
   test('form field: label, role and hint', async ({ page, speech }) => {
     await speech.open('/controls/field');
@@ -28,7 +26,14 @@ test.describe('screen reader', () => {
     await speech.expectNotSpoken(/not checked|unchecked/i);
 
     await speech.press('Space');
-    await speech.expectSpoken(/not checked|unchecked/i);
+    // VoiceOver reads the polite status of the example ("Subscribed: false") in place of the
+    // new state; NVDA and Orca say "not checked".
+    await speech.expectSpoken(
+      SCREEN_READER === 'voiceover'
+        ? /not checked|unchecked|subscribed: false/i
+        : /not checked|unchecked/i,
+    );
+    await expect(page.getByRole('checkbox', { name: 'Send me product news' })).not.toBeChecked();
 
     await speech.tabTo(page.getByRole('checkbox', { name: 'All regions' }));
     await speech.expectSpoken(/all regions/i, /half checked|mixed|partially checked/i);
@@ -58,11 +63,13 @@ test.describe('screen reader', () => {
     const country = page.getByRole('combobox', { name: 'Country', exact: true });
     await speech.tabTo(country);
     await speech.expectSpoken(/country/i, /combo ?box|pop-?up|list ?box/i);
-    if (NVDA_OR_ORCA) await speech.expectSpoken(/collapsed/i);
+    await speech.expectSpoken(/collapsed/i);
 
+    // The open list is read as a list with the highlighted option and its position. NVDA and
+    // VoiceOver do not say "expanded" when the list opens; the state is in aria-expanded.
     await speech.press('Alt+ArrowDown');
     await speech.expectSpoken(/germany/i, /1 of \d/i);
-    if (NVDA_OR_ORCA) await speech.expectSpoken(/expanded/i);
+    await expect(country).toHaveAttribute('aria-expanded', 'true');
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/2 of \d/i);
@@ -89,7 +96,8 @@ test.describe('screen reader', () => {
     await speech.expectSpoken(/file/i, /menu|pop-?up|button/i);
 
     await speech.press('Enter');
-    await speech.expectSpoken(/new file/i, /menu ?item/i);
+    // NVDA leaves out the role of a menu item ("New file, 1 of 4").
+    await speech.expectSpoken(/new file/i, /menu ?item|1 of 4/i);
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/open folder/i);
