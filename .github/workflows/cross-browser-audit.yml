@@ -10,9 +10,10 @@
 name: Cross-browser audit
 
 on:
-  # Nightly on main: WebKit is green, so a WebKit failure fails the run. Firefox (Playwright's
-  # build, #245) and stock Firefox (moz-firefox) are advisory: their jobs may fail without failing
-  # the run.
+  # Nightly on main: WebKit and Playwright's Firefox (build 1586 from Playwright 1.66, green since
+  # #245) are blocking, so a failure in either fails the run. Stock Firefox (moz-firefox) is
+  # advisory: its jobs may fail without failing the run (WebDriver BiDi does not emulate reduced
+  # motion or forced colors, see the README).
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
@@ -96,7 +97,7 @@ jobs:
     needs: docs-build
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    continue-on-error: ${{ github.event_name == 'schedule' && matrix.browser != 'webkit' }}
+    continue-on-error: ${{ github.event_name == 'schedule' && matrix.browser == 'moz-firefox' }}
     env:
       E2E_STATIC_DIR: dist/docs/browser
       E2E_CROSS_BROWSER: '1'
