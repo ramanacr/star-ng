@@ -7,6 +7,13 @@ export const SCREEN_READER: 'nvda' | 'voiceover' | 'orca' =
   process.platform === 'win32' ? 'nvda' : process.platform === 'darwin' ? 'voiceover' : 'orca';
 
 /**
+ * Records every phrase that a command causes, not only the first one (the default, `'initial'`).
+ * A control in a group is spoken in parts: NVDA says "Plan, grouping", then "Team, radio button,
+ * checked, 2 of 3".
+ */
+const CAPTURE_ALL = { capture: true } as const;
+
+/**
  * Drives the page through the screen reader and records what it speaks. Each step starts with an
  * empty phrase log, so an assertion sees only the speech of that step. The whole transcript is
  * attached to the test result (`spoken.txt`), so a failure shows what was said instead.
@@ -39,14 +46,14 @@ export class Speech {
     await target.focus();
     await this.page.keyboard.press('Shift+Tab');
     await this.begin(`Tab to ${target.toString()}`);
-    await this.screenReader.press('Tab');
+    await this.screenReader.press('Tab', CAPTURE_ALL);
     await expect(target).toBeFocused();
   }
 
   /** Presses a key through the screen reader (for example `Space`, `ArrowDown`, `Alt+ArrowDown`). */
   async press(key: string): Promise<void> {
     await this.begin(`press ${key}`);
-    await this.screenReader.press(key);
+    await this.screenReader.press(key, CAPTURE_ALL);
   }
 
   /** Waits until the speech of the current step matches every pattern. */

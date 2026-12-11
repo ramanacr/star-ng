@@ -22,12 +22,13 @@ test.describe('screen reader', () => {
 
   test('checkbox: name, role, state and the mixed state', async ({ page, speech }) => {
     await speech.open('/controls/checkbox');
+    // The example starts checked.
     await speech.tabTo(page.getByRole('checkbox', { name: 'Send me product news' }));
-    await speech.expectSpoken(/send me product news/i, /check ?box/i, /not checked|unchecked/i);
+    await speech.expectSpoken(/send me product news/i, /check ?box/i, /\bchecked\b/i);
+    await speech.expectNotSpoken(/not checked|unchecked/i);
 
     await speech.press('Space');
-    await speech.expectSpoken(/\bchecked\b/i);
-    await speech.expectNotSpoken(/not checked|unchecked/i);
+    await speech.expectSpoken(/not checked|unchecked/i);
 
     await speech.tabTo(page.getByRole('checkbox', { name: 'All regions' }));
     await speech.expectSpoken(/all regions/i, /half checked|mixed|partially checked/i);
