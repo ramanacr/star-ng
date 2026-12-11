@@ -268,10 +268,9 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 Contributions are welcome and appreciated.
 
 - Start with issues that have the label [help wanted](https://github.com/ramanacr/star-ng/labels/help%20wanted) or `good first issue`.
-- Three requests are open now:
+- Two requests are open now:
   - [Review of the German text pack by a native speaker](https://github.com/ramanacr/star-ng/issues/33)
   - [Review of the Spanish text pack by a native speaker](https://github.com/ramanacr/star-ng/issues/34)
-  - [A check in Firefox and Safari](https://github.com/ramanacr/star-ng/issues/35)
 - A manual pass with JAWS or a mobile screen reader is welcome too: follow [`docs/screen-reader-test-script.md`](docs/screen-reader-test-script.md) and open an issue with the results.
 - Ask questions and share ideas in [GitHub Discussions](https://github.com/ramanacr/star-ng/discussions).
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before you start.
