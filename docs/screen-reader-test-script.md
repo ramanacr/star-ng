@@ -14,6 +14,8 @@ The automated checks are:
 
 Run them first; this script assumes they pass.
 
+Parts of scenarios 1, 2, 3, 5 and 6 (field, checkbox, radio, switch, select, tabs, menu, dialog, confirm and toast) also run with real screen readers in CI: NVDA with Chromium, VoiceOver with WebKit and Orca with Chromium (`e2e/screen-reader/controls.spec.ts`, workflow `Screen reader`). Each run uploads the spoken text of every step as an artifact. A manual pass is still useful for JAWS, Narrator, VoiceOver on iOS and TalkBack, for the other scenarios and controls, and for how it feels to use.
+
 Site: <https://ramanacr.github.io/star-ng/>, or a local build:
 
 ```bash

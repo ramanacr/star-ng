@@ -226,9 +226,11 @@ The library uses these modern CSS and platform features. Check them against your
 
 The target is WCAG 2.2 level AA. CI runs an automated axe scan on every docs page in the light and dark themes, at desktop and phone widths, and on 189 opened states (for example panels, menus, dialogs and a field with an error). Unit tests and keyboard tests cover roles, states and key handling. While an async validator runs, every control that links to a field sets `aria-busy`, and the field says "Checking…" in a polite live region, because most screen readers do not announce `aria-busy`. A test reads the accessibility tree of Chromium for this busy state.
 
-One manual screen-reader pass exists: Windows Narrator with Chrome, on 22 November 2026, for the busy state of a field with a text box, a select, a date picker, checkboxes and a radio group. The pass found that Narrator did not read the hint and the error of a radio group, and that it did not say "busy". Both are fixed. NVDA, JAWS, VoiceOver, and Narrator with Edge and Firefox are not tested.
+One manual screen-reader pass exists: Windows Narrator with Chrome, on 22 November 2026, for the busy state of a field with a text box, a select, a date picker, checkboxes and a radio group. The pass found that Narrator did not read the hint and the error of a radio group, and that it did not say "busy". Both are fixed.
 
-Forced colors: a test checks, with forced colors emulated in Chromium, that the focus rings stay visible. Reflow: a test opens every docs page at 320 CSS pixels wide (a 1280px window at 400 % zoom) and fails if the page scrolls sideways. Not tested: screen-reader output of all other controls and readers, zoom without reflow, text spacing, and a full review in forced-colors mode. An automated scan finds only some problems. Your application must also name every control and set the page language. See the [accessibility guide](https://ramanacr.github.io/star-ng/guides/accessibility).
+Real screen readers also run in CI ([`e2e/screen-reader`](e2e/screen-reader), workflow `Screen reader`, every night and on pull requests that change these tests): NVDA with Chromium on Windows, VoiceOver with WebKit on macOS and Orca with Chromium on Linux, driven by [Guidepup](https://www.guidepup.dev/). Ten scenarios of the [screen-reader test script](docs/screen-reader-test-script.md) (a field, a checkbox with the mixed state, a radio group, a switch, a select, tabs, a menu, a dialog, a confirm dialog and a toast) check what each reader says: the name, the role, the state and the position in a set. The first runs found that VoiceOver did not read the question of the confirm dialog; that is fixed. JAWS, Narrator with Edge and Firefox, VoiceOver on iOS, TalkBack and a review by people who use a screen reader every day are not covered.
+
+Forced colors: a test checks, with forced colors emulated in Chromium, that the focus rings stay visible. Reflow: a test opens every docs page at 320 CSS pixels wide (a 1280px window at 400 % zoom) and fails if the page scrolls sideways. Not tested: screen-reader output of the other controls and of other readers, zoom without reflow, text spacing, and a full review in forced-colors mode. An automated scan finds only some problems. Your application must also name every control and set the page language. See the [accessibility guide](https://ramanacr.github.io/star-ng/guides/accessibility).
 
 ## Use with AI coding agents
 
@@ -258,7 +260,7 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 - In the official Firefox (162, driven over WebDriver BiDi), about 55 end-to-end tests crash the content process (signal 11): the opened-state accessibility scans, the page outline and a few others. It is a Firefox bug, and the trigger is the test tool, not the library: the crash needs a precise sequence of queries of Playwright's selector engine, which runs in an isolated script world. Playwright's own Firefox build of the same version (build 1586, Playwright 1.66) passes the full suite and blocks the nightly audit ([#245](https://github.com/ramanacr/star-ng/issues/245)). The tests are not skipped.
 - In the official Firefox, Playwright drives the browser over WebDriver BiDi, which does not emulate reduced motion, forced colors or contrast, and handles pointer drags, window focus (so focus, blur and select-on-focus checks) and some scroll positions differently. Those tests fail there for the tool, not the library: the same tests pass in Playwright's Firefox build of the same version.
 - The German and Spanish text packs have no native-speaker review.
-- Screen-reader output is checked automatically through the accessibility tree (`e2e/aria-snapshots.spec.ts`) and by one Narrator pass for the busy state of fields. No NVDA, JAWS or VoiceOver run has been recorded yet; [`docs/screen-reader-test-script.md`](docs/screen-reader-test-script.md) is the script for it ([#36](https://github.com/ramanacr/star-ng/issues/36)).
+- Real screen readers (NVDA, VoiceOver on macOS, Orca) run ten scenarios in CI, for ten controls ([#36](https://github.com/ramanacr/star-ng/issues/36)). The other controls are checked through the accessibility tree (`e2e/aria-snapshots.spec.ts`). JAWS, mobile screen readers and a review by daily screen-reader users are not covered; [`docs/screen-reader-test-script.md`](docs/screen-reader-test-script.md) is the script for a manual pass.
 - The editor and the file upload do not protect your server. See [SECURITY.md](SECURITY.md).
 
 ## Community
@@ -266,11 +268,11 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 Contributions are welcome and appreciated.
 
 - Start with issues that have the label [help wanted](https://github.com/ramanacr/star-ng/labels/help%20wanted) or `good first issue`.
-- Four requests are open now:
+- Three requests are open now:
   - [Review of the German text pack by a native speaker](https://github.com/ramanacr/star-ng/issues/33)
   - [Review of the Spanish text pack by a native speaker](https://github.com/ramanacr/star-ng/issues/34)
   - [A check in Firefox and Safari](https://github.com/ramanacr/star-ng/issues/35)
-  - [A check with a screen reader](https://github.com/ramanacr/star-ng/issues/36)
+- A manual pass with JAWS or a mobile screen reader is welcome too: follow [`docs/screen-reader-test-script.md`](docs/screen-reader-test-script.md) and open an issue with the results.
 - Ask questions and share ideas in [GitHub Discussions](https://github.com/ramanacr/star-ng/discussions).
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before you start.
 - To support the project, use the Sponsor button on the repository page when it is shown.
