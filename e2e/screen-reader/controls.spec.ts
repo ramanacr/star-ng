@@ -73,8 +73,15 @@ test.describe('screen reader', () => {
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/2 of \d/i);
+    await expect(country).toHaveAttribute('aria-activedescendant', /.+/);
 
+    // In focus mode NVDA keeps the first Escape to switch to browse mode (it passes Escape on to
+    // the page only for menus), so an NVDA user presses it twice. The second one closes the list.
     await speech.press('Escape');
+    if (SCREEN_READER === 'nvda') {
+      await expect(country).toHaveAttribute('aria-expanded', 'true');
+      await speech.press('Escape');
+    }
     await expect(country).toBeFocused();
     await expect(country).toHaveAttribute('aria-expanded', 'false');
   });
