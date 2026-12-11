@@ -13,6 +13,7 @@
     "../playwright.config.ts",
     "../playwright.visual.config.ts",
     "../playwright.pages.config.ts",
+    "../playwright.screen-reader.config.ts",
     "../playwright.server.ts"
   ]
 }

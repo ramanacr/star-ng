@@ -64,6 +64,11 @@ export abstract class StarDialogBase {
    */
   readonly ariaLabelledby = input<string | null>(null);
   /**
+   * Id of the element that describes the dialog (`aria-describedby`), for example the message of an
+   * `alertdialog`. A screen reader reads it after the name when the dialog opens.
+   */
+  readonly ariaDescribedBy = input<string | null>(null);
+  /**
    * Stops the page behind from scrolling while open, and gives the scroll back after the close
    * (PrimeNG `blockScroll`). Default: on for a modal, off for a non-modal.
    */

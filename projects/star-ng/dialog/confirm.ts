@@ -478,6 +478,7 @@ export class StarConfirmService {
           ? null
           : request?.header || request?.message || null
       "
+      [ariaDescribedBy]="request?.header ? dialogMessageId : null"
       (visibleChange)="!$event && confirm.settle(false)"
     >
       @if (request) {

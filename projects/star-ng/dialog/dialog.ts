@@ -125,6 +125,7 @@ function starDialogIconClass(icon: string | null | undefined): string | null {
       [style.top.px]="free() ? placed()?.y : null"
       [attr.aria-labelledby]="labelledBy()"
       [attr.aria-label]="label()"
+      [attr.aria-describedby]="ariaDescribedBy()"
       [attr.role]="role()"
       (cancel)="onCancel($event)"
       (close)="onNativeClose()"

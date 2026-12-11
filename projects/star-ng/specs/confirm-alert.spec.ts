@@ -102,6 +102,27 @@ describe('confirm alert', () => {
     await result;
   });
 
+  it('describes the alertdialog with its message when a header names it (#36)', async () => {
+    const { confirm, dialog, footerButtons } = await setup();
+    const result = confirm.alert({ header: 'Session expired', message: 'Sign in again.' });
+    await settle();
+    const box = dialog()!;
+    expect(box.getAttribute('role')).toBe('alertdialog');
+    const describedBy = box.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy!)?.textContent?.trim()).toBe('Sign in again.');
+    footerButtons(box)[0].click();
+    await result;
+
+    // Without a header the message is the name: no description repeats it.
+    const named = confirm.alert('Saved.');
+    await settle();
+    expect(dialog()!.getAttribute('aria-label')).toBe('Saved.');
+    expect(dialog()!.hasAttribute('aria-describedby')).toBe(false);
+    footerButtons(dialog())[0].click();
+    await named;
+  });
+
   it('shows in a popup next to target', async () => {
     const { confirm, popup, footerButtons, target } = await setup();
     const result = confirm.alert({ message: 'Copied to the clipboard.', target });
