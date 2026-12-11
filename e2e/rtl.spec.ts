@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { collectErrors, DOCS_PAGES, presetStorage } from './support';
+import { collectErrors, DOCS_PAGES, presetStorage, waitForSettledPage } from './support';
 
 const PAGES = DOCS_PAGES;
 
@@ -108,7 +108,7 @@ test.describe('right-to-left sweep', () => {
       await page.goto(`/${path}`);
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await page.waitForLoadState('networkidle');
+      await waitForSettledPage(page);
       // Entry animations and lazy examples settle.
       await page.waitForTimeout(250);
       expect(await sweep(page)).toEqual([]);

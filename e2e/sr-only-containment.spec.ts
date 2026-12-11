@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { DOCS_PAGES, example, openPage, presetStorage } from './support';
+import { DOCS_PAGES, example, openPage, presetStorage, waitForSettledPage } from './support';
 
 /**
  * Screen-reader text (`.star-sr-only`) has `position: absolute`. Its box is placed by its
@@ -102,7 +102,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
           await page.goto(`/${path}`);
           await expect(page.locator('html')).toHaveAttribute('dir', dir);
           await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-          await page.waitForLoadState('networkidle');
+          await waitForSettledPage(page);
           // Entry animations and lazy examples settle.
           await page.waitForTimeout(250);
           expect(await escapes(page)).toEqual([]);

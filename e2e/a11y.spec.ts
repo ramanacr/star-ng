@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Locator, Page, test } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
-import { DOCS_PAGES, example, presetStorage } from './support';
+import { DOCS_PAGES, example, presetStorage, waitForSettledPage } from './support';
 
 /**
  * Automated accessibility scan (axe-core) of the docs application.
@@ -117,7 +117,7 @@ async function openForScan(page: Page, path: string, theme: Theme): Promise<void
 
 /** Waits for lazy examples and for every finite animation and transition to end. */
 async function settle(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
+  await waitForSettledPage(page);
   await page.waitForTimeout(250);
   await page.evaluate(() =>
     Promise.all(

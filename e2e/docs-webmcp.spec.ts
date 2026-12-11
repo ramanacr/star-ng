@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DOCS_PAGES, openPage } from './support';
+import { DOCS_PAGES, openPage, waitForSettledPage } from './support';
 
 /**
  * The experimental WebMCP tools of the docs (`projects/docs/src/app/webmcp.ts`). The docs load
@@ -183,7 +183,7 @@ test.describe('docs WebMCP tools', () => {
           .poll(() => page.evaluate(() => window.__webMcpTools.length))
           .toBe(TOOL_NAMES.length);
       }
-      await page.waitForLoadState('networkidle');
+      await waitForSettledPage(page);
       // The bodies are read again from the server: WebKit does not always keep the body of a
       // module script for `response.text()`.
       const texts = await Promise.all(

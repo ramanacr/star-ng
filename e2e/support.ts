@@ -94,6 +94,52 @@ export async function openPage(page: Page, path: string, heading: string | RegEx
 }
 
 /**
+ * Waits until a docs page has settled, without `waitForLoadState('networkidle')`. That wait ends
+ * only when the browser reports every request as finished, and Playwright's Firefox 162 (build
+ * 1586) sometimes never reports one, although the page has every response (#245). The steps:
+ *
+ * 1. Hydration ends (see `openPage`): the route and its examples have run.
+ * 2. No new request starts for `quietMs`, so a late `import()` or image still gets waited for. It
+ *    counts starts, not finishes, so a lost finish event cannot stall it.
+ * 3. The fonts and the images that are not lazy have loaded or failed.
+ *
+ * Animations are left to the caller (`a11y.spec.ts` waits for them).
+ */
+export async function waitForSettledPage(page: Page, quietMs = 500): Promise<void> {
+  let lastRequest = Date.now();
+  const onRequest = (): void => {
+    lastRequest = Date.now();
+  };
+  page.on('request', onRequest);
+  try {
+    await expect(page.locator('docs-root[ngh], #main [ngh]')).toHaveCount(0, { timeout: 15_000 });
+    await expect
+      .poll(() => Date.now() - lastRequest >= quietMs, {
+        message: `no request starts for ${quietMs}ms`,
+        intervals: [100],
+        timeout: 15_000,
+      })
+      .toBe(true);
+  } finally {
+    page.off('request', onRequest);
+  }
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images]
+        .filter((image) => !image.complete && image.loading !== 'lazy')
+        .map(
+          (image) =>
+            new Promise((resolve) => {
+              image.addEventListener('load', resolve, { once: true });
+              image.addEventListener('error', resolve, { once: true });
+            }),
+        ),
+    );
+  });
+}
+
+/**
  * Opens a page of the docs with the side navigation, as a visitor does: the search field filters
  * the list to the page (which opens its group), then the link is clicked. The page must be
  * hydrated (see `openPage`).
