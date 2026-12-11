@@ -44,7 +44,8 @@ export class Speech {
     await this.page.goto(path);
     await waitForSettledPage(this.page);
     if (SCREEN_READER === 'orca') await this.navigateOrcaToWebContent();
-    else await this.navigateToWebContent();
+    else if (SCREEN_READER === 'voiceover') await this.navigateVoiceOverToWebContent();
+    else await this.screenReader.navigateToWebContent();
     await this.begin(`open ${path}`);
   }
 
@@ -128,7 +129,7 @@ export class Speech {
    * this brings the browser to the front, focuses a hidden marker field in the page and moves the
    * VoiceOver cursor to the keyboard focus.
    */
-  private async navigateToWebContent(): Promise<void> {
+  private async navigateVoiceOverToWebContent(): Promise<void> {
     await macOSActivateId(WEBKIT_APPLICATION_ID);
     await this.page.bringToFront();
     await this.page.evaluate(() => {
