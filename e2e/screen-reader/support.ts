@@ -59,6 +59,13 @@ export class Speech {
     await target.scrollIntoViewIfNeeded();
     await target.focus();
     await this.page.keyboard.press('Shift+Tab');
+    // VoiceOver's own cursor does not follow a focus change made by the test (not by a key that
+    // VoiceOver sent), and its Tab first moves its cursor to the focus. Move it there first.
+    if (SCREEN_READER === 'voiceover') {
+      await this.screenReader.perform(voiceOverKeyCodeCommands.moveCursorToKeyboardFocus, {
+        capture: false,
+      });
+    }
     await this.begin(`Tab to ${target.toString()}`);
     await this.screenReader.press('Tab', CAPTURE_ALL);
     await expect(target).toBeFocused();
@@ -122,14 +129,21 @@ export class Speech {
   }
 
   /**
-   * Moves VoiceOver into the page. The `navigateToWebContent()` of @guidepup/playwright 0.21.0
-   * searches the VoiceOver item chooser for "web content", typing it up to ten times; on some
-   * pages the chooser lists no items, and the search runs on in the background and types into the
-   * next steps. The tests move with the keyboard focus, which the VoiceOver cursor follows, so
-   * this brings the browser to the front, focuses a hidden marker field in the page and moves the
-   * VoiceOver cursor to the keyboard focus.
+   * Moves VoiceOver into the page with the `navigateToWebContent()` of @guidepup/playwright, which
+   * selects "web content" in the VoiceOver item chooser and interacts with it. On some pages the
+   * chooser lists no items; that search gives up by itself after about a minute (it is not cut
+   * short here, because it would go on typing in the background). Then the open chooser is
+   * closed, and VoiceOver follows the keyboard focus instead: the test focuses a hidden marker
+   * field and moves the VoiceOver cursor to it.
    */
   private async navigateVoiceOverToWebContent(): Promise<void> {
+    try {
+      await this.screenReader.navigateToWebContent();
+      return;
+    } catch {
+      await this.screenReader.press('Escape').catch(() => undefined);
+      this.transcript.push('(VoiceOver item chooser: no "web content"; following the focus)\n');
+    }
     await macOSActivateId(WEBKIT_APPLICATION_ID);
     await this.page.bringToFront();
     await this.page.evaluate(() => {
