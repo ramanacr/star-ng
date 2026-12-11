@@ -1,4 +1,5 @@
 import {
+  macOSActivateId,
   NVDAKeyCodeCommands,
   orcaKeyCodeCommands,
   voiceOverKeyCodeCommands,
@@ -18,6 +19,9 @@ export const SCREEN_READER: 'nvda' | 'voiceover' | 'orca' =
  * checked, 2 of 3".
  */
 const CAPTURE_ALL = { capture: true } as const;
+
+/** The macOS bundle id of Playwright's WebKit, which the VoiceOver tests use. */
+const WEBKIT_APPLICATION_ID = 'org.webkit.Playwright';
 
 /**
  * Drives the page through the screen reader and records what it speaks. Each step starts with an
@@ -117,29 +121,31 @@ export class Speech {
   }
 
   /**
-   * VoiceOver reaches the page through its item chooser, which sometimes does not list
-   * "web content". The tests move with the keyboard focus, which the VoiceOver cursor follows, so
-   * after three tries the test goes on with the browser in front; the assertions on the speech
-   * still decide.
+   * Moves VoiceOver into the page. The `navigateToWebContent()` of @guidepup/playwright 0.21.0
+   * searches the VoiceOver item chooser for "web content", typing it up to ten times; on some
+   * pages the chooser lists no items, and the search runs on in the background and types into the
+   * next steps. The tests move with the keyboard focus, which the VoiceOver cursor follows, so
+   * this brings the browser to the front, focuses a hidden marker field in the page and moves the
+   * VoiceOver cursor to the keyboard focus.
    */
   private async navigateToWebContent(): Promise<void> {
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      // The item chooser can also hang instead of failing, so each try has a time limit.
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const limit = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('item chooser timed out')), 20_000);
-      });
-      try {
-        await Promise.race([this.screenReader.navigateToWebContent(), limit]);
-        return;
-      } catch {
-        await this.page.waitForTimeout(1_000);
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-    this.transcript.push('(VoiceOver item chooser: no "web content"; going on with the focus)\n');
+    await macOSActivateId(WEBKIT_APPLICATION_ID);
     await this.page.bringToFront();
+    await this.page.evaluate(() => {
+      const marker = document.createElement('input');
+      marker.id = '__speech_marker__';
+      marker.readOnly = true;
+      marker.tabIndex = -1;
+      marker.setAttribute('aria-label', 'Start of the test');
+      marker.style.cssText =
+        'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
+      document.body.prepend(marker);
+      marker.focus();
+    });
+    await this.screenReader.perform(voiceOverKeyCodeCommands.moveCursorToKeyboardFocus, {
+      capture: 'initial',
+    });
+    await this.page.evaluate(() => document.getElementById('__speech_marker__')?.remove());
   }
 
   /** Asks the screen reader to say the focused control again (once per step). */
