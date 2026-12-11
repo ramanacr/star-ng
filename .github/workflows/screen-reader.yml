@@ -133,12 +133,14 @@ jobs:
 
       # Configures the operating system for automation and installs the screen reader assets
       # that the locked @guidepup/guidepup expects. The setup package is not a dependency of the
-      # repository: it is only needed here.
+      # repository: it is only needed here. Its dependency ffmpeg-static downloads ffmpeg in a
+      # build script, which only `--macos-record` uses, so that script is denied.
       - name: Set up ${{ matrix.reader }}
         timeout-minutes: 20
         run: |
-          pnpm dlx @guidepup/setup@0.30.0 setup --ci
-          pnpm dlx @guidepup/setup@0.30.0 install "$READER"
+          setup=(pnpm dlx --allow-build='!ffmpeg-static' @guidepup/setup@0.30.0)
+          "${setup[@]}" setup --ci
+          "${setup[@]}" install "$READER"
 
       - name: Download the docs build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
