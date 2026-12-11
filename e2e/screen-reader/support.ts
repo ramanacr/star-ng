@@ -1,5 +1,4 @@
 import {
-  macOSActivateId,
   NVDAKeyCodeCommands,
   orcaKeyCodeCommands,
   voiceOverKeyCodeCommands,
@@ -19,9 +18,6 @@ export const SCREEN_READER: 'nvda' | 'voiceover' | 'orca' =
  * checked, 2 of 3".
  */
 const CAPTURE_ALL = { capture: true } as const;
-
-/** The macOS bundle id of Playwright's WebKit, which the VoiceOver tests use. */
-const WEBKIT_APPLICATION_ID = 'org.webkit.Playwright';
 
 /**
  * Drives the page through the screen reader and records what it speaks. Each step starts with an
@@ -44,7 +40,7 @@ export class Speech {
     await this.page.goto(path);
     await waitForSettledPage(this.page);
     if (SCREEN_READER === 'orca') await this.navigateOrcaToWebContent();
-    else if (SCREEN_READER === 'voiceover') await this.navigateVoiceOverToWebContent();
+    else if (SCREEN_READER === 'voiceover') await this.navigateVoiceOverToWebContent(path);
     else await this.screenReader.navigateToWebContent();
     await this.begin(`open ${path}`);
   }
@@ -59,13 +55,6 @@ export class Speech {
     await target.scrollIntoViewIfNeeded();
     await target.focus();
     await this.page.keyboard.press('Shift+Tab');
-    // VoiceOver's own cursor does not follow a focus change made by the test (not by a key that
-    // VoiceOver sent), and its Tab first moves its cursor to the focus. Move it there first.
-    if (SCREEN_READER === 'voiceover') {
-      await this.screenReader.perform(voiceOverKeyCodeCommands.moveCursorToKeyboardFocus, {
-        capture: false,
-      });
-    }
     await this.begin(`Tab to ${target.toString()}`);
     await this.screenReader.press('Tab', CAPTURE_ALL);
     await expect(target).toBeFocused();
@@ -130,37 +119,27 @@ export class Speech {
 
   /**
    * Moves VoiceOver into the page with the `navigateToWebContent()` of @guidepup/playwright, which
-   * selects "web content" in the VoiceOver item chooser and interacts with it. On some pages the
-   * chooser lists no items; that search gives up by itself after about a minute (it is not cut
-   * short here, because it would go on typing in the background). Then the open chooser is
-   * closed, and VoiceOver follows the keyboard focus instead: the test focuses a hidden marker
-   * field and moves the VoiceOver cursor to it.
+   * selects "web content" in the VoiceOver item chooser and interacts with it. On the menu page
+   * the chooser lists no items; that search gives up by itself after about a minute (it is not cut
+   * short here, because it would go on typing in the background). Then the chooser is closed,
+   * VoiceOver enters the web content on the docs home page, and the test opens its page again in
+   * the same window, where VoiceOver stays in the web content.
    */
-  private async navigateVoiceOverToWebContent(): Promise<void> {
+  private async navigateVoiceOverToWebContent(path: string): Promise<void> {
     try {
       await this.screenReader.navigateToWebContent();
       return;
     } catch {
       await this.screenReader.press('Escape').catch(() => undefined);
-      this.transcript.push('(VoiceOver item chooser: no "web content"; following the focus)\n');
+      this.transcript.push(
+        '(VoiceOver item chooser: no "web content"; entering from the home page)\n',
+      );
     }
-    await macOSActivateId(WEBKIT_APPLICATION_ID);
-    await this.page.bringToFront();
-    await this.page.evaluate(() => {
-      const marker = document.createElement('input');
-      marker.id = '__speech_marker__';
-      marker.readOnly = true;
-      marker.tabIndex = -1;
-      marker.setAttribute('aria-label', 'Start of the test');
-      marker.style.cssText =
-        'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
-      document.body.prepend(marker);
-      marker.focus();
-    });
-    await this.screenReader.perform(voiceOverKeyCodeCommands.moveCursorToKeyboardFocus, {
-      capture: 'initial',
-    });
-    await this.page.evaluate(() => document.getElementById('__speech_marker__')?.remove());
+    await this.page.goto('/');
+    await waitForSettledPage(this.page);
+    await this.screenReader.navigateToWebContent();
+    await this.page.goto(path);
+    await waitForSettledPage(this.page);
   }
 
   /** Asks the screen reader to say the focused control again (once per step). */
