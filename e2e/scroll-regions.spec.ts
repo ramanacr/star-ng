@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { DOCS_PAGES, presetStorage } from './support';
+import { DOCS_PAGES, presetStorage, waitForSettledPage } from './support';
 
 /**
  * A scroll area (`overflow: auto` or `scroll` on an axis) whose content is a few pixels larger
@@ -66,7 +66,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
         await page.goto(`/${path}`);
         await expect(page.locator('html')).toHaveAttribute('dir', dir);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        await page.waitForLoadState('networkidle');
+        await waitForSettledPage(page);
         // Entry animations and lazy examples settle.
         await page.waitForTimeout(250);
         expect(await phantoms(page)).toEqual([]);
