@@ -1,5 +1,7 @@
+import { orcaKeyCodeCommands } from '@guidepup/guidepup';
 import { screenReaderTest, type ScreenReaderPlaywright } from '@guidepup/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { waitForSettledPage } from '../support';
 
 /** The screen reader that Guidepup starts on this operating system. */
@@ -31,7 +33,8 @@ export class Speech {
   async open(path: string): Promise<void> {
     await this.page.goto(path);
     await waitForSettledPage(this.page);
-    await this.screenReader.navigateToWebContent();
+    if (SCREEN_READER === 'orca') await this.navigateOrcaToWebContent();
+    else await this.screenReader.navigateToWebContent();
     await this.begin(`open ${path}`);
   }
 
@@ -77,6 +80,38 @@ export class Speech {
   async text(): Promise<string> {
     await this.flush();
     return this.transcript.join('\n');
+  }
+
+  /**
+   * The `navigateToWebContent()` of @guidepup/playwright 0.21.0 does not work with Orca and
+   * @guidepup/guidepup 0.40 or later: it uses the flat command names `PresentTitle` and
+   * `StartOfFile`, which are now grouped by Orca module. This is the same steps with the current
+   * names: bring the browser window to the front (Alt+Tab until Orca reads the page title), then
+   * move Orca to the start of the page.
+   */
+  private async navigateOrcaToWebContent(): Promise<void> {
+    const clean = (text: string): string => text.replace(/\s+/g, ' ').trim().toLowerCase();
+    const title = clean(await this.page.title());
+    let found = false;
+    for (let attempt = 0; attempt <= 10 && !found; attempt++) {
+      await this.screenReader.clearSpokenPhraseLog();
+      await this.screenReader.perform(orcaKeyCodeCommands.WhereAmIPresenter.PresentTitle, {
+        capture: 'initial',
+      });
+      found = clean(await this.screenReader.lastSpokenPhrase()).includes(title);
+      if (!found) {
+        execFileSync('xdotool', ['key', '--clearmodifiers', 'alt+Tab']);
+        await this.page.waitForTimeout(100);
+      }
+    }
+    if (!found) throw new Error(`Orca did not reach the browser window "${title}".`);
+    await this.page.bringToFront();
+    await this.page.locator('body').focus();
+    await this.page.locator('body').click();
+    await this.page.locator('body').blur();
+    await this.screenReader.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, {
+      capture: 'initial',
+    });
   }
 
   private async begin(label: string): Promise<void> {
