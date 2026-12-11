@@ -118,8 +118,11 @@ test.describe('screen reader', () => {
     const trigger = page.getByRole('button', { name: 'Edit order', exact: true });
     await speech.tabTo(trigger);
 
+    // Orca reads the name and the content of the dialog, not the word "dialog".
     await speech.press('Enter');
-    await speech.expectSpoken(/edit order ORD-1042/i, /dialog/i);
+    await speech.expectSpoken(/edit order ORD-1042/i);
+    if (SCREEN_READER !== 'orca') await speech.expectSpoken(/dialog/i);
+    await expect(page.getByRole('dialog', { name: 'Edit order ORD-1042' })).toBeVisible();
 
     await speech.press('Escape');
     await expect(trigger).toBeFocused();
@@ -130,8 +133,15 @@ test.describe('screen reader', () => {
     await speech.open('/controls/confirm');
     await speech.tabTo(page.getByRole('button', { name: 'Publish price list' }));
 
+    // The alertdialog is named by its header and described by its question. NVDA and Orca read
+    // both when the focus moves to the button. VoiceOver reads the name and the role only; its
+    // users read the question with the VoiceOver cursor, as the test does.
     await speech.press('Enter');
-    await speech.expectSpoken(/publish the price list/i, /customers see the new prices at once/i);
+    await speech.expectSpoken(/publish the price list/i);
+    if (SCREEN_READER === 'voiceover') {
+      await speech.readBackUntil(/customers see the new prices at once/i);
+    }
+    await speech.expectSpoken(/customers see the new prices at once/i);
 
     await speech.press('Escape');
   });

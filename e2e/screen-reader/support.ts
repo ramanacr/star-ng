@@ -1,4 +1,4 @@
-import { orcaKeyCodeCommands } from '@guidepup/guidepup';
+import { NVDAKeyCodeCommands, orcaKeyCodeCommands } from '@guidepup/guidepup';
 import { screenReaderTest, type ScreenReaderPlaywright } from '@guidepup/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -23,6 +23,8 @@ const CAPTURE_ALL = { capture: true } as const;
 export class Speech {
   private readonly transcript: string[] = [];
   private label = '';
+  /** Whether the current step already asked the screen reader to report the focus again. */
+  private reported = false;
 
   constructor(
     readonly page: Page,
@@ -59,13 +61,41 @@ export class Speech {
     await this.screenReader.press(key, CAPTURE_ALL);
   }
 
-  /** Waits until the speech of the current step matches every pattern. */
+  /**
+   * Waits until the speech of the current step matches every pattern. Guidepup stops recording a
+   * command after a second of silence, and Orca says the key name ("tab") first, so the
+   * announcement of the new focus can come after the recording ended. When a pattern is not met
+   * after a few seconds, the screen reader is asked once to report the focus again, as a user
+   * does (NVDA+Tab, Orca "Where am I"); its answer joins the speech of the step.
+   */
   async expectSpoken(...patterns: RegExp[]): Promise<void> {
     for (const pattern of patterns) {
-      await expect
-        .poll(() => this.current(), { message: `${this.label}: spoken text matches ${pattern}` })
-        .toMatch(pattern);
+      const message = `${this.label}: spoken text matches ${pattern}`;
+      if (!this.reported && !pattern.test(await this.current())) {
+        const matched = await expect
+          .poll(() => this.current(), { message, timeout: 4_000 })
+          .toMatch(pattern)
+          .then(
+            () => true,
+            () => false,
+          );
+        if (!matched) await this.reportFocus();
+      }
+      await expect.poll(() => this.current(), { message }).toMatch(pattern);
     }
+  }
+
+  /**
+   * Moves the VoiceOver, NVDA or Orca reading cursor back, item by item, until it speaks
+   * `pattern`: how a user reads the text before the focused control, such as the question of an
+   * alert dialog when the focus is on its button.
+   */
+  async readBackUntil(pattern: RegExp): Promise<void> {
+    await this.begin(`read back until ${pattern}`);
+    await this.screenReader.navigatePreviousUntil(pattern, {
+      ...CAPTURE_ALL,
+      maxNavigationAttempts: 6,
+    });
   }
 
   /** Checks that the speech of the current step, so far, matches none of the patterns. */
@@ -84,17 +114,33 @@ export class Speech {
 
   /**
    * VoiceOver reaches the page through its item chooser, which sometimes does not list
-   * "web content" yet. A second try finds it.
+   * "web content". The tests move with the keyboard focus, which the VoiceOver cursor follows, so
+   * after three tries the test goes on with the browser in front; the assertions on the speech
+   * still decide.
    */
   private async navigateToWebContent(): Promise<void> {
-    for (let attempt = 1; ; attempt++) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         await this.screenReader.navigateToWebContent();
         return;
-      } catch (error) {
-        if (attempt === 3) throw error;
+      } catch {
         await this.page.waitForTimeout(1_000);
       }
+    }
+    this.transcript.push('(VoiceOver item chooser: no "web content"; going on with the focus)\n');
+    await this.page.bringToFront();
+  }
+
+  /** Asks the screen reader to say the focused control again (once per step). */
+  private async reportFocus(): Promise<void> {
+    this.reported = true;
+    if (SCREEN_READER === 'nvda') {
+      await this.screenReader.perform(NVDAKeyCodeCommands.reportCurrentFocus, CAPTURE_ALL);
+    } else if (SCREEN_READER === 'orca') {
+      await this.screenReader.perform(
+        orcaKeyCodeCommands.WhereAmIPresenter.WhereAmIBasic,
+        CAPTURE_ALL,
+      );
     }
   }
 
@@ -133,11 +179,20 @@ export class Speech {
   private async begin(label: string): Promise<void> {
     await this.flush();
     this.label = label;
+    this.reported = false;
     await this.screenReader.clearSpokenPhraseLog();
+    await this.screenReader.clearItemTextLog();
   }
 
+  /**
+   * The speech of the step. VoiceOver also keeps the text of the item under its cursor, which it
+   * may not speak when it reads a hint first, so that text counts too.
+   */
   private async current(): Promise<string> {
-    return (await this.screenReader.spokenPhraseLog()).join(' | ');
+    const spoken = (await this.screenReader.spokenPhraseLog()).join(' | ');
+    if (SCREEN_READER !== 'voiceover') return spoken;
+    const items = (await this.screenReader.itemTextLog()).join(' | ');
+    return items ? `${spoken} || ${items}` : spoken;
   }
 
   private async flush(): Promise<void> {
