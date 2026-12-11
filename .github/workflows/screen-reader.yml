@@ -159,7 +159,9 @@ jobs:
             for _ in $(seq 50); do xdpyinfo -display "$DISPLAY" >/dev/null 2>&1 && break; sleep 0.2; done
             eval "$(dbus-launch --sh-syntax)"
             export DBUS_SESSION_BUS_ADDRESS
-            launcher=$(ls /usr/libexec/at-spi-bus-launcher /usr/lib/at-spi2-core/at-spi-bus-launcher 2>/dev/null | head -1)
+            for launcher in /usr/libexec/at-spi-bus-launcher /usr/lib/at-spi2-core/at-spi-bus-launcher; do
+              [ -x "$launcher" ] && break
+            done
             "$launcher" --launch-immediately &
             sleep 2
           fi
