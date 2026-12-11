@@ -1,6 +1,14 @@
 import { SCREEN_READER, expect, test } from './support';
 
 /**
+ * Orca speaks the position in a set ("2 of 3") only with its setting "Speak object position",
+ * which is off by default, and it does not say "collapsed" for a closed combo box. On Orca the
+ * tests check those in the accessibility tree instead.
+ */
+const SPEAKS_POSITION = SCREEN_READER !== 'orca';
+const position = (text: RegExp): RegExp[] => (SPEAKS_POSITION ? [text] : []);
+
+/**
  * The scenarios of `docs/screen-reader-test-script.md` (#36), with a real screen reader. The
  * patterns accept the wording of NVDA, VoiceOver and Orca; where one of them says something
  * else, the pattern lists each form. They check what a user needs to hear (name, role, state,
@@ -42,10 +50,11 @@ test.describe('screen reader', () => {
   test('radio group: name, checked radio and its position', async ({ page, speech }) => {
     await speech.open('/controls/radio');
     await speech.tabTo(page.getByRole('radio', { name: 'Team' }));
-    await speech.expectSpoken(/team/i, /radio/i, /checked|selected/i, /2 of 3/i);
+    await speech.expectSpoken(/team/i, /radio/i, /checked|selected/i, ...position(/2 of 3/i));
+    await expect(page.getByRole('radiogroup', { name: 'Plan' }).getByRole('radio')).toHaveCount(3);
 
     await speech.press('ArrowDown');
-    await speech.expectSpoken(/business/i, /3 of 3/i);
+    await speech.expectSpoken(/business/i, ...position(/3 of 3/i));
     await expect(page.getByRole('radio', { name: 'Business' })).toBeChecked();
   });
 
@@ -63,17 +72,27 @@ test.describe('screen reader', () => {
     const country = page.getByRole('combobox', { name: 'Country', exact: true });
     await speech.tabTo(country);
     await speech.expectSpoken(/country/i, /combo ?box|pop-?up|list ?box/i);
-    await speech.expectSpoken(/collapsed/i);
+    if (SCREEN_READER === 'orca') await expect(country).toHaveAttribute('aria-expanded', 'false');
+    else await speech.expectSpoken(/collapsed/i);
 
     // The open list is read as a list with the highlighted option and its position. NVDA and
     // VoiceOver do not say "expanded" when the list opens; the state is in aria-expanded.
     await speech.press('Alt+ArrowDown');
-    await speech.expectSpoken(/germany/i, /1 of \d/i);
+    await speech.expectSpoken(/germany/i, ...position(/1 of \d/i));
     await expect(country).toHaveAttribute('aria-expanded', 'true');
 
     await speech.press('ArrowDown');
-    await speech.expectSpoken(/2 of \d/i);
     await expect(country).toHaveAttribute('aria-activedescendant', /.+/);
+    const active = await country.getAttribute('aria-activedescendant');
+    // The first word of the highlighted option, for example "Austria".
+    const option = ((await page.locator(`[id="${active}"]`).textContent()) ?? '')
+      .trim()
+      .split(/\s+/)[0];
+    expect(option).not.toBe('');
+    await speech.expectSpoken(
+      new RegExp(option.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
+      ...position(/2 of \d/i),
+    );
 
     // In focus mode NVDA keeps the first Escape to switch to browse mode (it passes Escape on to
     // the page only for menus), so an NVDA user presses it twice. The second one closes the list.
@@ -90,10 +109,11 @@ test.describe('screen reader', () => {
     await speech.open('/controls/tabs');
     const tablist = page.getByRole('tablist', { name: 'Order sections' });
     await speech.tabTo(tablist.getByRole('tab', { name: /Details/ }));
-    await speech.expectSpoken(/details/i, /\btab\b/i, /1 of 4/i);
+    await speech.expectSpoken(/details/i, /\btab\b/i, ...position(/1 of 4/i));
+    await expect(tablist.getByRole('tab')).toHaveCount(4);
 
     await speech.press('ArrowRight');
-    await speech.expectSpoken(/items/i, /2 of 4/i);
+    await speech.expectSpoken(/items/i, ...position(/2 of 4/i));
   });
 
   test('menu: trigger, items with position, Escape returns focus', async ({ page, speech }) => {
@@ -103,8 +123,9 @@ test.describe('screen reader', () => {
     await speech.expectSpoken(/file/i, /menu|pop-?up|button/i);
 
     await speech.press('Enter');
-    // NVDA leaves out the role of a menu item ("New file, 1 of 4").
-    await speech.expectSpoken(/new file/i, /menu ?item|1 of 4/i);
+    // NVDA leaves out the role of a menu item ("New file, 1 of 4"); Orca says "menu. New file".
+    await speech.expectSpoken(/new file/i, SPEAKS_POSITION ? /menu ?item|1 of 4/i : /menu/i);
+    await expect(page.getByRole('menu').getByRole('menuitem')).toHaveCount(4);
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/open folder/i);
