@@ -1,0 +1,177 @@
+# Tests with a real screen reader (#36): NVDA on Windows, VoiceOver on macOS and Orca on Linux,
+# each driven by Guidepup (https://www.guidepup.dev) through `playwright.screen-reader.config.ts`.
+# The tests read what the screen reader speaks while they use the docs site with the keyboard,
+# and check the name, role, state and position of each control. Each job uploads its spoken
+# phrases (the `spoken.txt` attachments in the HTML report and in results/screen-reader.json).
+#
+# Runs nightly on main, on a pull request that changes these tests or this workflow, and by hand:
+#   gh api -X POST repos/{owner}/{repo}/actions/workflows/screen-reader.yml/dispatches \
+#     -f ref=main -f 'inputs[branch]=<branch>'
+# `guidepup setup` changes system settings of the machine (screen reader preferences, automation
+# permissions), which is fine on a throw-away CI machine. The workflow only reads the repository
+# and uploads artifacts. Third-party actions are pinned to the same full commit SHAs as ci.yml.
+name: Screen reader
+
+on:
+  schedule:
+    - cron: '43 3 * * *'
+  pull_request:
+    paths:
+      - e2e/screen-reader/**
+      - playwright.screen-reader.config.ts
+      - .github/workflows/screen-reader.yml
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to test
+        required: true
+        default: main
+        type: string
+      grep:
+        description: Only the tests whose title matches this pattern (Playwright --grep), or empty
+        required: false
+        default: ''
+        type: string
+      debug:
+        description: DEBUG for Guidepup, for example guidepup:* to log the screen reader, or empty
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-reader-${{ github.event.pull_request.number || inputs.branch || 'main' }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  docs-build:
+    name: docs-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || 'main' }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build docs (production)
+        run: pnpm build:docs
+
+      - name: Upload the docs build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: docs-dist
+          path: dist/docs/browser
+          retention-days: 1
+          if-no-files-found: error
+
+  screen-reader:
+    name: ${{ matrix.reader }} (${{ matrix.browser }})
+    needs: docs-build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - reader: nvda
+            os: windows-2025
+            browser: chromium
+          - reader: voiceover
+            os: macos-15
+            browser: webkit
+          # Orca needs Ubuntu 26.04 or Debian 13 or later (guidepup setup checks).
+          - reader: orca
+            os: ubuntu-26.04
+            browser: chromium
+    env:
+      E2E_STATIC_DIR: dist/docs/browser
+      READER: ${{ matrix.reader }}
+      BROWSER: ${{ matrix.browser }}
+      # Inputs reach the shell through the environment, never through the script text.
+      GREP: ${{ inputs.grep }}
+      DEBUG: ${{ inputs.debug }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.branch || github.event.pull_request.head.sha || 'main' }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright ${{ matrix.browser }}
+        timeout-minutes: 15
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            pnpm exec playwright install --with-deps "$BROWSER"
+          else
+            pnpm exec playwright install "$BROWSER"
+          fi
+
+      # Configures the operating system for automation and installs the screen reader assets
+      # that the locked @guidepup/guidepup expects. The setup package is not a dependency of the
+      # repository: it is only needed here.
+      - name: Set up ${{ matrix.reader }}
+        timeout-minutes: 20
+        run: |
+          pnpm dlx @guidepup/setup@0.30.0 setup --ci
+          pnpm dlx @guidepup/setup@0.30.0 install "$READER"
+
+      - name: Download the docs build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: docs-dist
+          path: dist/docs/browser
+
+      # Linux: one X display, one session D-Bus and the AT-SPI bus for the browser and Orca, all
+      # started before the browser so that Chromium connects to the accessibility bus at launch.
+      - name: Screen reader tests (${{ matrix.reader }})
+        run: |
+          args=(-c playwright.screen-reader.config.ts ${GREP:+--grep "$GREP"})
+          if [ "$RUNNER_OS" = Linux ]; then
+            export DISPLAY=:99
+            Xvfb "$DISPLAY" -screen 0 1280x720x24 &
+            for _ in $(seq 50); do xdpyinfo -display "$DISPLAY" >/dev/null 2>&1 && break; sleep 0.2; done
+            eval "$(dbus-launch --sh-syntax)"
+            export DBUS_SESSION_BUS_ADDRESS
+            launcher=$(ls /usr/libexec/at-spi-bus-launcher /usr/lib/at-spi2-core/at-spi-bus-launcher 2>/dev/null | head -1)
+            "$launcher" --launch-immediately &
+            sleep 2
+          fi
+          pnpm exec playwright test "${args[@]}"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screen-reader-${{ matrix.reader }}
+          path: |
+            results/
+            playwright-report/
+            test-results/
+            recordings/
+          retention-days: 14
+          if-no-files-found: warn

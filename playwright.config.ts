@@ -41,8 +41,9 @@ const FIREFOX_PREFS = JSON.parse(process.env['E2E_FIREFOX_PREFS'] || '{}') as Re
 export default defineConfig({
   testDir: './e2e',
   // The visual regression tests and the GitHub Pages tests have their own configs
-  // (playwright.visual.config.ts, playwright.pages.config.ts).
-  testIgnore: ['**/visual/**', '**/pages/**'],
+  // (playwright.visual.config.ts, playwright.pages.config.ts), and so have the tests with a real
+  // screen reader (playwright.screen-reader.config.ts).
+  testIgnore: ['**/visual/**', '**/pages/**', '**/screen-reader/**'],
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
