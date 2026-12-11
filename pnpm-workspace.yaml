@@ -18,3 +18,11 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# Release-age exception (dev tooling only): Playwright 1.66.0 was published on 2026-12-10, less
+# than a day before this bump, and its Firefox build 1586 fixes the crashes of #245. Remove these
+# three lines once the release is older than the minimum release age (from 2026-12-12).
+minimumReleaseAgeExclude:
+  - '@playwright/test@1.66.0'
+  - playwright-core@1.66.0
+  - playwright@1.66.0
