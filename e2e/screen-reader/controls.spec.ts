@@ -55,6 +55,12 @@ test.describe('screen reader', () => {
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/business/i, ...position(/3 of 3/i));
+    // Orca stays in browse mode on a radio group: the arrow moves its caret to the next radio
+    // ("Business. not selected radio button"), and Space selects it.
+    if (SCREEN_READER === 'orca') {
+      await speech.press('Space');
+      await speech.expectSpoken(/(?<!not )(selected|checked)/i);
+    }
     await expect(page.getByRole('radio', { name: 'Business' })).toBeChecked();
   });
 
@@ -125,7 +131,10 @@ test.describe('screen reader', () => {
     await speech.press('Enter');
     // NVDA leaves out the role of a menu item ("New file, 1 of 4"); Orca says "menu. New file".
     await speech.expectSpoken(/new file/i, SPEAKS_POSITION ? /menu ?item|1 of 4/i : /menu/i);
-    await expect(page.getByRole('menu').getByRole('menuitem')).toHaveCount(4);
+    const fileMenu = page
+      .getByRole('menu')
+      .filter({ has: page.getByRole('menuitem', { name: 'New file' }) });
+    await expect(fileMenu.getByRole('menuitem')).toHaveCount(4);
 
     await speech.press('ArrowDown');
     await speech.expectSpoken(/open folder/i);
