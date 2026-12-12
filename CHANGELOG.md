@@ -4,7 +4,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
-This section adds a feature, with no breaking change. It is meant for 1.1.0: 1.0.0 is released from the API of 1.0.0-rc.1 (see the release notes of the maintainers).
+These changes go into the next 1.0 release candidate, `1.0.0-rc.2`, and with it into 1.0.0. They are additions to the 1.0 contract and one accessibility fix, with no breaking change for apps that use the documented API (see `StarUiText.alertAccept` below for the one edge case). During the release candidates a new candidate brings fixes and additions only (README, "Versioning and stability").
 
 ### Added
 
