@@ -31,7 +31,7 @@ This section is the third 1.0 release candidate (`1.0.0-rc.2`, dist-tag `next`).
 
 This section is the second 1.0 release candidate (`1.0.0-rc.1`, dist-tag `next`). It fixes the size of doughnut and pie charts after an update from 0.12 ([#260](https://github.com/ramanacr/star-ng/issues/260)). The public API is unchanged from 1.0.0-rc.0.
 
-If you already use 1.0.0-rc.0, `ng update` does not run the 1.0 migration again, so it does not list your charts. Check your doughnut and pie charts with item 5 of "Migrating to 1.0" below.
+If you already use 1.0.0-rc.0, `ng update` runs the 1.0 migration again: the Angular CLI does this when you update from one 1.0 release candidate to the next. The migration changes nothing that it already changed, and it lists your doughnut and pie charts. Check them with item 5 of "Migrating to 1.0" below. (Corrected on 2026-12-13: this note first said that the migration does not run again.)
 
 ### Added
 
