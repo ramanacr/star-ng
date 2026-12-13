@@ -295,7 +295,7 @@ class StarMenuLife implements OnInit, OnDestroy {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'star-menu-host' },
   template: `
-    <ng-template #menu let-items let-level="level" let-parent="parent">
+    <ng-template #menu let-items let-level="level" let-parent="parent" let-inline="inline">
       @let depth = level ?? 0;
       @let ends = !parent && !!(slot('start') || slot('end'));
       <div
@@ -318,6 +318,7 @@ class StarMenuLife implements OnInit, OnDestroy {
           starPart="itemList"
           class="star-menu"
           cdkMenu
+          [attr.role]="inline && !inlineRoleReady() ? null : 'menu'"
           [attr.aria-label]="ariaLabel()"
           [attr.aria-labelledby]="ariaLabel() ? null : (ariaLabelledBy() ?? headingOf(items))"
         >
@@ -468,7 +469,7 @@ class StarMenuLife implements OnInit, OnDestroy {
     </ng-template>
 
     @if (inline()) {
-      <ng-container *ngTemplateOutlet="menu; context: { $implicit: items() }" />
+      <ng-container *ngTemplateOutlet="menu; context: { $implicit: items(), inline: true }" />
     }
   `,
 })
@@ -485,6 +486,33 @@ export class StarMenu {
   readonly items = input<readonly StarMenuItem[]>([]);
   /** Renders the menu in place instead of as a popup. */
   readonly inline = input(false, { transform: booleanAttribute });
+  /**
+   * WebKit tells VoiceOver that a menu opened whenever an element with `role="menu"` gets a
+   * renderer (`AXObjectCache::handleMenuOpened`), and VoiceOver then moves into that menu ("You
+   * are currently in a menu"). That is right for a popup, but an inline menu is shown with the
+   * page: VoiceOver users would be pulled into it as the page loads. So the list of an inline menu
+   * gets its role two frames after it is shown, once WebKit has created its renderer and handled
+   * the insertion. A popup list has the role from the start.
+   */
+  protected readonly inlineRoleReady = signal(false);
+  private readonly inlineRoleBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly inlineRoleTimer = effect((onCleanup) => {
+    if (!this.inline() || !this.inlineRoleBrowser) return;
+    this.inlineRoleReady.set(false);
+    let cancelled = false;
+    const nextFrame = (callback: () => void) =>
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(() => callback())
+        : setTimeout(callback);
+    nextFrame(() =>
+      nextFrame(() =>
+        setTimeout(() => {
+          if (!cancelled) this.inlineRoleReady.set(true);
+        }),
+      ),
+    );
+    onCleanup(() => (cancelled = true));
+  });
   readonly ariaLabel = input<string | null>(null);
   /** Id of an element that names the menu, when there is no `ariaLabel`. PrimeNG `ariaLabelledBy`. */
   readonly ariaLabelledBy = input<string | null>(null);

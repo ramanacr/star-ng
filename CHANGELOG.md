@@ -19,6 +19,7 @@ These changes go into the next 1.0 release candidate, `1.0.0-rc.2`, and with it 
 ### Fixed
 
 - The confirm dialog (`ask()`, `alert()`, `prompt()` without `target`) with a `header` now gives its `alertdialog` the message as its description (`aria-describedby`). VoiceOver read only the header and the role, so the question itself was not spoken when the dialog opened; NVDA read it from the content. Found by the new screen-reader tests ([#36](https://github.com/ramanacr/star-ng/issues/36)). Without a header the message is the name of the dialog, as before.
+- An inline menu (`<star-menu inline>`) no longer pulls VoiceOver into it when the page loads in Safari. WebKit tells VoiceOver that a menu opened whenever an element with `role="menu"` is shown, and VoiceOver then moves into that menu ("You are currently in a menu") and loses track of the keyboard focus. The list of an inline menu now gets `role="menu"` two frames after it is shown. A popup menu, which should announce itself when it opens, has the role from the start. Found by the VoiceOver runs of the screen-reader tests.
 
 ### Changed
 

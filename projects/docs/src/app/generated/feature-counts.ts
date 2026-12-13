@@ -39,7 +39,7 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 349,
+      "uses": 350,
       "files": 97
     },
     "computed": {
@@ -63,7 +63,7 @@ export const FEATURE_COUNTS = {
       "files": 37
     },
     "effect": {
-      "uses": 75,
+      "uses": 76,
       "files": 44
     },
     "afterRenderEffect": {
@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 641,
+      "uses": 642,
       "files": 141
     },
     "takeUntilDestroyed": {
@@ -87,7 +87,7 @@ export const FEATURE_COUNTS = {
       "files": 7
     },
     "isPlatformBrowser": {
-      "uses": 26,
+      "uses": 27,
       "files": 25
     },
     "toSignal": {

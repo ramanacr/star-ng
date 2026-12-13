@@ -45,6 +45,30 @@ class InlineHost {
 }
 
 describe('StarMenu slots', () => {
+  it('gives an inline list role="menu" two frames after it is shown, a popup list at once', async () => {
+    // WebKit reports a menu as opened when a role="menu" element gets a renderer, and VoiceOver
+    // then moves into it: an inline menu must not have the role while the page is shown.
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const fixture = TestBed.createComponent(InlineHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const list = el.querySelector<HTMLElement>('[data-star-part=itemList]')!;
+    expect(list.getAttribute('role')).toBeNull();
+    expect(list.getAttribute('aria-label')).toBe('Actions');
+    await frame();
+    await frame();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(list.getAttribute('role')).toBe('menu');
+
+    // A submenu of the inline menu is a popup: it has the role in its first render.
+    el.querySelector<HTMLElement>('[role=menuitem][aria-haspopup]')!.click();
+    fixture.detectChanges();
+    const lists = [...document.querySelectorAll<HTMLElement>('[data-star-part=itemList]')];
+    expect(lists).toHaveLength(2);
+    expect(lists[1].getAttribute('role')).toBe('menu');
+  });
+
   it('renders start, end, item, item icon, group header and submenu icon slots', async () => {
     const fixture = TestBed.createComponent(InlineHost);
     await fixture.whenStable();
