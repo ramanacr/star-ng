@@ -125,22 +125,32 @@ export class Speech {
 
   /**
    * Moves VoiceOver into the page with the `navigateToWebContent()` of @guidepup/playwright, which
-   * selects "web content" in the VoiceOver item chooser and interacts with it. This is done on the
-   * docs home page, where the chooser always lists the web content; then the test opens its page
-   * in the same window, where VoiceOver stays in the web content. On some pages (the menu page)
-   * the chooser lists no items: the search gives up after about a minute, and closing the chooser
-   * with Escape can leave VoiceOver in a menu ("You are currently in a menu") instead of the page.
+   * selects "web content" in the VoiceOver item chooser and interacts with it. Sometimes the
+   * chooser lists no items (seen on the menu page); the search then gives up by itself after about
+   * a minute (it is not cut short here, because it would go on typing in the background). The
+   * chooser is closed, the page is loaded again and the chooser is tried once more on it. Entering
+   * on the docs home page and then opening the test page in the same window is the last resort:
+   * it works for most pages, but on the menu page VoiceOver then reports "You are currently in a
+   * menu" and loses track of the keyboard focus.
    */
   private async navigateVoiceOverToWebContent(path: string): Promise<void> {
-    if (path !== '/') {
-      await this.page.goto('/');
-      await waitForSettledPage(this.page);
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await this.screenReader.navigateToWebContent();
+        return;
+      } catch {
+        await this.screenReader.press('Escape').catch(() => undefined);
+        this.transcript.push(`(VoiceOver item chooser: no "web content", attempt ${attempt})\n`);
+        await this.page.reload();
+        await waitForSettledPage(this.page);
+      }
     }
+    this.transcript.push('(entering the web content from the home page)\n');
+    await this.page.goto('/');
+    await waitForSettledPage(this.page);
     await this.screenReader.navigateToWebContent();
-    if (path !== '/') {
-      await this.page.goto(path);
-      await waitForSettledPage(this.page);
-    }
+    await this.page.goto(path);
+    await waitForSettledPage(this.page);
   }
 
   /** Asks the screen reader to say the focused control again (once per step). */
