@@ -125,13 +125,15 @@ export class Speech {
 
   /**
    * Moves VoiceOver into the page with the `navigateToWebContent()` of @guidepup/playwright, which
-   * selects "web content" in the VoiceOver item chooser and interacts with it. Sometimes the
-   * chooser lists no items (seen on the menu page); the search then gives up by itself after about
-   * a minute (it is not cut short here, because it would go on typing in the background). The
-   * chooser is closed, the page is loaded again and the chooser is tried once more on it. Entering
-   * on the docs home page and then opening the test page in the same window is the last resort:
-   * it works for most pages, but on the menu page VoiceOver then reports "You are currently in a
-   * menu" and loses track of the keyboard focus.
+   * selects "web content" in the VoiceOver item chooser and interacts with it. If the chooser lists
+   * no items, the search gives up by itself after about a minute (it is not cut short here,
+   * because it would go on typing in the background); the chooser is closed, the page is loaded
+   * again and the chooser is tried once more. Entering on the docs home page and then opening the
+   * test page in the same window is the last resort.
+   *
+   * The empty chooser was seen on the menu page, before the inline menus there got their
+   * `role="menu"` after the page is shown: WebKit reports any shown `role="menu"` element as an
+   * opened menu, and VoiceOver moved into it and lost track of the keyboard focus.
    */
   private async navigateVoiceOverToWebContent(path: string): Promise<void> {
     for (let attempt = 1; attempt <= 2; attempt++) {

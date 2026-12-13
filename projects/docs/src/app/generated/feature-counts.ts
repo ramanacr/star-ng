@@ -7,7 +7,7 @@ export const FEATURE_COUNTS = {
       "files": 135
     },
     "inputRequired": {
-      "uses": 86,
+      "uses": 87,
       "files": 46
     },
     "model": {
@@ -39,11 +39,11 @@ export const FEATURE_COUNTS = {
       "files": 58
     },
     "signal": {
-      "uses": 349,
+      "uses": 350,
       "files": 97
     },
     "computed": {
-      "uses": 986,
+      "uses": 987,
       "files": 115
     },
     "linkedSignal": {
@@ -79,7 +79,7 @@ export const FEATURE_COUNTS = {
       "files": 6
     },
     "inject": {
-      "uses": 641,
+      "uses": 643,
       "files": 141
     },
     "takeUntilDestroyed": {
@@ -123,7 +123,7 @@ export const FEATURE_COUNTS = {
       "files": 27
     },
     "host": {
-      "uses": 175,
+      "uses": 176,
       "files": 128
     },
     "onPush": {
@@ -131,7 +131,7 @@ export const FEATURE_COUNTS = {
       "files": 129
     },
     "destroyRef": {
-      "uses": 131,
+      "uses": 132,
       "files": 55
     },
     "booleanAttribute": {

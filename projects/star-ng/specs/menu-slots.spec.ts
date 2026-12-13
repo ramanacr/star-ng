@@ -1,3 +1,4 @@
+import { Platform } from '@angular/cdk/platform';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarBreadcrumb, StarBreadcrumbItem, StarBreadcrumbTemplate } from '@star-ng/ui/breadcrumb';
@@ -45,6 +46,60 @@ class InlineHost {
 }
 
 describe('StarMenu slots', () => {
+  it('gives a popup list role="menu" after it is shown in Safari (WebKit)', async () => {
+    // In WebKit the "menu opened" of the popup and the focus on its first item race; without the
+    // role in the first render, VoiceOver follows the focus to the item.
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: Platform,
+          useFactory: () => Object.defineProperty(new Platform(), 'SAFARI', { value: true }),
+        },
+      ],
+    });
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const fixture = TestBed.createComponent(InlineHost);
+    await fixture.whenStable();
+    await frame();
+    await frame();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLElement>('[role=menuitem][aria-haspopup]')!.click();
+    fixture.detectChanges();
+    const popup = [...document.querySelectorAll<HTMLElement>('[data-star-part=itemList]')][1];
+    expect(popup.getAttribute('role')).toBeNull();
+    await frame();
+    await frame();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(popup.getAttribute('role')).toBe('menu');
+  });
+
+  it('gives an inline list role="menu" two frames after it is shown, a popup list at once', async () => {
+    // WebKit reports a menu as opened when a role="menu" element gets a renderer, and VoiceOver
+    // then moves into it: an inline menu must not have the role while the page is shown.
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const fixture = TestBed.createComponent(InlineHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const list = el.querySelector<HTMLElement>('[data-star-part=itemList]')!;
+    expect(list.getAttribute('role')).toBeNull();
+    expect(list.getAttribute('aria-label')).toBe('Actions');
+    await frame();
+    await frame();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(list.getAttribute('role')).toBe('menu');
+
+    // A submenu of the inline menu is a popup: it has the role in its first render.
+    el.querySelector<HTMLElement>('[role=menuitem][aria-haspopup]')!.click();
+    fixture.detectChanges();
+    const lists = [...document.querySelectorAll<HTMLElement>('[data-star-part=itemList]')];
+    expect(lists).toHaveLength(2);
+    expect(lists[1].getAttribute('role')).toBe('menu');
+  });
+
   it('renders start, end, item, item icon, group header and submenu icon slots', async () => {
     const fixture = TestBed.createComponent(InlineHost);
     await fixture.whenStable();

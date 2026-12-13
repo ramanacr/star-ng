@@ -11,6 +11,7 @@ import {
   FlexibleConnectedPositionStrategy,
   OverlayRef,
 } from '@angular/cdk/overlay';
+import { Platform } from '@angular/cdk/platform';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -234,6 +235,51 @@ export class StarMenuInDialog {
 }
 
 /**
+ * The `role="menu"` of a menu list. WebKit tells VoiceOver that a menu opened whenever an element
+ * with `role="menu"` gets a renderer (`AXObjectCache::handleMenuOpened`), and VoiceOver then puts
+ * its keyboard focus on that menu ("menu has keyboard focus").
+ *
+ * - An inline list is shown with the page: VoiceOver users would be pulled into it as the page
+ *   loads. It gets its role once it is shown, in every browser.
+ * - A popup list gets the focus in the same task that shows it (CDK `focusFirstItem`). In WebKit
+ *   the "menu opened" and the focus change then race: when the menu wins, VoiceOver stays on the
+ *   menu and does not say the focused item. In Safari (WebKit) a popup list gets its role once it
+ *   is shown too, so VoiceOver follows the focus to the item. Other browsers send no such
+ *   notification, and there the role is in the first render, so screen readers get the menu and
+ *   the position of the first item ("1 of 4") when the focus arrives.
+ *
+ * "Once it is shown" is two frames and a task after the first render: WebKit has then created
+ * the renderer and handled the insertion. Setting the role later posts no "menu opened". Internal.
+ */
+@Directive({ selector: '[starMenuListRole]', host: { '[attr.role]': 'role()' } })
+class StarMenuListRole {
+  /** The list is inline (`true`) or a popup (`false`). */
+  readonly inline = input.required<boolean>({ alias: 'starMenuListRole' });
+  private readonly platform = inject(Platform);
+  private readonly shown = signal(false);
+  protected readonly role = computed(() =>
+    this.shown() || !(this.inline() || this.platform.SAFARI) ? 'menu' : null,
+  );
+
+  constructor() {
+    if (!this.platform.isBrowser) return;
+    let destroyed = false;
+    inject(DestroyRef).onDestroy(() => (destroyed = true));
+    const nextFrame = (callback: () => void) =>
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(() => callback())
+        : setTimeout(callback);
+    nextFrame(() =>
+      nextFrame(() =>
+        setTimeout(() => {
+          if (!destroyed) this.shown.set(true);
+        }),
+      ),
+    );
+  }
+}
+
+/**
  * Reports to `star-menu` when one of its lists (the root popup or a submenu) is created and
  * destroyed, because the CDK menu has no event for a submenu. Internal.
  */
@@ -290,12 +336,13 @@ class StarMenuLife implements OnInit, OnDestroy {
     RouterLink,
     StarMenuInDialog,
     StarMenuLife,
+    StarMenuListRole,
   ],
   providers: [{ provide: STAR_SLOT_HOST, useExisting: forwardRef(() => StarMenu) }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'star-menu-host' },
   template: `
-    <ng-template #menu let-items let-level="level" let-parent="parent">
+    <ng-template #menu let-items let-level="level" let-parent="parent" let-inline="inline">
       @let depth = level ?? 0;
       @let ends = !parent && !!(slot('start') || slot('end'));
       <div
@@ -318,6 +365,7 @@ class StarMenuLife implements OnInit, OnDestroy {
           starPart="itemList"
           class="star-menu"
           cdkMenu
+          [starMenuListRole]="!!inline"
           [attr.aria-label]="ariaLabel()"
           [attr.aria-labelledby]="ariaLabel() ? null : (ariaLabelledBy() ?? headingOf(items))"
         >
@@ -468,7 +516,7 @@ class StarMenuLife implements OnInit, OnDestroy {
     </ng-template>
 
     @if (inline()) {
-      <ng-container *ngTemplateOutlet="menu; context: { $implicit: items() }" />
+      <ng-container *ngTemplateOutlet="menu; context: { $implicit: items(), inline: true }" />
     }
   `,
 })
