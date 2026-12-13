@@ -4,7 +4,9 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
-These changes go into the next 1.0 release candidate, `1.0.0-rc.2`, and with it into 1.0.0. They are additions to the 1.0 contract and one accessibility fix, with no breaking change for apps that use the documented API (see `StarUiText.alertAccept` below for the one edge case). During the release candidates a new candidate brings fixes and additions only (README, "Versioning and stability").
+## [1.0.0-rc.2] - 2026-12-13
+
+This section is the third 1.0 release candidate (`1.0.0-rc.2`, dist-tag `next`). It adds `prompt()` and `alert()` to `StarConfirmService`, transition presets for dialogs and state signals on `StarDialogRef`. It also fixes the description of the confirm dialog for screen readers: with a header, VoiceOver read only the header, not the question. In Safari, an inline menu no longer pulls VoiceOver into it when the page loads. NVDA, VoiceOver and Orca now run in CI ([#36](https://github.com/ramanacr/star-ng/issues/36)). These are additions to the 1.0 contract, so an app that runs on 1.0.0-rc.1 runs unchanged. The one exception is an app that implements the whole `StarUiText` interface itself: it adds the new key `alertAccept`. There is nothing to migrate.
 
 ### Added
 
