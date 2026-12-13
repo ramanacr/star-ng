@@ -18,6 +18,8 @@ export const SCREEN_READER: 'nvda' | 'voiceover' | 'orca' =
  * checked, 2 of 3".
  */
 const CAPTURE_ALL = { capture: true } as const;
+/** How many times one step may ask the screen reader to report the focus again. */
+const MAX_REPORTS = 3;
 
 /**
  * Drives the page through the screen reader and records what it speaks. Each step starts with an
@@ -28,7 +30,7 @@ export class Speech {
   private readonly transcript: string[] = [];
   private label = '';
   /** Whether the current step already asked the screen reader to report the focus again. */
-  private reported = false;
+  private reports = 0;
 
   constructor(
     readonly page: Page,
@@ -70,13 +72,16 @@ export class Speech {
    * Waits until the speech of the current step matches every pattern. Guidepup stops recording a
    * command after a second of silence, and Orca says the key name ("tab") first, so the
    * announcement of the new focus can come after the recording ended. When a pattern is not met
-   * after a few seconds, the screen reader is asked once to report the focus again, as a user
-   * does (NVDA+Tab, VoiceOver "describe the item with keyboard focus", Orca "Where am I"); its answer joins the speech of the step.
+   * after a few seconds, the screen reader is asked to report the focus again, as a user does
+   * (NVDA+Tab, VoiceOver "describe the item with keyboard focus", Orca "Where am I"); its answer
+   * joins the speech of the step. VoiceOver can answer with the control that had the focus before
+   * (it said "menu has keyboard focus" and then described the menu button), so it is asked up to
+   * three times per step, a few seconds apart.
    */
   async expectSpoken(...patterns: RegExp[]): Promise<void> {
     for (const pattern of patterns) {
       const message = `${this.label}: spoken text matches ${pattern}`;
-      if (!this.reported && !pattern.test(await this.current())) {
+      while (this.reports < MAX_REPORTS && !pattern.test(await this.current())) {
         const matched = await expect
           .poll(() => this.current(), { message, timeout: 4_000 })
           .toMatch(pattern)
@@ -84,7 +89,8 @@ export class Speech {
             () => true,
             () => false,
           );
-        if (!matched) await this.reportFocus();
+        if (matched) break;
+        await this.reportFocus();
       }
       await expect.poll(() => this.current(), { message }).toMatch(pattern);
     }
@@ -119,22 +125,27 @@ export class Speech {
 
   /**
    * Moves VoiceOver into the page with the `navigateToWebContent()` of @guidepup/playwright, which
-   * selects "web content" in the VoiceOver item chooser and interacts with it. On the menu page
-   * the chooser lists no items; that search gives up by itself after about a minute (it is not cut
-   * short here, because it would go on typing in the background). Then the chooser is closed,
-   * VoiceOver enters the web content on the docs home page, and the test opens its page again in
-   * the same window, where VoiceOver stays in the web content.
+   * selects "web content" in the VoiceOver item chooser and interacts with it. Sometimes the
+   * chooser lists no items (seen on the menu page); the search then gives up by itself after about
+   * a minute (it is not cut short here, because it would go on typing in the background). The
+   * chooser is closed, the page is loaded again and the chooser is tried once more on it. Entering
+   * on the docs home page and then opening the test page in the same window is the last resort:
+   * it works for most pages, but on the menu page VoiceOver then reports "You are currently in a
+   * menu" and loses track of the keyboard focus.
    */
   private async navigateVoiceOverToWebContent(path: string): Promise<void> {
-    try {
-      await this.screenReader.navigateToWebContent();
-      return;
-    } catch {
-      await this.screenReader.press('Escape').catch(() => undefined);
-      this.transcript.push(
-        '(VoiceOver item chooser: no "web content"; entering from the home page)\n',
-      );
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await this.screenReader.navigateToWebContent();
+        return;
+      } catch {
+        await this.screenReader.press('Escape').catch(() => undefined);
+        this.transcript.push(`(VoiceOver item chooser: no "web content", attempt ${attempt})\n`);
+        await this.page.reload();
+        await waitForSettledPage(this.page);
+      }
     }
+    this.transcript.push('(entering the web content from the home page)\n');
     await this.page.goto('/');
     await waitForSettledPage(this.page);
     await this.screenReader.navigateToWebContent();
@@ -144,7 +155,7 @@ export class Speech {
 
   /** Asks the screen reader to say the focused control again (once per step). */
   private async reportFocus(): Promise<void> {
-    this.reported = true;
+    this.reports++;
     if (SCREEN_READER === 'nvda') {
       await this.screenReader.perform(NVDAKeyCodeCommands.reportCurrentFocus, CAPTURE_ALL);
     } else if (SCREEN_READER === 'voiceover') {
@@ -195,7 +206,7 @@ export class Speech {
   private async begin(label: string): Promise<void> {
     await this.flush();
     this.label = label;
-    this.reported = false;
+    this.reports = 0;
     await this.screenReader.clearSpokenPhraseLog();
     await this.screenReader.clearItemTextLog();
   }
