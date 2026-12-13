@@ -13586,6 +13586,23 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "models": [],
     "outputs": []
   },
+  "StarMenuListRole": {
+    "kind": "directive",
+    "selector": "[starMenuListRole]",
+    "entry": "@star-ng/ui/menu",
+    "description": "The `role=\"menu\"` of a menu list. WebKit tells VoiceOver that a menu opened whenever an element with `role=\"menu\"` gets a renderer (`AXObjectCache::handleMenuOpened`), and VoiceOver then puts its keyboard focus on that menu (\"menu has keyboard focus\").",
+    "inputs": [
+      {
+        "name": "starMenuListRole",
+        "type": "boolean",
+        "default": null,
+        "required": true,
+        "description": "The list is inline (`true`) or a popup (`false`)."
+      }
+    ],
+    "models": [],
+    "outputs": []
+  },
   "StarMenuTemplate": {
     "kind": "directive",
     "selector": "ng-template[starMenuTemplate]",
