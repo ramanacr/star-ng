@@ -52,11 +52,23 @@ export class Speech {
    * focus first (Shift+Tab from the target, sent to the browser, not through the screen reader),
    * then the screen reader presses Tab. This is how a user reaches the control, so the screen
    * reader announces it as it would for them.
+   *
+   * Orca ignores focus changes in a web page while its last input is a caret navigation command,
+   * and the `StartOfFile` that enters the page counts as one until Orca hears a key. That keeps
+   * the two focus changes above quiet, but Orca hears the Tab on the keyboard device while the
+   * browser's focus event comes over the accessibility bus. When the focus event comes first, Orca
+   * drops it too, says only "tab" and stays on the skip link. So once those focus changes have
+   * reached Orca, a Shift press (a modifier: nothing happens in the page, it is no Orca command)
+   * ends the caret navigation before the Tab.
    */
   async tabTo(target: Locator): Promise<void> {
     await target.scrollIntoViewIfNeeded();
     await target.focus();
     await this.page.keyboard.press('Shift+Tab');
+    if (SCREEN_READER === 'orca') {
+      await this.page.waitForTimeout(500);
+      execFileSync('xdotool', ['key', '--clearmodifiers', 'shift']);
+    }
     await this.begin(`Tab to ${target.toString()}`);
     await this.screenReader.press('Tab', CAPTURE_ALL);
     await expect(target).toBeFocused();
@@ -179,14 +191,6 @@ export class Speech {
    * `StartOfFile`, which are now grouped by Orca module. This is the same steps with the current
    * names: bring the browser window to the front (Alt+Tab until Orca reads the page title), then
    * move Orca to the start of the page.
-   *
-   * Orca ignores a focus change in a web page while its last input was a caret navigation command
-   * ("Last command was caret nav"), and the `StartOfFile` sent over Orca's remote controller counts
-   * as one until Orca hears a key. Orca hears the Tab of the first step on the keyboard device, and
-   * the focus event from the browser travels on the accessibility bus, so the focus event can come
-   * first: Orca then drops it, only says "tab", and stays on the skip link for the rest of the test.
-   * A Shift key press after `StartOfFile` (a modifier: no effect in the page, no Orca command) ends
-   * the caret navigation for Orca, so the focus changes of the test are presented again.
    */
   private async navigateOrcaToWebContent(): Promise<void> {
     const clean = (text: string): string => text.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -211,8 +215,6 @@ export class Speech {
     await this.screenReader.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, {
       capture: 'initial',
     });
-    execFileSync('xdotool', ['key', '--clearmodifiers', 'shift']);
-    await this.page.waitForTimeout(100);
   }
 
   private async begin(label: string): Promise<void> {
