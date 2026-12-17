@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
+import { StarButton } from '@star-ng/ui/button';
 import {
   STAR_EDITOR_FULL_TOOLBAR,
   STAR_EDITOR_SANITIZE_DEFAULTS,
@@ -15,7 +16,7 @@ import { DOCS, DocsRow } from '../shared/docs';
   encapsulation: ViewEncapsulation.None,
   styleUrl: './editor.page.scss',
   selector: 'docs-editor-page',
-  imports: [DOCS, StarEditor, StarEditorToolbarTemplate],
+  imports: [DOCS, StarButton, StarEditor, StarEditorToolbarTemplate],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <docs-page
@@ -302,6 +303,74 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Insert from outside and close panels"
+        source="editor/insert"
+        [script]="insertScript"
+        note="insertText and insertHtml insert at the caret or replace the selection. When a button outside the editor has the focus, the insert goes where the caret was when the focus left the area, and at the end when the area never had the focus; the focus stays on the button. HTML goes through the sanitizer. Each insert is one undo step (Ctrl+Z in the area) and emits textChange. A disabled or read-only editor ignores both. focus() moves the focus back to the area, with the caret where it was. closePanels() closes every open panel and popup of the editor (colors, link, image, table, find, More actions) without applying it, and the value does not change; call it when the app hides the editor, for example when it closes a dialog. The editor also closes its panels when it is destroyed or set to disabled or readonly. Open the text color panel, then press Close panels."
+      >
+        <div class="docs-stack">
+          <div class="docs-row">
+            @for (field of mailFields; track field) {
+              <star-button variant="secondary" (pressed)="mailEditor.insertText(field)">{{
+                field
+              }}</star-button>
+            }
+            <star-button variant="secondary" (pressed)="mailEditor.insertHtml(signature)"
+              >Signature</star-button
+            >
+            <star-button variant="secondary" (pressed)="mailEditor.focus()"
+              >Back to the text</star-button
+            >
+            <star-button variant="secondary" (pressed)="mailEditor.closePanels()"
+              >Close panels</star-button
+            >
+          </div>
+          <star-editor
+            #mailEditor
+            [(value)]="mail"
+            [toolbar]="mailToolbar"
+            ariaLabel="Order confirmation e-mail"
+          />
+          <pre class="docs-output" role="group" aria-label="Value of the e-mail editor">{{
+            mail()
+          }}</pre>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Literal colors for e-mail"
+        source="editor/literal-colors"
+        [script]="literalScript"
+        note="By default, a palette color goes into the value as a theme token, for example var(--star-accent), so it follows the theme where the StarNG CSS is loaded. With colorOutput set to 'literal', the editor writes the color that the token has at that moment (#rrggbb, rgb() or rgba()), and the value has no var(. Use 'literal' for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel still shows the theme swatches. Select a word and pick a text color or a highlight."
+      >
+        <div class="docs-stack">
+          <star-editor
+            [(value)]="newsletter"
+            [toolbar]="colorToolbar"
+            colorOutput="literal"
+            ariaLabel="Newsletter text"
+          />
+          <pre class="docs-output" role="group" aria-label="Value with literal colors">{{
+            newsletter()
+          }}</pre>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="HTML from another editor"
+        source="editor/legacy"
+        [script]="legacyScript"
+        note="HTML that another editor wrote (TinyMCE, CKEditor, Word) keeps its inline styles when the user edits it: font-family, font-size (with its unit: px, pt, em, rem or %), line-height, text-align, text-decoration, color, background-color, and on tables and cells width, height, border, border-color, border-style, border-width and border-collapse. Each value is checked, and the sanitize option can limit the list (styles, default STAR_EDITOR_STYLES). The font size select maps a size to the editor steps only when the user picks one. Type in the area: the value keeps the styles, written in the normalised form that the section What the editor does with HTML lists."
+      >
+        <div class="docs-stack">
+          <star-editor [(value)]="legacy" ariaLabel="Imported page" />
+          <pre class="docs-output" role="group" aria-label="Value of the imported page">{{
+            legacy()
+          }}</pre>
+        </div>
+      </docs-example>
+
+      <docs-example
         heading="HTML that is sanitized"
         source="editor/sanitize"
         [script]="sanitizeScript"
@@ -335,8 +404,7 @@ import { DOCS, DocsRow } from '../shared/docs';
           <code>onclick</code>, <code>id</code> and <code>name</code> go; a link or image address
           needs an allowed protocol (<code>javascript:</code>, <code>vbscript:</code> and
           <code>data:</code> never pass, except a <code>data:</code> image); only known style
-          properties with safe values stay (color, background color, font size, text alignment,
-          indentation, width and height). Legacy <code>&lt;font&gt;</code>,
+          properties with safe values stay (see the list below). Legacy <code>&lt;font&gt;</code>,
           <code>&lt;center&gt;</code>, <code>&lt;strike&gt;</code> and <code>align</code> become
           current markup. A link that opens a new tab gets <code>rel="noopener noreferrer"</code>.
         </li>
@@ -348,6 +416,49 @@ import { DOCS, DocsRow } from '../shared/docs';
           paste).
         </li>
       </ol>
+      <p>
+        The style properties that stay (<code>STAR_EDITOR_STYLES</code>, limited by the
+        <code>styles</code> list of <code>sanitize</code>), each with a check of its value:
+        <code>color</code> and <code>background-color</code> (hex, <code>rgb()</code>,
+        <code>hsl()</code>, a color name or a <code>var(--star-…)</code> token),
+        <code>font-family</code> (a list of plain or quoted names), <code>font-size</code> (a size
+        name, or px, pt, em, rem or % up to a maximum, in its own unit),
+        <code>line-height</code> (<code>normal</code>, a number up to 10 or a length),
+        <code>text-align</code>, <code>text-decoration</code> (underline, line-through or none),
+        <code>margin-inline-start</code> (the indentation), <code>width</code> and
+        <code>height</code> (images, tables, cells, columns and embeds), and <code>border</code>,
+        <code>border-color</code>, <code>border-style</code>, <code>border-width</code> and
+        <code>border-collapse</code> (tables and cells). A table may keep its
+        <code>border</code> attribute.
+      </p>
+      <p>The sanitizer normalises HTML from another editor in these ways:</p>
+      <ul>
+        <li>
+          A <code>style</code> attribute is written as <code>name: value</code> pairs in lower case,
+          joined by <code>; </code>, without a final <code>;</code> and without
+          <code>!important</code>. A value that fails its check goes, and so does every other
+          property (for example <code>margin</code>, <code>padding</code>,
+          <code>font-weight</code> and the <code>mso-</code> properties of Word).
+        </li>
+        <li>
+          A <code>background</code> that is only a color becomes <code>background-color</code>.
+        </li>
+        <li>
+          <code>&lt;font&gt;</code> becomes a <code>&lt;span&gt;</code> with a color and a size,
+          <code>&lt;center&gt;</code> a centered <code>&lt;div&gt;</code>,
+          <code>&lt;strike&gt;</code> an <code>&lt;s&gt;</code>, and an <code>align</code>
+          attribute an alignment class.
+        </li>
+        <li>
+          Classes go, except the content classes of the editor and the <code>classes</code> of the
+          allow-list. Attributes outside the allow-list go (for example <code>cellpadding</code>,
+          <code>cellspacing</code> and <code>valign</code>).
+        </li>
+        <li>
+          A <code>&lt;span&gt;</code> without attributes is unwrapped, as is every element that is
+          not in the allow-list (for example the <code>&lt;o:p&gt;</code> of Word).
+        </li>
+      </ul>
       <p>
         The model value is not sanitized when your code sets it. It stays as you set it until the
         user edits the area. Sanitizing in the editor is a protection for the editing area. It is
@@ -521,6 +632,47 @@ readonly lastText = signal('');
 readonly selection = signal<StarEditorSelectionChange | null>(null);`;
   protected readonly sizeScript = `readonly comment = signal('');`;
   protected readonly statesScript = `readonly saved = signal('<p>Leave the parcel at the <b>loading dock</b>.</p>');`;
+  protected readonly mailFields = ['{{FirstName}}', '{{OrderNumber}}'] as const;
+  protected readonly signature = '<p><b>Orchard Supply</b><br>orders@example.com</p>';
+  protected readonly mail = signal('<p>Hello ,</p><p>your order ships today.</p>');
+  protected readonly mailToolbar: readonly StarEditorToolbarItem[] = [
+    'bold',
+    'italic',
+    '|',
+    'textColor',
+    'link',
+    'table',
+    '|',
+    'undo',
+    'redo',
+  ];
+  protected readonly insertScript = `readonly mailFields = ['{{FirstName}}', '{{OrderNumber}}'] as const;
+readonly signature = '<p><b>Orchard Supply</b><br>orders@example.com</p>';
+readonly mail = signal('<p>Hello ,</p><p>your order ships today.</p>');
+readonly mailToolbar: readonly StarEditorToolbarItem[] = [
+  'bold', 'italic', '|', 'textColor', 'link', 'table', '|', 'undo', 'redo',
+];
+// When the app closes the dialog that holds the editor:
+// this.editor().closePanels();`;
+  protected readonly newsletter = signal(
+    '<p>The spring sale starts on Monday: every plan costs less for a week.</p>',
+  );
+  protected readonly colorToolbar: readonly StarEditorToolbarItem[] = [
+    'bold',
+    '|',
+    'textColor',
+    'highlight',
+  ];
+  protected readonly literalScript = `readonly newsletter = signal('<p>The spring sale starts on Monday: every plan costs less for a week.</p>');
+readonly colorToolbar: readonly StarEditorToolbarItem[] = ['bold', '|', 'textColor', 'highlight'];
+// <star-editor [(value)]="newsletter" [toolbar]="colorToolbar" colorOutput="literal" />`;
+  protected readonly legacy = signal(
+    '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b;">INV-204</span> is <span style="background-color: #fbeeb8;">due on Friday</span>.</p><table style="border-collapse: collapse; width: 100%;" border="1"><tbody><tr><td style="width: 50%; border: 1px solid #999999;">City</td><td style="border: 1px solid #999999;">Total</td></tr><tr><td style="border: 1px solid #999999;">Lisbon</td><td style="border: 1px solid #999999;">1 200</td></tr></tbody></table>',
+  );
+  protected readonly legacyScript = `// HTML that TinyMCE stored.
+readonly legacy = signal(
+  '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b;">INV-204</span> is …</p><table style="border-collapse: collapse; width: 100%;" border="1">…</table>',
+);`;
   protected readonly sanitizeScript = `readonly unsafe = signal(
   '<p onclick="alert(1)" style="color: var(--star-danger); position: fixed">Order <b>ORD-1042</b> <script>alert(1)</script><a href="javascript:alert(1)">open</a></p>',
 );`;

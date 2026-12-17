@@ -20,6 +20,7 @@
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
       "STAR_EDITOR_SANITIZE_DEFAULTS": "const",
+      "STAR_EDITOR_STYLES": "const",
       "STAR_IMAGE_ASPECT_RATIOS": "const",
       "STAR_IMAGE_COLORS": "const",
       "STAR_LIST": "const",
@@ -7270,6 +7271,7 @@
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
       "STAR_EDITOR_SANITIZE_DEFAULTS": "const",
+      "STAR_EDITOR_STYLES": "const",
       "StarEditor": "class",
       "StarEditorBlockFormat": "type",
       "StarEditorButtonInfo": "interface",
@@ -7347,6 +7349,10 @@
           {
             "name": "upload",
             "type": "StarEditorUpload | null"
+          },
+          {
+            "name": "colorOutput",
+            "type": "'token' | 'literal'"
           },
           {
             "name": "ariaDescribedBy",

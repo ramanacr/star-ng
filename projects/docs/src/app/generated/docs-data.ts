@@ -8360,6 +8360,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Stores an image file that the user chose in the image panel and gives back its address. Without it, the file goes into the HTML as a `data:` address (large values)."
       },
       {
+        "name": "colorOutput",
+        "type": "'token' | 'literal'",
+        "default": "'token'",
+        "required": false,
+        "description": "How text colors and highlights go into the value. `'token'` (default): palette colors are theme tokens such as `var(--star-accent)`, which follow the theme where the StarNG CSS is loaded. `'literal'`: every token is written as the color that it has when the change is made (`#rrggbb`, `rgb(…)` or `rgba(…)`), so the value has no `var(`; colors that come in with the value change at the first edit. Use `'literal'` for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel shows the theme swatches either way. PrimeNG has no equivalent."
+      },
+      {
         "name": "ariaDescribedBy",
         "type": "string | null",
         "default": "null",
@@ -26535,7 +26542,10 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "editor/basic": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"note\"\n    ariaLabel=\"Delivery note\"\n    placeholder=\"Write the delivery note\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the editor\">{{ note() }}</pre>\n</div>",
   "editor/events": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"eventsNote\"\n    ariaLabel=\"Order note\"\n    (textChange)=\"lastText.set($event.text)\"\n    (selectionChange)=\"selection.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Text: {{ lastText() || '(no change yet)' }}. Selection:\n    {{\n      selection()\n        ? 'from ' + selection()!.index + ', ' + selection()!.length + ' characters'\n        : 'outside the editor'\n    }}.\n  </p>\n</div>",
   "editor/full-toolbar": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"report\"\n    [toolbar]=\"fullToolbar\"\n    ariaLabel=\"Product announcement\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the full editor\">{{\n    report()\n  }}</pre>\n</div>",
+  "editor/insert": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    @for (field of mailFields; track field) {\n      <star-button variant=\"secondary\" (pressed)=\"mailEditor.insertText(field)\">{{\n        field\n      }}</star-button>\n    }\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.insertHtml(signature)\"\n      >Signature</star-button\n    >\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.focus()\"\n      >Back to the text</star-button\n    >\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.closePanels()\"\n      >Close panels</star-button\n    >\n  </div>\n  <star-editor\n    #mailEditor\n    [(value)]=\"mail\"\n    [toolbar]=\"mailToolbar\"\n    ariaLabel=\"Order confirmation e-mail\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the e-mail editor\">{{\n    mail()\n  }}</pre>\n</div>",
+  "editor/legacy": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"legacy\" ariaLabel=\"Imported page\" />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the imported page\">{{\n    legacy()\n  }}</pre>\n</div>",
   "editor/lists": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"plan\" [toolbar]=\"listToolbar\" ariaLabel=\"Launch plan\" />\n</div>",
+  "editor/literal-colors": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"newsletter\"\n    [toolbar]=\"colorToolbar\"\n    colorOutput=\"literal\"\n    ariaLabel=\"Newsletter text\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value with literal colors\">{{\n    newsletter()\n  }}</pre>\n</div>",
   "editor/media": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"media\"\n    [toolbar]=\"mediaToolbar\"\n    [upload]=\"upload\"\n    [sanitize]=\"embedRules\"\n    ariaLabel=\"Release with images\"\n  />\n</div>",
   "editor/own-toolbar": "<div class=\"docs-stack\">\n  <star-editor [toolbar]=\"shortToolbar\" ariaLabel=\"Short comment\" minHeight=\"4rem\" />\n</div>",
   "editor/paste": "<div class=\"docs-stack\">\n  <star-editor ariaLabel=\"Pasted with formats\" minHeight=\"4rem\" />\n  <star-editor pasteAsText ariaLabel=\"Pasted as plain text\" minHeight=\"4rem\" />\n</div>",

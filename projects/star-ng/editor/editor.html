@@ -166,7 +166,7 @@
 @if (colorPanel(); as kind) {
   <star-editor-color
     [kind]="kind"
-    [value]="kind === 'textColor' ? textColorAt() : highlightAt()"
+    [value]="panelColor(kind)"
     (pick)="pickColor(kind, $event)"
     (dismissed)="closePanel()"
   />
