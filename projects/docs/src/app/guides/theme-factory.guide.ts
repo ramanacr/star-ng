@@ -53,16 +53,88 @@ export class DocsGlassLayers {}
 const VARIANTS: readonly StarThemeVariant[] = ['clear', 'tinted', 'solid'];
 
 const THEME_PRESETS = [
-  { id: 'smoke-radium-green', label: 'Smoke · Radium Green', hue: 128, opacity: 55, blur: 20, tint: 30, radius: 125 },
-  { id: 'pastel-rose', label: 'Pastel Rose', hue: 350, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-peach', label: 'Pastel Peach', hue: 35, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-butter', label: 'Pastel Butter', hue: 88, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-mint', label: 'Pastel Mint', hue: 150, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-seafoam', label: 'Pastel Seafoam', hue: 178, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  {
+    id: 'smoke-radium-green',
+    label: 'Smoke · Radium Green',
+    hue: 128,
+    opacity: 55,
+    blur: 20,
+    tint: 30,
+    radius: 125,
+  },
+  {
+    id: 'pastel-rose',
+    label: 'Pastel Rose',
+    hue: 350,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
+  {
+    id: 'pastel-peach',
+    label: 'Pastel Peach',
+    hue: 35,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
+  {
+    id: 'pastel-butter',
+    label: 'Pastel Butter',
+    hue: 88,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
+  {
+    id: 'pastel-mint',
+    label: 'Pastel Mint',
+    hue: 150,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
+  {
+    id: 'pastel-seafoam',
+    label: 'Pastel Seafoam',
+    hue: 178,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
   { id: 'pastel-sky', label: 'Pastel Sky', hue: 215, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-periwinkle', label: 'Pastel Periwinkle', hue: 250, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-lavender', label: 'Pastel Lavender', hue: 280, opacity: 60, blur: 18, tint: 35, radius: 125 },
-  { id: 'pastel-lilac', label: 'Pastel Lilac', hue: 315, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  {
+    id: 'pastel-periwinkle',
+    label: 'Pastel Periwinkle',
+    hue: 250,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
+  {
+    id: 'pastel-lavender',
+    label: 'Pastel Lavender',
+    hue: 280,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
+  {
+    id: 'pastel-lilac',
+    label: 'Pastel Lilac',
+    hue: 315,
+    opacity: 60,
+    blur: 18,
+    tint: 35,
+    radius: 125,
+  },
 ] as const;
 
 @Component({
@@ -200,7 +272,7 @@ const THEME_PRESETS = [
         heading="Color presets"
         source="theme-factory/playground"
         [script]="playgroundScript"
-        note="Choose Smoke + Radium Green or a pastel preset as a starting point. All five factory controls remain editable; generated text contrast is checked for every glass variant in both schemes."
+        note="Choose Smoke + Radium Green or a pastel preset as a starting point. A preset sets all five controls, and every control stays editable; the preset is no longer marked once a control moves away from it. The factory keeps the accent dark enough for 4.5:1 text, so a pastel preset softens the glass tint, not the accent. The table lists the surface opacity in use and the lowest text contrast of each variant, in both schemes."
       >
         <div class="docs-theme-presets">
           <span id="tf-preset-label">Theme preset</span>
@@ -403,26 +475,38 @@ export class ThemeFactoryGuideContent {
   protected readonly variant = signal<StarThemeVariant>('tinted');
   protected readonly playVariant = signal<StarThemeVariant>('tinted');
 
-  // Start the playground on the Smoke + Radium Green preset; every control remains editable.
   protected readonly themePresets = THEME_PRESETS;
-  protected readonly selectedPreset = signal<string>('smoke-radium-green');
 
-  protected applyPreset(id: string | null): void {
+  // The playground starts on the first preset; every control stays editable.
+  protected readonly hue = signal<number>(THEME_PRESETS[0].hue);
+  protected readonly opacity = signal<number>(THEME_PRESETS[0].opacity);
+  protected readonly blur = signal<number>(THEME_PRESETS[0].blur);
+  protected readonly tint = signal<number>(THEME_PRESETS[0].tint);
+  protected readonly radius = signal<number>(THEME_PRESETS[0].radius);
+
+  /** The preset that matches all five controls, or null once a control moves away from it. */
+  protected readonly selectedPreset = computed(
+    () =>
+      THEME_PRESETS.find(
+        (preset) =>
+          preset.hue === this.hue() &&
+          preset.opacity === this.opacity() &&
+          preset.blur === this.blur() &&
+          preset.tint === this.tint() &&
+          preset.radius === this.radius(),
+      )?.id ?? null,
+  );
+
+  protected applyPreset(id: string | readonly string[] | null): void {
+    if (typeof id !== 'string') return;
     const preset = THEME_PRESETS.find((item) => item.id === id);
     if (!preset) return;
-    this.selectedPreset.set(preset.id);
     this.hue.set(preset.hue);
     this.opacity.set(preset.opacity);
     this.blur.set(preset.blur);
     this.tint.set(preset.tint);
     this.radius.set(preset.radius);
   }
-
-  protected readonly hue = signal(128);
-  protected readonly opacity = signal(55);
-  protected readonly blur = signal(20);
-  protected readonly tint = signal(30);
-  protected readonly radius = signal(125);
 
   protected readonly theme = computed(() =>
     starCreateTheme({
@@ -476,16 +560,9 @@ export class ThemeFactoryGuideContent {
 variant = signal<StarThemeVariant>('tinted');`;
 
   protected readonly playgroundScript = `presets = [
-  { label: 'Smoke · Radium Green', hue: 128 },
-  { label: 'Pastel Rose', hue: 350 },
-  { label: 'Pastel Peach', hue: 35 },
-  { label: 'Pastel Butter', hue: 88 },
-  { label: 'Pastel Mint', hue: 150 },
-  { label: 'Pastel Seafoam', hue: 178 },
-  { label: 'Pastel Sky', hue: 215 },
-  { label: 'Pastel Periwinkle', hue: 250 },
-  { label: 'Pastel Lavender', hue: 280 },
-  { label: 'Pastel Lilac', hue: 315 },
+  { id: 'smoke-radium-green', label: 'Smoke · Radium Green', hue: 128, opacity: 55, blur: 20, tint: 30, radius: 125 },
+  { id: 'pastel-rose', label: 'Pastel Rose', hue: 350, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  // … the other pastel presets: the same values with another hue.
 ];
 theme = computed(() =>
   starCreateTheme({

@@ -23,6 +23,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - `StarUiText` has the new editor keys of #290, #291 and #292 above, with English, German and Spanish texts. An app that implements the whole `StarUiText` interface itself (not with `provideStarUiText`, which takes a partial object) adds these keys.
 - Docs: the editor page has the examples "Insert from outside and close panels", "Literal colors for e-mail" and "HTML from another editor", and the examples "Fonts", "Menu bar" and "Special characters, anchors, date, show blocks and preview".
 
+- Docs: the theme factory guide has the example "Color presets": Smoke + Radium Green and nine pastel presets set the five factory controls of the playground (it was "Factory playground"). Every preset passes the contrast checks of the factory.
+
 ### Fixed
 
 - Theme factory: the primary focus ring (`--star-focus-ring-primary`) of every theme made by `starCreateTheme`, and of the shipped glass theme, is now opaque: a 2px keyline in the surface color and a 3px ring in the primary color (`0 0 0 2px var(--star-surface), 0 0 0 5px var(--star-primary)`). The old ring was the primary color at 20% (light) or 30% (dark) opacity, about 1.3:1 (light) and 1.8:1 (dark) against the surface, below the 3:1 of WCAG 1.4.11. The new ring is at least 4.7:1 (light) and 7.9:1 (dark) for every hue. It is 1px wider than before. It shows on the checkbox, radio, knob, gauge, slider, stepper, file upload and select button.
