@@ -257,11 +257,50 @@ function fitRatio(rect: StarImageRect, ratio: number, size: StarImageSize): Star
 }
 
 /**
+ * The smallest crop side in each direction for a `min` side: never larger than the image, and,
+ * with a `ratio`, large enough that both sides reach `min`.
+ */
+function minSides(
+  min: number,
+  ratio: number | null,
+  size: StarImageSize,
+): { width: number; height: number } {
+  const side = Math.max(1, Math.round(min) || 1);
+  let width = Math.min(side, size.width);
+  let height = Math.min(side, size.height);
+  if (ratio) {
+    width = Math.max(width, height * ratio);
+    height = width / ratio;
+  }
+  return { width, height };
+}
+
+/**
  * The crop after a key: an arrow moves it by `step` pixels; with `resize` (Shift) the right and
  * down arrows make it wider and taller, the left and up arrows narrower and lower. With a
- * `ratio` the other side follows. Another key returns `rect` itself.
+ * `ratio` the other side follows. Another key returns `rect` itself, and so does a resize that
+ * would make a side smaller than `min` pixels.
  */
 export function starImageNudgeCrop(
+  rect: StarImageRect,
+  key: string,
+  resize: boolean,
+  step: number,
+  ratio: number | null,
+  size: StarImageSize,
+  min = 1,
+): StarImageRect {
+  const next = nudge(rect, key, resize, step, ratio, size);
+  if (next === rect || !resize || min <= 1) return next;
+  const floor = minSides(min, ratio, size);
+  const shrinks = next.width < rect.width || next.height < rect.height;
+  // Rounding with a ratio may miss the floor by a fraction of a pixel.
+  return shrinks && (next.width < Math.floor(floor.width) || next.height < Math.floor(floor.height))
+    ? rect
+    : next;
+}
+
+function nudge(
   rect: StarImageRect,
   key: string,
   resize: boolean,
@@ -292,7 +331,8 @@ export function starImageNudgeCrop(
 /**
  * The crop after a handle was dragged by `dx`, `dy` image pixels. The opposite edge or corner
  * stays. With a `ratio`, a corner or a side edge sets the width and the height follows; the top
- * or bottom edge sets the height and the width follows. The result stays inside the image.
+ * or bottom edge sets the height and the width follows. The result stays inside the image, and
+ * its sides stay at least `min` pixels (never more than the image).
  */
 export function starImageResizeCrop(
   rect: StarImageRect,
@@ -301,15 +341,19 @@ export function starImageResizeCrop(
   dy: number,
   ratio: number | null,
   size: StarImageSize,
+  min = 1,
 ): StarImageRect {
+  const floor = minSides(min, ratio, size);
+  const minWidth = Math.max(1, Math.ceil(floor.width));
+  const minHeight = Math.max(1, Math.ceil(floor.height));
   let left = rect.x;
   let top = rect.y;
   let right = rect.x + rect.width;
   let bottom = rect.y + rect.height;
-  if (handle.includes('w')) left = Math.min(right - 1, Math.max(0, left + dx));
-  if (handle.includes('e')) right = Math.max(left + 1, Math.min(size.width, right + dx));
-  if (handle.includes('n')) top = Math.min(bottom - 1, Math.max(0, top + dy));
-  if (handle.includes('s')) bottom = Math.max(top + 1, Math.min(size.height, bottom + dy));
+  if (handle.includes('w')) left = Math.max(0, Math.min(right - minWidth, left + dx));
+  if (handle.includes('e')) right = Math.min(size.width, Math.max(left + minWidth, right + dx));
+  if (handle.includes('n')) top = Math.max(0, Math.min(bottom - minHeight, top + dy));
+  if (handle.includes('s')) bottom = Math.min(size.height, Math.max(top + minHeight, bottom + dy));
   if (!ratio) {
     return starImageClampCrop({ x: left, y: top, width: right - left, height: bottom - top }, size);
   }
@@ -329,11 +373,39 @@ export function starImageResizeCrop(
     height = maxHeight;
     width = height * ratio;
   }
+  if (width < floor.width || height < floor.height) {
+    // Too small for `min`: grow to the floor, or keep the box when there is no room for it.
+    width = floor.width;
+    height = floor.height;
+    if (width > maxWidth || height > maxHeight) return rect;
+  }
   width = Math.max(1, Math.floor(width));
   height = Math.max(1, Math.floor(height));
   const x = handle.includes('w') ? right - width : left;
   const y = handle.includes('n') ? bottom - height : top;
   return starImageClampCrop({ x, y, width, height }, size);
+}
+
+/**
+ * The resize that gives the result the size `width` × `height` (`outputWidth` and `outputHeight`
+ * of the editor). With one side, the other follows the ratio of `size`; with both, the result
+ * has exactly that size. `null` without a side or when the size is already right.
+ */
+export function starImageResizeTo(
+  size: StarImageSize,
+  width: number | null,
+  height: number | null,
+): StarImageOperation | null {
+  const w = width && width > 0 ? Math.round(width) : null;
+  const h = height && height > 0 ? Math.round(height) : null;
+  if ((!w && !h) || !size.width || !size.height) return null;
+  const next = {
+    width: w ?? Math.max(1, Math.round((h! * size.width) / size.height)),
+    height: h ?? Math.max(1, Math.round((w! * size.height) / size.width)),
+  };
+  return next.width === size.width && next.height === size.height
+    ? null
+    : { type: 'resize', ...next };
 }
 
 /** Scale that fits `image` into `view`; never above 1 (no upscaling). 1 for an unmeasured view. */

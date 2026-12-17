@@ -10892,10 +10892,66 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "inputs": [
       {
         "name": "src",
-        "type": "string | null",
+        "type": "string | Blob | null",
         "default": "null",
         "required": false,
-        "description": "The image to edit: a `data:image/` URL, a `blob:` URL (for example from a file input) or an address of the same origin. Any other address is not drawn (canvas taint rule)."
+        "description": "The image to edit: a `data:image/` URL, a `blob:` URL, an address of the same origin, or a `File` or `Blob` (for example from a file input), for which the editor makes a `blob:` URL and frees it again. Any other address is not drawn (canvas taint rule)."
+      },
+      {
+        "name": "mode",
+        "type": "StarImageEditorMode",
+        "default": "'full'",
+        "required": false,
+        "description": "`full` (default): the editor with the toolbar and every tool. `crop`: a cropper. The crop box shows at once over the largest area at `aspectRatio`, `value` follows it while it moves or resizes (debounced), and there is no toolbar and no Apply step."
+      },
+      {
+        "name": "aspectRatio",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "A fixed crop ratio (width / height, for example `1` for a square); `null` (default): free, or the choice of the crop panel. In full mode a fixed ratio hides the ratio choices."
+      },
+      {
+        "name": "cropTools",
+        "type": "readonly StarImageCropTool[]",
+        "default": "[]",
+        "required": false,
+        "description": "The tools that the crop mode shows in a toolbar: `rotate` (90° turns) and `zoom`. None by default."
+      },
+      {
+        "name": "minCropSize",
+        "type": "number",
+        "default": "1",
+        "required": false,
+        "description": "Smallest side of the crop box in image pixels (never more than the image)."
+      },
+      {
+        "name": "outputFormat",
+        "type": "StarImageOutputFormat",
+        "default": "'png'",
+        "required": false,
+        "description": "Format of `value` and the default of `exportImage()` and `toDataUrl()`."
+      },
+      {
+        "name": "outputQuality",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Quality of a JPEG or WebP result from 0 to 1; the browser default when `null`."
+      },
+      {
+        "name": "outputWidth",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Width of the result in pixels (`value` and the export); `null`: the size of the edited image. With only one of `outputWidth` and `outputHeight`, the other side keeps the ratio; with both, the result has exactly that size (give `aspectRatio` the same ratio)."
+      },
+      {
+        "name": "outputHeight",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Height of the result in pixels; see `outputWidth`."
       },
       {
         "name": "ariaLabel",
@@ -10955,10 +11011,18 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "string",
         "default": "''",
         "required": false,
-        "description": "The edited image as a PNG data URL, `''` while there is no edit. It is encoded asynchronously after each commit (operation, undo, redo, reset), once the edits settle."
+        "description": "The edited image as a data URL (PNG unless `outputFormat` says otherwise), `''` while there is no edit. It is encoded asynchronously after each commit (operation, undo, redo, reset), once the edits settle. In crop mode it holds the cropped image from the moment the image is loaded, and follows the crop box."
       }
     ],
-    "outputs": [],
+    "outputs": [
+      {
+        "name": "cropChange",
+        "type": "StarImageRect",
+        "default": null,
+        "required": false,
+        "description": "The crop rectangle in crop mode, in the pixels of the image (the source after any 90° turn of `cropTools`, not the screen pixels): once the image is loaded and at every move or resize."
+      }
+    ],
     "parts": [
       "root",
       "toolbarPanel",
@@ -26498,6 +26562,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "ifta-label/validation": "<div class=\"docs-stack\">\n  <star-ifta-label label=\"Order number\" [state]=\"order.number()\">\n    <input starInput [formField]=\"order.number\" />\n  </star-ifta-label>\n</div>",
   "image-compare/basic": "<div class=\"docs-stack\">\n  <star-image-compare\n    [leftSrc]=\"before\"\n    [rightSrc]=\"after\"\n    leftAlt=\"Before: grey shapes\"\n    rightAlt=\"After: colored shapes\"\n    ariaLabel=\"Compare before and after\"\n    [(value)]=\"position\"\n  />\n  <p class=\"docs-output\" role=\"status\">Divider at {{ position() }}%</p>\n</div>",
   "image-editor/basic": "<div class=\"docs-stack\">\n  <star-image-editor\n    #editor\n    [src]=\"scene\"\n    [(value)]=\"edited\"\n    ariaLabel=\"Landscape editor\"\n    imageAlt=\"Landscape with hills, a lake and a house\"\n  />\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"exportPng()\">Export PNG</star-button>\n    <star-button variant=\"secondary\" (pressed)=\"exportJpeg()\">Export JPEG</star-button>\n  </div>\n  <p class=\"docs-output\" role=\"status\">{{ exported() }}</p>\n  @if (edited()) {\n    <img class=\"preview\" [src]=\"edited()\" alt=\"Preview of the edited image\" />\n  }\n  <p class=\"docs-output\">Value: {{ summary() }}</p>\n</div>",
+  "image-editor/crop": "<div class=\"docs-stack\">\n  <label class=\"docs-row\">\n    Picture\n    <input type=\"file\" accept=\"image/*\" (change)=\"pickAvatar($event)\" />\n  </label>\n  <star-image-editor\n    mode=\"crop\"\n    [src]=\"avatarSource()\"\n    [aspectRatio]=\"1\"\n    [cropTools]=\"['rotate']\"\n    [minCropSize]=\"64\"\n    outputFormat=\"jpeg\"\n    [outputQuality]=\"0.9\"\n    [outputWidth]=\"256\"\n    [outputHeight]=\"256\"\n    [(value)]=\"avatar\"\n    (cropChange)=\"crop.set($event)\"\n    ariaLabel=\"Picture cropper\"\n    imageAlt=\"Picture to crop\"\n  />\n  @if (avatar()) {\n    <img class=\"preview\" [src]=\"avatar()\" alt=\"Cropped picture\" />\n  }\n  <p class=\"docs-output\">Crop: {{ cropText() }}</p>\n</div>",
   "image-editor/file": "<div class=\"docs-stack\">\n  <label class=\"docs-row\">\n    Image file\n    <input type=\"file\" accept=\"image/*\" (change)=\"openFile($event)\" />\n  </label>\n  <star-image-editor [src]=\"fileUrl()\" ariaLabel=\"File editor\" />\n</div>",
   "image/basic": "<star-image [src]=\"shelf\" alt=\"Shelf photo\" [width]=\"240\" />",
   "image/preview": "<star-image [src]=\"shelf\" alt=\"Shelf photo\" [width]=\"240\" preview />",

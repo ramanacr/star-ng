@@ -569,6 +569,8 @@ export const STAR_UI_TEXT_DE: StarUiText = {
   imageCropArea: (width, height, x, y) => `Zuschnitt ${width} × ${height} Pixel bei ${x}, ${y}`,
   imageCropHint:
     'Pfeiltasten verschieben den Zuschnitt. Umschalt und Pfeiltasten ändern seine Größe. Eingabe wendet an, Escape bricht ab.',
+  imageCropLiveHint:
+    'Pfeiltasten verschieben den Zuschnitt. Umschalt und Pfeiltasten ändern seine Größe.',
   imageAngle: 'Winkel',
   imageWidth: 'Breite',
   imageHeight: 'Höhe',

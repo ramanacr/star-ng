@@ -10,7 +10,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { StarButton } from '@star-ng/ui/button';
-import { StarImageEditor } from '@star-ng/ui/image-editor';
+import { StarImageEditor, StarImageRect } from '@star-ng/ui/image-editor';
 import { DOCS, DocsRow } from '../shared/docs';
 
 /**
@@ -92,6 +92,39 @@ function sampleScene(): string {
         </div>
       </docs-example>
 
+      <docs-example
+        heading="Crop to a square"
+        source="image-editor/crop"
+        [script]="cropScript"
+        note='mode="crop" shows the crop box at once, as large as the image allows at aspectRatio, and value follows it while it moves or resizes: there is no toolbar and no Apply. cropTools adds the 90° turns. The result is a JPEG of 256 × 256 pixels (outputFormat, outputQuality, outputWidth, outputHeight), and the box never gets smaller than 64 pixels (minCropSize). A File from the file input goes straight into src.'
+      >
+        <div class="docs-stack">
+          <label class="docs-row">
+            Picture
+            <input type="file" accept="image/*" (change)="pickAvatar($event)" />
+          </label>
+          <star-image-editor
+            mode="crop"
+            [src]="avatarSource()"
+            [aspectRatio]="1"
+            [cropTools]="['rotate']"
+            [minCropSize]="64"
+            outputFormat="jpeg"
+            [outputQuality]="0.9"
+            [outputWidth]="256"
+            [outputHeight]="256"
+            [(value)]="avatar"
+            (cropChange)="crop.set($event)"
+            ariaLabel="Picture cropper"
+            imageAlt="Picture to crop"
+          />
+          @if (avatar()) {
+            <img class="preview" [src]="avatar()" alt="Cropped picture" />
+          }
+          <p class="docs-output">Crop: {{ cropText() }}</p>
+        </div>
+      </docs-example>
+
       <h2>Non-destructive edits</h2>
       <p>
         Every edit is an operation in a list (<code>operations</code>): crop, rotate, flip, resize,
@@ -107,7 +140,26 @@ function sampleScene(): string {
       <p>
         Only <code>data:image/</code>, <code>blob:</code> and same-origin addresses are drawn. An
         image of another origin taints the canvas, and the browser then refuses the export. Such an
-        address shows an empty editor and a warning in development mode.
+        address shows an empty editor and a warning in development mode. <code>src</code> also takes
+        a <code>File</code> or a <code>Blob</code>: the editor makes a <code>blob:</code> URL for it
+        and frees it when the source changes or the editor goes.
+      </p>
+
+      <h2>Crop mode and output</h2>
+      <p>
+        <code>mode="crop"</code> makes the editor a cropper for avatars, logos and thumbnails. The
+        crop box shows as soon as the image is loaded, over the largest area at
+        <code>aspectRatio</code>, so <code>value</code> holds a cropped image without a user action.
+        It follows the box, 150 ms after the last move, and <code>cropChange</code> gives the
+        rectangle in image pixels at every move. The keys of the crop box stay: arrow keys move it,
+        Shift and arrow keys resize it, and its size is announced. <code>cropTools</code> shows the
+        90° turns (<code>'rotate'</code>) and the zoom (<code>'zoom'</code>). In full mode a fixed
+        <code>aspectRatio</code> replaces the ratio choices of the crop panel.
+        <code>minCropSize</code> is the smallest side of the box.
+        <code>outputFormat</code> (<code>png</code>, <code>jpeg</code>, <code>webp</code>),
+        <code>outputQuality</code>, <code>outputWidth</code> and <code>outputHeight</code> set the
+        format and the size of <code>value</code>, and the defaults of
+        <code>exportImage()</code> and <code>toDataUrl()</code>.
       </p>
 
       <docs-api [of]="['StarImageEditor']" [cssVars]="cssVars" [keyboard]="keyboard" />
@@ -121,6 +173,13 @@ export class ImageEditorPageContent {
   protected readonly edited = signal('');
   protected readonly exported = signal('Nothing exported yet.');
   protected readonly fileUrl = signal<string | null>(null);
+  protected readonly avatarSource = signal<string | File>(sampleScene());
+  protected readonly avatar = signal('');
+  protected readonly crop = signal<StarImageRect | null>(null);
+  protected readonly cropText = computed(() => {
+    const rect = this.crop();
+    return rect ? `${rect.width} × ${rect.height} at ${rect.x}, ${rect.y}` : '(no image)';
+  });
   protected readonly summary = computed(() => {
     const value = this.edited();
     return value ? `${value.slice(0, 22)}… (${value.length} characters)` : '(no edits)';
@@ -146,6 +205,11 @@ export class ImageEditorPageContent {
     if (!file || !url) return;
     this.revoke();
     this.fileUrl.set(url.createObjectURL(file));
+  }
+
+  protected pickAvatar(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) this.avatarSource.set(file);
   }
 
   private revoke(): void {
@@ -174,6 +238,15 @@ openFile(event: Event) {
   this.fileUrl.set(URL.createObjectURL(file));
 }`;
 
+  protected readonly cropScript = `readonly avatarSource = signal<string | File>(sampleScene());
+readonly avatar = signal(''); // a 256 × 256 JPEG data URL
+readonly crop = signal<StarImageRect | null>(null);
+
+pickAvatar(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (file) this.avatarSource.set(file); // the editor frees its blob: URL
+}`;
+
   protected readonly cssVars: readonly DocsRow[] = [
     { name: '--star-image-editor-height', description: 'Height of the stage (24rem).' },
     { name: '--star-chart-1 … --star-chart-8', description: 'The annotation colors.' },
@@ -189,6 +262,10 @@ openFile(event: Event) {
     { name: 'Arrow keys', description: 'Crop box: moves it by 1 % of the image.' },
     { name: 'Shift + arrow keys', description: 'Crop box: resizes it; a fixed ratio is kept.' },
     { name: 'Enter / Escape', description: 'Crop box: applies / cancels the crop.' },
+    {
+      name: 'Arrow keys, Shift + arrow keys',
+      description: 'Crop box of the crop mode: moves / resizes it; the value follows.',
+    },
     {
       name: 'Arrow up / down, Delete',
       description: 'Annotation list: chooses an annotation / deletes it.',

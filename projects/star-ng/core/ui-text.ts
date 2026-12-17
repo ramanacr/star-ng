@@ -682,6 +682,8 @@ export interface StarUiText {
   /** Name of the crop box, and its announcement after a key. */
   readonly imageCropArea: (width: number, height: number, x: number, y: number) => string;
   readonly imageCropHint: string;
+  /** Description of the crop box of the crop mode, which has no Apply step. */
+  readonly imageCropLiveHint: string;
   readonly imageAngle: string;
   readonly imageWidth: string;
   readonly imageHeight: string;
@@ -1545,6 +1547,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   imageCropArea: (width, height, x, y) => `Crop area ${width} × ${height} pixels at ${x}, ${y}`,
   imageCropHint:
     'Arrow keys move the crop area. Shift and arrow keys resize it. Enter applies, Escape cancels.',
+  imageCropLiveHint: 'Arrow keys move the crop area. Shift and arrow keys resize it.',
   imageAngle: 'Angle',
   imageWidth: 'Width',
   imageHeight: 'Height',

@@ -451,10 +451,13 @@
       "StarImageCompare": "class",
       "StarImageContext": "interface",
       "StarImageCropHandle": "type",
+      "StarImageCropTool": "type",
       "StarImageEditor": "class",
+      "StarImageEditorMode": "type",
       "StarImageExportOptions": "interface",
       "StarImageHistory": "interface",
       "StarImageOperation": "type",
+      "StarImageOutputFormat": "type",
       "StarImagePoint": "interface",
       "StarImageRect": "interface",
       "StarImageRenderOptions": "interface",
@@ -8551,10 +8554,13 @@
       "StarImageAnnotationKind": "type",
       "StarImageAspectRatio": "interface",
       "StarImageCropHandle": "type",
+      "StarImageCropTool": "type",
       "StarImageEditor": "class",
+      "StarImageEditorMode": "type",
       "StarImageExportOptions": "interface",
       "StarImageHistory": "interface",
       "StarImageOperation": "type",
+      "StarImageOutputFormat": "type",
       "StarImagePoint": "interface",
       "StarImageRect": "interface",
       "StarImageRenderOptions": "interface",
@@ -8568,7 +8574,39 @@
         "inputs": [
           {
             "name": "src",
-            "type": "string | null"
+            "type": "string | Blob | null"
+          },
+          {
+            "name": "mode",
+            "type": "StarImageEditorMode"
+          },
+          {
+            "name": "aspectRatio",
+            "type": "number | null"
+          },
+          {
+            "name": "cropTools",
+            "type": "readonly StarImageCropTool[]"
+          },
+          {
+            "name": "minCropSize",
+            "type": "number"
+          },
+          {
+            "name": "outputFormat",
+            "type": "StarImageOutputFormat"
+          },
+          {
+            "name": "outputQuality",
+            "type": "number | null"
+          },
+          {
+            "name": "outputWidth",
+            "type": "number | null"
+          },
+          {
+            "name": "outputHeight",
+            "type": "number | null"
           },
           {
             "name": "ariaLabel",
@@ -8607,7 +8645,12 @@
             "type": "string"
           }
         ],
-        "outputs": []
+        "outputs": [
+          {
+            "name": "cropChange",
+            "type": "StarImageRect"
+          }
+        ]
       }
     }
   },
