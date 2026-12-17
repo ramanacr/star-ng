@@ -22,6 +22,22 @@ Other agents (Cursor, VS Code, Windsurf, Codex and others) use a JSON entry like
 }
 ```
 
+## Protocol versions
+
+The server speaks both eras of the MCP specification. It decides the era for each request.
+
+| Era    | Versions                                               | How a client uses it                                                                                                                       |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Modern | `2026-07-28`                                           | No handshake. Every request carries `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` in `_meta`. |
+| Legacy | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` | `initialize`, then `notifications/initialized`, as before.                                                                                 |
+
+In the modern era:
+
+- `server/discover` gives the supported modern versions, the capabilities, the instructions and the server identity. A client can send it first as its stdio probe.
+- `tools/list` and `tools/call` work without `initialize`. Every result has `resultType: "complete"` and `io.modelcontextprotocol/serverInfo` in `_meta`. `server/discover` and `tools/list` also have `ttlMs` (one hour) and `cacheScope: "public"`.
+- A version that the server does not support gets the error `-32022` (UnsupportedProtocolVersion), with the supported versions in `error.data.supported`. A request without the required `_meta` fields gets `-32602`.
+- `ping` and `initialize` do not exist in this era (`-32601`).
+
 ## Tools
 
 | Tool              | What it gives                                                                                    |
