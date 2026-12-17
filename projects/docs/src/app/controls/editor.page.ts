@@ -667,11 +667,11 @@ readonly mailToolbar: readonly StarEditorToolbarItem[] = [
 readonly colorToolbar: readonly StarEditorToolbarItem[] = ['bold', '|', 'textColor', 'highlight'];
 // <star-editor [(value)]="newsletter" [toolbar]="colorToolbar" colorOutput="literal" />`;
   protected readonly legacy = signal(
-    '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b;">INV-204</span> is <span style="background-color: #fbeeb8;">due on Friday</span>.</p><table style="border-collapse: collapse; width: 100%;" border="1"><tbody><tr><td style="width: 50%; border: 1px solid #999999;">City</td><td style="border: 1px solid #999999;">Total</td></tr><tr><td style="border: 1px solid #999999;">Lisbon</td><td style="border: 1px solid #999999;">1 200</td></tr></tbody></table>',
+    '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b; background-color: #ffffff;">INV-204</span> is <span style="color: #1a1a1a; background-color: #fbeeb8;">due on Friday</span>.</p><table style="border-collapse: collapse; width: 100%;" border="1"><tbody><tr><td style="width: 50%; border: 1px solid #999999;">City</td><td style="border: 1px solid #999999;">Total</td></tr><tr><td style="border: 1px solid #999999;">Lisbon</td><td style="border: 1px solid #999999;">1 200</td></tr></tbody></table>',
   );
   protected readonly legacyScript = `// HTML that TinyMCE stored.
 readonly legacy = signal(
-  '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b;">INV-204</span> is …</p><table style="border-collapse: collapse; width: 100%;" border="1">…</table>',
+  '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b; background-color: #ffffff;">INV-204</span> is …</p><table style="border-collapse: collapse; width: 100%;" border="1">…</table>',
 );`;
   protected readonly sanitizeScript = `readonly unsafe = signal(
   '<p onclick="alert(1)" style="color: var(--star-danger); position: fixed">Order <b>ORD-1042</b> <script>alert(1)</script><a href="javascript:alert(1)">open</a></p>',
