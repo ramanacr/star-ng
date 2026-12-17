@@ -31,6 +31,7 @@ export const STAR_UI_TEXT_DE: StarUiText = {
   copied: 'Kopiert',
   copyFailed: 'Kopieren fehlgeschlagen',
   keyFilterInvalid: 'Der Wert enthält ein unzulässiges Zeichen.',
+  keyFilterRefused: 'Ein unzulässiges Zeichen wurde ausgelassen.',
   fieldPending: 'Wird geprüft …',
   tagsHint:
     'Mit der Eingabetaste oder einem Komma hinzufügen. Die Rücktaste entfernt den letzten Eintrag.',
@@ -569,6 +570,8 @@ export const STAR_UI_TEXT_DE: StarUiText = {
   imageCropArea: (width, height, x, y) => `Zuschnitt ${width} × ${height} Pixel bei ${x}, ${y}`,
   imageCropHint:
     'Pfeiltasten verschieben den Zuschnitt. Umschalt und Pfeiltasten ändern seine Größe. Eingabe wendet an, Escape bricht ab.',
+  imageCropLiveHint:
+    'Pfeiltasten verschieben den Zuschnitt. Umschalt und Pfeiltasten ändern seine Größe.',
   imageAngle: 'Winkel',
   imageWidth: 'Breite',
   imageHeight: 'Höhe',

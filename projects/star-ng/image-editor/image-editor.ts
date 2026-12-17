@@ -16,6 +16,7 @@ import {
   isDevMode,
   model,
   numberAttribute,
+  output,
   PLATFORM_ID,
   signal,
   untracked,
@@ -54,6 +55,7 @@ import {
   StarImagePoint,
   StarImageRect,
   starImageResizeCrop,
+  starImageResizeTo,
   StarImageSize,
 } from './image-editor-model';
 import { starImagePreviewScale } from './image-editor-preview';
@@ -68,11 +70,26 @@ export interface StarImageAspectRatio {
   readonly ratio: number | null;
 }
 
+/**
+ * Mode of `star-image-editor`. `full`: the editor with every tool. `crop`: a cropper with a crop
+ * box that is always shown and a `value` that follows it, without a toolbar or an Apply step.
+ */
+export type StarImageEditorMode = 'full' | 'crop';
+
+/** A tool that the crop mode may show (`cropTools`): 90° turns or the two zoom levels. */
+export type StarImageCropTool = 'rotate' | 'zoom';
+
+/** Image format of `value` and of the export (`outputFormat`). */
+export type StarImageOutputFormat = 'png' | 'jpeg' | 'webp';
+
 /** Options of `StarImageEditor.exportImage`. */
 export interface StarImageExportOptions {
-  /** `image/png` (default) or `image/jpeg`. A JPEG gets a white background. */
-  readonly type?: 'image/png' | 'image/jpeg';
-  /** JPEG quality from 0 to 1. */
+  /**
+   * `image/png`, `image/jpeg` or `image/webp`. Defaults to `outputFormat` (`image/png`). A JPEG
+   * gets a white background.
+   */
+  readonly type?: 'image/png' | 'image/jpeg' | 'image/webp';
+  /** JPEG or WebP quality from 0 to 1. Defaults to `outputQuality`. */
   readonly quality?: number;
 }
 
@@ -189,7 +206,13 @@ const normalizeAngle = (angle: number) => {
  *
  * Output: `exportImage({ type, quality })` resolves to a `Blob` (`null` on the server or when the
  * browser refuses), `toDataUrl()` gives a data URL, and the `value` model holds a PNG data URL
- * after each edit (`''` without edits), for forms.
+ * after each edit (`''` without edits), for forms. `outputFormat`, `outputQuality`, `outputWidth`
+ * and `outputHeight` change the format and the size of the result.
+ *
+ * Crop mode (`mode="crop"`): a cropper for avatars and thumbnails. The crop box shows at once,
+ * as large as the image allows at `aspectRatio`; `value` follows it (debounced) and `cropChange`
+ * gives its rectangle. There is no toolbar (`cropTools` can add the 90° turns and the zoom) and
+ * no Apply step.
  *
  * Accessibility: the tools are a WAI-ARIA toolbar (arrow keys, Home, End). The image is a named
  * `img` with a text description of the edits. The crop box is focusable: arrow keys move it,
@@ -211,46 +234,50 @@ const normalizeAngle = (angle: number) => {
     role: 'group',
     '[attr.aria-label]': 'ariaLabel() ?? text.imageEditor',
     '[class.star-image-editor--empty]': '!loaded()',
+    '[class.star-image-editor--crop]': 'cropMode()',
     '(keydown)': 'onHostKeydown($event)',
   },
   template: `
-    <!-- The keys come from the focused tool button (roving tab index). -->
-    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
-    <div
-      data-star-part="toolbarPanel"
-      class="star-image-editor__toolbar"
-      role="toolbar"
-      [attr.aria-label]="text.imageTools"
-      [attr.aria-controls]="stageId"
-      (keydown)="onToolbarKeydown($event)"
-    >
-      @for (item of toolbar(); track item.id; let i = $index) {
-        @if (item.group) {
-          <span
-            data-star-part="separator"
-            class="star-image-editor__separator"
-            role="separator"
-          ></span>
+    @if (toolbar().length) {
+      <!-- The keys come from the focused tool button (roving tab index). -->
+      <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+      <div
+        data-star-part="toolbarPanel"
+        class="star-image-editor__toolbar"
+        role="toolbar"
+        [attr.aria-label]="text.imageTools"
+        [attr.aria-controls]="stageId"
+        (keydown)="onToolbarKeydown($event)"
+      >
+        @for (item of toolbar(); track item.id; let i = $index) {
+          @if (item.group) {
+            <span
+              data-star-part="separator"
+              class="star-image-editor__separator"
+              role="separator"
+            ></span>
+          }
+          <button
+            data-star-part="toolButton"
+            type="button"
+            class="star-btn star-btn--ghost star-btn--sm star-btn--icon star-image-editor__tool"
+            [attr.data-tool]="item.id"
+            [attr.tabindex]="i === toolbarIndex() ? 0 : -1"
+            [attr.aria-label]="item.label"
+            [attr.title]="item.label"
+            [attr.aria-pressed]="item.pressed"
+            [attr.aria-disabled]="item.disabled || null"
+            (focus)="toolbarFocus.set(i)"
+            (click)="run(item)"
+          >
+            <i data-star-part="toolIcon" class="ph-bold {{ item.icon }}" aria-hidden="true"></i>
+          </button>
         }
-        <button
-          data-star-part="toolButton"
-          type="button"
-          class="star-btn star-btn--ghost star-btn--sm star-btn--icon star-image-editor__tool"
-          [attr.data-tool]="item.id"
-          [attr.tabindex]="i === toolbarIndex() ? 0 : -1"
-          [attr.aria-label]="item.label"
-          [attr.title]="item.label"
-          [attr.aria-pressed]="item.pressed"
-          [attr.aria-disabled]="item.disabled || null"
-          (focus)="toolbarFocus.set(i)"
-          (click)="run(item)"
-        >
-          <i data-star-part="toolIcon" class="ph-bold {{ item.icon }}" aria-hidden="true"></i>
-        </button>
-      }
-    </div>
+      </div>
+    }
 
-    @switch (tool()) {
+    <!-- The crop mode has no panels: its crop box is always on. -->
+    @switch (cropMode() ? null : tool()) {
       @case ('crop') {
         <div
           data-star-part="panel"
@@ -258,24 +285,26 @@ const normalizeAngle = (angle: number) => {
           role="group"
           [attr.aria-label]="text.imageCrop"
         >
-          <div
-            data-star-part="choicesPanel"
-            class="star-image-editor__choices"
-            role="group"
-            [attr.aria-label]="text.imageAspectRatio"
-          >
-            @for (choice of aspectRatios(); track $index) {
-              <button
-                data-star-part="choicesButton"
-                type="button"
-                class="star-btn star-btn--ghost star-btn--sm"
-                [attr.aria-pressed]="choice.ratio === cropRatio()"
-                (click)="setCropRatio(choice.ratio)"
-              >
-                {{ choice.label || text.imageAspectFree }}
-              </button>
-            }
-          </div>
+          @if (!fixedRatio()) {
+            <div
+              data-star-part="choicesPanel"
+              class="star-image-editor__choices"
+              role="group"
+              [attr.aria-label]="text.imageAspectRatio"
+            >
+              @for (choice of aspectRatios(); track $index) {
+                <button
+                  data-star-part="choicesButton"
+                  type="button"
+                  class="star-btn star-btn--ghost star-btn--sm"
+                  [attr.aria-pressed]="choice.ratio === cropRatio()"
+                  (click)="setCropRatio(choice.ratio)"
+                >
+                  {{ choice.label || text.imageAspectFree }}
+                </button>
+              }
+            </div>
+          }
           <ng-container *ngTemplateOutlet="actions" />
         </div>
       }
@@ -616,7 +645,9 @@ const normalizeAngle = (angle: number) => {
       </div>
     </div>
     <p class="star-sr-only" [id]="descriptionId">{{ description() }}</p>
-    <p class="star-sr-only" [id]="cropHintId">{{ text.imageCropHint }}</p>
+    <p class="star-sr-only" [id]="cropHintId">
+      {{ cropMode() ? text.imageCropLiveHint : text.imageCropHint }}
+    </p>
   `,
 })
 export class StarImageEditor {
@@ -629,15 +660,50 @@ export class StarImageEditor {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
-   * The image to edit: a `data:image/` URL, a `blob:` URL (for example from a file input) or an
-   * address of the same origin. Any other address is not drawn (canvas taint rule).
+   * The image to edit: a `data:image/` URL, a `blob:` URL, an address of the same origin, or a
+   * `File` or `Blob` (for example from a file input), for which the editor makes a `blob:` URL
+   * and frees it again. Any other address is not drawn (canvas taint rule).
    */
-  readonly src = input<string | null>(null);
+  readonly src = input<string | Blob | null>(null);
   /**
-   * The edited image as a PNG data URL, `''` while there is no edit. It is encoded
-   * asynchronously after each commit (operation, undo, redo, reset), once the edits settle.
+   * The edited image as a data URL (PNG unless `outputFormat` says otherwise), `''` while there
+   * is no edit. It is encoded asynchronously after each commit (operation, undo, redo, reset),
+   * once the edits settle. In crop mode it holds the cropped image from the moment the image is
+   * loaded, and follows the crop box.
    */
   readonly value = model('');
+  /**
+   * `full` (default): the editor with the toolbar and every tool. `crop`: a cropper. The crop box
+   * shows at once over the largest area at `aspectRatio`, `value` follows it while it moves or
+   * resizes (debounced), and there is no toolbar and no Apply step.
+   */
+  readonly mode = input<StarImageEditorMode>('full');
+  /**
+   * A fixed crop ratio (width / height, for example `1` for a square); `null` (default): free,
+   * or the choice of the crop panel. In full mode a fixed ratio hides the ratio choices.
+   */
+  readonly aspectRatio = input<number | null>(null);
+  /** The tools that the crop mode shows in a toolbar: `rotate` (90° turns) and `zoom`. None by default. */
+  readonly cropTools = input<readonly StarImageCropTool[]>([]);
+  /** Smallest side of the crop box in image pixels (never more than the image). */
+  readonly minCropSize = input(1, { transform: numberAttribute });
+  /** Format of `value` and the default of `exportImage()` and `toDataUrl()`. */
+  readonly outputFormat = input<StarImageOutputFormat>('png');
+  /** Quality of a JPEG or WebP result from 0 to 1; the browser default when `null`. */
+  readonly outputQuality = input<number | null>(null);
+  /**
+   * Width of the result in pixels (`value` and the export); `null`: the size of the edited
+   * image. With only one of `outputWidth` and `outputHeight`, the other side keeps the ratio;
+   * with both, the result has exactly that size (give `aspectRatio` the same ratio).
+   */
+  readonly outputWidth = input<number | null>(null);
+  /** Height of the result in pixels; see `outputWidth`. */
+  readonly outputHeight = input<number | null>(null);
+  /**
+   * The crop rectangle in crop mode, in the pixels of the image (the source after any 90° turn of
+   * `cropTools`, not the screen pixels): once the image is loaded and at every move or resize.
+   */
+  readonly cropChange = output<StarImageRect>();
   /** Name of the editor group. Defaults to the `imageEditor` text. */
   readonly ariaLabel = input<string | null>(null);
   /** Name of the image. Defaults to the `imageCanvas` text. */
@@ -663,6 +729,12 @@ export class StarImageEditor {
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
   private image: HTMLImageElement | null = null;
+  /** The `blob:` URL made for a `File` or `Blob` source, freed with the next source. */
+  private objectUrl: string | null = null;
+  /** True while the crop mode shows its crop box. */
+  private cropLive = false;
+  /** Size of the image that the crop box of the crop mode belongs to. */
+  private cropFor: StarImageSize | null = null;
   /** The image that is loading, so its handlers can be removed. */
   private loading: HTMLImageElement | null = null;
   /** True once a source was set: a later source change clears `value`. */
@@ -684,6 +756,15 @@ export class StarImageEditor {
   // Tool state.
   readonly cropRect = signal<StarImageRect | null>(null);
   protected readonly cropRatio = signal<number | null>(null);
+  /** True in crop mode. */
+  protected readonly cropMode = computed(() => this.mode() === 'crop');
+  /** The fixed ratio of `aspectRatio`, or `null`. */
+  protected readonly fixedRatio = computed(() => {
+    const ratio = this.aspectRatio();
+    return ratio && ratio > 0 ? ratio : null;
+  });
+  /** The ratio of the crop box: the fixed one, else the choice of the panel. */
+  private readonly activeRatio = computed(() => this.fixedRatio() ?? this.cropRatio());
   protected cropDrag: CropDrag | null = null;
   protected readonly angle = signal(0);
   protected readonly resizeWidth = signal(0);
@@ -759,13 +840,31 @@ export class StarImageEditor {
     return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
   });
 
-  /** True while the crop or the resize panel is open: no other geometry edit then. */
+  /**
+   * True while the crop or the resize panel is open: no other geometry edit then. The crop box of
+   * the crop mode follows a turn instead.
+   */
   private readonly geometryLocked = computed(() => {
     const tool = this.tool();
-    return tool === 'crop' || tool === 'resize';
+    return tool === 'resize' || (tool === 'crop' && !this.cropMode());
   });
 
+  /** The toolbar: every tool, or in crop mode only those of `cropTools`. */
   protected readonly toolbar = computed<readonly ToolbarItem[]>(() => {
+    if (this.cropMode()) {
+      const tools = this.cropTools();
+      const shown: ReadonlySet<ToolbarId> = new Set([
+        ...(tools.includes('rotate') ? (['rotateLeft', 'rotateRight'] as const) : []),
+        ...(tools.includes('zoom') ? (['zoomFit', 'zoomActual'] as const) : []),
+      ]);
+      return this.fullToolbar()
+        .filter((item) => shown.has(item.id))
+        .map((item, i) => ({ ...item, group: i > 0 && item.group }));
+    }
+    return this.fullToolbar();
+  });
+
+  private readonly fullToolbar = computed<readonly ToolbarItem[]>(() => {
     const t = this.text;
     const none = !this.loaded();
     const tool = this.tool();
@@ -920,6 +1019,14 @@ export class StarImageEditor {
       const src = this.src();
       untracked(() => this.load(src));
     });
+    // The crop mode: the crop box shows once the image is loaded, and again at the largest area
+    // when the ratio changes.
+    effect(() => {
+      const crop = this.cropMode();
+      const loaded = this.loaded();
+      this.fixedRatio();
+      untracked(() => this.syncCropMode(crop && loaded));
+    });
     afterNextRender(() => {
       this.watchStage();
       this.watchRatio();
@@ -940,6 +1047,7 @@ export class StarImageEditor {
       if (this.valueTimer !== null) clearTimeout(this.valueTimer);
       this.valueGeneration++;
       this.stopLoading();
+      this.revokeObjectUrl();
     });
   }
 
@@ -1010,12 +1118,13 @@ export class StarImageEditor {
 
   /** Opens a tool panel with the values of the current image. */
   openTool(tool: StarImageTool): void {
-    if (!this.loaded()) return;
+    // The crop mode keeps its crop box: no other panel opens there.
+    if (!this.loaded() || this.cropMode()) return;
     this.drawing.set(null);
     const size = this.outputSize();
     switch (tool) {
       case 'crop':
-        this.cropRect.set(starImageAspectCrop(size, this.cropRatio()));
+        this.cropRect.set(starImageAspectCrop(size, this.activeRatio()));
         break;
       case 'rotate':
         this.angle.set(0);
@@ -1037,7 +1146,7 @@ export class StarImageEditor {
   /** Applies the open panel (crop, rotation, size or adjustments) and closes it. */
   applyTool(): void {
     const tool = this.tool();
-    if (!tool) return;
+    if (!tool || this.cropMode()) return;
     let op: StarImageOperation | null = null;
     if (tool === 'crop') {
       const rect = this.cropRect();
@@ -1053,8 +1162,13 @@ export class StarImageEditor {
     if (op) this.push(op, this.text.imageApplied(name));
   }
 
-  /** Closes the open panel without a change. */
+  /** Closes the open panel without a change. The crop box of the crop mode stays. */
   closeTool(restoreFocus = true): void {
+    if (this.cropLive) return;
+    this.endTool(restoreFocus);
+  }
+
+  private endTool(restoreFocus: boolean): void {
     const tool = this.tool();
     if (!tool) return;
     this.tool.set(null);
@@ -1066,16 +1180,18 @@ export class StarImageEditor {
   }
 
   /**
-   * The edited image as a `Blob`. `null` on the server, without an image, or when the browser
-   * refuses to read the canvas.
+   * The edited image as a `Blob` (in crop mode: cropped), in the size of `outputWidth` and
+   * `outputHeight`. `null` on the server, without an image, or when the browser refuses to read
+   * the canvas.
    */
   exportImage(options: StarImageExportOptions = {}): Promise<Blob | null> {
-    const type = options.type ?? 'image/png';
+    const type = options.type ?? this.outputType();
+    const quality = options.quality ?? this.outputQuality() ?? undefined;
     const canvas = this.renderOutput(type === 'image/jpeg');
     if (!canvas || typeof canvas.toBlob !== 'function') return Promise.resolve(null);
     return new Promise((resolve) => {
       try {
-        canvas.toBlob((blob) => resolve(blob), type, options.quality);
+        canvas.toBlob((blob) => resolve(blob), type, quality);
       } catch {
         // A tainted canvas throws a SecurityError.
         resolve(null);
@@ -1083,12 +1199,16 @@ export class StarImageEditor {
     });
   }
 
-  /** The edited image as a data URL; `''` on the server, without an image, or when refused. */
-  toDataUrl(type: 'image/png' | 'image/jpeg' = 'image/png', quality?: number): string {
-    const canvas = this.renderOutput(type === 'image/jpeg');
+  /**
+   * The edited image as a data URL; `''` on the server, without an image, or when refused. The
+   * type and the quality default to `outputFormat` and `outputQuality`.
+   */
+  toDataUrl(type?: 'image/png' | 'image/jpeg' | 'image/webp', quality?: number): string {
+    const format = type ?? this.outputType();
+    const canvas = this.renderOutput(format === 'image/jpeg');
     if (!canvas) return '';
     try {
-      return canvas.toDataURL(type, quality);
+      return canvas.toDataURL(format, quality ?? this.outputQuality() ?? undefined);
     } catch {
       return '';
     }
@@ -1185,7 +1305,7 @@ export class StarImageEditor {
     } else if (mod && !typing && (key === 'y' || (key === 'z' && event.shiftKey))) {
       event.preventDefault();
       this.redo();
-    } else if (event.key === 'Escape' && this.tool() && !event.defaultPrevented) {
+    } else if (event.key === 'Escape' && this.tool() && !this.cropLive && !event.defaultPrevented) {
       event.preventDefault();
       this.closeTool();
     }
@@ -1217,8 +1337,52 @@ export class StarImageEditor {
 
   protected setCropRatio(ratio: number | null): void {
     this.cropRatio.set(ratio);
-    this.cropRect.set(starImageAspectCrop(this.outputSize(), ratio));
+    this.cropRect.set(starImageAspectCrop(this.outputSize(), this.activeRatio()));
     this.announceCrop();
+  }
+
+  /**
+   * Starts or ends the crop box of the crop mode. It starts at the largest area of the ratio, so
+   * the value holds a crop without a user action.
+   */
+  private syncCropMode(live: boolean): void {
+    if (live) {
+      this.cropLive = true;
+      this.cropDrag = null;
+      this.drawing.set(null);
+      this.tool.set('crop');
+      this.setCrop(this.defaultCrop());
+    } else if (this.cropLive) {
+      this.cropLive = false;
+      this.endTool(false);
+      this.scheduleValue();
+    } else if (this.tool() === 'crop') {
+      // A new fixed ratio while the crop panel of the full mode is open.
+      this.cropRect.set(this.defaultCrop());
+    }
+  }
+
+  private defaultCrop(): StarImageRect {
+    const size = this.outputSize();
+    this.cropFor = size;
+    return starImageClampCrop(starImageAspectCrop(size, this.activeRatio()), size);
+  }
+
+  /** Sets the crop box. In crop mode, a changed box is emitted and encoded (debounced). */
+  private setCrop(rect: StarImageRect): void {
+    const old = this.cropRect();
+    if (
+      old &&
+      old.x === rect.x &&
+      old.y === rect.y &&
+      old.width === rect.width &&
+      old.height === rect.height
+    )
+      return;
+    this.cropRect.set(rect);
+    if (!this.cropLive) return;
+    this.cropChange.emit(rect);
+    this.scheduleValue();
   }
 
   protected setResize(side: 'width' | 'height', event: Event): void {
@@ -1254,16 +1418,26 @@ export class StarImageEditor {
     const rect = this.cropRect();
     if (!rect) return;
     if (event.key === 'Enter') {
+      // The crop mode has no Apply step: its value already follows the box.
+      if (this.cropLive) return;
       event.preventDefault();
       this.applyTool();
       return;
     }
     const size = this.outputSize();
     const step = Math.max(1, Math.round(Math.max(size.width, size.height) / 100));
-    const next = starImageNudgeCrop(rect, event.key, event.shiftKey, step, this.cropRatio(), size);
+    const next = starImageNudgeCrop(
+      rect,
+      event.key,
+      event.shiftKey,
+      step,
+      this.activeRatio(),
+      size,
+      this.minCropSize(),
+    );
     if (next === rect) return;
     event.preventDefault();
-    this.cropRect.set(next);
+    this.setCrop(next);
     this.announceCrop();
   }
 
@@ -1302,10 +1476,18 @@ export class StarImageEditor {
     const dx = (event.clientX - drag.x) / scale.x;
     const dy = (event.clientY - drag.y) / scale.y;
     const size = this.outputSize();
-    this.cropRect.set(
+    this.setCrop(
       drag.handle === 'move'
         ? starImageClampCrop({ ...drag.rect, x: drag.rect.x + dx, y: drag.rect.y + dy }, size)
-        : starImageResizeCrop(drag.rect, drag.handle, dx, dy, this.cropRatio(), size),
+        : starImageResizeCrop(
+            drag.rect,
+            drag.handle,
+            dx,
+            dy,
+            this.activeRatio(),
+            size,
+            this.minCropSize(),
+          ),
     );
   }
 
@@ -1484,13 +1666,22 @@ export class StarImageEditor {
 
   private afterChange(message?: string): void {
     if (message) void this.announcer.announce(message);
+    const size = this.outputSize();
+    if (
+      this.cropLive &&
+      (this.cropFor?.width !== size.width || this.cropFor?.height !== size.height)
+    ) {
+      // A turn in crop mode: the box starts again at the largest area of the new geometry.
+      this.setCrop(this.defaultCrop());
+    }
     this.scheduleValue();
   }
 
   /**
    * Encodes `value` after the edits settle: only at commit points (an operation added, undo,
-   * redo, reset), coalesced over `STAR_IMAGE_VALUE_DELAY` milliseconds, asynchronously
-   * (`toBlob`), latest wins. A drag or a slider tick never encodes.
+   * redo, reset) and, in crop mode, at changes of the crop box, coalesced over
+   * `STAR_IMAGE_VALUE_DELAY` milliseconds, asynchronously (`toBlob`), latest wins. A drag of the
+   * full mode or a slider tick never encodes.
    */
   private scheduleValue(): void {
     if (!this.browser || !this.loaded()) return;
@@ -1504,29 +1695,40 @@ export class StarImageEditor {
 
   private async encodeValue(generation: number): Promise<void> {
     let value = '';
-    if (this.operations().length) {
+    if (this.operations().length || this.cropLive) {
       const blob = await this.exportImage();
       value = blob ? await starBlobToDataUrl(blob) : '';
     }
     if (generation === this.valueGeneration) this.value.set(value);
   }
 
-  private load(src: string | null): void {
+  private load(source: string | Blob | null): void {
     this.image = null;
     this.stopLoading();
+    this.revokeObjectUrl();
     // A new image: the value of the old one does not belong to it.
     if (this.valueTimer !== null) clearTimeout(this.valueTimer);
     this.valueTimer = null;
     this.valueGeneration++;
     // (A value given with the first image is kept: it may come from a form.)
     if (this.browser && this.hadSource && this.value()) this.value.set('');
-    this.hadSource ||= !!src;
+    this.hadSource ||= !!source;
     this.loaded.set(false);
     this.naturalSize.set({ width: 0, height: 0 });
     this.history.set(starImageHistoryStart());
-    this.closeTool(false);
+    this.cropLive = false;
+    this.endTool(false);
     // Nothing is loaded or drawn on the server (no canvas, and often no base address to check).
-    if (!src || !this.browser) return;
+    if (!source || !this.browser) return;
+    const view = this.doc.defaultView;
+    let src: string;
+    if (typeof source === 'string') {
+      src = source;
+    } else {
+      const url = view?.URL;
+      if (typeof url?.createObjectURL !== 'function') return;
+      src = this.objectUrl = url.createObjectURL(source);
+    }
     if (!starImageIsSafeSource(src, this.doc.baseURI || this.doc.location?.href || '')) {
       if (isDevMode()) {
         // Only the scheme: the address itself may hold private data.
@@ -1537,13 +1739,12 @@ export class StarImageEditor {
       }
       return;
     }
-    const view = this.doc.defaultView;
     if (!view || typeof view.Image !== 'function') return;
     const image = new view.Image();
     this.loading = image;
     image.onload = () => {
       this.loading = null;
-      if (this.src() !== src) return;
+      if (this.src() !== source) return;
       this.image = image;
       this.baseCache = null;
       this.naturalSize.set({ width: image.naturalWidth, height: image.naturalHeight });
@@ -1551,10 +1752,17 @@ export class StarImageEditor {
     };
     image.onerror = () => {
       this.loading = null;
-      if (this.src() !== src || !isDevMode()) return;
+      if (this.src() !== source || !isDevMode()) return;
       console.warn('star-image-editor: the image could not be loaded; the editor stays empty.');
     };
     image.src = src;
+  }
+
+  /** Frees the `blob:` URL made for a `File` or `Blob` source. */
+  private revokeObjectUrl(): void {
+    if (!this.objectUrl) return;
+    this.doc.defaultView?.URL?.revokeObjectURL?.(this.objectUrl);
+    this.objectUrl = null;
   }
 
   /** Detaches the handlers of an image that is still loading. */
@@ -1600,9 +1808,34 @@ export class StarImageEditor {
     this.injector.get(DestroyRef).onDestroy(() => observer.disconnect());
   }
 
+  /** The MIME type of `outputFormat`. */
+  private outputType(): 'image/png' | 'image/jpeg' | 'image/webp' {
+    return `image/${this.outputFormat()}`;
+  }
+
+  /**
+   * The operations of the result: the committed ones, the crop box of the crop mode, and the
+   * resize to `outputWidth` × `outputHeight`.
+   */
+  private resultOps(): StarImageOperation[] {
+    const ops = [...this.operations()];
+    const rect = this.cropRect();
+    const size = this.outputSize();
+    if (this.cropLive && rect && (rect.width !== size.width || rect.height !== size.height)) {
+      ops.push({ type: 'crop', rect });
+    }
+    const resize = starImageResizeTo(
+      starImageOutputSize(this.naturalSize(), ops),
+      this.outputWidth(),
+      this.outputHeight(),
+    );
+    if (resize) ops.push(resize);
+    return ops;
+  }
+
   private renderOutput(jpeg: boolean): HTMLCanvasElement | null {
     if (!this.browser || !this.image || !this.loaded()) return null;
-    return starImageRender(this.doc, this.image, this.naturalSize(), this.operations(), {
+    return starImageRender(this.doc, this.image, this.naturalSize(), this.resultOps(), {
       background: jpeg ? '#ffffff' : null,
     });
   }

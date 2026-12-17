@@ -20,6 +20,7 @@
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
       "STAR_EDITOR_SANITIZE_DEFAULTS": "const",
+      "STAR_EDITOR_STYLES": "const",
       "STAR_IMAGE_ASPECT_RATIOS": "const",
       "STAR_IMAGE_COLORS": "const",
       "STAR_LIST": "const",
@@ -69,6 +70,7 @@
       "StarAutoCompleteLoader": "type",
       "StarAutoCompleteSearch": "interface",
       "StarAutoCompleteTrailingTemplate": "class",
+      "StarAutoFocus": "class",
       "StarAvatar": "class",
       "StarAvatarGroup": "class",
       "StarBadge": "class",
@@ -451,10 +453,13 @@
       "StarImageCompare": "class",
       "StarImageContext": "interface",
       "StarImageCropHandle": "type",
+      "StarImageCropTool": "type",
       "StarImageEditor": "class",
+      "StarImageEditorMode": "type",
       "StarImageExportOptions": "interface",
       "StarImageHistory": "interface",
       "StarImageOperation": "type",
+      "StarImageOutputFormat": "type",
       "StarImagePoint": "interface",
       "StarImageRect": "interface",
       "StarImageRenderOptions": "interface",
@@ -490,6 +495,7 @@
       "StarKanbanMove": "interface",
       "StarKanbanSwimlane": "interface",
       "StarKeyFilter": "class",
+      "StarKeyFilterAllowedOptions": "interface",
       "StarKeyFilterPreset": "type",
       "StarKeyFilterRule": "type",
       "StarKeyTipEntry": "interface",
@@ -950,6 +956,8 @@
       "starIsValidPartialDate": "function",
       "starJoinIds": "function",
       "starKanbanApplyMove": "function",
+      "starKeyFilterAllowed": "function",
+      "starKeyFilterValidator": "function",
       "starLayoutGrid": "function",
       "starLayoutTree": "function",
       "starListAriaPosition": "function",
@@ -3178,6 +3186,10 @@
             "type": "readonly StarChartResponsiveRule[] | undefined"
           },
           {
+            "name": "legendSelectsPoint",
+            "type": "boolean"
+          },
+          {
             "name": "plugins",
             "type": "readonly StarChartPlugin[]"
           },
@@ -3209,6 +3221,10 @@
         "outputs": [
           {
             "name": "pointSelect",
+            "type": "StarChartPointSelectEvent"
+          },
+          {
+            "name": "legendSelect",
             "type": "StarChartPointSelectEvent"
           }
         ]
@@ -4542,6 +4558,10 @@
             "type": "StarDateRange | null"
           },
           {
+            "name": "defaultDate",
+            "type": "Date | null"
+          },
+          {
             "name": "minDate",
             "type": "Date | null"
           },
@@ -4739,6 +4759,18 @@
           {
             "name": "readonlyInput",
             "type": "boolean"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null"
           },
           {
             "name": "size",
@@ -4978,6 +5010,21 @@
           {
             "name": "readonlyInput",
             "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -5272,6 +5319,21 @@
           {
             "name": "readonlyInput",
             "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -5575,6 +5637,21 @@
             "inheritedFrom": "StarDateInputBase"
           },
           {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
             "name": "size",
             "type": "'sm' | 'md'",
             "inheritedFrom": "StarDateInputBase"
@@ -5850,6 +5927,21 @@
           {
             "name": "readonlyInput",
             "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -7179,6 +7271,7 @@
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
       "STAR_EDITOR_SANITIZE_DEFAULTS": "const",
+      "STAR_EDITOR_STYLES": "const",
       "StarEditor": "class",
       "StarEditorBlockFormat": "type",
       "StarEditorButtonInfo": "interface",
@@ -7256,6 +7349,10 @@
           {
             "name": "upload",
             "type": "StarEditorUpload | null"
+          },
+          {
+            "name": "colorOutput",
+            "type": "'token' | 'literal'"
           },
           {
             "name": "ariaDescribedBy",
@@ -8467,10 +8564,13 @@
       "StarImageAnnotationKind": "type",
       "StarImageAspectRatio": "interface",
       "StarImageCropHandle": "type",
+      "StarImageCropTool": "type",
       "StarImageEditor": "class",
+      "StarImageEditorMode": "type",
       "StarImageExportOptions": "interface",
       "StarImageHistory": "interface",
       "StarImageOperation": "type",
+      "StarImageOutputFormat": "type",
       "StarImagePoint": "interface",
       "StarImageRect": "interface",
       "StarImageRenderOptions": "interface",
@@ -8484,7 +8584,39 @@
         "inputs": [
           {
             "name": "src",
-            "type": "string | null"
+            "type": "string | Blob | null"
+          },
+          {
+            "name": "mode",
+            "type": "StarImageEditorMode"
+          },
+          {
+            "name": "aspectRatio",
+            "type": "number | null"
+          },
+          {
+            "name": "cropTools",
+            "type": "readonly StarImageCropTool[]"
+          },
+          {
+            "name": "minCropSize",
+            "type": "number"
+          },
+          {
+            "name": "outputFormat",
+            "type": "StarImageOutputFormat"
+          },
+          {
+            "name": "outputQuality",
+            "type": "number | null"
+          },
+          {
+            "name": "outputWidth",
+            "type": "number | null"
+          },
+          {
+            "name": "outputHeight",
+            "type": "number | null"
           },
           {
             "name": "ariaLabel",
@@ -8523,7 +8655,12 @@
             "type": "string"
           }
         ],
-        "outputs": []
+        "outputs": [
+          {
+            "name": "cropChange",
+            "type": "StarImageRect"
+          }
+        ]
       }
     }
   },
@@ -13331,6 +13468,10 @@
             "type": "boolean"
           },
           {
+            "name": "checkmark",
+            "type": "boolean"
+          },
+          {
             "name": "pt",
             "type": "StarPassThrough | null",
             "inheritedFrom": "StarStyled"
@@ -15950,6 +16091,7 @@
     "exports": {
       "STAR_PIPES": "const",
       "StarAnimateOnScroll": "class",
+      "StarAutoFocus": "class",
       "StarBlockUi": "class",
       "StarClockDisplay": "class",
       "StarClockFace": "type",
@@ -15965,6 +16107,7 @@
       "StarInplaceContent": "class",
       "StarInplaceDisplay": "class",
       "StarKeyFilter": "class",
+      "StarKeyFilterAllowedOptions": "interface",
       "StarKeyFilterPreset": "type",
       "StarKeyFilterRule": "type",
       "StarMeterGroup": "class",
@@ -15991,7 +16134,9 @@
       "StarTerminalEntry": "interface",
       "StarTerminalHandler": "type",
       "StarTimer": "class",
-      "StarTimerState": "type"
+      "StarTimerState": "type",
+      "starKeyFilterAllowed": "function",
+      "starKeyFilterValidator": "function"
     },
     "controls": {
       "StarAnimateOnScroll": {
@@ -16001,6 +16146,22 @@
           {
             "name": "threshold",
             "type": "number"
+          }
+        ],
+        "models": [],
+        "outputs": []
+      },
+      "StarAutoFocus": {
+        "kind": "directive",
+        "selector": "[starAutoFocus]",
+        "inputs": [
+          {
+            "name": "starAutoFocus",
+            "type": "boolean"
+          },
+          {
+            "name": "selectText",
+            "type": "boolean"
           }
         ],
         "models": [],
@@ -16294,6 +16455,14 @@
           },
           {
             "name": "validationMessage",
+            "type": "string | null"
+          },
+          {
+            "name": "announceRefused",
+            "type": "boolean"
+          },
+          {
+            "name": "refusedMessage",
             "type": "string | null"
           }
         ],

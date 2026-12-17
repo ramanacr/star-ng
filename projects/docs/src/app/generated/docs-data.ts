@@ -1699,6 +1699,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "models": [],
     "outputs": []
   },
+  "StarAutoFocus": {
+    "kind": "directive",
+    "selector": "[starAutoFocus]",
+    "entry": "@star-ng/ui/utility",
+    "description": "Focuses its element once it is rendered and visible (PrimeNG `pAutoFocus`). The native `autofocus` attribute works only on page load; this directive also works for an element that `@if` adds later, and for content of an overlay, a dialog or a drawer. Put it on a focusable element, or on a StarNG control host such as `star-select`: the first focusable element inside gets the focus.",
+    "inputs": [
+      {
+        "name": "starAutoFocus",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Focuses the element when it appears. `false` turns the directive off. Default `true`."
+      },
+      {
+        "name": "selectText",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Selects the text of the focused `input` or `textarea` (for example a name to rename)."
+      }
+    ],
+    "models": [],
+    "outputs": []
+  },
   "StarAvatar": {
     "kind": "component",
     "selector": "star-avatar",
@@ -2705,6 +2729,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the calendar shows while nothing is selected (default: the month of today). It never selects a day. A date before `minDate` or after `maxDate` shows the month of that limit. PrimeNG `defaultDate`."
+      },
+      {
         "name": "minDate",
         "type": "Date | null",
         "default": "null",
@@ -3668,6 +3699,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Options by chart width (`responsive`), over all the other options."
       },
       {
+        "name": "legendSelectsPoint",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Doughnut and pie: a legend row also selects its slice, as a click on the slice does (it emits `pointSelect` and updates `selected`). `false`: the row emits only `legendSelect`. Default `true`. A series legend item is not a point, so it never emits `pointSelect`."
+      },
+      {
         "name": "plugins",
         "type": "readonly StarChartPlugin[]",
         "default": "[]",
@@ -3721,6 +3759,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": null,
         "required": false,
         "description": "A data point was clicked, or Enter or Space was pressed on a focused one. PrimeNG `onDataSelect`."
+      },
+      {
+        "name": "legendSelect",
+        "type": "StarChartPointSelectEvent",
+        "default": null,
+        "required": false,
+        "description": "A legend item was clicked, or Enter or Space was pressed on it. Doughnut and pie: the slice (`seriesIndex` 0, `index` the slice, `value` its value), as `pointSelect` gives it. A chart with series: `seriesIndex` is the series, `index` is -1 and `value` is 0 (the item stands for the whole series); the item still hides or shows its series first."
       }
     ],
     "parts": [
@@ -5323,6 +5368,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Disables typing; the date can only be picked."
       },
       {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`."
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`."
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`."
+      },
+      {
         "name": "size",
         "type": "'sm' | 'md'",
         "default": "'md'",
@@ -5712,6 +5778,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Disables typing; the date can only be picked.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -6185,6 +6275,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Disables typing; the date can only be picked.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -8244,6 +8358,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Stores an image file that the user chose in the image panel and gives back its address. Without it, the file goes into the HTML as a `data:` address (large values)."
+      },
+      {
+        "name": "colorOutput",
+        "type": "'token' | 'literal'",
+        "default": "'token'",
+        "required": false,
+        "description": "How text colors and highlights go into the value. `'token'` (default): palette colors are theme tokens such as `var(--star-accent)`, which follow the theme where the StarNG CSS is loaded. `'literal'`: every token is written as the color that it has when the change is made (`#rrggbb`, `rgb(…)` or `rgba(…)`), so the value has no `var(`; colors that come in with the value change at the first edit. Use `'literal'` for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel shows the theme swatches either way. PrimeNG has no equivalent."
       },
       {
         "name": "ariaDescribedBy",
@@ -10802,10 +10923,66 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "inputs": [
       {
         "name": "src",
-        "type": "string | null",
+        "type": "string | Blob | null",
         "default": "null",
         "required": false,
-        "description": "The image to edit: a `data:image/` URL, a `blob:` URL (for example from a file input) or an address of the same origin. Any other address is not drawn (canvas taint rule)."
+        "description": "The image to edit: a `data:image/` URL, a `blob:` URL, an address of the same origin, or a `File` or `Blob` (for example from a file input), for which the editor makes a `blob:` URL and frees it again. Any other address is not drawn (canvas taint rule)."
+      },
+      {
+        "name": "mode",
+        "type": "StarImageEditorMode",
+        "default": "'full'",
+        "required": false,
+        "description": "`full` (default): the editor with the toolbar and every tool. `crop`: a cropper. The crop box shows at once over the largest area at `aspectRatio`, `value` follows it while it moves or resizes (debounced), and there is no toolbar and no Apply step."
+      },
+      {
+        "name": "aspectRatio",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "A fixed crop ratio (width / height, for example `1` for a square); `null` (default): free, or the choice of the crop panel. In full mode a fixed ratio hides the ratio choices."
+      },
+      {
+        "name": "cropTools",
+        "type": "readonly StarImageCropTool[]",
+        "default": "[]",
+        "required": false,
+        "description": "The tools that the crop mode shows in a toolbar: `rotate` (90° turns) and `zoom`. None by default."
+      },
+      {
+        "name": "minCropSize",
+        "type": "number",
+        "default": "1",
+        "required": false,
+        "description": "Smallest side of the crop box in image pixels (never more than the image)."
+      },
+      {
+        "name": "outputFormat",
+        "type": "StarImageOutputFormat",
+        "default": "'png'",
+        "required": false,
+        "description": "Format of `value` and the default of `exportImage()` and `toDataUrl()`."
+      },
+      {
+        "name": "outputQuality",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Quality of a JPEG or WebP result from 0 to 1; the browser default when `null`."
+      },
+      {
+        "name": "outputWidth",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Width of the result in pixels (`value` and the export); `null`: the size of the edited image. With only one of `outputWidth` and `outputHeight`, the other side keeps the ratio; with both, the result has exactly that size (give `aspectRatio` the same ratio)."
+      },
+      {
+        "name": "outputHeight",
+        "type": "number | null",
+        "default": "null",
+        "required": false,
+        "description": "Height of the result in pixels; see `outputWidth`."
       },
       {
         "name": "ariaLabel",
@@ -10865,10 +11042,18 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "type": "string",
         "default": "''",
         "required": false,
-        "description": "The edited image as a PNG data URL, `''` while there is no edit. It is encoded asynchronously after each commit (operation, undo, redo, reset), once the edits settle."
+        "description": "The edited image as a data URL (PNG unless `outputFormat` says otherwise), `''` while there is no edit. It is encoded asynchronously after each commit (operation, undo, redo, reset), once the edits settle. In crop mode it holds the cropped image from the moment the image is loaded, and follows the crop box."
       }
     ],
-    "outputs": [],
+    "outputs": [
+      {
+        "name": "cropChange",
+        "type": "StarImageRect",
+        "default": null,
+        "required": false,
+        "description": "The crop rectangle in crop mode, in the pixels of the image (the source after any 90° turn of `cropTools`, not the screen pixels): once the image is loaded and at every move or resize."
+      }
+    ],
     "parts": [
       "root",
       "toolbarPanel",
@@ -12142,7 +12327,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "directive",
     "selector": "input[starKeyFilter], textarea[starKeyFilter]",
     "entry": "@star-ng/ui/utility",
-    "description": "Lets the user type only the allowed characters into an `input` or a `textarea` (PrimeNG `pKeyFilter`). The filter is a preset (`int`, `num`, `money`, `hex`, `alpha`, `alphanum`, `email`) or a `RegExp` that one allowed character matches.",
+    "description": "Lets the user type only the allowed characters into an `input` or a `textarea` (PrimeNG `pKeyFilter`). The filter is a preset (`int`, `pint`, `num`, `pnum`, `money`, `hex`, `alpha`, `alphanum`, `email`) or a `RegExp` that one allowed character matches.",
     "inputs": [
       {
         "name": "starKeyFilter",
@@ -12164,6 +12349,20 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Message of the native validation error with `validateOnly`. Default: the `keyFilterInvalid` UI text."
+      },
+      {
+        "name": "announceRefused",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Announces a polite screen-reader message when typed, pasted or dropped text is refused or filtered (not with `validateOnly`). Repeats within one second are read once. Default `false`."
+      },
+      {
+        "name": "refusedMessage",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Text of the `announceRefused` message. Default: the `keyFilterRefused` UI text."
       }
     ],
     "models": [],
@@ -15073,6 +15272,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "size",
         "type": "'sm' | 'md'",
         "default": "'md'",
@@ -17187,6 +17410,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Disables typing; the date can only be picked.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -20265,6 +20512,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Moving the active option with the keys also chooses it, and the panel stays open (default `false`). PrimeNG `selectOnFocus`. Only on `star-select`: the multi-select toggles options and the autocomplete would rewrite the typed text."
+      },
+      {
+        "name": "checkmark",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Draws a check icon next to the selected option (default `true`). With `false` the option is marked only by the selected fill: no icon, and no space is kept for it; the option still has `aria-selected=\"true\"`. PrimeNG `checkmark`. Set it for the app with `provideStarSelectDefaults({ checkmark: false })`. Only on `star-select`: the multi-select and the listbox mark their options with checkboxes."
       },
       {
         "name": "pt",
@@ -26159,6 +26413,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chart/horizontal": "<star-chart\n  type=\"bar\"\n  horizontal\n  title=\"Orders per region\"\n  [labels]=\"longRegions\"\n  [series]=\"regionChannels\"\n/>",
   "chart/interaction": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders per month, interactive\"\n    [labels]=\"months\"\n    [series]=\"orders\"\n    (pointSelect)=\"picked.set($event)\"\n  >\n    <ng-template starChartTooltip let-points let-label=\"label\">\n      <span class=\"star-chart__tip-title\">{{ label }}</span>\n      @for (point of points; track point.seriesIndex) {\n        <span class=\"star-chart__tip-row\"\n          >{{ point.series }}: {{ point.value }} orders</span\n        >\n      }\n    </ng-template>\n  </star-chart>\n  <p class=\"docs-output\" role=\"status\">\n    Selected:\n    {{\n      picked()\n        ? orders[picked()!.seriesIndex].label +\n          ', ' +\n          months[picked()!.index] +\n          ': ' +\n          picked()!.value\n        : 'none'\n    }}\n  </p>\n</div>",
   "chart/legend": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders by channel\"\n    [labels]=\"months\"\n    [series]=\"channelOrders\"\n    [(hiddenSeries)]=\"hiddenChannels\"\n    legendPosition=\"end\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Hidden series: {{ hiddenChannels().join(', ') || 'none' }}\n  </p>\n</div>",
+  "chart/legend-select": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"doughnut\"\n    title=\"Revenue by region, legend selection\"\n    [labels]=\"regions\"\n    [series]=\"revenue\"\n    [legendSelectsPoint]=\"false\"\n    (legendSelect)=\"legendPicked.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    From the legend:\n    {{\n      legendPicked()\n        ? regions[legendPicked()!.index] + ': ' + legendPicked()!.value\n        : 'none'\n    }}\n  </p>\n</div>",
   "chart/line": "<star-chart\n  type=\"line\"\n  title=\"Orders per month, line\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
   "chart/long-labels": "<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"stacked-bar\"\n    title=\"Orders by region\"\n    [labels]=\"longRegions\"\n    [series]=\"regionChannels\"\n  />\n</div>\n<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"radar\"\n    title=\"Detailed ratings\"\n    [labels]=\"longCriteria\"\n    [series]=\"ratings\"\n  />\n</div>",
   "chart/motion": "<star-chart\n  type=\"bar\"\n  title=\"Tickets per team, select to compare\"\n  [labels]=\"teams\"\n  [series]=\"tickets\"\n  selectionMode=\"multiple\"\n  [(selected)]=\"selectedPoints\"\n  [responsive]=\"narrowLegend\"\n  [animation]=\"slowMotion\"\n/>\n<p class=\"docs-output\" role=\"status\">Selected: {{ selectedText() }}</p>",
@@ -26195,10 +26450,11 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "color-picker/swatches": "<star-color-picker\n  [(value)]=\"category\"\n  [swatches]=\"['#0f766e', '#b45309', '#7c3aed', '#be123c']\"\n  ariaLabel=\"Category color\"\n/>",
   "command-palette/basic": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"open.set(true)\">\n      Open command palette\n    </star-button>\n  </div>\n  <star-command-palette\n    [commands]=\"commands\"\n    [(visible)]=\"open\"\n    (commandRun)=\"last.set($event.label)\"\n  />\n  <p class=\"docs-output\" role=\"status\">Last command: {{ last() }}</p>\n</div>",
   "command-palette/templates": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"peopleOpen.set(true)\">\n      Find a person\n    </star-button>\n  </div>\n  <star-command-palette\n    [commands]=\"people\"\n    [(visible)]=\"peopleOpen\"\n    [hotkey]=\"null\"\n    [maxRecent]=\"0\"\n    placeholder=\"Search people\"\n    ariaLabel=\"Find a person\"\n    (commandRun)=\"person.set($event.label)\"\n  >\n    <ng-template starCommand let-command>\n      <i class=\"ph-bold ph-user-circle\" aria-hidden=\"true\"></i>\n      <span class=\"option\">\n        <span>{{ command.label }}</span>\n        <small>{{ command.group }} · {{ command.keywords?.[0] }}</small>\n      </span>\n    </ng-template>\n    <ng-template starEmpty let-query>No person matches “{{ query }}”.</ng-template>\n  </star-command-palette>\n  <p class=\"docs-output\" role=\"status\">Chosen: {{ person() }}</p>\n</div>",
+  "configuration/auto-focus": "<div class=\"docs-stack docs-stack--narrow\">\n  @if (renaming()) {\n    <star-field label=\"Project name\">\n      <input\n        starInput\n        starAutoFocus\n        selectText\n        #nameField\n        [value]=\"projectName()\"\n        (change)=\"projectName.set(nameField.value)\"\n      />\n    </star-field>\n    <star-button variant=\"secondary\" (pressed)=\"renaming.set(false)\">Done</star-button>\n  } @else {\n    <p class=\"docs-output\">Project: {{ projectName() }}</p>\n    <star-button (pressed)=\"renaming.set(true)\">Rename</star-button>\n  }\n</div>",
   "configuration/copy": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button\n      variant=\"secondary\"\n      leadingIcon=\"ph-bold ph-copy\"\n      starCopy=\"ORD-1042\"\n      (copied)=\"copied.set($event ? 'copied' : 'failed')\"\n    >\n      Copy order id\n    </star-button>\n  </div>\n  <p class=\"docs-output\">Copy: {{ copied() }}</p>\n</div>",
   "configuration/filled": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Project name\">\n    <input starInput variant=\"filled\" placeholder=\"North depot\" />\n  </star-field>\n  <star-field label=\"Delivery\">\n    <star-select variant=\"filled\" [options]=\"deliveries\" placeholder=\"Choose a delivery\" />\n  </star-field>\n  <star-field label=\"Crates\">\n    <star-input-number variant=\"filled\" [min]=\"0\" />\n  </star-field>\n</div>",
   "configuration/fluid": "<form\n  starFluid\n  class=\"docs-stack\"\n  aria-label=\"Fluid form\"\n  (submit)=\"$event.preventDefault()\"\n>\n  <star-cascade-select ariaLabel=\"Region\" [options]=\"regions\" optionLabel=\"name\" />\n  <star-input-number ariaLabel=\"Quantity\" [value]=\"3\" />\n  <star-select-button ariaLabel=\"Delivery\" [options]=\"deliveries\" [value]=\"'Standard'\" />\n  <star-button type=\"submit\">Save order</star-button>\n  <div starFluid=\"false\">\n    <star-button variant=\"secondary\" type=\"button\">Cancel</star-button>\n    <star-cascade-select\n      fluid\n      ariaLabel=\"Warehouse\"\n      [options]=\"regions\"\n      optionLabel=\"name\"\n    />\n  </div>\n</form>",
-  "configuration/key-filter": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Quantity\">\n    <input starInput starKeyFilter=\"int\" inputmode=\"numeric\" />\n  </star-field>\n  <star-field label=\"Color code (hex)\">\n    <input starInput starKeyFilter=\"hex\" maxlength=\"6\" />\n  </star-field>\n  <star-field\n    label=\"Reference\"\n    [error]=\"referenceValid() ? '' : 'Use letters, digits and the underscore only.'\"\n  >\n    <input\n      starInput\n      starKeyFilter=\"alphanum\"\n      validateOnly\n      (validChange)=\"referenceValid.set($event)\"\n    />\n  </star-field>\n</div>",
+  "configuration/key-filter": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Quantity\">\n    <input starInput starKeyFilter=\"pint\" inputmode=\"numeric\" announceRefused />\n  </star-field>\n  <star-field label=\"Color code (hex)\">\n    <input starInput starKeyFilter=\"hex\" maxlength=\"6\" />\n  </star-field>\n  <star-field\n    label=\"Reference\"\n    [error]=\"referenceValid() ? '' : 'Use letters, digits and the underscore only.'\"\n  >\n    <input\n      starInput\n      starKeyFilter=\"alphanum\"\n      validateOnly\n      (validChange)=\"referenceValid.set($event)\"\n    />\n  </star-field>\n</div>",
   "configuration/pipes": "<div class=\"docs-stack\">\n  <ul class=\"docs-output\">\n    @for (file of files; track file.name) {\n      <li>\n        <span [innerHTML]=\"file.name | starHighlight: 'report'\"></span>,\n        {{ file.bytes | starFileSize: 'en-US' }}, changed\n        {{ file.changed | starRelativeTime: clock.now() : 'en-US' }} by\n        <abbr [title]=\"file.owner\">{{ file.owner | starInitials }}</abbr>\n      </li>\n    }\n  </ul>\n</div>",
   "configuration/select-defaults": "<div class=\"docs-stack docs-stack--narrow\">\n  <docs-compact-select />\n</div>",
   "confirm/button-order": "<div class=\"docs-row\">\n  <star-button variant=\"secondary\" (pressed)=\"saveDraft()\">Save draft</star-button>\n</div>",
@@ -26219,6 +26475,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "date-picker/basic": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"delivery\"\n    locale=\"en-GB\"\n    [firstDayOfWeek]=\"1\"\n    ariaLabel=\"Delivery date\"\n    showButtonBar\n  />\n  <p class=\"docs-output\" role=\"status\">Delivery: {{ iso(delivery()) }}</p>\n</div>",
   "date-picker/data-type": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"issuedOn\"\n    locale=\"en-GB\"\n    dataType=\"string\"\n    ariaLabel=\"Invoice issued on\"\n  />\n  <star-date-range-picker\n    [(value)]=\"billingPeriod\"\n    locale=\"en-GB\"\n    dataType=\"string\"\n    ariaLabel=\"Billing period\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Issued: {{ issuedOn() ?? 'none' }}. Period: {{ billingPeriod()?.start ?? 'none' }} to\n    {{ billingPeriod()?.end ?? 'none' }}\n  </p>\n</div>",
   "date-picker/date-pattern": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"dispatchAt\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    dataType=\"string\"\n    showTime\n    ariaLabel=\"Dispatch time\"\n  />\n  <star-date-range-picker\n    [(value)]=\"projectPhase\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    ariaLabel=\"Project phase\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Dispatch: {{ dispatchAt() ?? 'none' }}. Phase:\n    {{ iso(projectPhase()?.start ?? null) }} to {{ iso(projectPhase()?.end ?? null) }}\n  </p>\n</div>",
+  "date-picker/default-date": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"plannedDate\"\n    [defaultDate]=\"plannedMonth\"\n    locale=\"en-GB\"\n    ariaLabel=\"Planned date\"\n    showClear\n  />\n  <star-date-range-picker\n    [(value)]=\"plannedRange\"\n    [defaultDate]=\"plannedMonth\"\n    [maxDate]=\"periodEnd\"\n    locale=\"en-GB\"\n    ariaLabel=\"Planned period\"\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Planned: {{ iso(plannedDate()) }}. Period: {{ iso(plannedRange()?.start) }} to\n    {{ iso(plannedRange()?.end) }}\n  </p>\n</div>",
   "date-picker/display-input-format": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"dueDate\"\n    locale=\"en-GB\"\n    [displayFormat]=\"displayLong\"\n    [inputFormat]=\"inputNumeric\"\n    keepInvalid\n    ariaLabel=\"Invoice due date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Due: {{ iso(dueDate()) }}</p>\n</div>",
   "date-picker/events": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"eventsDate\"\n    locale=\"en-GB\"\n    showButtonBar\n    showClear\n    (todayClick)=\"lastEvent.set('Today')\"\n    (clearClick)=\"lastEvent.set('Clear')\"\n    (monthChange)=\"lastEvent.set('Month ' + $event.month + '/' + $event.year)\"\n    ariaLabel=\"Invoice review date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Last event: {{ lastEvent() }}</p>\n</div>",
   "date-picker/form": "<div class=\"docs-stack\">\n  <star-field label=\"Delivery date\" for=\"date-form-delivery\" [state]=\"order.deliveryDate()\">\n    <star-date-picker\n      inputId=\"date-form-delivery\"\n      [formField]=\"order.deliveryDate\"\n      locale=\"en-GB\"\n      [minDate]=\"minDate\"\n      ariaLabel=\"Required delivery date\"\n    />\n  </star-field>\n  <p class=\"docs-output\" role=\"status\">Valid: {{ order().valid() }}</p>\n</div>",
@@ -26226,6 +26483,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "date-picker/limits": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"slot\"\n    [minDate]=\"minDate\"\n    [maxDate]=\"maxDate\"\n    [disabledDays]=\"weekend\"\n    [disabledDates]=\"closedDays\"\n    [dateDisabled]=\"isMonthStart\"\n    locale=\"en-GB\"\n    ariaLabel=\"Pick-up date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Pick-up: {{ iso(slot()) }}</p>\n</div>",
   "date-picker/locale": "<div class=\"docs-stack\">\n  <star-date-picker\n    [value]=\"germanDate\"\n    locale=\"de-DE\"\n    [firstDayOfWeek]=\"1\"\n    showWeek\n    ariaLabel=\"Lieferdatum\"\n  />\n  <star-date-picker\n    [value]=\"americanDate\"\n    locale=\"en-US\"\n    [firstDayOfWeek]=\"0\"\n    [numberOfMonths]=\"2\"\n    ariaLabel=\"Delivery date (US)\"\n  />\n</div>",
   "date-picker/multiple": "<div class=\"docs-stack\">\n  <star-multi-date-picker\n    [(value)]=\"visits\"\n    [maxDates]=\"4\"\n    locale=\"en-GB\"\n    ariaLabel=\"Visit days\"\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">Days: {{ visits().length }}</p>\n</div>",
+  "date-picker/no-button": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"plainDate\"\n    [showButton]=\"false\"\n    openOnClick\n    locale=\"en-GB\"\n    ariaLabel=\"Order date, opens on click\"\n  />\n  <div class=\"docs-row\">\n    <star-date-picker\n      #keyedPicker\n      [(value)]=\"keyedDate\"\n      [showButton]=\"false\"\n      locale=\"en-GB\"\n      ariaLabel=\"Order date, keyboard only\"\n    />\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"keyedPicker.openPanel()\"\n    >\n      Open calendar\n    </button>\n  </div>\n  <p class=\"docs-output\" role=\"status\">\n    On click: {{ iso(plainDate()) }}. Keyboard: {{ iso(keyedDate()) }}\n  </p>\n</div>",
   "date-picker/partial": "<div class=\"docs-stack\">\n  <star-partial-date-picker\n    [(value)]=\"firstNoticed\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    showButtonBar\n    showClear\n    ariaLabel=\"First noticed\"\n  />\n  <star-partial-date-picker\n    [(value)]=\"servicePeriod\"\n    locale=\"en-GB\"\n    [precisions]=\"['month', 'year']\"\n    ariaLabel=\"Service month or year\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    First noticed: {{ json(firstNoticed()) }}. Service: {{ json(servicePeriod()) }}\n  </p>\n</div>",
   "date-picker/partial-compare": "<div class=\"docs-stack\">\n  <star-field label=\"Start\" for=\"partial-start\" [state]=\"period.start()\">\n    <star-partial-date-picker\n      inputId=\"partial-start\"\n      [formField]=\"period.start\"\n      locale=\"en-US\"\n      datePattern=\"dd-MMM-yyyy\"\n    />\n  </star-field>\n  <star-field label=\"Stop\" for=\"partial-stop\" [state]=\"period.stop()\">\n    <star-partial-date-picker\n      inputId=\"partial-stop\"\n      [formField]=\"period.stop\"\n      locale=\"en-US\"\n      datePattern=\"dd-MMM-yyyy\"\n    />\n  </star-field>\n  <p class=\"docs-output\" role=\"status\">Valid: {{ period().valid() }}</p>\n</div>",
   "date-picker/partial-shortcuts": "<div class=\"docs-stack\">\n  <star-partial-date-picker\n    [(value)]=\"shortcutPartial\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    showClear\n    ariaLabel=\"Partial date with shortcuts\"\n  />\n  <star-partial-date-picker\n    [(value)]=\"shortcutPartialMonth\"\n    locale=\"en-GB\"\n    [precisions]=\"['month', 'year']\"\n    ariaLabel=\"Partial month or year with shortcuts\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Full date: {{ json(shortcutPartial()) }}. Month or year:\n    {{ json(shortcutPartialMonth()) }}.\n  </p>\n</div>",
@@ -26284,7 +26542,10 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "editor/basic": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"note\"\n    ariaLabel=\"Delivery note\"\n    placeholder=\"Write the delivery note\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the editor\">{{ note() }}</pre>\n</div>",
   "editor/events": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"eventsNote\"\n    ariaLabel=\"Order note\"\n    (textChange)=\"lastText.set($event.text)\"\n    (selectionChange)=\"selection.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Text: {{ lastText() || '(no change yet)' }}. Selection:\n    {{\n      selection()\n        ? 'from ' + selection()!.index + ', ' + selection()!.length + ' characters'\n        : 'outside the editor'\n    }}.\n  </p>\n</div>",
   "editor/full-toolbar": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"report\"\n    [toolbar]=\"fullToolbar\"\n    ariaLabel=\"Product announcement\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the full editor\">{{\n    report()\n  }}</pre>\n</div>",
+  "editor/insert": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    @for (field of mailFields; track field) {\n      <star-button variant=\"secondary\" (pressed)=\"mailEditor.insertText(field)\">{{\n        field\n      }}</star-button>\n    }\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.insertHtml(signature)\"\n      >Signature</star-button\n    >\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.focus()\"\n      >Back to the text</star-button\n    >\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.closePanels()\"\n      >Close panels</star-button\n    >\n  </div>\n  <star-editor\n    #mailEditor\n    [(value)]=\"mail\"\n    [toolbar]=\"mailToolbar\"\n    ariaLabel=\"Order confirmation e-mail\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the e-mail editor\">{{\n    mail()\n  }}</pre>\n</div>",
+  "editor/legacy": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"legacy\" ariaLabel=\"Imported page\" />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the imported page\">{{\n    legacy()\n  }}</pre>\n</div>",
   "editor/lists": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"plan\" [toolbar]=\"listToolbar\" ariaLabel=\"Launch plan\" />\n</div>",
+  "editor/literal-colors": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"newsletter\"\n    [toolbar]=\"colorToolbar\"\n    colorOutput=\"literal\"\n    ariaLabel=\"Newsletter text\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value with literal colors\">{{\n    newsletter()\n  }}</pre>\n</div>",
   "editor/media": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"media\"\n    [toolbar]=\"mediaToolbar\"\n    [upload]=\"upload\"\n    [sanitize]=\"embedRules\"\n    ariaLabel=\"Release with images\"\n  />\n</div>",
   "editor/own-toolbar": "<div class=\"docs-stack\">\n  <star-editor [toolbar]=\"shortToolbar\" ariaLabel=\"Short comment\" minHeight=\"4rem\" />\n</div>",
   "editor/paste": "<div class=\"docs-stack\">\n  <star-editor ariaLabel=\"Pasted with formats\" minHeight=\"4rem\" />\n  <star-editor pasteAsText ariaLabel=\"Pasted as plain text\" minHeight=\"4rem\" />\n</div>",
@@ -26350,6 +26611,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "ifta-label/validation": "<div class=\"docs-stack\">\n  <star-ifta-label label=\"Order number\" [state]=\"order.number()\">\n    <input starInput [formField]=\"order.number\" />\n  </star-ifta-label>\n</div>",
   "image-compare/basic": "<div class=\"docs-stack\">\n  <star-image-compare\n    [leftSrc]=\"before\"\n    [rightSrc]=\"after\"\n    leftAlt=\"Before: grey shapes\"\n    rightAlt=\"After: colored shapes\"\n    ariaLabel=\"Compare before and after\"\n    [(value)]=\"position\"\n  />\n  <p class=\"docs-output\" role=\"status\">Divider at {{ position() }}%</p>\n</div>",
   "image-editor/basic": "<div class=\"docs-stack\">\n  <star-image-editor\n    #editor\n    [src]=\"scene\"\n    [(value)]=\"edited\"\n    ariaLabel=\"Landscape editor\"\n    imageAlt=\"Landscape with hills, a lake and a house\"\n  />\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"exportPng()\">Export PNG</star-button>\n    <star-button variant=\"secondary\" (pressed)=\"exportJpeg()\">Export JPEG</star-button>\n  </div>\n  <p class=\"docs-output\" role=\"status\">{{ exported() }}</p>\n  @if (edited()) {\n    <img class=\"preview\" [src]=\"edited()\" alt=\"Preview of the edited image\" />\n  }\n  <p class=\"docs-output\">Value: {{ summary() }}</p>\n</div>",
+  "image-editor/crop": "<div class=\"docs-stack\">\n  <label class=\"docs-row\">\n    Picture\n    <input type=\"file\" accept=\"image/*\" (change)=\"pickAvatar($event)\" />\n  </label>\n  <star-image-editor\n    mode=\"crop\"\n    [src]=\"avatarSource()\"\n    [aspectRatio]=\"1\"\n    [cropTools]=\"['rotate']\"\n    [minCropSize]=\"64\"\n    outputFormat=\"jpeg\"\n    [outputQuality]=\"0.9\"\n    [outputWidth]=\"256\"\n    [outputHeight]=\"256\"\n    [(value)]=\"avatar\"\n    (cropChange)=\"crop.set($event)\"\n    ariaLabel=\"Picture cropper\"\n    imageAlt=\"Picture to crop\"\n  />\n  @if (avatar()) {\n    <img class=\"preview\" [src]=\"avatar()\" alt=\"Cropped picture\" />\n  }\n  <p class=\"docs-output\">Crop: {{ cropText() }}</p>\n</div>",
   "image-editor/file": "<div class=\"docs-stack\">\n  <label class=\"docs-row\">\n    Image file\n    <input type=\"file\" accept=\"image/*\" (change)=\"openFile($event)\" />\n  </label>\n  <star-image-editor [src]=\"fileUrl()\" ariaLabel=\"File editor\" />\n</div>",
   "image/basic": "<star-image [src]=\"shelf\" alt=\"Shelf photo\" [width]=\"240\" />",
   "image/preview": "<star-image [src]=\"shelf\" alt=\"Shelf photo\" [width]=\"240\" preview />",
@@ -26525,6 +26787,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "select-button/toggle": "<star-toggle-button\n  [(checked)]=\"pinned\"\n  onLabel=\"Pinned\"\n  offLabel=\"Pin\"\n  onIcon=\"ph-fill ph-push-pin\"\n  offIcon=\"ph-bold ph-push-pin\"\n/>\n<star-toggle-button [checked]=\"true\" disabled onLabel=\"Locked\" offLabel=\"Lock\" />",
   "select-button/toggle-icons": "<div class=\"docs-row\">\n  <star-toggle-button [(checked)]=\"pinToggle\" onLabel=\"Pinned\" offLabel=\"Pin\" iconPos=\"end\">\n    <ng-template starIcon=\"on\"><i class=\"ph-fill ph-push-pin\"></i></ng-template>\n    <ng-template starIcon=\"off\"><i class=\"ph-bold ph-push-pin\"></i></ng-template>\n  </star-toggle-button>\n  <star-toggle-button [(checked)]=\"muted\">\n    <ng-template starToggleButtonContent let-checked>\n      <i [class]=\"checked ? 'ph-bold ph-speaker-x' : 'ph-bold ph-speaker-high'\"></i>\n      {{ checked ? 'Muted' : 'Sound on' }}\n    </ng-template>\n  </star-toggle-button>\n</div>",
   "select/basic": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"countries\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"country\"\n    placeholder=\"Select a country\"\n    ariaLabel=\"Country\"\n  />\n  <p class=\"docs-output\" role=\"status\">Country: {{ country() ?? 'none' }}</p>\n</div>",
+  "select/checkmark": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"countries\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"unmarked\"\n    [checkmark]=\"false\"\n    placeholder=\"Select a country\"\n    ariaLabel=\"Country without check mark\"\n    filter\n  />\n  <p class=\"docs-output\" role=\"status\">Country: {{ unmarked() ?? 'none' }}</p>\n</div>",
   "select/disabled-options": "<star-select\n  [options]=\"countries\"\n  optionLabel=\"name\"\n  optionValue=\"code\"\n  optionDisabled=\"closed\"\n  [(value)]=\"open\"\n  placeholder=\"Offices (one is closed)\"\n  ariaLabel=\"Office\"\n/>",
   "select/editable": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"cities\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"editedCity\"\n    editable\n    allowCustomValue\n    showClear\n    placeholder=\"Type or choose a city\"\n    ariaLabel=\"City, editable\"\n    (customValue)=\"lastCustom.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Value: {{ editedCity() ?? 'none' }}. Last custom text: {{ lastCustom() ?? 'none' }}\n  </p>\n</div>",
   "select/filter": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"countries\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"filtered\"\n    placeholder=\"Search a country\"\n    ariaLabel=\"Country with filter\"\n    filter\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">Filtered: {{ filtered() ?? 'none' }}</p>\n</div>",

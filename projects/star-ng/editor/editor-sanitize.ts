@@ -26,6 +26,13 @@ export interface StarEditorSanitizeConfig {
    * table classes). Other classes go, so the value cannot borrow the look of page overlays.
    */
   readonly classes?: readonly string[];
+  /**
+   * Style properties that stay in `style` attributes, from the ones the sanitizer knows (see
+   * `STAR_EDITOR_STYLES`, the default). Every value is checked: a length needs a unit and a
+   * maximum, a color is a hex, `rgb()`, `hsl()`, named or `var(--star-…)` color, a font family is
+   * a list of names. Other properties go.
+   */
+  readonly styles?: readonly string[];
 }
 
 /** The default allow-list. Spread it to make an own one. */
@@ -90,6 +97,7 @@ export const STAR_EDITOR_SANITIZE_DEFAULTS: StarEditorSanitizeConfig = {
     li: ['value', 'data-checked'],
     th: ['colspan', 'rowspan', 'scope'],
     td: ['colspan', 'rowspan'],
+    table: ['border'],
     col: ['span'],
     colgroup: ['span'],
     iframe: ['src', 'title', 'width', 'height', 'allowfullscreen'],
@@ -167,6 +175,7 @@ const ATTRIBUTE_VALUES: Readonly<Record<string, RegExp>> = {
   'data-checked': /^(true|false)$/,
   reversed: /^(|reversed)$/,
   allowfullscreen: /^(|allowfullscreen|true)$/,
+  border: /^\d{1,2}$/,
 };
 
 const LENGTH = (max: Readonly<Record<string, number>>) => (value: string) => {
@@ -177,22 +186,80 @@ const LENGTH = (max: Readonly<Record<string, number>>) => (value: string) => {
 const COLOR =
   /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([\d\s.,%/]{1,40}\)|[a-z]{3,20}|var\(--star-[a-z0-9-]{1,40}\))$/;
 
+/** A font family: a quoted or a plain name of letters, digits, spaces, `-` and `_`. */
+const FONT_FAMILY = /^(?:'[a-z0-9 _-]{1,60}'|"[a-z0-9 _-]{1,60}"|[a-z0-9_-][a-z0-9 _-]{0,59})$/;
+
+const BORDER_STYLE = /^(none|hidden|solid|dashed|dotted|double|groove|ridge|inset|outset)$/;
+const BORDER_WIDTH = (value: string) =>
+  /^(thin|medium|thick|0)$/.test(value) || LENGTH({ px: 20, pt: 15, em: 2, rem: 2 })(value);
+
+/** The space separated parts of a value; a space inside parentheses does not separate. */
+const PARTS = (value: string) => value.split(/\s+(?![^(]*\))/);
+
+/** A `border` shorthand: up to three parts, each a width, a style or a color. */
+const BORDER = (value: string) => {
+  const parts = PARTS(value);
+  return (
+    parts.length <= 3 &&
+    parts.every((part) => BORDER_WIDTH(part) || BORDER_STYLE.test(part) || COLOR.test(part))
+  );
+};
+
+/** One to four parts (the sides of a box), each passing `check`. */
+const SIDES = (check: (part: string) => boolean) => (value: string) => {
+  const parts = PARTS(value);
+  return parts.length <= 4 && parts.every(check);
+};
+
 /** Style properties that stay, with a check of the value. */
 const STYLES: Readonly<Record<string, (value: string) => boolean>> = {
   color: (value) => COLOR.test(value),
   'background-color': (value) => COLOR.test(value),
+  'font-family': (value) =>
+    value.length <= 200 && value.split(',').every((name) => FONT_FAMILY.test(name.trim())),
   'font-size': (value) =>
     /^(x-small|small|medium|large|x-large|xx-large|smaller|larger)$/.test(value) ||
     LENGTH({ px: 96, pt: 72, em: 6, rem: 6, '%': 400 })(value),
+  'line-height': (value) =>
+    value === 'normal' ||
+    (/^\d{1,2}(?:\.\d{1,4})?$/.test(value) && Number(value) <= 10) ||
+    LENGTH({ px: 200, pt: 150, em: 10, rem: 10, '%': 1000 })(value),
   'text-align': (value) => /^(left|right|center|justify|start|end)$/.test(value),
+  'text-decoration': (value) =>
+    /^(none|underline|line-through|underline line-through)$/.test(value),
   'margin-inline-start': LENGTH({ em: 40, rem: 40 }),
   width: (value) =>
     value === 'auto' || LENGTH({ px: 4000, pt: 3000, '%': 100, em: 200, rem: 200 })(value),
   height: (value) => value === 'auto' || LENGTH({ px: 4000, em: 200, rem: 200 })(value),
+  border: BORDER,
+  'border-color': SIDES((part) => COLOR.test(part)),
+  'border-style': SIDES((part) => BORDER_STYLE.test(part)),
+  'border-width': SIDES(BORDER_WIDTH),
+  'border-collapse': (value) => /^(collapse|separate)$/.test(value),
 };
 
 /** Elements that may have a `width` and `height` style. */
 const SIZED = new Set(['img', 'table', 'td', 'th', 'col', 'iframe']);
+
+/** Style properties that only table elements keep. */
+const TABLE_STYLES = new Set([
+  'border',
+  'border-color',
+  'border-style',
+  'border-width',
+  'border-collapse',
+]);
+const TABLE_TAGS = new Set(['table', 'td', 'th']);
+
+/**
+ * The style properties that the sanitizer knows, each with a check of its value: `color`,
+ * `background-color`, `font-family`, `font-size`, `line-height`, `text-align`,
+ * `text-decoration`, `margin-inline-start`, `width` and `height` (images, tables, cells, columns
+ * and embeds), and `border`, `border-color`, `border-style`, `border-width` and
+ * `border-collapse` (tables and cells). This is the default of the `styles` list of
+ * `StarEditorSanitizeConfig`.
+ */
+export const STAR_EDITOR_STYLES: readonly string[] = Object.keys(STYLES);
 
 /**
  * The content classes that the editor writes, kept on every element. Host and state classes of
@@ -215,22 +282,32 @@ export const STAR_EDITOR_CONTENT_CLASSES: ReadonlySet<string> = new Set([
 const URL_ATTRIBUTES = new Set(['cite', 'poster', 'background', 'action', 'data', 'longdesc']);
 
 /**
- * The declarations of a `style` attribute that the editor keeps (see `STYLES`), joined by `'; '`.
- * `!important` goes.
+ * The declarations of a `style` attribute that the editor keeps (see `STAR_EDITOR_STYLES`), as
+ * `name: value` in lower case, joined by `'; '`. `!important` goes, and a `background` that is
+ * only a color becomes `background-color`. `allowed` limits the properties further.
  */
-export function starEditorSafeStyle(style: string, tag?: string): string {
+export function starEditorSafeStyle(
+  style: string,
+  tag?: string,
+  allowed: readonly string[] = STAR_EDITOR_STYLES,
+): string {
   const sized = !tag || SIZED.has(tag);
+  const table = !tag || TABLE_TAGS.has(tag);
   const kept: string[] = [];
   for (const declaration of style.split(';')) {
     const colon = declaration.indexOf(':');
     if (colon < 0) continue;
-    const name = declaration.slice(0, colon).trim().toLowerCase();
+    let name = declaration.slice(0, colon).trim().toLowerCase();
     const value = declaration
       .slice(colon + 1)
       .replace(/!\s*important/i, '')
       .trim()
       .toLowerCase();
+    // A `background` that is only a color (Word, older editors) is the background color.
+    if (name === 'background' && COLOR.test(value)) name = 'background-color';
     if ((name === 'width' || name === 'height') && !sized) continue;
+    if (TABLE_STYLES.has(name) && !table) continue;
+    if (!allowed.includes(name)) continue;
     if (Object.hasOwn(STYLES, name) && STYLES[name](value)) kept.push(`${name}: ${value}`);
   }
   return kept.join('; ');
@@ -390,7 +467,7 @@ function cleanAttributes(element: Element, tag: string, config: StarEditorSaniti
       if (classes.length) element.setAttribute(name, classes.join(' '));
       else element.removeAttribute(name);
     } else if (lower === 'style') {
-      const style = starEditorSafeStyle(value, tag);
+      const style = starEditorSafeStyle(value, tag, config.styles);
       if (style) element.setAttribute(name, style);
       else element.removeAttribute(name);
     } else if (/[<>]/.test(value)) {
@@ -451,6 +528,19 @@ function once(html: string, doc: Document, config: StarEditorSanitizeConfig): st
  * Sanitizes `html` with the allow-list `config` (default `STAR_EDITOR_SANITIZE_DEFAULTS`).
  * The result is stable: sanitizing it again gives the same HTML (a second pass runs when the first
  * result parses differently, as a guard against mutation on a new parse).
+ *
+ * HTML from another editor (TinyMCE, CKEditor, Word) keeps its allowed inline styles; these
+ * normalisations apply:
+ * - a `style` attribute is written as `name: value` pairs in lower case, joined by `'; '`, without
+ *   a final `;` and without `!important`; a value that fails its check goes, and so does a
+ *   property that is not in `styles` (for example `margin`, `padding`, `font-weight` and the
+ *   `mso-` properties of Word);
+ * - a `background` that is only a color becomes `background-color`;
+ * - `<font>` becomes a `<span>` with `color` and `font-size`, `<center>` a centered `<div>`,
+ *   `<strike>` an `<s>`, and an `align` attribute an alignment class;
+ * - classes go, except the content classes of the editor and the `classes` of the config;
+ * - attributes that are not in the list go (for example `cellpadding`, `cellspacing`, `valign`);
+ * - a `<span>` without attributes is unwrapped, as is every element that is not in `tags`.
  */
 export function starEditorSanitize(
   html: string,

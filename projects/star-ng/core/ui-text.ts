@@ -36,6 +36,8 @@ export interface StarUiText {
   readonly copyFailed: string;
   /** Validation message of `starKeyFilter` with `validateOnly`. */
   readonly keyFilterInvalid: string;
+  /** Polite screen-reader message of `starKeyFilter` with `announceRefused`: typed or pasted text was refused. */
+  readonly keyFilterRefused: string;
   /**
    * Polite status of `star-field` while an async validator runs (`pending()`). Screen readers
    * announce it; most of them do not announce `aria-busy`.
@@ -682,6 +684,8 @@ export interface StarUiText {
   /** Name of the crop box, and its announcement after a key. */
   readonly imageCropArea: (width: number, height: number, x: number, y: number) => string;
   readonly imageCropHint: string;
+  /** Description of the crop box of the crop mode, which has no Apply step. */
+  readonly imageCropLiveHint: string;
   readonly imageAngle: string;
   readonly imageWidth: string;
   readonly imageHeight: string;
@@ -1011,6 +1015,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   copied: 'Copied',
   copyFailed: 'Copy failed',
   keyFilterInvalid: 'The value has a character that is not allowed.',
+  keyFilterRefused: 'A character that is not allowed was left out.',
   fieldPending: 'Checking…',
   tagsHint: 'Press Enter or comma to add. Backspace removes the last item.',
   tagAdded: (label) => `${label} added`,
@@ -1545,6 +1550,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   imageCropArea: (width, height, x, y) => `Crop area ${width} × ${height} pixels at ${x}, ${y}`,
   imageCropHint:
     'Arrow keys move the crop area. Shift and arrow keys resize it. Enter applies, Escape cancels.',
+  imageCropLiveHint: 'Arrow keys move the crop area. Shift and arrow keys resize it.',
   imageAngle: 'Angle',
   imageWidth: 'Width',
   imageHeight: 'Height',

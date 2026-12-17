@@ -401,6 +401,12 @@ export class StarCalendar {
    */
   readonly selectOtherMonths = input(true, { transform: booleanAttribute });
   readonly range = input<StarDateRange | null>(null);
+  /**
+   * The month that the calendar shows while nothing is selected (default: the month of today).
+   * It never selects a day. A date before `minDate` or after `maxDate` shows the month of that
+   * limit. PrimeNG `defaultDate`.
+   */
+  readonly defaultDate = input<Date | null>(null);
   readonly minDate = input<Date | null>(null);
   readonly maxDate = input<Date | null>(null);
   readonly disabledDates = input<readonly Date[]>([]);
@@ -452,8 +458,23 @@ export class StarCalendar {
   private readonly anchor = computed(() => {
     const range = this.range();
     return (
-      this.selected() ?? range?.end ?? range?.start ?? this.selectedDates().at(-1) ?? this.today
+      this.selected() ??
+      range?.end ??
+      range?.start ??
+      this.selectedDates().at(-1) ??
+      this.startDate() ??
+      this.today
     );
+  });
+  /** `defaultDate`, moved into `minDate` … `maxDate`, or `null`. */
+  private readonly startDate = computed(() => {
+    const date = this.defaultDate();
+    if (!date || Number.isNaN(date.getTime())) return null;
+    const min = this.minDate();
+    const max = this.maxDate();
+    if (min && compareDays(date, min) < 0) return min;
+    if (max && compareDays(date, max) > 0) return max;
+    return date;
   });
   /** Day with keyboard focus; also decides which month is shown. */
   readonly focused = linkedSignal(() => startOfDay(this.anchor()));

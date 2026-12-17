@@ -1,7 +1,14 @@
 import { Component, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarAnnouncer } from '@star-ng/ui/core';
-import { STAR_IMAGE_COLORS, StarImageEditor } from '@star-ng/ui/image-editor';
+import {
+  STAR_IMAGE_COLORS,
+  StarImageCropTool,
+  StarImageEditor,
+  StarImageEditorMode,
+  StarImageOutputFormat,
+  StarImageRect,
+} from '@star-ng/ui/image-editor';
 import { starImageRender } from './image-editor-render';
 
 const PNG = 'data:image/png;base64,AAA';
@@ -662,5 +669,267 @@ describe('StarImageEditor', () => {
     expect(await editor.exportImage()).toBeNull();
     expect(editor.toDataUrl()).toBe('');
     expect(getContext).not.toHaveBeenCalled();
+  });
+});
+
+@Component({
+  imports: [StarImageEditor],
+  template: `<star-image-editor
+    [mode]="mode()"
+    [src]="src()"
+    [(value)]="value"
+    [aspectRatio]="ratio()"
+    [cropTools]="tools()"
+    [minCropSize]="min()"
+    [outputFormat]="format()"
+    [outputQuality]="quality()"
+    [outputWidth]="width()"
+    [outputHeight]="height()"
+    (cropChange)="crops.push($event)"
+    imageAlt="Harbour photo"
+  />`,
+})
+class CropHost {
+  readonly editor = viewChild.required(StarImageEditor);
+  readonly mode = signal<StarImageEditorMode>('crop');
+  readonly src = signal<string | Blob | null>(PNG);
+  readonly value = signal('');
+  readonly ratio = signal<number | null>(1);
+  readonly tools = signal<readonly StarImageCropTool[]>([]);
+  readonly min = signal(1);
+  readonly format = signal<StarImageOutputFormat>('png');
+  readonly quality = signal<number | null>(null);
+  readonly width = signal<number | null>(null);
+  readonly height = signal<number | null>(null);
+  readonly crops: StarImageRect[] = [];
+}
+
+async function setupCrop(configure: (host: CropHost) => void = () => undefined) {
+  const calls = fakeCanvas();
+  vi.stubGlobal('Image', FakeImage);
+  const announce = vi.fn(() => Promise.resolve());
+  TestBed.configureTestingModule({
+    providers: [{ provide: StarAnnouncer, useValue: { announce, clear: () => undefined } }],
+  });
+  const fixture = TestBed.createComponent(CropHost);
+  const host = fixture.componentInstance;
+  configure(host);
+  await fixture.whenStable();
+  await Promise.resolve();
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  const box = () => root.querySelector<HTMLElement>('.star-image-editor__crop');
+  const stable = () => fixture.whenStable();
+  return { fixture, host, root, editor: host.editor(), calls, announce, box, stable };
+}
+
+/** Records the size, type and quality of each encoded canvas. */
+function recordBlobs() {
+  const blobs: { width: number; height: number; type?: string; quality?: unknown }[] = [];
+  vi.mocked(HTMLCanvasElement.prototype.toBlob).mockImplementation(function (
+    this: HTMLCanvasElement,
+    callback: BlobCallback,
+    type?: string,
+    quality?: unknown,
+  ) {
+    blobs.push({ width: this.width, height: this.height, type, quality });
+    callback(new Blob(['x'], { type: type ?? 'image/png' }));
+  });
+  return blobs;
+}
+
+describe('StarImageEditor crop mode', () => {
+  it('shows the crop box at once and emits a value and the rectangle without user action', async () => {
+    const { root, host, editor, box, stable } = await setupCrop();
+    // No toolbar and no panel with Apply: the box is the whole interface.
+    expect(root.querySelector('[role=toolbar]')).toBeNull();
+    expect(root.querySelector('.star-image-editor__panel')).toBeNull();
+    expect(root.querySelector('star-image-editor')!.classList).toContain('star-image-editor--crop');
+    await stable();
+    const crop = box()!;
+    expect(crop.tabIndex).toBe(0);
+    expect(crop.getAttribute('aria-label')).toBe('Crop area 200 × 200 pixels at 100, 0');
+    expect(
+      root.querySelector(`#${crop.getAttribute('aria-describedby')}`)?.textContent?.trim(),
+    ).toBe('Arrow keys move the crop area. Shift and arrow keys resize it.');
+    expect(host.crops).toEqual([{ x: 100, y: 0, width: 200, height: 200 }]);
+    expect(editor.operations()).toEqual([]);
+    await vi.waitFor(() => expect(host.value()).toBe('data:image/png;base64,eA=='));
+    // The value is the cropped image.
+    const blobs = recordBlobs();
+    await editor.exportImage();
+    expect(blobs).toEqual([{ width: 200, height: 200, type: 'image/png', quality: undefined }]);
+  });
+
+  it('moves the box with the arrow keys and the pointer, and the value follows', async () => {
+    const { host, editor, box, stable, announce, calls } = await setupCrop();
+    await stable();
+    await vi.waitFor(() => expect(host.value()).not.toBe(''));
+    const toBlob = vi.mocked(HTMLCanvasElement.prototype.toBlob);
+    toBlob.mockClear();
+    calls.length = 0;
+    // A step is 1 % of the longer side: 4 pixels.
+    key(box()!, 'ArrowRight');
+    await stable();
+    expect(editor.cropRect()).toEqual({ x: 104, y: 0, width: 200, height: 200 });
+    expect(host.crops.at(-1)).toEqual({ x: 104, y: 0, width: 200, height: 200 });
+    expect(announce).toHaveBeenLastCalledWith('Crop area 200 × 200 pixels at 104, 0');
+    await vi.waitFor(() => expect(toBlob).toHaveBeenCalledTimes(1));
+    expect(calls).toContain('drawImage([object HTMLCanvasElement],104,0,200,200,0,0,200,200)');
+
+    calls.length = 0;
+    const crop = box()!;
+    pointer(crop, 'pointerdown', 200, 100);
+    pointer(crop, 'pointermove', 180, 100);
+    pointer(crop, 'pointerup', 180, 100);
+    await stable();
+    expect(editor.cropRect()).toEqual({ x: 84, y: 0, width: 200, height: 200 });
+    expect(host.crops.at(-1)).toEqual({ x: 84, y: 0, width: 200, height: 200 });
+    await vi.waitFor(() => expect(toBlob).toHaveBeenCalledTimes(2));
+    expect(calls).toContain('drawImage([object HTMLCanvasElement],84,0,200,200,0,0,200,200)');
+
+    // Enter applies nothing and Escape keeps the box: there is no Apply step.
+    expect(key(box()!, 'Enter').defaultPrevented).toBe(false);
+    key(box()!, 'Escape');
+    await stable();
+    expect(editor.tool()).toBe('crop');
+    expect(box()).not.toBeNull();
+    expect(editor.operations()).toEqual([]);
+  });
+
+  it('encodes the value once after the box settles', async () => {
+    const { host, box, stable } = await setupCrop();
+    await stable();
+    await vi.waitFor(() => expect(host.value()).not.toBe(''));
+    const toBlob = vi.mocked(HTMLCanvasElement.prototype.toBlob);
+    toBlob.mockClear();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      for (let i = 0; i < 5; i++) key(box()!, 'ArrowLeft');
+      expect(toBlob).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(500);
+    } finally {
+      vi.useRealTimers();
+    }
+    await vi.waitFor(() => expect(toBlob).toHaveBeenCalledTimes(1));
+    expect(host.crops.length).toBe(6);
+  });
+
+  it('encodes in the output format, quality and size', async () => {
+    let blobs: ReturnType<typeof recordBlobs> = [];
+    const { host } = await setupCrop((h) => {
+      // After the fake canvas of the setup, before the image loads.
+      blobs = recordBlobs();
+      h.format.set('jpeg');
+      h.quality.set(0.8);
+      h.width.set(64);
+      h.height.set(64);
+    });
+    await vi.waitFor(() => expect(host.value()).toBe('data:image/jpeg;base64,eA=='));
+    expect(blobs.at(-1)).toEqual({ width: 64, height: 64, type: 'image/jpeg', quality: 0.8 });
+    host.format.set('webp');
+    host.width.set(100);
+    host.height.set(null);
+    host.ratio.set(2);
+    await vi.waitFor(() => expect(host.value()).toBe('data:image/webp;base64,eA=='));
+    // A new ratio starts the box again at the largest area; one side keeps the ratio.
+    expect(host.crops.at(-1)).toEqual({ x: 0, y: 0, width: 400, height: 200 });
+    expect(blobs.at(-1)).toEqual({ width: 100, height: 50, type: 'image/webp', quality: 0.8 });
+  });
+
+  it('keeps the box at least minCropSize', async () => {
+    const { editor, box, stable } = await setupCrop((h) => h.min.set(190));
+    await stable();
+    key(box()!, 'ArrowLeft', { shiftKey: true });
+    key(box()!, 'ArrowLeft', { shiftKey: true });
+    await stable();
+    expect(editor.cropRect()).toEqual({ x: 100, y: 0, width: 192, height: 192 });
+    key(box()!, 'ArrowLeft', { shiftKey: true });
+    await stable();
+    expect(editor.cropRect()).toEqual({ x: 100, y: 0, width: 192, height: 192 });
+  });
+
+  it('turns with the rotate tools of cropTools and starts the box again', async () => {
+    const { root, host, editor, box, stable } = await setupCrop((h) => h.tools.set(['rotate']));
+    await stable();
+    const tools = [...root.querySelectorAll<HTMLButtonElement>('.star-image-editor__tool')];
+    expect(tools.map((t) => t.dataset['tool'])).toEqual(['rotateLeft', 'rotateRight']);
+    expect(root.querySelector('.star-image-editor__separator')).toBeNull();
+    expect(tools[1].getAttribute('aria-disabled')).toBeNull();
+    tools[1].click();
+    await stable();
+    expect(editor.operations()).toEqual([{ type: 'rotate', angle: 90 }]);
+    expect(editor.cropRect()).toEqual({ x: 0, y: 100, width: 200, height: 200 });
+    expect(host.crops.at(-1)).toEqual({ x: 0, y: 100, width: 200, height: 200 });
+    // Undo turns back; the box stays and fits the image again.
+    key(box()!, 'z', { ctrlKey: true });
+    await stable();
+    expect(editor.operations()).toEqual([]);
+    expect(editor.cropRect()).toEqual({ x: 100, y: 0, width: 200, height: 200 });
+    expect(box()).not.toBeNull();
+
+    host.tools.set(['rotate', 'zoom']);
+    await stable();
+    const all = [...root.querySelectorAll<HTMLButtonElement>('.star-image-editor__tool')];
+    expect(all.map((t) => t.dataset['tool'])).toEqual([
+      'rotateLeft',
+      'rotateRight',
+      'zoomFit',
+      'zoomActual',
+    ]);
+    expect(root.querySelectorAll('.star-image-editor__separator').length).toBe(1);
+  });
+
+  it('takes a File or Blob as the source and frees its object URL', async () => {
+    let next = 0;
+    const create = vi.fn(() => `blob:http://localhost/${++next}`);
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    onTestFinished(() => {
+      delete (URL as { createObjectURL?: unknown }).createObjectURL;
+      delete (URL as { revokeObjectURL?: unknown }).revokeObjectURL;
+    });
+    const file = new File(['x'], 'photo.png', { type: 'image/png' });
+    const { fixture, host, editor, stable } = await setupCrop((h) => h.src.set(file));
+    expect(create).toHaveBeenCalledWith(file);
+    expect(editor.loaded()).toBe(true);
+    await vi.waitFor(() => expect(host.value()).not.toBe(''));
+    host.src.set(new Blob(['y'], { type: 'image/png' }));
+    await stable();
+    expect(revoke).toHaveBeenCalledWith('blob:http://localhost/1');
+    host.src.set(PNG);
+    await stable();
+    expect(revoke).toHaveBeenCalledWith('blob:http://localhost/2');
+    expect(create).toHaveBeenCalledTimes(2);
+    host.src.set(new Blob(['z'], { type: 'image/png' }));
+    await stable();
+    fixture.destroy();
+    expect(revoke).toHaveBeenLastCalledWith('blob:http://localhost/3');
+  });
+
+  it('returns to the full editor when the mode changes, and a fixed ratio there hides the choices', async () => {
+    const { root, host, editor, box, stable } = await setupCrop();
+    await stable();
+    expect(box()).not.toBeNull();
+    host.mode.set('full');
+    await stable();
+    expect(box()).toBeNull();
+    expect(editor.tool()).toBeNull();
+    expect(root.querySelector('[role=toolbar]')).not.toBeNull();
+    // A full editor without edits has no value.
+    await vi.waitFor(() => expect(host.value()).toBe(''));
+    root.querySelector<HTMLButtonElement>('[data-tool="crop"]')!.click();
+    await stable();
+    expect(editor.cropRect()).toEqual({ x: 100, y: 0, width: 200, height: 200 });
+    expect(root.querySelector('.star-image-editor__choices')).toBeNull();
+    // The full mode emits no cropChange: the crop waits for Apply.
+    const count = host.crops.length;
+    key(box()!, 'ArrowRight');
+    await stable();
+    expect(host.crops.length).toBe(count);
+    host.mode.set('crop');
+    await stable();
+    expect(editor.cropRect()).toEqual({ x: 100, y: 0, width: 200, height: 200 });
+    expect(host.crops.length).toBe(count + 1);
   });
 });

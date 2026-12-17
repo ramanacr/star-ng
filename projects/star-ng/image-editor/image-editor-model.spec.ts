@@ -16,6 +16,7 @@ import {
   StarImageOperation,
   starImageOutputSize,
   starImageResizeCrop,
+  starImageResizeTo,
   starImageRotatedSize,
 } from './image-editor-model';
 
@@ -164,6 +165,69 @@ describe('image editor geometry', () => {
     expect(big.width).toBe(big.height);
     expect(big.y + big.height).toBeLessThanOrEqual(200);
     expect(big.x + big.width).toBeLessThanOrEqual(400);
+  });
+
+  it('keeps the crop at least minCropSize when a handle shrinks it', () => {
+    const rect = { x: 100, y: 50, width: 120, height: 100 };
+    // Free: each side stops at the minimum.
+    expect(starImageResizeCrop(rect, 'se', -200, -200, null, SIZE, 64)).toEqual({
+      x: 100,
+      y: 50,
+      width: 64,
+      height: 64,
+    });
+    expect(starImageResizeCrop(rect, 'nw', 200, 200, null, SIZE, 64)).toEqual({
+      x: 156,
+      y: 86,
+      width: 64,
+      height: 64,
+    });
+    // With a ratio of 2, both sides reach the minimum: 128 × 64.
+    expect(
+      starImageResizeCrop({ ...rect, width: 160, height: 80 }, 'e', -200, 0, 2, SIZE, 64),
+    ).toEqual({ x: 100, y: 50, width: 128, height: 64 });
+    // Never more than the image; the default minimum of 1 keeps the old rule.
+    expect(
+      starImageResizeCrop(
+        { x: 0, y: 0, width: 50, height: 50 },
+        'se',
+        -500,
+        -500,
+        null,
+        { width: 50, height: 50 },
+        64,
+      ),
+    ).toEqual({ x: 0, y: 0, width: 50, height: 50 });
+    expect(starImageResizeCrop(rect, 'se', -500, -500, null, SIZE)).toEqual({
+      x: 100,
+      y: 50,
+      width: 1,
+      height: 1,
+    });
+  });
+
+  it('does not nudge a crop below minCropSize', () => {
+    const rect = { x: 0, y: 0, width: 66, height: 66 };
+    const smaller = starImageNudgeCrop(rect, 'ArrowLeft', true, 4, 1, SIZE, 64);
+    expect(smaller).toBe(rect);
+    expect(starImageNudgeCrop(rect, 'ArrowRight', true, 4, 1, SIZE, 64)).toEqual({
+      x: 0,
+      y: 0,
+      width: 70,
+      height: 70,
+    });
+    // Moving is never limited.
+    expect(starImageNudgeCrop(rect, 'ArrowRight', false, 4, 1, SIZE, 64).x).toBe(4);
+  });
+
+  it('resizes the result to outputWidth and outputHeight', () => {
+    expect(starImageResizeTo(SIZE, null, null)).toBeNull();
+    expect(starImageResizeTo(SIZE, 200, null)).toEqual({ type: 'resize', width: 200, height: 100 });
+    expect(starImageResizeTo(SIZE, null, 50)).toEqual({ type: 'resize', width: 100, height: 50 });
+    expect(starImageResizeTo(SIZE, 64, 64)).toEqual({ type: 'resize', width: 64, height: 64 });
+    expect(starImageResizeTo(SIZE, 400, 200)).toBeNull();
+    expect(starImageResizeTo(SIZE, 0, -1)).toBeNull();
+    expect(starImageResizeTo({ width: 0, height: 0 }, 10, 10)).toBeNull();
   });
 
   it('fits the image in the view without upscaling', () => {

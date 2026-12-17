@@ -78,6 +78,13 @@
     border-radius: $sm-radius;
     padding-inline-start: $sm-padding-inline;
   }
+  // `showButton` off: no calendar button, so the end of the field has the padding of its start.
+  .star-date--no-button .star-date__control {
+    padding-inline-end: 0.75rem;
+  }
+  .star-date--sm.star-date--no-button .star-date__control {
+    padding-inline-end: $sm-padding-inline;
+  }
   .star-date--sm .star-date__input {
     padding-block: $sm-padding-block;
     font-size: $sm-font-size;

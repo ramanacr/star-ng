@@ -96,6 +96,26 @@ interface Shipment {
       </docs-example>
 
       <docs-example
+        heading="Without the check mark"
+        source="select/checkmark"
+        note="[checkmark]='false' leaves out the check icon of the selected option and the space for it: only the selected fill marks the option. The option keeps aria-selected='true', so a screen reader still announces it as selected. It works with filter too. Set it for the app with provideStarSelectDefaults({ checkmark: false })."
+      >
+        <div class="docs-stack">
+          <star-select
+            [options]="countries"
+            optionLabel="name"
+            optionValue="code"
+            [(value)]="unmarked"
+            [checkmark]="false"
+            placeholder="Select a country"
+            ariaLabel="Country without check mark"
+            filter
+          />
+          <p class="docs-output" role="status">Country: {{ unmarked() ?? 'none' }}</p>
+        </div>
+      </docs-example>
+
+      <docs-example
         heading="Filter fields and match mode"
         source="select/filter-match"
         note="filterBy names the fields that the filter searches (here the code and the name). filterMatchMode sets how the text must match: contains (default), startsWith, endsWith, equals or notContains. filterLocale compares with the rules of a language (Intl.Collator, sensitivity base): case and accents do not count. With resetFilterOnHide off, the filter text stays for the next opening."
@@ -572,6 +592,7 @@ readonly lazyList = lazyOrders();`;
 
   protected readonly country = signal<string | null>(null);
   protected readonly filtered = signal<string | null>(null);
+  protected readonly unmarked = signal<string | null>('FR');
   protected readonly grouped = signal<string | null>(null);
   protected readonly open = signal<string | null>(null);
   protected readonly templated = signal<string | null>(null);

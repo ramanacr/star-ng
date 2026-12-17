@@ -473,6 +473,32 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Legend selection"
+        source="chart/legend-select"
+        [script]="legendSelectScript"
+        note="A click, Enter or Space on a legend item emits legendSelect, with the same event as pointSelect. Doughnut and pie: the slice. By default the row also selects its slice and emits pointSelect, as a click on the slice does; legendSelectsPoint false keeps pointSelect for the slices. In a chart with series the item still hides or shows its series, and the event carries the series (seriesIndex, index -1)."
+      >
+        <div class="docs-stack">
+          <star-chart
+            type="doughnut"
+            title="Revenue by region, legend selection"
+            [labels]="regions"
+            [series]="revenue"
+            [legendSelectsPoint]="false"
+            (legendSelect)="legendPicked.set($event)"
+          />
+          <p class="docs-output" role="status">
+            From the legend:
+            {{
+              legendPicked()
+                ? regions[legendPicked()!.index] + ': ' + legendPicked()!.value
+                : 'none'
+            }}
+          </p>
+        </div>
+      </docs-example>
+
+      <docs-example
         heading="Sizing"
         source="chart/sizing"
         note="The chart fills the width of its container and keeps its aspect ratio (the view box does not change). Set the width on a wrapper. In a narrow container the axis text grows back to stay readable, and the category labels thin out: here every second month has a label. The focus targets, the tooltip and the table keep every month."
@@ -696,6 +722,8 @@ export class ChartPage {
   protected readonly hiddenChannels = signal<readonly number[]>([2]);
   protected readonly legendScript = `readonly hiddenChannels = signal<readonly number[]>([2]);`;
   protected readonly picked = signal<StarChartPointSelectEvent | null>(null);
+  protected readonly legendPicked = signal<StarChartPointSelectEvent | null>(null);
+  protected readonly legendSelectScript = `readonly legendPicked = signal<StarChartPointSelectEvent | null>(null);`;
   protected readonly interactionScript = `readonly picked = signal<StarChartPointSelectEvent | null>(null);`;
   protected readonly statuses = ['Open', 'In progress', 'On hold', 'Resolved', 'Closed'];
   protected readonly cases: StarChartSeries[] = [{ label: 'Cases', data: [20, 9, 15, 7, 10] }];
@@ -1042,5 +1070,10 @@ readonly logAxes: StarChartAxesOptions = { value: { scale: 'log' } };`;
         'The categories run down the side, so Arrow Down and Arrow Up move along a series, and Arrow Right and Arrow Left move between the series.',
     },
     { name: 'Enter / Space', description: 'Selects the focused point (pointSelect).' },
+    {
+      name: 'Enter / Space on a legend item',
+      description:
+        'Emits legendSelect. Doughnut and pie: also selects the slice (pointSelect) unless legendSelectsPoint is false. Series: hides or shows the series.',
+    },
   ];
 }

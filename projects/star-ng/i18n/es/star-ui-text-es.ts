@@ -31,6 +31,7 @@ export const STAR_UI_TEXT_ES: StarUiText = {
   copied: 'Copiado',
   copyFailed: 'No se pudo copiar',
   keyFilterInvalid: 'El valor contiene un carácter no permitido.',
+  keyFilterRefused: 'Se omitió un carácter no permitido.',
   fieldPending: 'Comprobando…',
   tagsHint: 'Intro o coma para añadir. Retroceso quita el último elemento.',
   tagAdded: (label) => `Se añadió ${label}`,
@@ -570,6 +571,8 @@ export const STAR_UI_TEXT_ES: StarUiText = {
     `Área de recorte de ${width} × ${height} píxeles en ${x}, ${y}`,
   imageCropHint:
     'Las flechas mueven el área de recorte. Mayús y las flechas cambian su tamaño. Intro aplica, Escape cancela.',
+  imageCropLiveHint:
+    'Las flechas mueven el área de recorte. Mayús y las flechas cambian su tamaño.',
   imageAngle: 'Ángulo',
   imageWidth: 'Ancho',
   imageHeight: 'Alto',

@@ -264,6 +264,28 @@ export abstract class StarDateInputBase<TValue> {
   readonly showClear = input(false, { transform: booleanAttribute });
   /** Disables typing; the date can only be picked. */
   readonly readonlyInput = input(false, { transform: booleanAttribute });
+  /**
+   * Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With
+   * `false` the button is not rendered and the text field takes its width; the popup still opens
+   * with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field
+   * when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.
+   */
+  readonly showButton = input(this.defaults.showButton ?? true, { transform: booleanAttribute });
+  /**
+   * A click in the text field opens the popup, and a second click closes it (default `false`), as
+   * with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with
+   * `provideStarDatePickerDefaults`.
+   */
+  readonly openOnClick = input(this.defaults.openOnClick ?? false, {
+    transform: booleanAttribute,
+  });
+  /**
+   * The month that the popup shows while the value is empty (default: the month of today), for
+   * dates that are usually far from today, such as a date of birth. It never sets or emits the
+   * value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value,
+   * the popup opens on the month of the value. PrimeNG `defaultDate`.
+   */
+  readonly defaultDate = input<Date | null>(null);
   /** Size. Default: `size` of `provideStarNg` (`small` or `medium`), else `md`. */
   readonly size = input<'sm' | 'md'>(this.defaults.size ?? 'md');
   /** Look: border on every side, or a filled surface. Default: `inputVariant` of `provideStarNg`, else `outlined`. PrimeNG `variant`. */
@@ -476,6 +498,10 @@ export abstract class StarDateInputBase<TValue> {
     );
   }
 
+  /**
+   * Opens the popup, as the calendar button, Alt+Down arrow or Down arrow in the field do. Nothing
+   * happens when the picker is disabled or read-only, or when the popup is open already.
+   */
   openPanel(): void {
     if (!this.interactive() || this.open()) return;
     const sheet = this.sheet.decide(this.touchUI(), this.breakpoint());

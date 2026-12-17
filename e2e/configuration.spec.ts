@@ -12,8 +12,9 @@ test.describe('configuration guide', () => {
     // The page is prerendered: keys typed before the hydration reach the plain input. Retry.
     await expect(async () => {
       await quantity.fill('');
+      // The quantity uses the preset pint: digits only, no minus and no decimal point.
       await quantity.pressSequentially('12a-3.');
-      await expect(quantity).toHaveValue('12-3', { timeout: 500 });
+      await expect(quantity).toHaveValue('123', { timeout: 500 });
     }).toPass();
     const hex = live.getByLabel('Color code (hex)');
     await hex.pressSequentially('c0ffeg');

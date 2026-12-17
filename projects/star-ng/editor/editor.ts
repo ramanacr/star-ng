@@ -22,6 +22,7 @@ import {
   numberAttribute,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -38,7 +39,12 @@ import {
 import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
 import { StarContextMenu, StarMenu, StarMenuItem } from '@star-ng/ui/menu';
 import { starEditorAudit, StarEditorIssue } from './editor-audit';
-import { StarEditorColor } from './editor-color';
+import {
+  StarEditorColor,
+  starEditorLiteralColors,
+  starEditorLiteralPalette,
+  starEditorSwatchOf,
+} from './editor-color';
 import {
   starEditorAlign,
   starEditorAlignmentAt,
@@ -312,6 +318,16 @@ export class StarEditor implements FormValueControl<string> {
    * Without it, the file goes into the HTML as a `data:` address (large values).
    */
   readonly upload = input<StarEditorUpload | null>(null);
+  /**
+   * How text colors and highlights go into the value. `'token'` (default): palette colors are
+   * theme tokens such as `var(--star-accent)`, which follow the theme where the StarNG CSS is
+   * loaded. `'literal'`: every token is written as the color that it has when the change is made
+   * (`#rrggbb`, `rgb(…)` or `rgba(…)`), so the value has no `var(`; colors that come in with the
+   * value change at the first edit. Use `'literal'` for HTML that leaves the app, such as e-mail
+   * (e-mail clients do not support CSS variables) or exported HTML. The color panel shows the
+   * theme swatches either way. PrimeNG has no equivalent.
+   */
+  readonly colorOutput = input<'token' | 'literal'>('token');
   readonly touch = output<void>();
   /**
    * Emits after the user changed the content (typing, a toolbar command, a paste, undo …) with the
@@ -552,6 +568,7 @@ export class StarEditor implements FormValueControl<string> {
         if (this.showCount()) this.counts.set(starEditorCounts(area));
         starEditorProtectEmbeds(area);
         this.selectImage(null);
+        this.savedRange = null;
         this.history.reset({ html: area.innerHTML, selection: null });
         this.typing = false;
         this.updateHistoryState();
@@ -563,6 +580,13 @@ export class StarEditor implements FormValueControl<string> {
     });
     this.destroyRef.onDestroy(() => {
       if (this.findOpen()) this.paintMatches(true);
+    });
+    // Panels close when the editor goes away or stops taking edits (`disabled`, `readonly`).
+    this.destroyRef.onDestroy(() => this.closeOverlays());
+    afterRenderEffect({
+      write: () => {
+        if (this.locked()) untracked(() => this.closePanels());
+      },
     });
     afterNextRender(() => {
       const area = this.area().nativeElement;
@@ -601,6 +625,7 @@ export class StarEditor implements FormValueControl<string> {
   private emitSelection(): void {
     const area = this.area().nativeElement;
     const range = starEditorRange(area);
+    if (range) this.savedRange = range.cloneRange();
     if (!range) {
       if (this.lastSelection === null || this.lastSelection === undefined) return;
       this.lastSelection = null;
@@ -692,6 +717,7 @@ export class StarEditor implements FormValueControl<string> {
   private commit(record: boolean): void {
     const element = this.area().nativeElement;
     starEditorProtectEmbeds(element);
+    if (this.colorOutput() === 'literal') starEditorLiteralColors(element, this.host.nativeElement);
     const length = starEditorPlainLength(element);
     let value = '';
     if (length && element.textContent?.trim()) {
@@ -738,6 +764,7 @@ export class StarEditor implements FormValueControl<string> {
     if (!state) return;
     const area = this.area().nativeElement;
     area.innerHTML = state.html;
+    this.savedRange = null;
     area.focus();
     starEditorRestore(starEditorPathRange(area, state.selection));
     this.typing = false;
@@ -1112,7 +1139,20 @@ export class StarEditor implements FormValueControl<string> {
     this.linkOpen.set(false);
     this.mediaPanel.set(null);
     this.tablePanel.set(null);
+    if (this.colorOutput() === 'literal')
+      this.literalPalette.set(starEditorLiteralPalette(kind, this.host.nativeElement));
     this.colorPanel.set(this.colorPanel() === kind ? null : kind);
+  }
+
+  /** The literal colors of the palette swatches (`colorOutput="literal"`), to press a swatch. */
+  private readonly literalPalette = signal<ReadonlyMap<string, string>>(new Map());
+
+  /** The color at the caret for the color panel: with literal colors, as its swatch. */
+  protected panelColor(kind: Panel): string {
+    const value = kind === 'textColor' ? this.textColorAt() : this.highlightAt();
+    return this.colorOutput() === 'literal'
+      ? starEditorSwatchOf(value, this.literalPalette())
+      : value;
   }
 
   protected pickColor(kind: Panel, color: string): void {
@@ -1169,6 +1209,7 @@ export class StarEditor implements FormValueControl<string> {
     this.sourceUnclosed.set(result.unclosed);
     if (result.html === area.innerHTML) return;
     area.innerHTML = result.html;
+    this.savedRange = null;
     starEditorProtectEmbeds(area);
     this.typing = false;
     this.commit(true);
@@ -1398,7 +1439,8 @@ export class StarEditor implements FormValueControl<string> {
     ]) as HTMLTableCellElement | null;
   }
 
-  private closePanels(): void {
+  /** Closes the link, color, image, embed and table panels. */
+  private hidePanels(): void {
     this.linkOpen.set(false);
     this.colorPanel.set(null);
     this.mediaPanel.set(null);
@@ -1408,7 +1450,7 @@ export class StarEditor implements FormValueControl<string> {
   private openTableInsert(): void {
     this.panelRange = starEditorRange(this.area().nativeElement)?.cloneRange() ?? null;
     const open = this.tablePanel() === 'insert';
-    this.closePanels();
+    this.hidePanels();
     if (!open) this.tablePanel.set('insert');
   }
 
@@ -1417,7 +1459,7 @@ export class StarEditor implements FormValueControl<string> {
     this.panelRange = starEditorRange(this.area().nativeElement)?.cloneRange() ?? null;
     this.panelTable = table;
     this.tableLook.set(starEditorTableLook(table));
-    this.closePanels();
+    this.hidePanels();
     this.tablePanel.set('properties');
   }
 
@@ -1916,6 +1958,7 @@ export class StarEditor implements FormValueControl<string> {
     const area = this.area().nativeElement;
     const on = new Set<StarEditorCommand>();
     const range = starEditorRange(area);
+    if (range) this.savedRange = range.cloneRange();
     const node = range?.startContainer ?? null;
     const path = starEditorPath(node, area);
     for (const tag of path) if (FORMAT_TAGS[tag]) on.add(FORMAT_TAGS[tag]);
@@ -1954,7 +1997,159 @@ export class StarEditor implements FormValueControl<string> {
     this.active.set(on);
   }
 
+  /**
+   * Moves the focus to the editing area. The caret goes back to where it was when the focus left
+   * (see `insertHtml`).
+   */
   focus(): void {
-    this.area().nativeElement.focus();
+    const area = this.area().nativeElement;
+    const inside = starEditorRange(area);
+    // The focus event reads the selection, which the browser may have put at the start.
+    const saved = this.savedRange;
+    area.focus();
+    if (!inside && saved && area.contains(saved.commonAncestorContainer)) {
+      starEditorRestore(saved);
+      this.refreshState();
+    }
+  }
+
+  // ---- Insert from outside ----
+
+  /** The last selection in the area, kept while the focus is outside (see `insertHtml`). */
+  private savedRange: Range | null = null;
+
+  /**
+   * Inserts `html` at the caret, for example a placeholder or a signature that the user picks
+   * next to the editor. It replaces the selection; when the focus is outside the editor (on the
+   * button that calls it), it goes where the caret or the selection was when the focus left, and
+   * at the end of the content when the area never had the focus. The focus does not move. The
+   * HTML goes through the sanitizer, the insert is one undo step and emits `textChange`, and
+   * `maxLength` applies as for a paste (HTML that does not fit goes in as its cut text). With
+   * `format="text"` only its text goes in. Nothing happens while the editor is disabled,
+   * read-only or in the source view.
+   */
+  insertHtml(html: string): void {
+    this.insertAtCaret(html, false);
+  }
+
+  /**
+   * Inserts plain `text` at the caret (line breaks become `<br>`), as `insertHtml` does, for
+   * example `insertText('{{FirstName}}')`.
+   */
+  insertText(text: string): void {
+    this.insertAtCaret(text, true);
+  }
+
+  private insertAtCaret(content: string, plain: boolean): void {
+    if (this.locked() || this.sourceMode() || !content) return;
+    const area = this.area().nativeElement;
+    const doc = area.ownerDocument;
+    const live = starEditorRange(area);
+    const saved = this.savedRange;
+    const range = (
+      live ?? (saved && area.contains(saved.commonAncestorContainer) ? saved : this.insertionEnd())
+    ).cloneRange();
+    const max = this.maxLength();
+    const room =
+      max === undefined ? Infinity : Math.max(0, max - this.length() + range.toString().length);
+    // A template is inert: its images do not load while the text is measured.
+    const template = doc.createElement('template');
+    if (!plain && this.format() === 'html') {
+      template.innerHTML = this.clean(content);
+      if (starEditorPlainLength(template.content) > room) template.innerHTML = '';
+    }
+    if (!template.content.firstChild) {
+      let text = plain ? content : (this.parseText(content) ?? '');
+      if (room !== Infinity) text = text.slice(0, room);
+      text.split(/\r\n?|\n/).forEach((line, index) => {
+        if (index) template.content.appendChild(doc.createElement('br'));
+        if (line) template.content.appendChild(doc.createTextNode(line));
+      });
+    }
+    const fragment = doc.importNode(template.content, true);
+    const last = fragment.lastChild;
+    if (!last) return;
+    range.deleteContents();
+    // The `br` that holds an empty paragraph open goes once the paragraph has content.
+    const holder = range.startContainer;
+    const placeholder =
+      holder !== area &&
+      holder.childNodes.length === 1 &&
+      holder.firstChild instanceof HTMLBRElement
+        ? holder.firstChild
+        : null;
+    range.insertNode(fragment);
+    if (placeholder && !(last instanceof HTMLBRElement)) placeholder.remove();
+    range.setStartAfter(last);
+    range.collapse(true);
+    this.savedRange = range.cloneRange();
+    if (live) starEditorRestore(range);
+    this.typing = false;
+    this.onInput();
+  }
+
+  /** The text of `html`, read in an inert template. */
+  private parseText(html: string): string | null {
+    const template = this.area().nativeElement.ownerDocument.createElement('template');
+    template.innerHTML = this.clean(html);
+    return template.content.textContent;
+  }
+
+  /** Where an insert goes when the area never had the focus: the end of the last block. */
+  private insertionEnd(): Range {
+    const area = this.area().nativeElement;
+    const block = area.lastChild;
+    if (!(block instanceof HTMLElement) || !/^(P|H[1-6]|DIV|BLOCKQUOTE|PRE)$/.test(block.tagName))
+      return this.endRange();
+    const range = area.ownerDocument.createRange();
+    // An empty paragraph holds a `br`: the text goes before it.
+    if (block.lastChild instanceof HTMLBRElement) range.setStartBefore(block.lastChild);
+    else {
+      range.selectNodeContents(block);
+      range.collapse(false);
+    }
+    return range;
+  }
+
+  // ---- Close from outside ----
+
+  /**
+   * Closes every open panel and popup of the editor (colors, link, image, embed, table, find and
+   * replace, "More actions", the accessibility check, the shortcut help and the table menu)
+   * without applying their changes, and unselects an image. The value does not change. When the
+   * focus was in the editor, it goes back to the text with the selection; a focus outside stays
+   * where it is. The editor also closes its panels when it is destroyed or when `disabled` or
+   * `readonly` is set. Use it when the app hides or leaves the editor, for example when it
+   * closes the dialog or the form step that holds it.
+   */
+  closePanels(): void {
+    const area = this.area().nativeElement;
+    const active = area.ownerDocument.activeElement;
+    const inside = !!active && this.host.nativeElement.contains(active);
+    const range = this.panelRange ?? (this.linkOpen() ? this.linkRange : null) ?? this.savedRange;
+    this.closeOverlays();
+    this.hidePanels();
+    this.moreOpen.set(false);
+    this.auditOpen.set(false);
+    if (this.findOpen()) {
+      this.findOpen.set(null);
+      this.paintMatches(true);
+    }
+    this.selectImage(null);
+    this.panelRange = null;
+    if (!inside || this.disabled() || this.sourceMode()) return;
+    area.focus();
+    if (range && area.contains(range.commonAncestorContainer)) starEditorRestore(range);
+    this.refreshState();
+  }
+
+  /** Closes the shortcut help dialog and the table context menu, which are in the top layer. */
+  private closeOverlays(): void {
+    const dialog = this.shortcutsDialog()?.nativeElement;
+    if (dialog?.open || dialog?.hasAttribute('open')) {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    }
+    this.menuTrigger()?.close();
   }
 }

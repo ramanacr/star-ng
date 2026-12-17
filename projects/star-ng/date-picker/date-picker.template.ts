@@ -24,7 +24,7 @@ export const STAR_DATE_TEMPLATE = `
       [attr.aria-busy]="fieldBusy()"
       [attr.aria-invalid]="showInvalid() || null"
       (input)="typed.set(input.value)"
-      (click)="readonlyInput() && togglePanel()"
+      (click)="(readonlyInput() || openOnClick()) && togglePanel()"
       (keydown)="onInputKeydown($event)"
       (focus)="onInputFocus()"
       (blur)="onInputBlur()"
@@ -34,18 +34,20 @@ export const STAR_DATE_TEMPLATE = `
         <i data-star-part="clearIcon" class="ph-bold ph-x" aria-hidden="true"></i>
       </button>
     }
-    <button data-star-part="toggleButton"
-      type="button"
-      class="star-date__toggle"
-      [disabled]="!interactive()"
-      aria-haspopup="dialog"
-      [attr.aria-label]="text.chooseDate"
-      [attr.aria-expanded]="open()"
-      [attr.aria-controls]="open() ? panelId : null"
-      (click)="togglePanel()"
-    >
-      <i data-star-part="toggleIcon" class="ph-bold ph-calendar-blank" aria-hidden="true"></i>
-    </button>
+    @if (showButton()) {
+      <button data-star-part="toggleButton"
+        type="button"
+        class="star-date__toggle"
+        [disabled]="!interactive()"
+        aria-haspopup="dialog"
+        [attr.aria-label]="text.chooseDate"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? panelId : null"
+        (click)="togglePanel()"
+      >
+        <i data-star-part="toggleIcon" class="ph-bold ph-calendar-blank" aria-hidden="true"></i>
+      </button>
+    }
   </div>
 
   @if (shortcutDescription(); as description) {
@@ -126,6 +128,7 @@ export const STAR_DATE_TEMPLATE = `
         [mode]="mode"
         [selected]="calendarSelected()"
         [range]="calendarRange()"
+        [defaultDate]="defaultDate()"
         [selectedDates]="calendarDates()"
         [granularity]="granularity()"
         [numberOfMonths]="numberOfMonths()"
@@ -214,4 +217,5 @@ export const STAR_DATE_HOST = {
   '[class.star-date--invalid]': 'showInvalid()',
   '[class.star-date--sm]': "size() === 'sm'",
   '[class.star-date--filled]': "variant() === 'filled'",
+  '[class.star-date--no-button]': '!showButton()',
 };
