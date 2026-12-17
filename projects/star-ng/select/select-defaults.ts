@@ -13,6 +13,7 @@ import type { StarFilterMatchMode } from '@star-ng/ui/core';
  * - `filterLocale`: locale of the filter compare.
  * - `scrollHeight`: height of the option list, for example `20rem`.
  * - `showClear`: shows the clear button.
+ * - `checkmark`: draws the check icon on the selected option of `star-select` (default `true`).
  *
  * Precedence: input in the template, then this token, then `provideStarNg`, then the built-in default.
  */
@@ -23,6 +24,8 @@ export interface StarSelectDefaults {
   readonly filterLocale?: string;
   readonly scrollHeight?: string;
   readonly showClear?: boolean;
+  /** Default of the `checkmark` input of `star-select`. */
+  readonly checkmark?: boolean;
 }
 
 /** Defaults of the select family. Set it with `provideStarSelectDefaults`. */

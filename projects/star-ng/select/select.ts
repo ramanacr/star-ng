@@ -301,7 +301,7 @@ import { starSelectionChanging, StarSelectionChangingEvent } from './selection-c
                     {{ labelOf(option) }}
                   }
                 </span>
-                @if (isSelected(option)) {
+                @if (checkmark() && isSelected(option)) {
                   @if (iconSlot('check'); as icon) {
                     <span
                       data-star-part="selectedIcon"
@@ -374,6 +374,14 @@ export class StarSelect<TOption = unknown, TValue = TOption>
    * the autocomplete would rewrite the typed text.
    */
   readonly selectOnFocus = input(false, { transform: booleanAttribute });
+  /**
+   * Draws a check icon next to the selected option (default `true`). With `false` the option is
+   * marked only by the selected fill: no icon, and no space is kept for it; the option still has
+   * `aria-selected="true"`. PrimeNG `checkmark`. Set it for the app with
+   * `provideStarSelectDefaults({ checkmark: false })`. Only on `star-select`: the multi-select and
+   * the listbox mark their options with checkboxes.
+   */
+  readonly checkmark = input(this.defaults.checkmark ?? true, { transform: booleanAttribute });
   /**
    * Fires before the value changes by a user action. Call `cancel()` on the event to keep the old
    * value. Ignite UI combo `selectionChanging`.
