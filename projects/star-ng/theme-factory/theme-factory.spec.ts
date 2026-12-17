@@ -171,7 +171,7 @@ describe('starCreateTheme', () => {
         for (const variant of STAR_THEME_VARIANTS) {
           const tokens = theme.tokens[variant][scheme];
           expect(tokens['--star-focus-ring-primary']).toBe(
-            '0 0 0 2px var(--star-surface), 0 0 0 5px var(--star-primary)',
+            '0 0 0 2px var(--star-surface), 0 0 0 4px var(--star-primary)',
           );
           const primary = parse(tokens['--star-primary']);
           expect(

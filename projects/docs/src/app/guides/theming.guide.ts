@@ -198,7 +198,8 @@ export class ThemingGuide {
     { name: '--star-shadow-xs … --star-shadow-xl, -card, -modal, -float', description: 'Shadows.' },
     {
       name: '--star-focus-ring, --star-focus-ring-primary',
-      description: 'Focus rings (box-shadow values).',
+      description:
+        'Focus rings (box-shadow values): a 2px gap in the surface color, then 2px of the accent or primary color (4px in all, as before). They follow those tokens when you redefine them on :root or [data-theme]; a scoped override (a class) keeps the root ring.',
     },
     {
       name: '--star-font-sans, --star-font-mono',
@@ -260,7 +261,6 @@ export class ThemingGuide {
   --star-primary: #0f766e;
   --star-primary-hover: #115e59;
   --star-primary-soft: #ccfbf1;
-  --star-focus-ring-primary: 0 0 0 4px rgba(15, 118, 110, 0.2);
 
   --star-font-sans: 'Inter', system-ui, sans-serif;
   --star-button-radius: 9999px;
