@@ -21,7 +21,13 @@ import type { StarUiText } from '@star-ng/ui/core';
  * `fullScreen` shows the editor over the whole window (Escape leaves); `shortcuts` opens the
  * keyboard shortcut help; `accessibility` checks the content (images without alternative text,
  * links without text, skipped heading levels, tables without header cells, low contrast colors)
- * with "Go to" and "Fix" for each problem. Alignment is stored as the classes `star-text-center`, `star-text-end` and
+ * with "Go to" and "Fix" for each problem. `fontFamily` is the font select (the `fontFamilies` of the
+ * editor, and the default font). `charmap` opens the special character panel (searchable groups
+ * and the recent characters); `anchor` inserts or edits a named anchor (`<a id>`), which the link
+ * panel offers as a `#name` address; `insertDateTime` opens a panel with the date and the time in
+ * the formats of the locale; `showBlocks` outlines the blocks of the area and names their tags
+ * (view only, not in the value); `preview` shows the sanitized value in a dialog, as it will be
+ * read. Alignment is stored as the classes `star-text-center`, `star-text-end` and
  * `star-text-justify`, so the HTML needs the StarNG CSS where it is shown. `undo` and `redo` use
  * the history of the editor, which has every change.
  */
@@ -36,6 +42,7 @@ export type StarEditorCommand =
   | 'textColor'
   | 'highlight'
   | 'fontSize'
+  | 'fontFamily'
   | 'heading'
   | 'formatBlock'
   | 'blockquote'
@@ -53,7 +60,12 @@ export type StarEditorCommand =
   | 'embed'
   | 'table'
   | 'horizontalRule'
+  | 'charmap'
+  | 'anchor'
+  | 'insertDateTime'
   | 'source'
+  | 'showBlocks'
+  | 'preview'
   | 'find'
   | 'fullScreen'
   | 'shortcuts'
@@ -63,15 +75,25 @@ export type StarEditorCommand =
   | 'redo';
 
 /** The commands that the toolbar shows as a select, not a button. */
-export type StarEditorSelectCommand = 'formatBlock' | 'fontSize';
+export type StarEditorSelectCommand = 'formatBlock' | 'fontSize' | 'fontFamily';
 
 /** True for the commands that the toolbar shows as a select. */
 export function starEditorIsSelect(command: string): command is StarEditorSelectCommand {
-  return command === 'formatBlock' || command === 'fontSize';
+  return command === 'formatBlock' || command === 'fontSize' || command === 'fontFamily';
 }
 
 /** An entry of the `toolbar` input: a command, or `'|'` for a separator between groups. */
 export type StarEditorToolbarItem = StarEditorCommand | '|';
+
+/**
+ * A menu of the `menubar` input of `star-editor`: its name and its commands, with `'|'` for a
+ * separator. A select command (`formatBlock`, `fontSize`, `fontFamily`) becomes a submenu of its
+ * options; `table` is followed by the cell commands of the table at the caret.
+ */
+export interface StarEditorMenu {
+  readonly label: string;
+  readonly items: readonly StarEditorToolbarItem[];
+}
 
 /** Text styles of the `formatBlock` select. */
 export type StarEditorBlockFormat = 'p' | 'h1' | 'h2' | 'h3';
@@ -95,6 +117,7 @@ export const STAR_EDITOR_FULL_TOOLBAR: readonly StarEditorToolbarItem[] = [
   '|',
   'formatBlock',
   'fontSize',
+  'fontFamily',
   '|',
   'bold',
   'italic',
@@ -124,10 +147,15 @@ export const STAR_EDITOR_FULL_TOOLBAR: readonly StarEditorToolbarItem[] = [
   'embed',
   'table',
   'horizontalRule',
+  'charmap',
+  'anchor',
+  'insertDateTime',
   'removeFormat',
   '|',
   'find',
   'source',
+  'showBlocks',
+  'preview',
   'fullScreen',
   'shortcuts',
   'accessibility',
@@ -181,6 +209,11 @@ export const STAR_EDITOR_BUTTONS: Readonly<
     toggle: false,
   },
   horizontalRule: { label: 'editorHorizontalRule', icon: 'ph-bold ph-minus', toggle: false },
+  charmap: { label: 'editorSpecialCharacter', icon: 'ph-bold ph-sigma', toggle: false },
+  anchor: { label: 'editorAnchor', icon: 'ph-bold ph-anchor-simple', toggle: false },
+  insertDateTime: { label: 'editorDateTime', icon: 'ph-bold ph-calendar-dots', toggle: false },
+  showBlocks: { label: 'editorShowBlocks', icon: 'ph-bold ph-paragraph', toggle: true },
+  preview: { label: 'editorPreview', icon: 'ph-bold ph-eye', toggle: false },
   removeFormat: { label: 'editorClearFormatting', icon: 'ph-bold ph-text-t-slash', toggle: false },
   undo: { label: 'undo', icon: 'ph-bold ph-arrow-counter-clockwise', toggle: false },
   redo: { label: 'redo', icon: 'ph-bold ph-arrow-clockwise', toggle: false },

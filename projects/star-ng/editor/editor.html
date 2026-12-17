@@ -45,6 +45,37 @@
         </option>
       }
     </select>
+  } @else if (cmd === 'fontFamily') {
+    <select
+      starPart="formatInput"
+      class="star-editor__select"
+      data-editor-control
+      [attr.data-editor-key]="cmd"
+      [attr.aria-label]="text.editorFontFamily"
+      [attr.tabindex]="cmd === tabStop() ? 0 : -1"
+      [disabled]="locked() || sourceMode()"
+      (keydown)="onToolbarKeydown($event)"
+      (focus)="onToolbarFocus(cmd)"
+      (change)="exec('fontFamily', $any($event.target).value)"
+    >
+      <option data-star-part="selectOption" value="" [selected]="!fontChoice().selected">
+        {{ text.editorFontDefault }}
+      </option>
+      @for (font of fontFamilies(); track font.value) {
+        <option
+          data-star-part="selectOption"
+          [value]="font.value"
+          [selected]="font.value === fontChoice().selected"
+        >
+          {{ font.label }}
+        </option>
+      }
+      @if (fontChoice().other; as other) {
+        <option data-star-part="selectOption" [value]="other" selected>
+          {{ fontName(other) }}
+        </option>
+      }
+    </select>
   } @else {
     <button
       starPart="toolButton"
@@ -76,6 +107,15 @@
   }
 </ng-template>
 
+@if (menus().length) {
+  <star-menubar
+    data-star-part="menuPanel"
+    class="star-editor__menubar"
+    [items]="menus()"
+    [ariaLabel]="text.editorMenubar(ariaLabel() ?? text.editorLabel)"
+    (keydown)="onMenubarKeydown($event)"
+  />
+}
 @if (customToolbar(); as custom) {
   <div data-star-part="customPanel" class="star-editor__custom-toolbar">
     <ng-container *ngTemplateOutlet="custom.template; context: toolbarContext()" />
@@ -158,6 +198,7 @@
     [initialUrl]="linkUrl()"
     [initialNewTab]="linkNewTab()"
     [editing]="linkUrl() !== ''"
+    [anchors]="linkAnchors()"
     (apply)="applyLink($event)"
     (remove)="removeLink()"
     (dismissed)="closeLink()"
@@ -195,6 +236,31 @@
     [initial]="tableLook()"
     (apply)="applyTableLook($event)"
     (dismissed)="closeTablePanel()"
+  />
+}
+@if (insertPanel() === 'charmap') {
+  <star-editor-charmap
+    [recent]="recentChars()"
+    (pick)="insertChar($event)"
+    (dismissed)="closeInsert()"
+  />
+}
+@if (insertPanel() === 'anchor') {
+  <star-editor-anchor
+    [initial]="anchorName()"
+    [editing]="anchorEditing()"
+    [taken]="anchorTaken()"
+    (apply)="applyAnchor($event)"
+    (remove)="removeAnchor()"
+    (dismissed)="closeInsert()"
+  />
+}
+@if (insertPanel() === 'dateTime') {
+  <star-editor-date-time
+    [date]="dateTimeNow()"
+    [locale]="locale"
+    (pick)="insertFromPanel($event)"
+    (dismissed)="closeInsert()"
   />
 }
 @if (findOpen(); as mode) {
@@ -489,6 +555,26 @@
     type="button"
     class="star-btn star-btn--primary star-btn--sm"
     (click)="closeShortcuts()"
+  >
+    {{ text.close }}
+  </button>
+</dialog>
+<dialog
+  data-star-part="previewPanel"
+  #previewDialog
+  class="star-editor__shortcuts star-editor__preview"
+  [attr.aria-labelledby]="previewId"
+  (close)="focus()"
+>
+  <h2 data-star-part="previewTitleText" class="star-editor__shortcuts-title" [id]="previewId">
+    {{ text.editorPreview }}
+  </h2>
+  <div data-star-part="previewText" #previewBody class="star-editor__preview-body"></div>
+  <button
+    data-star-part="previewButton"
+    type="button"
+    class="star-btn star-btn--primary star-btn--sm"
+    (click)="closePreview()"
   >
     {{ text.close }}
   </button>

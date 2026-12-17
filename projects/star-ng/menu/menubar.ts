@@ -14,6 +14,7 @@ import {
   input,
   output,
   TemplateRef,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -205,6 +206,16 @@ export class StarMenubar {
     for (const [key, template] of this.icons()) map.set(`icon:${key}`, template);
     return map;
   });
+
+  private readonly bar = viewChild(CdkMenuBar);
+
+  /**
+   * Closes the open menu of the bar and its submenus, for example when the app hides the bar. The
+   * focus does not move.
+   */
+  close(): void {
+    this.bar()?.menuStack.closeAll();
+  }
 
   protected hoverOpen(trigger: CdkMenuTrigger, disabled: boolean): void {
     if (!this.autoDisplay() || disabled || trigger.isOpen()) return;

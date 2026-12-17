@@ -18,6 +18,7 @@ import {
   inject,
   Injector,
   input,
+  LOCALE_ID,
   model,
   numberAttribute,
   output,
@@ -37,7 +38,7 @@ import {
   ɵstarOpenContextMenu,
 } from '@star-ng/ui/core';
 import { injectStarFieldLink, starFieldDescribedBy, starFieldLabelledBy } from '@star-ng/ui/field';
-import { StarContextMenu, StarMenu, StarMenuItem } from '@star-ng/ui/menu';
+import { StarContextMenu, StarMenu, StarMenubar, StarMenuItem } from '@star-ng/ui/menu';
 import { starEditorAudit, StarEditorIssue } from './editor-audit';
 import {
   StarEditorColor,
@@ -67,8 +68,11 @@ import {
   starEditorReplaceAll,
 } from './editor-find';
 import {
+  STAR_EDITOR_FONT_FAMILIES,
   STAR_EDITOR_FONT_SIZES,
   starEditorClearFormat,
+  StarEditorFontFamily,
+  starEditorFontKey,
   StarEditorFontSize,
   starEditorFontSizeAt,
   starEditorIndentBlocks,
@@ -79,6 +83,7 @@ import {
 } from './editor-format';
 import { StarEditorHistory, starEditorPathRange, starEditorSelectionPath } from './editor-history';
 import { StarEditorEmbed, StarEditorImage } from './editor-image';
+import { StarEditorAnchor, StarEditorCharmap, StarEditorDateTime } from './editor-insert';
 import {
   StarEditorLink,
   StarEditorLinkValue,
@@ -105,6 +110,7 @@ import {
 import { starEditorCleanPaste } from './editor-paste';
 import {
   STAR_EDITOR_SANITIZE_DEFAULTS,
+  starEditorSafeStyle,
   starEditorSanitize,
   StarEditorSanitizeConfig,
 } from './editor-sanitize';
@@ -138,6 +144,7 @@ import {
   starEditorFit,
   starEditorGroups,
   starEditorIsSelect,
+  StarEditorMenu,
   StarEditorToolbarContext,
   StarEditorToolbarItem,
   starEditorToolbarMove,
@@ -179,6 +186,67 @@ const FONT_SIZES: readonly { key: StarEditorFontSize; label: keyof StarUiText }[
   { key: 'larger', label: 'editorSizeLarger' },
   { key: 'largest', label: 'editorSizeLargest' },
 ];
+
+/** The menus of `menubar` set to `true`: their names in `STAR_UI_TEXT`, and their commands. */
+const DEFAULT_MENUS: readonly {
+  label: keyof StarUiText;
+  items: readonly StarEditorToolbarItem[];
+}[] = [
+  { label: 'editorMenuEdit', items: ['undo', 'redo', '|', 'find'] },
+  { label: 'editorMenuView', items: ['source', 'showBlocks', 'preview', '|', 'fullScreen'] },
+  {
+    label: 'editorMenuInsert',
+    items: ['link', 'image', 'embed', 'horizontalRule', '|', 'charmap', 'anchor', 'insertDateTime'],
+  },
+  {
+    label: 'editorMenuFormat',
+    items: [
+      'bold',
+      'italic',
+      'underline',
+      'strikeThrough',
+      'subscript',
+      'superscript',
+      'code',
+      '|',
+      'formatBlock',
+      'fontFamily',
+      'fontSize',
+      '|',
+      'textColor',
+      'highlight',
+      '|',
+      'justifyLeft',
+      'justifyCenter',
+      'justifyRight',
+      'justifyFull',
+      '|',
+      'insertUnorderedList',
+      'insertOrderedList',
+      'checklist',
+      'outdent',
+      'indent',
+      'blockquote',
+      '|',
+      'removeFormat',
+    ],
+  },
+  { label: 'editorTable', items: ['table'] },
+  { label: 'editorMenuTools', items: ['accessibility', 'shortcuts'] },
+];
+
+/** The keys of the commands that have a shortcut in the area, for the menu bar. */
+const MENU_SHORTCUTS: Partial<Record<StarEditorCommand, string>> = {
+  bold: 'Ctrl+B',
+  italic: 'Ctrl+I',
+  underline: 'Ctrl+U',
+  undo: 'Ctrl+Z',
+  redo: 'Ctrl+Y',
+  find: 'Ctrl+H',
+};
+
+/** The panels under the toolbar for the insert commands. */
+type InsertPanel = 'charmap' | 'anchor' | 'dateTime';
 
 /** Typing within this time after the last typing is one undo step. */
 const TYPING_MERGE_MS = 1000;
@@ -234,6 +302,10 @@ export interface StarEditorSelectionChange {
     StarEditorColor,
     StarEditorImage,
     StarEditorEmbed,
+    StarEditorCharmap,
+    StarEditorAnchor,
+    StarEditorDateTime,
+    StarMenubar,
     NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -243,6 +315,7 @@ export interface StarEditorSelectionChange {
     '[class.star-editor--invalid]': 'invalid() && touched()',
     '[class.star-editor--over]': 'over()',
     '[class.star-editor--full-screen]': 'fullScreen()',
+    '[class.star-editor--show-blocks]': 'showBlocks()',
   },
   templateUrl: './editor.html',
 })
@@ -328,6 +401,31 @@ export class StarEditor implements FormValueControl<string> {
    * theme swatches either way. PrimeNG has no equivalent.
    */
   readonly colorOutput = input<'token' | 'literal'>('token');
+  /**
+   * The fonts of the font select (`fontFamily` in `toolbar`): a name and a CSS `font-family` list
+   * each. The select also has "Default font", which removes the font, and shows the font at the
+   * caret. The font goes into the value as `style="font-family: …"` on a span, in lower case, as
+   * the sanitizer writes styles; a list that the sanitizer would not keep is not applied.
+   * Default `STAR_EDITOR_FONT_FAMILIES`: the system font, sans serif, serif, monospace and common
+   * web-safe fonts. PrimeNG has no equivalent (Quill `font` format).
+   */
+  readonly fontFamilies = input<readonly StarEditorFontFamily[]>(STAR_EDITOR_FONT_FAMILIES);
+  /**
+   * A menu bar above the toolbar. `true` shows the default menus: Edit (undo, redo, find and
+   * replace), View (source, show blocks, preview, full screen), Insert (link, image, embed, line,
+   * special character, anchor, date and time), Format (the inline formats, text style, font and
+   * size, colors, alignment, lists, indentation, quote, clear formatting), Table (insert, or the
+   * properties and the cell commands of the table at the caret) and Tools (accessibility check,
+   * shortcuts). A list of `StarEditorMenu` sets the menus and their commands (as in `toolbar`;
+   * unknown names are left out, empty menus too). Every item runs a command of the editor and
+   * shows its shortcut. It is a WAI-ARIA menu bar (`star-menubar`): F10 or Alt+F9 in the area
+   * moves the focus to it, the arrow keys move between the menus and items, Escape goes back to
+   * the text. Default `false`: no menu bar. PrimeNG has no equivalent.
+   */
+  readonly menubar = input<boolean | readonly StarEditorMenu[], unknown>(false, {
+    transform: (value: unknown) =>
+      Array.isArray(value) ? (value as readonly StarEditorMenu[]) : booleanAttribute(value),
+  });
   readonly touch = output<void>();
   /**
    * Emits after the user changed the content (typing, a toolbar command, a paste, undo …) with the
@@ -651,6 +749,7 @@ export class StarEditor implements FormValueControl<string> {
   protected label(cmd: StarEditorCommand): string {
     if (cmd === 'formatBlock') return this.text.editorTextStyle;
     if (cmd === 'fontSize') return this.text.editorFontSize;
+    if (cmd === 'fontFamily') return this.text.editorFontFamily;
     return this.text[STAR_EDITOR_BUTTONS[cmd].label] as string;
   }
 
@@ -662,6 +761,7 @@ export class StarEditor implements FormValueControl<string> {
   protected pressed(cmd: StarEditorCommand): boolean | null {
     if (cmd === 'source') return this.sourceMode();
     if (cmd === 'fullScreen') return this.fullScreen();
+    if (cmd === 'showBlocks') return this.showBlocks();
     if (starEditorIsSelect(cmd) || !STAR_EDITOR_BUTTONS[cmd].toggle) return null;
     return this.isActive(cmd);
   }
@@ -674,6 +774,8 @@ export class StarEditor implements FormValueControl<string> {
     if (cmd === 'table') return this.tablePanel() !== null;
     if (cmd === 'find') return this.findOpen() !== null;
     if (cmd === 'accessibility') return this.auditOpen();
+    if (cmd === 'charmap' || cmd === 'anchor') return this.insertPanel() === cmd;
+    if (cmd === 'insertDateTime') return this.insertPanel() === 'dateTime';
     return null;
   }
 
@@ -882,12 +984,22 @@ export class StarEditor implements FormValueControl<string> {
   }
 
   /**
-   * Keys of the area: Ctrl+Shift+V makes the next paste plain text; Ctrl+Z and Ctrl+Y
+   * Keys of the area: F10 and Alt+F9 move the focus to the menu bar; Ctrl+Shift+V makes the next paste plain text; Ctrl+Z and Ctrl+Y
    * (Ctrl+Shift+Z) use the history of the editor; Tab and
    * Shift+Tab in a list item nest it and take it out (when it cannot move, Tab leaves the area as
    * usual); Ctrl+Enter checks a checklist item.
    */
   protected onAreaKeydown(event: KeyboardEvent): void {
+    const plainKey = !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    if (
+      plainKey &&
+      ((event.key === 'F10' && !event.altKey) || (event.key === 'F9' && event.altKey)) &&
+      this.menus().length
+    ) {
+      event.preventDefault();
+      this.focusMenubar();
+      return;
+    }
     if (this.locked()) return;
     if (this.selectedImage() && !event.shiftKey && event.key !== 'Tab') this.selectImage(null);
     const mod = event.ctrlKey || event.metaKey;
@@ -970,7 +1082,8 @@ export class StarEditor implements FormValueControl<string> {
    * `exec('formatBlock', 'h2')`. `exec('link')` opens the link popover; `exec('link', url)` links
    * the selection to a safe `url` at once. `exec('textColor')` and `exec('highlight')` open the
    * color panel; with a value (a CSS color, `var(--star-…)`, or `''` for none) they set it.
-   * `exec('fontSize', 'large')` sets a size step. Nothing happens while the editor is disabled or
+   * `exec('fontSize', 'large')` sets a size step, `exec('fontFamily', 'Georgia, serif')` a font
+   * (`''` removes it). Nothing happens while the editor is disabled or
    * read-only.
    *
    * Alignment is stored as the classes `star-text-center`, `star-text-end` and
@@ -1016,6 +1129,20 @@ export class StarEditor implements FormValueControl<string> {
       return;
     }
     if (this.sourceMode()) return;
+    if (command === 'showBlocks') {
+      this.showBlocks.set(!this.showBlocks());
+      return;
+    }
+    if (command === 'preview') {
+      this.openPreview();
+      return;
+    }
+    if (command === 'charmap' || command === 'anchor' || command === 'insertDateTime') {
+      this.openInsert(command === 'insertDateTime' ? 'dateTime' : command);
+      return;
+    }
+    if (command === 'fontFamily' && value && !starEditorSafeStyle(`font-family: ${value}`, 'span'))
+      return;
     if (command === 'undo' || command === 'redo') {
       this.travel(command === 'undo' ? -1 : 1);
       return;
@@ -1082,6 +1209,9 @@ export class StarEditor implements FormValueControl<string> {
             STAR_EDITOR_FONT_SIZES[(value ?? 'normal') as StarEditorFontSize] || null,
           );
         break;
+      case 'fontFamily':
+        if (range) starEditorSetStyle(area, range, 'font-family', value?.trim() || null);
+        break;
       case 'insertUnorderedList':
       case 'insertOrderedList':
       case 'checklist':
@@ -1139,6 +1269,7 @@ export class StarEditor implements FormValueControl<string> {
     this.linkOpen.set(false);
     this.mediaPanel.set(null);
     this.tablePanel.set(null);
+    this.insertPanel.set(null);
     if (this.colorOutput() === 'literal')
       this.literalPalette.set(starEditorLiteralPalette(kind, this.host.nativeElement));
     this.colorPanel.set(this.colorPanel() === kind ? null : kind);
@@ -1168,6 +1299,325 @@ export class StarEditor implements FormValueControl<string> {
     this.refreshState();
   }
 
+  // ---- Font family ----
+
+  /** The `font-family` at the caret (`''` for the default font). */
+  protected readonly fontFamily = signal('');
+  /**
+   * The font select: the value of the font at the caret, and a font at the caret that is not in
+   * `fontFamilies` (it shows as an extra option).
+   */
+  protected readonly fontChoice = computed(() => {
+    const at = this.fontFamily();
+    const key = starEditorFontKey(at);
+    const match = at
+      ? this.fontFamilies().find((font) => starEditorFontKey(font.value) === key)
+      : undefined;
+    return { selected: match?.value ?? at, other: at && !match ? at : null };
+  });
+
+  /** The first name of a `font-family` list, without quotes, for the extra option. */
+  protected fontName(value: string): string {
+    return starEditorFontKey(value).split(', ')[0] ?? value;
+  }
+
+  // ---- Special characters, anchors, date and time, show blocks, preview ----
+
+  /** The open panel of an insert command. */
+  protected readonly insertPanel = signal<InsertPanel | null>(null);
+  /** The characters that the user inserted from the special character panel, the newest first. */
+  protected readonly recentChars = signal<readonly string[]>([]);
+  /** The anchor panel: the name of the anchor at the caret, and the names of the others. */
+  protected readonly anchorName = signal('');
+  protected readonly anchorEditing = signal(false);
+  protected readonly anchorTaken = signal<readonly string[]>([]);
+  private anchorTarget: HTMLAnchorElement | null = null;
+  /** The anchors of the content when the link popover opened. */
+  protected readonly linkAnchors = signal<readonly string[]>([]);
+  /** The moment that the date and time panel shows, and the locale of its formats. */
+  protected readonly dateTimeNow = signal(new Date(0));
+  protected readonly locale = inject(LOCALE_ID);
+  /** The blocks of the area show outlines and their tag names (a class on the host). */
+  protected readonly showBlocks = signal(false);
+  protected readonly previewId = this.ids.getId('star-editor-preview-');
+  private readonly previewDialog = viewChild<ElementRef<HTMLDialogElement>>('previewDialog');
+  private readonly previewBody = viewChild<ElementRef<HTMLElement>>('previewBody');
+  /** The caret is in a table cell (the Table menu of the menu bar). */
+  private readonly inTable = signal(false);
+
+  /** Opens the panel of an insert command, or closes it when it is open. */
+  private openInsert(kind: InsertPanel): void {
+    if (this.insertPanel() === kind) {
+      this.closeInsert();
+      return;
+    }
+    const area = this.area().nativeElement;
+    this.panelRange = starEditorRange(area)?.cloneRange() ?? null;
+    this.hidePanels();
+    if (kind === 'anchor') {
+      const target = this.anchorTargetAt(this.panelRange);
+      this.anchorTarget = target;
+      this.anchorName.set(target ? target.id || (target.getAttribute('name') ?? '') : '');
+      this.anchorEditing.set(!!target);
+      this.anchorTaken.set(this.anchorNames(target));
+    }
+    if (kind === 'dateTime') this.dateTimeNow.set(new Date());
+    this.insertPanel.set(kind);
+  }
+
+  /** Closes the panel of an insert command without a change; the focus goes back to the text. */
+  protected closeInsert(): void {
+    this.insertPanel.set(null);
+    this.anchorTarget = null;
+    this.area().nativeElement.focus();
+    starEditorRestore(this.panelRange);
+    this.panelRange = null;
+    this.refreshState();
+  }
+
+  /** Inserts a character of the special character panel at the caret, and remembers it. */
+  protected insertChar(char: string): void {
+    this.recentChars.set(
+      [char, ...this.recentChars().filter((other) => other !== char)].slice(0, 12),
+    );
+    this.insertFromPanel(char);
+  }
+
+  /** Inserts `text` where the caret was when the panel opened. */
+  protected insertFromPanel(text: string): void {
+    const area = this.area().nativeElement;
+    this.insertPanel.set(null);
+    area.focus();
+    starEditorRestore(this.panelRange);
+    this.panelRange = null;
+    this.insertAtCaret(text, true);
+  }
+
+  /**
+   * The anchor (an `a` with an `id` or a `name`) at `range`: around its start, or an empty anchor
+   * just before a caret.
+   */
+  private anchorTargetAt(range: Range | null): HTMLAnchorElement | null {
+    if (!range) return null;
+    const area = this.area().nativeElement;
+    const named = (node: Node | null | undefined): node is HTMLAnchorElement =>
+      node instanceof HTMLAnchorElement && (!!node.id || node.hasAttribute('name'));
+    const around = starEditorClosest(range.startContainer, area, ['A']);
+    if (named(around)) return around;
+    if (!range.collapsed) return null;
+    const { startContainer, startOffset } = range;
+    const before =
+      startContainer.nodeType === 3
+        ? startOffset === 0
+          ? startContainer.previousSibling
+          : null
+        : startContainer.childNodes[startOffset - 1];
+    return named(before) && !before.textContent ? before : null;
+  }
+
+  /** The names of the anchors of the area, without the one of `except`. */
+  private anchorNames(except: Element | null): string[] {
+    const names: string[] = [];
+    for (const anchor of this.area().nativeElement.querySelectorAll('a[id], a[name]')) {
+      const name = anchor.id || anchor.getAttribute('name');
+      if (anchor !== except && name && !names.includes(name)) names.push(name);
+    }
+    return names;
+  }
+
+  /**
+   * Sets the name of the anchor at the caret, or inserts a new anchor: around the selected text
+   * when it is in one text node, else an empty anchor at the caret (the start of the selection).
+   */
+  protected applyAnchor(name: string): void {
+    const area = this.area().nativeElement;
+    this.insertPanel.set(null);
+    area.focus();
+    starEditorRestore(this.panelRange);
+    const range = starEditorRange(area) ?? this.insertionEnd();
+    this.panelRange = null;
+    const target = this.anchorTarget && area.contains(this.anchorTarget) ? this.anchorTarget : null;
+    this.anchorTarget = null;
+    if (target) {
+      target.id = name;
+      target.removeAttribute('name');
+    } else {
+      const anchor = area.ownerDocument.createElement('a');
+      anchor.id = name;
+      const wrap =
+        !range.collapsed &&
+        range.startContainer === range.endContainer &&
+        range.startContainer.nodeType === 3 &&
+        !starEditorClosest(range.startContainer, area, ['A']);
+      if (wrap) {
+        anchor.appendChild(range.extractContents());
+        range.insertNode(anchor);
+        range.selectNodeContents(anchor);
+      } else {
+        range.collapse(true);
+        range.insertNode(anchor);
+        range.setStartAfter(anchor);
+        range.collapse(true);
+      }
+      starEditorRestore(range);
+    }
+    this.onInput();
+  }
+
+  /** Removes the anchor at the caret: its name, or the whole element when it is no link. */
+  protected removeAnchor(): void {
+    const area = this.area().nativeElement;
+    const target = this.anchorTarget && area.contains(this.anchorTarget) ? this.anchorTarget : null;
+    this.anchorTarget = null;
+    this.insertPanel.set(null);
+    area.focus();
+    if (this.panelRange && area.contains(this.panelRange.commonAncestorContainer))
+      starEditorRestore(this.panelRange);
+    this.panelRange = null;
+    if (target?.hasAttribute('href')) {
+      target.removeAttribute('id');
+      target.removeAttribute('name');
+    } else if (target) starEditorUnwrap(target);
+    this.onInput();
+  }
+
+  /** Shows the sanitized value in the preview dialog. */
+  private openPreview(): void {
+    const dialog = this.previewDialog()?.nativeElement;
+    const body = this.previewBody()?.nativeElement;
+    if (!dialog || !body) return;
+    // The HTML of the value, through the allow-list sanitizer of the editor.
+    body.innerHTML = this.clean(this.area().nativeElement.innerHTML);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  protected closePreview(): void {
+    const dialog = this.previewDialog()?.nativeElement;
+    if (typeof dialog?.close === 'function') dialog.close();
+    else dialog?.removeAttribute('open');
+    this.focus();
+  }
+
+  // ---- Menu bar ----
+
+  private readonly menubarRef = viewChild(StarMenubar);
+
+  /** The menus of the menu bar (`menubar`), with the state of their items. */
+  protected readonly menus = computed<readonly StarMenuItem[]>(() => {
+    const setting = this.menubar();
+    if (!setting) return [];
+    // The state that the items show.
+    this.active();
+    this.canUndo();
+    this.canRedo();
+    this.inTable();
+    this.sourceMode();
+    this.locked();
+    const t = this.text;
+    const menus: readonly StarEditorMenu[] =
+      setting === true
+        ? DEFAULT_MENUS.map((menu) => ({ label: t[menu.label] as string, items: menu.items }))
+        : setting;
+    return menus
+      .map((menu) => ({ label: menu.label, items: this.menuItems(menu.items) }))
+      .filter((menu) => menu.items.length);
+  });
+
+  /** The items of a menu: its commands in groups, with separators between the groups. */
+  private menuItems(items: readonly StarEditorToolbarItem[]): StarMenuItem[] {
+    const result: StarMenuItem[] = [];
+    for (const group of starEditorGroups(items)) {
+      if (result.length) result.push({ separator: true });
+      for (const command of group) {
+        result.push(this.menuItem(command));
+        if (command === 'table') result.push(...this.tableMenuItems());
+      }
+    }
+    return result;
+  }
+
+  /** The menu item of a command; a select command has a submenu of its options. */
+  private menuItem(command: StarEditorCommand): StarMenuItem {
+    const t = this.text;
+    const disabled = this.locked() || this.unavailable(command);
+    const option = (label: string, value: string): StarMenuItem => ({
+      label,
+      disabled,
+      command: () => this.runMenu(command, value),
+    });
+    const base = { label: this.label(command), icon: this.icon(command) || undefined, disabled };
+    switch (command) {
+      case 'formatBlock':
+        return {
+          ...base,
+          items: this.blockFormats.map((format) =>
+            option(format === 'p' ? t.editorParagraph : t.editorHeadingLevel(+format[1]), format),
+          ),
+        };
+      case 'fontSize':
+        return {
+          ...base,
+          items: this.fontSizes.map((size) => option(t[size.label] as string, size.key)),
+        };
+      case 'fontFamily':
+        return {
+          ...base,
+          items: [
+            option(t.editorFontDefault, ''),
+            ...this.fontFamilies().map((font) => option(font.label, font.value)),
+          ],
+        };
+      default:
+        return { ...base, shortcut: MENU_SHORTCUTS[command], command: () => this.runMenu(command) };
+    }
+  }
+
+  /** The cell commands of the table menu, for the table at the caret. */
+  private tableMenuItems(): StarMenuItem[] {
+    const disabled = this.locked() || this.sourceMode() || !this.inTable();
+    return [
+      { separator: true },
+      ...this.tableMenu().map((entry) =>
+        entry.separator ? entry : { ...entry, disabled, command: () => this.runTableMenu(entry) },
+      ),
+    ];
+  }
+
+  /** Runs a command from the menu bar on the selection of the area. */
+  private runMenu(command: StarEditorCommand, value?: string): void {
+    this.focus();
+    this.exec(command, value);
+  }
+
+  private runTableMenu(entry: StarMenuItem): void {
+    this.focus();
+    const cell = this.cellAt(starEditorRange(this.area().nativeElement) ?? this.savedRange);
+    if (!cell) return;
+    this.menuCell = cell;
+    entry.command?.(entry);
+  }
+
+  /** F10 and Alt+F9 in the area: the focus goes to the first menu of the menu bar. */
+  private focusMenubar(): void {
+    this.host.nativeElement
+      .querySelector<HTMLElement>('.star-editor__menubar [role=menubar]')
+      ?.focus();
+  }
+
+  /** Escape on a closed menu of the menu bar: the focus goes back to the text. */
+  protected onMenubarKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement;
+    if (
+      event.key !== 'Escape' ||
+      !target.closest('[role=menubar]') ||
+      target.getAttribute('aria-expanded') === 'true'
+    )
+      return;
+    event.preventDefault();
+    this.focus();
+  }
+
   // ---- HTML source view ----
 
   /** Switches between the editing area and the HTML source view. */
@@ -1177,6 +1627,7 @@ export class StarEditor implements FormValueControl<string> {
       this.linkOpen.set(false);
       this.colorPanel.set(null);
       this.mediaPanel.set(null);
+      this.insertPanel.set(null);
       this.selectImage(null);
       this.sourceText.set(starEditorFormatHtml(this.clean(area.innerHTML), area.ownerDocument));
       this.sourceOpened = this.sourceText();
@@ -1237,6 +1688,7 @@ export class StarEditor implements FormValueControl<string> {
     this.colorPanel.set(null);
     this.mediaPanel.set(null);
     this.tablePanel.set(null);
+    this.insertPanel.set(null);
     this.findOpen.set(mode);
     this.runFind();
     // Render the panel now and focus its field in the same key event: the keys that the user
@@ -1424,6 +1876,9 @@ export class StarEditor implements FormValueControl<string> {
       ['Shift+F10', t.editorTableMenu],
       ['Alt+Shift+←, Alt+Shift+→', t.editorColumnWidth],
       ['Escape', t.close],
+      ...(this.menus().length
+        ? [['F10, Alt+F9', t.editorMenubar(this.ariaLabel() ?? t.editorLabel)]]
+        : []),
       ...(this.markdownShortcuts() ? [['#, ##, >, -, 1., [], **', t.editorMarkdownHint]] : []),
     ] as const;
   });
@@ -1439,12 +1894,16 @@ export class StarEditor implements FormValueControl<string> {
     ]) as HTMLTableCellElement | null;
   }
 
-  /** Closes the link, color, image, embed and table panels. */
+  /**
+   * Closes the link, color, image, embed and table panels and the panels of the insert commands
+   * (special character, anchor, date and time).
+   */
   private hidePanels(): void {
     this.linkOpen.set(false);
     this.colorPanel.set(null);
     this.mediaPanel.set(null);
     this.tablePanel.set(null);
+    this.insertPanel.set(null);
   }
 
   private openTableInsert(): void {
@@ -1659,6 +2118,7 @@ export class StarEditor implements FormValueControl<string> {
     this.linkOpen.set(false);
     this.colorPanel.set(null);
     this.tablePanel.set(null);
+    this.insertPanel.set(null);
     this.editedImage = kind === 'image' ? this.imageAt(this.panelRange) : null;
     this.imageInitial.set(this.editedImage ? starEditorImageOf(this.editedImage) : null);
     this.mediaPanel.set(this.mediaPanel() === kind ? null : kind);
@@ -1828,6 +2288,8 @@ export class StarEditor implements FormValueControl<string> {
     this.colorPanel.set(null);
     this.mediaPanel.set(null);
     this.tablePanel.set(null);
+    this.insertPanel.set(null);
+    this.linkAnchors.set(this.anchorNames(null));
     this.linkRange = starEditorRange(area)?.cloneRange() ?? null;
     this.linkAnchor = this.anchorAt(this.linkRange);
     this.linkUrl.set(this.linkAnchor?.getAttribute('href') ?? '');
@@ -1989,6 +2451,8 @@ export class StarEditor implements FormValueControl<string> {
     const heading = path.find((tag) => tag === 'H1' || tag === 'H2' || tag === 'H3');
     this.blockFormat.set(heading ? (heading.toLowerCase() as StarEditorBlockFormat) : 'p');
     this.fontSize.set(starEditorFontSizeAt(node, area));
+    this.fontFamily.set(starEditorStyleAt(node, area, 'font-family'));
+    this.inTable.set(!!this.cellAt(range));
     this.textColorAt.set(starEditorStyleAt(node, area, 'color'));
     this.highlightAt.set(starEditorStyleAt(node, area, 'background-color'));
     // A selection of just an image (Shift and an arrow key) selects it.
@@ -2114,8 +2578,9 @@ export class StarEditor implements FormValueControl<string> {
   // ---- Close from outside ----
 
   /**
-   * Closes every open panel and popup of the editor (colors, link, image, embed, table, find and
-   * replace, "More actions", the accessibility check, the shortcut help and the table menu)
+   * Closes every open panel and popup of the editor (colors, link, image, embed, table, special
+   * character, anchor, date and time, find and replace, "More actions", the accessibility check,
+   * the shortcut help, the preview, the table menu and the menus of the menu bar)
    * without applying their changes, and unselects an image. The value does not change. When the
    * focus was in the editor, it goes back to the text with the selection; a focus outside stays
    * where it is. The editor also closes its panels when it is destroyed or when `disabled` or
@@ -2143,13 +2608,19 @@ export class StarEditor implements FormValueControl<string> {
     this.refreshState();
   }
 
-  /** Closes the shortcut help dialog and the table context menu, which are in the top layer. */
+  /**
+   * Closes the shortcut help and the preview dialogs, the table context menu and the menus of the
+   * menu bar, which are in the top layer.
+   */
   private closeOverlays(): void {
-    const dialog = this.shortcutsDialog()?.nativeElement;
-    if (dialog?.open || dialog?.hasAttribute('open')) {
-      if (typeof dialog.close === 'function') dialog.close();
-      else dialog.removeAttribute('open');
+    for (const dialog of [this.shortcutsDialog(), this.previewDialog()]) {
+      const element = dialog?.nativeElement;
+      if (element?.open || element?.hasAttribute('open')) {
+        if (typeof element.close === 'function') element.close();
+        else element.removeAttribute('open');
+      }
     }
     this.menuTrigger()?.close();
+    this.menubarRef()?.close();
   }
 }
