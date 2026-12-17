@@ -52,6 +52,19 @@ export class DocsGlassLayers {}
 
 const VARIANTS: readonly StarThemeVariant[] = ['clear', 'tinted', 'solid'];
 
+const THEME_PRESETS = [
+  { id: 'smoke-radium-green', label: 'Smoke · Radium Green', hue: 128, opacity: 55, blur: 20, tint: 30, radius: 125 },
+  { id: 'pastel-rose', label: 'Pastel Rose', hue: 350, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-peach', label: 'Pastel Peach', hue: 35, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-butter', label: 'Pastel Butter', hue: 88, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-mint', label: 'Pastel Mint', hue: 150, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-seafoam', label: 'Pastel Seafoam', hue: 178, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-sky', label: 'Pastel Sky', hue: 215, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-periwinkle', label: 'Pastel Periwinkle', hue: 250, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-lavender', label: 'Pastel Lavender', hue: 280, opacity: 60, blur: 18, tint: 35, radius: 125 },
+  { id: 'pastel-lilac', label: 'Pastel Lilac', hue: 315, opacity: 60, blur: 18, tint: 35, radius: 125 },
+] as const;
+
 @Component({
   selector: 'docs-theme-factory-guide-content',
   imports: [DOCS, StarDock, StarSelectButton, StarSlider, DocsGlassLayers],
@@ -184,11 +197,24 @@ const VARIANTS: readonly StarThemeVariant[] = ['clear', 'tinted', 'solid'];
       <docs-code [code]="createCode" label="Create a theme" />
 
       <docs-example
-        heading="Smoke + Radium Green"
+        heading="Color presets"
         source="theme-factory/playground"
         [script]="playgroundScript"
-        note="Starts with the Smoke + Radium Green preset (hue 128°, opacity 55%, blur 20px, tint 30%, radius 125%). The controls remain editable. The table reports the lowest generated glass-text contrast for all variants in both schemes."
+        note="Choose Smoke + Radium Green or a pastel preset as a starting point. All five factory controls remain editable; generated text contrast is checked for every glass variant in both schemes."
       >
+        <div class="docs-theme-presets">
+          <span id="tf-preset-label">Theme preset</span>
+          <star-select-button
+            look="pills"
+            [options]="themePresets"
+            optionLabel="label"
+            optionValue="id"
+            [(value)]="selectedPreset"
+            (valueChange)="applyPreset($event)"
+            [allowEmpty]="false"
+            ariaLabelledBy="tf-preset-label"
+          />
+        </div>
         <div class="docs-glass-controls">
           <div class="docs-glass-controls__row">
             <span id="tf-hue">Hue: {{ hue() }}</span>
@@ -378,6 +404,20 @@ export class ThemeFactoryGuideContent {
   protected readonly playVariant = signal<StarThemeVariant>('tinted');
 
   // Start the playground on the Smoke + Radium Green preset; every control remains editable.
+  protected readonly themePresets = THEME_PRESETS;
+  protected readonly selectedPreset = signal<string>('smoke-radium-green');
+
+  protected applyPreset(id: string | null): void {
+    const preset = THEME_PRESETS.find((item) => item.id === id);
+    if (!preset) return;
+    this.selectedPreset.set(preset.id);
+    this.hue.set(preset.hue);
+    this.opacity.set(preset.opacity);
+    this.blur.set(preset.blur);
+    this.tint.set(preset.tint);
+    this.radius.set(preset.radius);
+  }
+
   protected readonly hue = signal(128);
   protected readonly opacity = signal(55);
   protected readonly blur = signal(20);
@@ -435,7 +475,19 @@ export class ThemeFactoryGuideContent {
   protected readonly glassScript = `variants = ['clear', 'tinted', 'solid'];
 variant = signal<StarThemeVariant>('tinted');`;
 
-  protected readonly playgroundScript = `theme = computed(() =>
+  protected readonly playgroundScript = `presets = [
+  { label: 'Smoke · Radium Green', hue: 128 },
+  { label: 'Pastel Rose', hue: 350 },
+  { label: 'Pastel Peach', hue: 35 },
+  { label: 'Pastel Butter', hue: 88 },
+  { label: 'Pastel Mint', hue: 150 },
+  { label: 'Pastel Seafoam', hue: 178 },
+  { label: 'Pastel Sky', hue: 215 },
+  { label: 'Pastel Periwinkle', hue: 250 },
+  { label: 'Pastel Lavender', hue: 280 },
+  { label: 'Pastel Lilac', hue: 315 },
+];
+theme = computed(() =>
   starCreateTheme({
     name: 'glass',
     hue: this.hue(),
