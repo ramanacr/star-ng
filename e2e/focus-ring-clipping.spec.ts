@@ -15,6 +15,10 @@ import { DOCS_PAGES } from './support';
  *
  * The docs have a global `:focus-visible` outline (2px, offset 2px), as many applications do, so a
  * control without a focus rule of its own is measured with it.
+ *
+ * A box shadow that the element already has without the focus is not a focus ring: the crop box
+ * of the image editor dims the image around it with `0 0 0 100vmax`, which the stage clips on
+ * purpose (#309). Only the shadows that the focus adds count.
  */
 test('no focus ring is cut by its scrolling or clipping container', async ({ page }) => {
   test.setTimeout(600_000);
@@ -22,6 +26,11 @@ test('no focus ring is cut by its scrolling or clipping container', async ({ pag
   for (const path of DOCS_PAGES) {
     await page.goto(`/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // The crop box of the image editor shows once the image is decoded: measure it every time,
+    // not only when the decoding wins the race (#309).
+    if (path === 'controls/image-editor') {
+      await expect(page.locator('.star-image-editor__crop').first()).toBeVisible();
+    }
     // A key press first: a focus that follows counts as keyboard focus (`:focus-visible`).
     await page.keyboard.press('Shift');
     const hits = await page.evaluate(() => {
@@ -47,6 +56,13 @@ test('no focus ring is cut by its scrolling or clipping container', async ({ pag
         return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden';
       };
       /** How far the painted ring reaches outside the border box, or -Infinity without a ring. */
+      /** The box shadows of an element, one string each (a list splits at commas outside parentheses). */
+      const shadows = (element: Element) => {
+        const value = getComputedStyle(element).boxShadow;
+        return value === 'none' ? [] : value.split(/,(?![^(]*\))/).map((shadow) => shadow.trim());
+      };
+      /** The shadows of each element before the focus moves: they are not part of the ring. */
+      let resting = new Map<Element, Set<string>>();
       const reach = (element: Element) => {
         const style = getComputedStyle(element);
         if (style.opacity === '0') return -Infinity;
@@ -55,16 +71,15 @@ test('no focus ring is cut by its scrolling or clipping container', async ({ pag
         if (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && painted) {
           out = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
         }
-        if (style.boxShadow !== 'none') {
-          for (const shadow of style.boxShadow.split(/,(?![^(]*\))/)) {
-            if (/inset/.test(shadow)) continue;
-            const [x = 0, y = 0, blur = 0, spread = 0] = shadow
-              .replace(/rgba?\([^)]*\)/, '')
-              .trim()
-              .split(/\s+/)
-              .map(parseFloat);
-            if (x === 0 && y === 0 && spread > 0) out = Math.max(out, spread + blur / 2);
-          }
+        const before = resting.get(element);
+        for (const shadow of shadows(element)) {
+          if (/inset/.test(shadow) || before?.has(shadow)) continue;
+          const [x = 0, y = 0, blur = 0, spread = 0] = shadow
+            .replace(/rgba?\([^)]*\)/, '')
+            .trim()
+            .split(/\s+/)
+            .map(parseFloat);
+          if (x === 0 && y === 0 && spread > 0) out = Math.max(out, spread + blur / 2);
         }
         return out;
       };
@@ -74,6 +89,16 @@ test('no focus ring is cut by its scrolling or clipping container', async ({ pag
         document.querySelectorAll<HTMLElement>(`.docs-example__live :is(${selector})`),
       ).filter(reachable);
       for (const target of targets) {
+        // Before the focus: the target, the wrappers that may show its focus, the box after it.
+        (document.activeElement as HTMLElement | null)?.blur();
+        resting = new Map();
+        for (let element: Element | null = target, i = 0; element && i < 5; i++) {
+          resting.set(element, new Set(shadows(element)));
+          element = element.parentElement;
+        }
+        if (target.nextElementSibling) {
+          resting.set(target.nextElementSibling, new Set(shadows(target.nextElementSibling)));
+        }
         target.focus();
         if (document.activeElement !== target) continue;
         // The element that shows the focus: the target, a wrapper, or the box after an input.
