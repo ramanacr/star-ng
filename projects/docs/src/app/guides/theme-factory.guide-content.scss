@@ -51,6 +51,20 @@
   min-inline-size: 14rem;
 }
 
+.docs-theme-presets {
+  display: grid;
+  gap: var(--star-space-2);
+  margin-block: var(--star-space-4);
+
+  > span {
+    font: var(--star-type-label);
+  }
+
+  .star-segmented {
+    flex-wrap: wrap;
+  }
+}
+
 .docs-glass-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

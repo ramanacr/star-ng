@@ -63,7 +63,7 @@ test('glass theme: more contrast turns the layers solid', async ({ page }) => {
 
 test('factory playground: inputs regenerate the theme and every check passes', async ({ page }) => {
   await open(page, 'light');
-  const live = example(page, 'Factory playground');
+  const live = example(page, 'Color presets');
   const opacity = live.getByRole('slider', { name: /Opacity/ });
   const rows = live.getByRole('table', { name: 'Contrast check' }).locator('tbody tr');
   await expect(rows).toHaveCount(6);
@@ -76,6 +76,31 @@ test('factory playground: inputs regenerate the theme and every check passes', a
     expect(Number.parseFloat(ratio)).toBeGreaterThanOrEqual(4.5);
   }
   await expect(live.locator('.docs-glass-stage')).toHaveAttribute('style', /--star-glass-bg:/);
+});
+
+test('color presets: a preset sets the controls, passes every check and is unmarked after an edit', async ({
+  page,
+}) => {
+  await open(page, 'light');
+  const live = example(page, 'Color presets');
+  const presets = live.getByRole('radiogroup', { name: 'Theme preset' });
+  const rows = live.getByRole('table', { name: 'Contrast check' }).locator('tbody tr');
+  await expect(presets.getByRole('radio', { name: 'Smoke · Radium Green' })).toBeChecked();
+
+  for (const name of await presets.getByRole('radio').allTextContents()) {
+    await presets.getByRole('radio', { name: name.trim() }).click();
+    await expect(presets.getByRole('radio', { name: name.trim() })).toBeChecked();
+    for (const ratio of await rows.locator('td:last-child').allTextContents()) {
+      expect(Number.parseFloat(ratio), name).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+
+  await presets.getByRole('radio', { name: 'Pastel Sky' }).click();
+  await expect(live.getByText('Hue: 215')).toBeVisible();
+  const hue = live.getByRole('slider', { name: /Hue/ });
+  await hue.focus();
+  await hue.press('ArrowRight');
+  await expect(presets.getByRole('radio', { checked: true })).toHaveCount(0);
 });
 
 /** Backdrop filters of the toast and the dock in the refraction example, and the html marker. */
