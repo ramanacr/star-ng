@@ -184,10 +184,10 @@ const VARIANTS: readonly StarThemeVariant[] = ['clear', 'tinted', 'solid'];
       <docs-code [code]="createCode" label="Create a theme" />
 
       <docs-example
-        heading="Factory playground"
+        heading="Smoke + Radium Green"
         source="theme-factory/playground"
         [script]="playgroundScript"
-        note="The preview applies the generated tokens of the current scheme. The table lists the surface opacity in use and the lowest text contrast of each variant."
+        note="Starts with the Smoke + Radium Green preset (hue 128°, opacity 55%, blur 20px, tint 30%, radius 125%). The controls remain editable. The table reports the lowest generated glass-text contrast for all variants in both schemes."
       >
         <div class="docs-glass-controls">
           <div class="docs-glass-controls__row">
@@ -377,7 +377,8 @@ export class ThemeFactoryGuideContent {
   protected readonly variant = signal<StarThemeVariant>('tinted');
   protected readonly playVariant = signal<StarThemeVariant>('tinted');
 
-  protected readonly hue = signal(265);
+  // Start the playground on the Smoke + Radium Green preset; every control remains editable.
+  protected readonly hue = signal(128);
   protected readonly opacity = signal(55);
   protected readonly blur = signal(20);
   protected readonly tint = signal(30);
