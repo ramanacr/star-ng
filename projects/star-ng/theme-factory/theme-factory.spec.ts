@@ -164,6 +164,20 @@ describe('starCreateTheme', () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('uses an opaque focus ring with at least 3:1 contrast in both schemes', () => {
+    for (const scheme of STAR_THEME_SCHEMES) {
+      for (const variant of STAR_THEME_VARIANTS) {
+        const tokens = glass.tokens[variant][scheme];
+        expect(tokens['--star-focus-ring-primary']).toBe(
+          '0 0 0 2px var(--star-surface), 0 0 0 5px var(--star-primary)',
+        );
+        expect(
+          contrastRatio(parse(tokens['--star-primary']), parse(tokens['--star-surface'])),
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('scales the radius', () => {
     expect(starCreateTheme({ name: 'x', radius: 0 }).shared['--star-radius-lg']).toBe('0px');
     expect(starCreateTheme({ name: 'x', radius: 2 }).shared['--star-radius-lg']).toBe('24px');
