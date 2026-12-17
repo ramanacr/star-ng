@@ -174,6 +174,13 @@
       cursor: not-allowed;
     }
   }
+  // A native select is as wide as its longest option. The font select has long names
+  // (Times New Roman), so it gets a fixed width and long names end with an ellipsis: the
+  // formatting group after it then still fits in a medium-width editor.
+  .star-editor__select--font {
+    inline-size: 5.5rem;
+    text-overflow: ellipsis;
+  }
   .star-editor__btn:disabled {
     @include star-disabled-opacity(editor);
     cursor: not-allowed;

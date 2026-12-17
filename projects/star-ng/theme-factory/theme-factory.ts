@@ -489,8 +489,7 @@ export function starCreateTheme(options: StarThemeFactoryOptions): StarGenerated
         '--star-text-soft': cssColor(p.textSoft),
         // An opaque primary ring keeps keyboard focus visible in both schemes. The inner
         // surface-colored keyline separates it from filled controls.
-        '--star-focus-ring-primary':
-          '0 0 0 2px var(--star-surface), 0 0 0 5px var(--star-primary)',
+        '--star-focus-ring-primary': '0 0 0 2px var(--star-surface), 0 0 0 5px var(--star-primary)',
         '--star-glass-bg': cssColor(glass),
         '--star-glass-bg-solid': cssColor(solid),
         '--star-glass-tint': cssColor(oklch(light ? 0.6 : 0.7, 0.16, h)),

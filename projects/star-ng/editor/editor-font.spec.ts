@@ -58,9 +58,15 @@ function choose(control: HTMLSelectElement, value: string): void {
 describe('StarEditor font family', () => {
   afterEach(() => document.getSelection()?.removeAllRanges());
 
-  it('is in the full toolbar after the font size', () => {
+  it('is a group of its own in the full toolbar, after the colors', () => {
     const index = STAR_EDITOR_FULL_TOOLBAR.indexOf('fontFamily');
-    expect(index).toBe(STAR_EDITOR_FULL_TOOLBAR.indexOf('fontSize') + 1);
+    expect(STAR_EDITOR_FULL_TOOLBAR.slice(index - 3, index + 2)).toEqual([
+      'textColor',
+      'highlight',
+      '|',
+      'fontFamily',
+      '|',
+    ]);
   });
 
   it('shows a named select with the default font and the fonts of the list', async () => {
