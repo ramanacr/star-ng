@@ -36,6 +36,8 @@ export interface StarUiText {
   readonly copyFailed: string;
   /** Validation message of `starKeyFilter` with `validateOnly`. */
   readonly keyFilterInvalid: string;
+  /** Polite screen-reader message of `starKeyFilter` with `announceRefused`: typed or pasted text was refused. */
+  readonly keyFilterRefused: string;
   /**
    * Polite status of `star-field` while an async validator runs (`pending()`). Screen readers
    * announce it; most of them do not announce `aria-busy`.
@@ -1013,6 +1015,7 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
   copied: 'Copied',
   copyFailed: 'Copy failed',
   keyFilterInvalid: 'The value has a character that is not allowed.',
+  keyFilterRefused: 'A character that is not allowed was left out.',
   fieldPending: 'Checking…',
   tagsHint: 'Press Enter or comma to add. Backspace removes the last item.',
   tagAdded: (label) => `${label} added`,

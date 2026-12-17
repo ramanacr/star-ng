@@ -1699,6 +1699,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "models": [],
     "outputs": []
   },
+  "StarAutoFocus": {
+    "kind": "directive",
+    "selector": "[starAutoFocus]",
+    "entry": "@star-ng/ui/utility",
+    "description": "Focuses its element once it is rendered and visible (PrimeNG `pAutoFocus`). The native `autofocus` attribute works only on page load; this directive also works for an element that `@if` adds later, and for content of an overlay, a dialog or a drawer. Put it on a focusable element, or on a StarNG control host such as `star-select`: the first focusable element inside gets the focus.",
+    "inputs": [
+      {
+        "name": "starAutoFocus",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Focuses the element when it appears. `false` turns the directive off. Default `true`."
+      },
+      {
+        "name": "selectText",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Selects the text of the focused `input` or `textarea` (for example a name to rename)."
+      }
+    ],
+    "models": [],
+    "outputs": []
+  },
   "StarAvatar": {
     "kind": "component",
     "selector": "star-avatar",
@@ -12296,7 +12320,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "directive",
     "selector": "input[starKeyFilter], textarea[starKeyFilter]",
     "entry": "@star-ng/ui/utility",
-    "description": "Lets the user type only the allowed characters into an `input` or a `textarea` (PrimeNG `pKeyFilter`). The filter is a preset (`int`, `num`, `money`, `hex`, `alpha`, `alphanum`, `email`) or a `RegExp` that one allowed character matches.",
+    "description": "Lets the user type only the allowed characters into an `input` or a `textarea` (PrimeNG `pKeyFilter`). The filter is a preset (`int`, `pint`, `num`, `pnum`, `money`, `hex`, `alpha`, `alphanum`, `email`) or a `RegExp` that one allowed character matches.",
     "inputs": [
       {
         "name": "starKeyFilter",
@@ -12318,6 +12342,20 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "null",
         "required": false,
         "description": "Message of the native validation error with `validateOnly`. Default: the `keyFilterInvalid` UI text."
+      },
+      {
+        "name": "announceRefused",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "Announces a polite screen-reader message when typed, pasted or dropped text is refused or filtered (not with `validateOnly`). Repeats within one second are read once. Default `false`."
+      },
+      {
+        "name": "refusedMessage",
+        "type": "string | null",
+        "default": "null",
+        "required": false,
+        "description": "Text of the `announceRefused` message. Default: the `keyFilterRefused` UI text."
       }
     ],
     "models": [],
@@ -26405,10 +26443,11 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "color-picker/swatches": "<star-color-picker\n  [(value)]=\"category\"\n  [swatches]=\"['#0f766e', '#b45309', '#7c3aed', '#be123c']\"\n  ariaLabel=\"Category color\"\n/>",
   "command-palette/basic": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"open.set(true)\">\n      Open command palette\n    </star-button>\n  </div>\n  <star-command-palette\n    [commands]=\"commands\"\n    [(visible)]=\"open\"\n    (commandRun)=\"last.set($event.label)\"\n  />\n  <p class=\"docs-output\" role=\"status\">Last command: {{ last() }}</p>\n</div>",
   "command-palette/templates": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button variant=\"secondary\" (pressed)=\"peopleOpen.set(true)\">\n      Find a person\n    </star-button>\n  </div>\n  <star-command-palette\n    [commands]=\"people\"\n    [(visible)]=\"peopleOpen\"\n    [hotkey]=\"null\"\n    [maxRecent]=\"0\"\n    placeholder=\"Search people\"\n    ariaLabel=\"Find a person\"\n    (commandRun)=\"person.set($event.label)\"\n  >\n    <ng-template starCommand let-command>\n      <i class=\"ph-bold ph-user-circle\" aria-hidden=\"true\"></i>\n      <span class=\"option\">\n        <span>{{ command.label }}</span>\n        <small>{{ command.group }} · {{ command.keywords?.[0] }}</small>\n      </span>\n    </ng-template>\n    <ng-template starEmpty let-query>No person matches “{{ query }}”.</ng-template>\n  </star-command-palette>\n  <p class=\"docs-output\" role=\"status\">Chosen: {{ person() }}</p>\n</div>",
+  "configuration/auto-focus": "<div class=\"docs-stack docs-stack--narrow\">\n  @if (renaming()) {\n    <star-field label=\"Project name\">\n      <input\n        starInput\n        starAutoFocus\n        selectText\n        #nameField\n        [value]=\"projectName()\"\n        (change)=\"projectName.set(nameField.value)\"\n      />\n    </star-field>\n    <star-button variant=\"secondary\" (pressed)=\"renaming.set(false)\">Done</star-button>\n  } @else {\n    <p class=\"docs-output\">Project: {{ projectName() }}</p>\n    <star-button (pressed)=\"renaming.set(true)\">Rename</star-button>\n  }\n</div>",
   "configuration/copy": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    <star-button\n      variant=\"secondary\"\n      leadingIcon=\"ph-bold ph-copy\"\n      starCopy=\"ORD-1042\"\n      (copied)=\"copied.set($event ? 'copied' : 'failed')\"\n    >\n      Copy order id\n    </star-button>\n  </div>\n  <p class=\"docs-output\">Copy: {{ copied() }}</p>\n</div>",
   "configuration/filled": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Project name\">\n    <input starInput variant=\"filled\" placeholder=\"North depot\" />\n  </star-field>\n  <star-field label=\"Delivery\">\n    <star-select variant=\"filled\" [options]=\"deliveries\" placeholder=\"Choose a delivery\" />\n  </star-field>\n  <star-field label=\"Crates\">\n    <star-input-number variant=\"filled\" [min]=\"0\" />\n  </star-field>\n</div>",
   "configuration/fluid": "<form\n  starFluid\n  class=\"docs-stack\"\n  aria-label=\"Fluid form\"\n  (submit)=\"$event.preventDefault()\"\n>\n  <star-cascade-select ariaLabel=\"Region\" [options]=\"regions\" optionLabel=\"name\" />\n  <star-input-number ariaLabel=\"Quantity\" [value]=\"3\" />\n  <star-select-button ariaLabel=\"Delivery\" [options]=\"deliveries\" [value]=\"'Standard'\" />\n  <star-button type=\"submit\">Save order</star-button>\n  <div starFluid=\"false\">\n    <star-button variant=\"secondary\" type=\"button\">Cancel</star-button>\n    <star-cascade-select\n      fluid\n      ariaLabel=\"Warehouse\"\n      [options]=\"regions\"\n      optionLabel=\"name\"\n    />\n  </div>\n</form>",
-  "configuration/key-filter": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Quantity\">\n    <input starInput starKeyFilter=\"int\" inputmode=\"numeric\" />\n  </star-field>\n  <star-field label=\"Color code (hex)\">\n    <input starInput starKeyFilter=\"hex\" maxlength=\"6\" />\n  </star-field>\n  <star-field\n    label=\"Reference\"\n    [error]=\"referenceValid() ? '' : 'Use letters, digits and the underscore only.'\"\n  >\n    <input\n      starInput\n      starKeyFilter=\"alphanum\"\n      validateOnly\n      (validChange)=\"referenceValid.set($event)\"\n    />\n  </star-field>\n</div>",
+  "configuration/key-filter": "<div class=\"docs-stack docs-stack--narrow\">\n  <star-field label=\"Quantity\">\n    <input starInput starKeyFilter=\"pint\" inputmode=\"numeric\" announceRefused />\n  </star-field>\n  <star-field label=\"Color code (hex)\">\n    <input starInput starKeyFilter=\"hex\" maxlength=\"6\" />\n  </star-field>\n  <star-field\n    label=\"Reference\"\n    [error]=\"referenceValid() ? '' : 'Use letters, digits and the underscore only.'\"\n  >\n    <input\n      starInput\n      starKeyFilter=\"alphanum\"\n      validateOnly\n      (validChange)=\"referenceValid.set($event)\"\n    />\n  </star-field>\n</div>",
   "configuration/pipes": "<div class=\"docs-stack\">\n  <ul class=\"docs-output\">\n    @for (file of files; track file.name) {\n      <li>\n        <span [innerHTML]=\"file.name | starHighlight: 'report'\"></span>,\n        {{ file.bytes | starFileSize: 'en-US' }}, changed\n        {{ file.changed | starRelativeTime: clock.now() : 'en-US' }} by\n        <abbr [title]=\"file.owner\">{{ file.owner | starInitials }}</abbr>\n      </li>\n    }\n  </ul>\n</div>",
   "configuration/select-defaults": "<div class=\"docs-stack docs-stack--narrow\">\n  <docs-compact-select />\n</div>",
   "confirm/button-order": "<div class=\"docs-row\">\n  <star-button variant=\"secondary\" (pressed)=\"saveDraft()\">Save draft</star-button>\n</div>",

@@ -69,6 +69,7 @@
       "StarAutoCompleteLoader": "type",
       "StarAutoCompleteSearch": "interface",
       "StarAutoCompleteTrailingTemplate": "class",
+      "StarAutoFocus": "class",
       "StarAvatar": "class",
       "StarAvatarGroup": "class",
       "StarBadge": "class",
@@ -493,6 +494,7 @@
       "StarKanbanMove": "interface",
       "StarKanbanSwimlane": "interface",
       "StarKeyFilter": "class",
+      "StarKeyFilterAllowedOptions": "interface",
       "StarKeyFilterPreset": "type",
       "StarKeyFilterRule": "type",
       "StarKeyTipEntry": "interface",
@@ -953,6 +955,8 @@
       "starIsValidPartialDate": "function",
       "starJoinIds": "function",
       "starKanbanApplyMove": "function",
+      "starKeyFilterAllowed": "function",
+      "starKeyFilterValidator": "function",
       "starLayoutGrid": "function",
       "starLayoutTree": "function",
       "starListAriaPosition": "function",
@@ -16081,6 +16085,7 @@
     "exports": {
       "STAR_PIPES": "const",
       "StarAnimateOnScroll": "class",
+      "StarAutoFocus": "class",
       "StarBlockUi": "class",
       "StarClockDisplay": "class",
       "StarClockFace": "type",
@@ -16096,6 +16101,7 @@
       "StarInplaceContent": "class",
       "StarInplaceDisplay": "class",
       "StarKeyFilter": "class",
+      "StarKeyFilterAllowedOptions": "interface",
       "StarKeyFilterPreset": "type",
       "StarKeyFilterRule": "type",
       "StarMeterGroup": "class",
@@ -16122,7 +16128,9 @@
       "StarTerminalEntry": "interface",
       "StarTerminalHandler": "type",
       "StarTimer": "class",
-      "StarTimerState": "type"
+      "StarTimerState": "type",
+      "starKeyFilterAllowed": "function",
+      "starKeyFilterValidator": "function"
     },
     "controls": {
       "StarAnimateOnScroll": {
@@ -16132,6 +16140,22 @@
           {
             "name": "threshold",
             "type": "number"
+          }
+        ],
+        "models": [],
+        "outputs": []
+      },
+      "StarAutoFocus": {
+        "kind": "directive",
+        "selector": "[starAutoFocus]",
+        "inputs": [
+          {
+            "name": "starAutoFocus",
+            "type": "boolean"
+          },
+          {
+            "name": "selectText",
+            "type": "boolean"
           }
         ],
         "models": [],
@@ -16425,6 +16449,14 @@
           },
           {
             "name": "validationMessage",
+            "type": "string | null"
+          },
+          {
+            "name": "announceRefused",
+            "type": "boolean"
+          },
+          {
+            "name": "refusedMessage",
             "type": "string | null"
           }
         ],

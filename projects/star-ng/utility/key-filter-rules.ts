@@ -6,7 +6,9 @@ import type { StarKeyFilterPreset, StarKeyFilterRule } from './key-filter';
 /** The character test of each preset. */
 export const STAR_KEY_FILTER_PRESETS: Readonly<Record<StarKeyFilterPreset, RegExp>> = {
   int: /^[\d-]$/,
+  pint: /^\d$/,
   num: /^[\d.,-]$/,
+  pnum: /^[\d.,]$/,
   money: /^[\d.,\s']$/,
   hex: /^[0-9a-f]$/i,
   alpha: /^[\p{L}\p{M}_]$/u,

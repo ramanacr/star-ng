@@ -12,28 +12,31 @@ import {
   untracked,
 } from '@angular/core';
 import { AbstractControl, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
-import { STAR_UI_TEXT } from '@star-ng/ui/core';
+import { STAR_UI_TEXT, StarAnnouncer } from '@star-ng/ui/core';
 import { starKeyFilterAllows, starKeyFilterClean } from './key-filter-rules';
 
 /**
  * Named character sets of `starKeyFilter` (PrimeNG `pKeyFilter`):
  * - `int`: digits and the minus sign.
+ * - `pint`: digits only (a positive integer, no minus sign).
  * - `num`: digits, minus sign and decimal point (`.` and `,`).
+ * - `pnum`: digits and decimal point (`.` and `,`), no minus sign.
  * - `money`: digits, decimal point (`.` and `,`), space and apostrophe as group separators.
  * - `hex`: 0-9 and a-f.
  * - `alpha`: letters of any script, their combining marks and the underscore.
  * - `alphanum`: letters of any script, combining marks, digits and the underscore.
  * - `email`: letters, digits and `_ . - + @`.
  */
-export type StarKeyFilterPreset = 'int' | 'num' | 'money' | 'hex' | 'alpha' | 'alphanum' | 'email';
+export type StarKeyFilterPreset =
+  'int' | 'pint' | 'num' | 'pnum' | 'money' | 'hex' | 'alpha' | 'alphanum' | 'email';
 
 /** A preset name, or a regular expression that one allowed character matches. */
 export type StarKeyFilterRule = StarKeyFilterPreset | RegExp;
 
 /**
  * Lets the user type only the allowed characters into an `input` or a `textarea` (PrimeNG
- * `pKeyFilter`). The filter is a preset (`int`, `num`, `money`, `hex`, `alpha`, `alphanum`,
- * `email`) or a `RegExp` that one allowed character matches.
+ * `pKeyFilter`). The filter is a preset (`int`, `pint`, `num`, `pnum`, `money`, `hex`, `alpha`,
+ * `alphanum`, `email`) or a `RegExp` that one allowed character matches.
  *
  * ```html
  * <input starInput starKeyFilter="int" aria-label="Quantity" />
@@ -45,6 +48,10 @@ export type StarKeyFilterRule = StarKeyFilterPreset | RegExp;
  *   filtered drop goes to the caret, not to the drop point.
  * - IME composition (Chinese, Japanese, Korean input and accent keys) is never interrupted; after the
  *   composition ends, the characters that are not allowed are removed.
+ * - Control keys and shortcuts (arrows, Backspace, Delete, Tab, Enter, Ctrl/Cmd+A, C, V, X, Z) are
+ *   never blocked: the directive does not listen to `keydown`, only to inserted text.
+ * - `announceRefused`: a screen reader hears a polite message (the `keyFilterRefused` UI text, or
+ *   `refusedMessage`) when a key, a paste or a drop is refused or filtered. Off by default.
  * - `validateOnly`: nothing is blocked, and the value is checked again when it changes (typing, a
  *   form value set by code, a new rule). The directive sets an error instead: `valid()` is false,
  *   the element gets a native validation message (`setCustomValidity`), and a Reactive or template
@@ -72,6 +79,7 @@ export type StarKeyFilterRule = StarKeyFilterPreset | RegExp;
 export class StarKeyFilter implements Validator {
   private readonly host = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
   private readonly text = inject(STAR_UI_TEXT);
+  private readonly announcer = inject(StarAnnouncer);
 
   /** The allowed characters: a preset name or a `RegExp` for one character. */
   readonly starKeyFilter = input.required<StarKeyFilterRule>();
@@ -79,6 +87,13 @@ export class StarKeyFilter implements Validator {
   readonly validateOnly = input(false, { transform: booleanAttribute });
   /** Message of the native validation error with `validateOnly`. Default: the `keyFilterInvalid` UI text. */
   readonly validationMessage = input<string | null>(null);
+  /**
+   * Announces a polite screen-reader message when typed, pasted or dropped text is refused or
+   * filtered (not with `validateOnly`). Repeats within one second are read once. Default `false`.
+   */
+  readonly announceRefused = input(false, { transform: booleanAttribute });
+  /** Text of the `announceRefused` message. Default: the `keyFilterRefused` UI text. */
+  readonly refusedMessage = input<string | null>(null);
   /** Emits with `validateOnly` when the result of the check changes: `true` when the value has only allowed characters. */
   readonly validChange = output<boolean>();
 
@@ -114,7 +129,10 @@ export class StarKeyFilter implements Validator {
     }
     if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') return; // `paste` and `drop` handle them.
     const text = event.data ?? event.dataTransfer?.getData('text/plain') ?? '';
-    if (text && !starKeyFilterAllows(this.starKeyFilter(), text)) event.preventDefault();
+    if (text && !starKeyFilterAllows(this.starKeyFilter(), text)) {
+      event.preventDefault();
+      this.announceRefusal();
+    }
   }
 
   protected onPaste(raw: Event): void {
@@ -136,6 +154,15 @@ export class StarKeyFilter implements Validator {
     if (starKeyFilterAllows(this.starKeyFilter(), text)) return;
     event.preventDefault();
     this.insert(starKeyFilterClean(this.starKeyFilter(), text));
+    this.announceRefusal();
+  }
+
+  /** With `announceRefused`: tells screen-reader users that some text was not inserted. */
+  private announceRefusal(): void {
+    if (!this.announceRefused()) return;
+    void this.announcer.announce(this.refusedMessage() ?? this.text.keyFilterRefused, 'polite', {
+      source: 'starKeyFilter',
+    });
   }
 
   protected onCompositionEnd(): void {
@@ -160,6 +187,7 @@ export class StarKeyFilter implements Validator {
       }
     }
     element.dispatchEvent(new Event('input', { bubbles: true }));
+    this.announceRefusal();
   }
 
   /** Checks the current value (with `validateOnly`). The `input` event calls it. */

@@ -11,7 +11,7 @@ import { StarField, StarInput } from '@star-ng/ui/field';
 import { StarInputNumber } from '@star-ng/ui/input-number';
 import { provideStarSelectDefaults, StarCascadeSelect, StarSelect } from '@star-ng/ui/select';
 import { StarSelectButton } from '@star-ng/ui/select-button';
-import { STAR_PIPES, StarCopy, StarKeyFilter } from '@star-ng/ui/utility';
+import { STAR_PIPES, StarAutoFocus, StarCopy, StarKeyFilter } from '@star-ng/ui/utility';
 import { DOCS, DocsRow } from '../shared/docs';
 
 /** A select whose defaults come from `provideStarSelectDefaults` on this component. */
@@ -43,6 +43,7 @@ export class DocsCompactSelect {
     StarInput,
     StarCopy,
     StarKeyFilter,
+    StarAutoFocus,
     STAR_PIPES,
     StarFluid,
     StarCascadeSelect,
@@ -330,20 +331,31 @@ export class DocsCompactSelect {
       <h2>Key filter</h2>
       <p>
         <code>starKeyFilter</code> lets the user type only some characters (PrimeNG
-        <code>pKeyFilter</code>). Use a preset (<code>int</code>, <code>num</code>,
-        <code>money</code>, <code>hex</code>, <code>alpha</code>, <code>alphanum</code>,
-        <code>email</code>) or a regular expression for one character. A paste inserts only the
-        allowed characters. An input method (IME) composition is never interrupted. With
-        <code>validateOnly</code> nothing is blocked: the field gets an error instead.
+        <code>pKeyFilter</code>). Use a preset (<code>int</code>, <code>pint</code>,
+        <code>num</code>, <code>pnum</code>, <code>money</code>, <code>hex</code>,
+        <code>alpha</code>, <code>alphanum</code>, <code>email</code>; <code>pint</code> and
+        <code>pnum</code> have no minus sign) or a regular expression for one character. A paste
+        inserts only the allowed characters. An input method (IME) composition is never interrupted,
+        and control keys and shortcuts (arrows, Backspace, Tab, Ctrl+A, C, V, X, Z) are never
+        blocked. With <code>validateOnly</code> nothing is blocked: the field gets an error instead.
+        With <code>announceRefused</code> a screen reader hears a polite message when text is
+        refused (the <code>keyFilterRefused</code> UI text, or <code>refusedMessage</code>).
       </p>
+      <p>
+        The same rule checks a whole value in a form: <code>starKeyFilterValidator(rule)</code> for
+        reactive and template forms (error <code>starKeyFilter</code>), and
+        <code>starKeyFilterAllowed(path, rule)</code> in the schema of a Signal Forms
+        <code>form()</code> (error kind <code>'starKeyFilter'</code>).
+      </p>
+      <docs-code [code]="keyFilterFormsCode" label="Key filter validators" />
       <docs-example
         heading="Filtered fields"
         source="configuration/key-filter"
-        note="The quantity takes digits and the minus sign, the color code takes 0-9 and a-f. The reference field only checks: type a space to see the error."
+        note="The quantity takes digits only and announces a refused key to screen readers, the color code takes 0-9 and a-f. The reference field only checks: type a space to see the error."
       >
         <div class="docs-stack docs-stack--narrow">
           <star-field label="Quantity">
-            <input starInput starKeyFilter="int" inputmode="numeric" />
+            <input starInput starKeyFilter="pint" inputmode="numeric" announceRefused />
           </star-field>
           <star-field label="Color code (hex)">
             <input starInput starKeyFilter="hex" maxlength="6" />
@@ -359,6 +371,47 @@ export class DocsCompactSelect {
               (validChange)="referenceValid.set($event)"
             />
           </star-field>
+        </div>
+      </docs-example>
+
+      <h2>Auto focus</h2>
+      <p>
+        <code>starAutoFocus</code> focuses its element once it is rendered and visible (PrimeNG
+        <code>pAutoFocus</code>), also when <code>&#64;if</code> adds it later or when it is in an
+        overlay. On a control host such as <code>star-select</code> the first focusable element
+        inside gets the focus. <code>selectText</code> selects the text of an input. It focuses once
+        per appearance, never when the focus has moved since the element appeared, and nothing when
+        <code>[starAutoFocus]</code> is false.
+      </p>
+      <p>
+        Order in <code>star-dialog</code>, <code>star-drawer</code>, the bottom sheet and
+        <code>star-popover</code>: the directive marks the element with <code>data-autofocus</code>.
+        The container opens and moves the focus to it; the directive then only selects the text.
+        With <code>focusOnShow</code> false the dialog box takes the focus first, and the directive
+        moves it to the element.
+      </p>
+      <docs-example
+        heading="Focus a field when it appears"
+        source="configuration/auto-focus"
+        note="Rename shows a field with the name selected; Done hides it."
+      >
+        <div class="docs-stack docs-stack--narrow">
+          @if (renaming()) {
+            <star-field label="Project name">
+              <input
+                starInput
+                starAutoFocus
+                selectText
+                #nameField
+                [value]="projectName()"
+                (change)="projectName.set(nameField.value)"
+              />
+            </star-field>
+            <star-button variant="secondary" (pressed)="renaming.set(false)">Done</star-button>
+          } @else {
+            <p class="docs-output">Project: {{ projectName() }}</p>
+            <star-button (pressed)="renaming.set(true)">Rename</star-button>
+          }
         </div>
       </docs-example>
 
@@ -384,6 +437,15 @@ export class ConfigurationGuide {
   protected readonly clock = inject(StarClock);
   protected readonly copied = signal('none');
   protected readonly referenceValid = signal(true);
+  protected readonly renaming = signal(false);
+  protected readonly projectName = signal('Harbour office');
+  protected readonly keyFilterFormsCode = `import { starKeyFilterAllowed, starKeyFilterValidator } from '@star-ng/ui/utility';
+
+// Reactive forms: the error { starKeyFilter: true }.
+readonly port = new FormControl('', [starKeyFilterValidator('pint')]);
+
+// Signal Forms: the error kind 'starKeyFilter'.
+readonly order = form(signal({ code: '' }), (path) => starKeyFilterAllowed(path.code, 'hex'));`;
 
   private readonly minute = 60_000;
   protected readonly files = [
