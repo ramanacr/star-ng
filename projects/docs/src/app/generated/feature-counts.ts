@@ -3,7 +3,7 @@
 export const FEATURE_COUNTS = {
   "lib": {
     "input": {
-      "uses": 1482,
+      "uses": 1483,
       "files": 135
     },
     "inputRequired": {
@@ -19,7 +19,7 @@ export const FEATURE_COUNTS = {
       "files": 1
     },
     "output": {
-      "uses": 269,
+      "uses": 270,
       "files": 95
     },
     "viewChild": {
@@ -135,7 +135,7 @@ export const FEATURE_COUNTS = {
       "files": 55
     },
     "booleanAttribute": {
-      "uses": 571,
+      "uses": 572,
       "files": 105
     },
     "numberAttribute": {
@@ -181,7 +181,7 @@ export const FEATURE_COUNTS = {
       "files": 0
     },
     "signal": {
-      "uses": 1062,
+      "uses": 1064,
       "files": 130
     },
     "computed": {
@@ -285,6 +285,6 @@ export const FEATURE_COUNTS = {
       "files": 0
     }
   },
-  "specFiles": 299,
+  "specFiles": 300,
   "pages": 151
 } as const;

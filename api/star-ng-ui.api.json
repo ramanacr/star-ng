@@ -3178,6 +3178,10 @@
             "type": "readonly StarChartResponsiveRule[] | undefined"
           },
           {
+            "name": "legendSelectsPoint",
+            "type": "boolean"
+          },
+          {
             "name": "plugins",
             "type": "readonly StarChartPlugin[]"
           },
@@ -3209,6 +3213,10 @@
         "outputs": [
           {
             "name": "pointSelect",
+            "type": "StarChartPointSelectEvent"
+          },
+          {
+            "name": "legendSelect",
             "type": "StarChartPointSelectEvent"
           }
         ]

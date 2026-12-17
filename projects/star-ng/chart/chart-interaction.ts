@@ -14,7 +14,10 @@ export interface StarChartPointInfo {
   readonly label: string;
 }
 
-/** Event of `pointSelect`: a click on a data point, or Enter or Space on a focused one. */
+/**
+ * Event of `pointSelect` (a click on a data point, or Enter or Space on a focused one) and of
+ * `legendSelect` (a legend item).
+ */
 export interface StarChartPointSelectEvent {
   readonly seriesIndex: number;
   readonly index: number;

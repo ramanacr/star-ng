@@ -3668,6 +3668,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Options by chart width (`responsive`), over all the other options."
       },
       {
+        "name": "legendSelectsPoint",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Doughnut and pie: a legend row also selects its slice, as a click on the slice does (it emits `pointSelect` and updates `selected`). `false`: the row emits only `legendSelect`. Default `true`. A series legend item is not a point, so it never emits `pointSelect`."
+      },
+      {
         "name": "plugins",
         "type": "readonly StarChartPlugin[]",
         "default": "[]",
@@ -3721,6 +3728,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": null,
         "required": false,
         "description": "A data point was clicked, or Enter or Space was pressed on a focused one. PrimeNG `onDataSelect`."
+      },
+      {
+        "name": "legendSelect",
+        "type": "StarChartPointSelectEvent",
+        "default": null,
+        "required": false,
+        "description": "A legend item was clicked, or Enter or Space was pressed on it. Doughnut and pie: the slice (`seriesIndex` 0, `index` the slice, `value` its value), as `pointSelect` gives it. A chart with series: `seriesIndex` is the series, `index` is -1 and `value` is 0 (the item stands for the whole series); the item still hides or shows its series first."
       }
     ],
     "parts": [
@@ -26159,6 +26173,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "chart/horizontal": "<star-chart\n  type=\"bar\"\n  horizontal\n  title=\"Orders per region\"\n  [labels]=\"longRegions\"\n  [series]=\"regionChannels\"\n/>",
   "chart/interaction": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders per month, interactive\"\n    [labels]=\"months\"\n    [series]=\"orders\"\n    (pointSelect)=\"picked.set($event)\"\n  >\n    <ng-template starChartTooltip let-points let-label=\"label\">\n      <span class=\"star-chart__tip-title\">{{ label }}</span>\n      @for (point of points; track point.seriesIndex) {\n        <span class=\"star-chart__tip-row\"\n          >{{ point.series }}: {{ point.value }} orders</span\n        >\n      }\n    </ng-template>\n  </star-chart>\n  <p class=\"docs-output\" role=\"status\">\n    Selected:\n    {{\n      picked()\n        ? orders[picked()!.seriesIndex].label +\n          ', ' +\n          months[picked()!.index] +\n          ': ' +\n          picked()!.value\n        : 'none'\n    }}\n  </p>\n</div>",
   "chart/legend": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"line\"\n    title=\"Orders by channel\"\n    [labels]=\"months\"\n    [series]=\"channelOrders\"\n    [(hiddenSeries)]=\"hiddenChannels\"\n    legendPosition=\"end\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Hidden series: {{ hiddenChannels().join(', ') || 'none' }}\n  </p>\n</div>",
+  "chart/legend-select": "<div class=\"docs-stack\">\n  <star-chart\n    type=\"doughnut\"\n    title=\"Revenue by region, legend selection\"\n    [labels]=\"regions\"\n    [series]=\"revenue\"\n    [legendSelectsPoint]=\"false\"\n    (legendSelect)=\"legendPicked.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    From the legend:\n    {{\n      legendPicked()\n        ? regions[legendPicked()!.index] + ': ' + legendPicked()!.value\n        : 'none'\n    }}\n  </p>\n</div>",
   "chart/line": "<star-chart\n  type=\"line\"\n  title=\"Orders per month, line\"\n  [labels]=\"months\"\n  [series]=\"orders\"\n/>",
   "chart/long-labels": "<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"stacked-bar\"\n    title=\"Orders by region\"\n    [labels]=\"longRegions\"\n    [series]=\"regionChannels\"\n  />\n</div>\n<div class=\"docs-chart-narrow\">\n  <star-chart\n    type=\"radar\"\n    title=\"Detailed ratings\"\n    [labels]=\"longCriteria\"\n    [series]=\"ratings\"\n  />\n</div>",
   "chart/motion": "<star-chart\n  type=\"bar\"\n  title=\"Tickets per team, select to compare\"\n  [labels]=\"teams\"\n  [series]=\"tickets\"\n  selectionMode=\"multiple\"\n  [(selected)]=\"selectedPoints\"\n  [responsive]=\"narrowLegend\"\n  [animation]=\"slowMotion\"\n/>\n<p class=\"docs-output\" role=\"status\">Selected: {{ selectedText() }}</p>",

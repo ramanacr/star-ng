@@ -4,6 +4,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- Chart: the output `legendSelect` and the input `legendSelectsPoint`. A click, Enter or Space on a legend item emits `legendSelect` with the event type of `pointSelect` (`StarChartPointSelectEvent`). In a doughnut or pie it is the slice of the row (`seriesIndex` 0, `index`, `value`). In a chart with series the item still hides or shows its series, and the event carries the series (`seriesIndex`, `index` -1, `value` 0). A doughnut or pie row also selects its slice and emits `pointSelect`, as in rc.2; `legendSelectsPoint` (default `true`) set to `false` makes the row emit only `legendSelect`. The legend items stay buttons named by their text. The docs have the example "Legend selection" ([#288](https://github.com/ramanacr/star-ng/issues/288)).
+
 ## [1.0.0-rc.2] - 2026-12-13
 
 This section is the third 1.0 release candidate (`1.0.0-rc.2`, dist-tag `next`). It adds `prompt()` and `alert()` to `StarConfirmService`, transition presets for dialogs and state signals on `StarDialogRef`. It also fixes the description of the confirm dialog for screen readers: with a header, VoiceOver read only the header, not the question. In Safari, an inline menu no longer pulls VoiceOver into it when the page loads. NVDA, VoiceOver and Orca now run in CI ([#36](https://github.com/ramanacr/star-ng/issues/36)). These are additions to the 1.0 contract, so an app that runs on 1.0.0-rc.1 runs unchanged. The one exception is an app that implements the whole `StarUiText` interface itself: it adds the new key `alertAccept`. There is nothing to migrate.

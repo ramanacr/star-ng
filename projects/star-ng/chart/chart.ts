@@ -352,7 +352,8 @@ interface AnnotationMark {
         @if (legendShown()) {
           @if (round()) {
             <!-- Doughnut and pie: one row per slice. A row highlights its slice on hover and
-                 focus (and the slice its row); a click or Enter selects the slice. -->
+                 focus (and the slice its row); a click, Enter or Space emits legendSelect and,
+                 with legendSelectsPoint, selects the slice. -->
             <ul
               data-star-part="legend"
               class="star-chart__legend star-chart__legend--rows"
@@ -370,7 +371,7 @@ interface AnnotationMark {
                     (mouseleave)="hover.set(null)"
                     (focus)="hover.set(i)"
                     (blur)="hover.set(null)"
-                    (click)="selectSlice(i)"
+                    (click)="onSliceRow(i)"
                   >
                     @if (legendTemplate(); as custom) {
                       <ng-container
@@ -415,7 +416,8 @@ interface AnnotationMark {
               }
             </ul>
           } @else {
-            <!-- Each series name is a toggle button: pressed while the series is shown. -->
+            <!-- Each series name is a toggle button: pressed while the series is shown. A click,
+                 Enter or Space toggles the series and emits legendSelect. -->
             <ul
               data-star-part="legend"
               class="star-chart__legend star-chart__legend--toggle"
@@ -428,7 +430,7 @@ interface AnnotationMark {
                     type="button"
                     class="star-chart__legend-item"
                     [attr.aria-pressed]="!item.hidden"
-                    (click)="toggleSeries(item.slot)"
+                    (click)="onSeriesItem(item.slot)"
                   >
                     @if (legendTemplate(); as custom) {
                       <ng-container
@@ -1623,6 +1625,19 @@ export class StarChart {
    * `onDataSelect`.
    */
   readonly pointSelect = output<StarChartPointSelectEvent>();
+  /**
+   * A legend item was clicked, or Enter or Space was pressed on it. Doughnut and pie: the slice
+   * (`seriesIndex` 0, `index` the slice, `value` its value), as `pointSelect` gives it. A chart
+   * with series: `seriesIndex` is the series, `index` is -1 and `value` is 0 (the item stands
+   * for the whole series); the item still hides or shows its series first.
+   */
+  readonly legendSelect = output<StarChartPointSelectEvent>();
+  /**
+   * Doughnut and pie: a legend row also selects its slice, as a click on the slice does (it
+   * emits `pointSelect` and updates `selected`). `false`: the row emits only `legendSelect`.
+   * Default `true`. A series legend item is not a point, so it never emits `pointSelect`.
+   */
+  readonly legendSelectsPoint = input(true, { transform: booleanAttribute });
   /** Plugins that draw under or over the plot (`StarChartPlugin`). PrimeNG `plugins`. */
   readonly plugins = input<readonly StarChartPlugin[]>([]);
   /** Bumped by `refresh()`: the plugins draw again. */
@@ -1929,10 +1944,21 @@ export class StarChart {
     };
   });
 
-  /** A doughnut or pie legend row was pressed: select its slice. */
-  protected selectSlice(index: number): void {
+  /**
+   * A doughnut or pie legend row was pressed: emit `legendSelect` and, with
+   * `legendSelectsPoint`, select its slice.
+   */
+  protected onSliceRow(index: number): void {
     const point = this.pointRows()[0]?.[index];
-    if (point) this.selectPoint(point);
+    if (!point) return;
+    this.legendSelect.emit({ seriesIndex: point.seriesIndex, index, value: point.value });
+    if (this.legendSelectsPoint()) this.selectPoint(point);
+  }
+
+  /** A series legend item was pressed: hide or show the series, then emit `legendSelect`. */
+  protected onSeriesItem(slot: number): void {
+    this.toggleSeries(slot);
+    this.legendSelect.emit({ seriesIndex: slot, index: -1, value: 0 });
   }
 
   protected readonly lineWidth = computed(() => {
