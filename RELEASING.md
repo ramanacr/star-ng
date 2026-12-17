@@ -163,9 +163,12 @@ npm. A red `verify published package` does not change that.
 2. If the command prints the version, the registry was only slow. Re-run only the failed job:
    Actions, open the run, "Re-run failed jobs" (or the "Re-run" button of that job), or
    `gh run rerun <run-id> --job <job-id>`. The job needs no approval and does not publish.
-3. If the log shows "no verified provenance attestation" or a signature error, check the
+3. If `npm audit signatures` failed with `404 Not Found` on `/-/npm/v1/attestations/...`, the
+   registry had the version but not yet its provenance attestation. This happened in the
+   1.0.0-rc.2 run. Re-run only the failed job, as in step 2.
+4. If the log shows "no verified provenance attestation" or a signature error, check the
    Trusted Publisher settings on npmjs.com (repository, workflow file name, environment).
-4. If the version never appears, see "When a publish fails" below.
+5. If the version never appears, see "When a publish fails" below.
 
 A publish can never be repeated for the same version. Do not re-run the job `publish to npm`
 after it succeeded. It would fail, because npm rejects an existing version.
