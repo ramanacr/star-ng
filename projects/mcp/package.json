@@ -1,6 +1,6 @@
 {
   "name": "@star-ng/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for StarNG (@star-ng/ui): gives coding agents the setup, API, examples and a markup check of the StarNG Angular controls.",
   "license": "MIT",
   "type": "module",
