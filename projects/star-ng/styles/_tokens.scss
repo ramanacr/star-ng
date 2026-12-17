@@ -58,9 +58,12 @@
     // Glow under a primary button. `none` by default; a product can set a colored glow.
     --star-shadow-glow-primary: none;
     // Focus rings: `--star-focus-ring` for text controls and buttons,
-    // `--star-focus-ring-primary` for controls that fill with the primary color.
-    --star-focus-ring: 0 0 0 4px rgba(3, 105, 161, 0.18);
-    --star-focus-ring-primary: 0 0 0 4px rgba(79, 70, 229, 0.2);
+    // `--star-focus-ring-primary` for controls that fill with the primary color. Two opaque
+    // rings: a 2px gap in the surface color, then 2px of the accent or primary color, so the
+    // indicator keeps 3:1 against the surface (WCAG 1.4.11, 2.4.13) on any background.
+    // `tools/focus-ring-contrast.test.mjs` checks the contrast.
+    --star-focus-ring: 0 0 0 2px var(--star-surface), 0 0 0 4px var(--star-accent);
+    --star-focus-ring-primary: 0 0 0 2px var(--star-surface), 0 0 0 4px var(--star-primary);
 
     // Glass and scrims
     --star-glass-surface: rgba(255, 255, 255, 0.7);
@@ -134,8 +137,8 @@
     --star-text-muted: #94a3b8;
     --star-text-soft: #64748b;
 
-    --star-focus-ring: 0 0 0 4px rgba(56, 189, 248, 0.25);
-    --star-focus-ring-primary: 0 0 0 4px rgba(129, 140, 248, 0.3);
+    --star-focus-ring: 0 0 0 2px var(--star-surface), 0 0 0 4px var(--star-accent);
+    --star-focus-ring-primary: 0 0 0 2px var(--star-surface), 0 0 0 4px var(--star-primary);
 
     --star-glass-surface: rgba(255, 255, 255, 0.04);
     --star-glass-surface-strong: rgba(25, 29, 36, 0.92);
