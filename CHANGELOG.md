@@ -4,6 +4,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.0-rc.3] - 2026-12-17
+
+This section is the fourth 1.0 release candidate (`1.0.0-rc.3`, dist-tag `next`). It adds the features that an app needs to move its forms, charts, image cropping and rich text to StarNG: a select without the check mark, date pickers without the calendar button and with a default month, key filter presets and validators, an auto focus directive, a legend event on charts, a crop mode for the image editor, and in the editor inserts from code, literal colors for e-mail, the inline styles of other editors, a font select, an optional menu bar, special characters, anchors, date and time, show blocks and preview. It also adds color presets to the theme factory and makes the primary focus ring of its themes opaque. These are additions to the 1.0 contract, so an app that runs on 1.0.0-rc.2 runs unchanged. Two exceptions: an app that implements the whole `StarUiText` interface itself adds the new keys listed below, and the editor sanitizer now keeps more validated inline styles by default (limit them with `sanitize.styles`). There is nothing to migrate.
+
 ### Added
 
 - Chart: the output `legendSelect` and the input `legendSelectsPoint`. A click, Enter or Space on a legend item emits `legendSelect` with the event type of `pointSelect` (`StarChartPointSelectEvent`). In a doughnut or pie it is the slice of the row (`seriesIndex` 0, `index`, `value`). In a chart with series the item still hides or shows its series, and the event carries the series (`seriesIndex`, `index` -1, `value` 0). A doughnut or pie row also selects its slice and emits `pointSelect`, as in rc.2; `legendSelectsPoint` (default `true`) set to `false` makes the row emit only `legendSelect`. The legend items stay buttons named by their text. The docs have the example "Legend selection" ([#288](https://github.com/ramanacr/star-ng/issues/288)).
