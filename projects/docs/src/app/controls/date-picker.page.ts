@@ -45,7 +45,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Single date"
         source="date-picker/basic"
         [script]="basicScript"
-        note="The value is a Date at local midnight, or null. firstDayOfWeek='1' starts the week on Monday. showButtonBar adds the Today and Clear buttons. Arrow down on the field, or the calendar button, opens the popup."
+        note="The value is a Date at local midnight, or null. firstDayOfWeek='1' starts the week on Monday. showButtonBar adds the Today and Clear buttons. Arrow down on the field, or the calendar button, opens the popup (showButton='false' leaves the button out)."
       >
         <div class="docs-stack">
           <star-date-picker
@@ -109,6 +109,71 @@ import { DOCS, DocsRow } from '../shared/docs';
             ariaLabel="Pick-up date"
           />
           <p class="docs-output" role="status">Pick-up: {{ iso(slot()) }}</p>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Without the calendar button"
+        source="date-picker/no-button"
+        [script]="noButtonScript"
+        note="showButton='false' leaves out the calendar button, and the text field takes its width. The popup still opens with Arrow down or Alt + Arrow down in the field, and from code with openPanel() (here the Open calendar button outside the field). openOnClick also opens it with a click in the field; a second click closes it. Set both for the app with provideStarDatePickerDefaults({ showButton: false, openOnClick: true })."
+      >
+        <div class="docs-stack">
+          <star-date-picker
+            [(value)]="plainDate"
+            [showButton]="false"
+            openOnClick
+            locale="en-GB"
+            ariaLabel="Order date, opens on click"
+          />
+          <div class="docs-row">
+            <star-date-picker
+              #keyedPicker
+              [(value)]="keyedDate"
+              [showButton]="false"
+              locale="en-GB"
+              ariaLabel="Order date, keyboard only"
+            />
+            <button
+              type="button"
+              class="star-btn star-btn--secondary"
+              (click)="keyedPicker.openPanel()"
+            >
+              Open calendar
+            </button>
+          </div>
+          <p class="docs-output" role="status">
+            On click: {{ iso(plainDate()) }}. Keyboard: {{ iso(keyedDate()) }}
+          </p>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Default month"
+        source="date-picker/default-date"
+        [script]="defaultDateScript"
+        note="defaultDate is the month that the popup shows while the value is empty, for dates that are usually far from today. It never sets the value. Both fields open on September 2027. A date outside minDate and maxDate opens the nearest allowed month: the second field allows dates up to 30 June 2027 only, so it opens on June 2027. With a value, the popup opens on the month of the value. The input is on the single, the range and the multiple-date picker."
+      >
+        <div class="docs-stack">
+          <star-date-picker
+            [(value)]="plannedDate"
+            [defaultDate]="plannedMonth"
+            locale="en-GB"
+            ariaLabel="Planned date"
+            showClear
+          />
+          <star-date-range-picker
+            [(value)]="plannedRange"
+            [defaultDate]="plannedMonth"
+            [maxDate]="periodEnd"
+            locale="en-GB"
+            ariaLabel="Planned period"
+            showClear
+          />
+          <p class="docs-output" role="status">
+            Planned: {{ iso(plannedDate()) }}. Period: {{ iso(plannedRange()?.start) }} to
+            {{ iso(plannedRange()?.end) }}
+          </p>
         </div>
       </docs-example>
 
@@ -818,6 +883,12 @@ export class DatePickerPageContent {
   ]);
 
   protected readonly slot = signal<Date | null>(new Date(2026, 10, 18));
+  protected readonly plainDate = signal<Date | null>(null);
+  protected readonly keyedDate = signal<Date | null>(null);
+  protected readonly plannedDate = signal<Date | null>(null);
+  protected readonly plannedRange = signal<StarDateRange | null>(null);
+  protected readonly plannedMonth = new Date(2027, 8, 1);
+  protected readonly periodEnd = new Date(2027, 5, 30);
   protected readonly minDate = new Date(2026, 10, 3);
   protected readonly maxDate = new Date(2026, 10, 27);
   protected readonly weekend: readonly number[] = [0, 6];
@@ -978,6 +1049,16 @@ readonly weekend: readonly number[] = [0, 6];
 readonly closedDays: readonly Date[] = [new Date(2026, 10, 11)];
 // Any other rule: here the first day of a month is not available.
 readonly isMonthStart = (date: Date) => date.getDate() === 1;`;
+  protected readonly noButtonScript = `readonly plainDate = signal<Date | null>(null);
+readonly keyedDate = signal<Date | null>(null);
+// The second picker has the template reference #keyedPicker:
+// <button type="button" (click)="keyedPicker.openPanel()">Open calendar</button>`;
+  protected readonly defaultDateScript = `readonly plannedDate = signal<Date | null>(null);
+readonly plannedRange = signal<StarDateRange | null>(null);
+// The popup opens on September 2027 while the value is empty.
+readonly plannedMonth = new Date(2027, 8, 1);
+// The period must end by 30 June 2027: its popup opens on June 2027.
+readonly periodEnd = new Date(2027, 5, 30);`;
   protected readonly formatScript = `readonly invoiceDate = signal<Date | null>(new Date(2026, 10, 17));
 readonly longFormat: Intl.DateTimeFormatOptions = {
   day: '2-digit',
@@ -1148,7 +1229,10 @@ readonly iso = (date: Date | null) => (date ? isoDay(date) : 'none');
     },
   ];
   protected readonly keyboard: readonly DocsRow[] = [
-    { name: 'Arrow down / Alt + Arrow down', description: 'In the field: opens the popup.' },
+    {
+      name: 'Arrow down / Alt + Arrow down',
+      description: 'In the field: opens the popup, also when showButton is false.',
+    },
     { name: 'Enter', description: 'In the field: applies the typed text.' },
     { name: 'Escape', description: 'Closes the popup. The focus goes back to the field.' },
     { name: 'Arrow left / Arrow right', description: 'In the calendar: previous or next day.' },

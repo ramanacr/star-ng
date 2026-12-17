@@ -4550,6 +4550,10 @@
             "type": "StarDateRange | null"
           },
           {
+            "name": "defaultDate",
+            "type": "Date | null"
+          },
+          {
             "name": "minDate",
             "type": "Date | null"
           },
@@ -4747,6 +4751,18 @@
           {
             "name": "readonlyInput",
             "type": "boolean"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null"
           },
           {
             "name": "size",
@@ -4986,6 +5002,21 @@
           {
             "name": "readonlyInput",
             "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -5280,6 +5311,21 @@
           {
             "name": "readonlyInput",
             "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -5583,6 +5629,21 @@
             "inheritedFrom": "StarDateInputBase"
           },
           {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
             "name": "size",
             "type": "'sm' | 'md'",
             "inheritedFrom": "StarDateInputBase"
@@ -5858,6 +5919,21 @@
           {
             "name": "readonlyInput",
             "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "showButton",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "openOnClick",
+            "type": "boolean",
+            "inheritedFrom": "StarDateInputBase"
+          },
+          {
+            "name": "defaultDate",
+            "type": "Date | null",
             "inheritedFrom": "StarDateInputBase"
           },
           {
@@ -13336,6 +13412,10 @@
           },
           {
             "name": "selectOnFocus",
+            "type": "boolean"
+          },
+          {
+            "name": "checkmark",
             "type": "boolean"
           },
           {

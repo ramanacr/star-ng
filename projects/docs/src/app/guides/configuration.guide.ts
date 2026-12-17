@@ -512,12 +512,12 @@ readonly files = [
     {
       name: 'STAR_SELECT_DEFAULTS, provideStarSelectDefaults',
       description:
-        'appendTo, size, filterMatchMode, filterLocale, scrollHeight, showClear. Select, multi-select, autocompletes, cascade select (size, showClear) and listbox (filter, scrollHeight).',
+        'appendTo, size, filterMatchMode, filterLocale, scrollHeight, showClear, checkmark. Select (also checkmark), multi-select, autocompletes, cascade select (size, showClear) and listbox (filter, scrollHeight).',
     },
     {
       name: 'STAR_DATE_PICKER_DEFAULTS, provideStarDatePickerDefaults',
       description:
-        'locale, size, firstDayOfWeek, hourFormat, showButtonBar, showWeek, datePattern, shortcuts (the keys of the date shortcuts, or false).',
+        'locale, size, firstDayOfWeek, hourFormat, showButtonBar, showWeek, datePattern, shortcuts (the keys of the date shortcuts, or false), timePanel, showButton (false hides the calendar button), openOnClick.',
     },
     {
       name: 'STAR_TABLE_DEFAULTS, provideStarTableDefaults',

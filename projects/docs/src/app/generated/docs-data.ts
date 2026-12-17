@@ -2705,6 +2705,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": ""
       },
       {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the calendar shows while nothing is selected (default: the month of today). It never selects a day. A date before `minDate` or after `maxDate` shows the month of that limit. PrimeNG `defaultDate`."
+      },
+      {
         "name": "minDate",
         "type": "Date | null",
         "default": "null",
@@ -5337,6 +5344,27 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "Disables typing; the date can only be picked."
       },
       {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`."
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`."
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`."
+      },
+      {
         "name": "size",
         "type": "'sm' | 'md'",
         "default": "'md'",
@@ -5726,6 +5754,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Disables typing; the date can only be picked.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -6199,6 +6251,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Disables typing; the date can only be picked.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -15087,6 +15163,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "inheritedFrom": "StarDateInputBase"
       },
       {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
         "name": "size",
         "type": "'sm' | 'md'",
         "default": "'md'",
@@ -17201,6 +17301,30 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Disables typing; the date can only be picked.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "showButton",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Shows the calendar button at the end of the field (default `true`). PrimeNG `showIcon`. With `false` the button is not rendered and the text field takes its width; the popup still opens with Alt+Down arrow or Down arrow in the field, with `openPanel()`, and with a click in the field when `openOnClick` is set. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "openOnClick",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "A click in the text field opens the popup, and a second click closes it (default `false`), as with `readonlyInput`. Useful with `showButton` set to `false`. Set it for the app with `provideStarDatePickerDefaults`.",
+        "inheritedFrom": "StarDateInputBase"
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date | null",
+        "default": "null",
+        "required": false,
+        "description": "The month that the popup shows while the value is empty (default: the month of today), for dates that are usually far from today, such as a date of birth. It never sets or emits the value. A date before `minDate` or after `maxDate` opens the month of that limit. With a value, the popup opens on the month of the value. PrimeNG `defaultDate`.",
         "inheritedFrom": "StarDateInputBase"
       },
       {
@@ -20279,6 +20403,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "Moving the active option with the keys also chooses it, and the panel stays open (default `false`). PrimeNG `selectOnFocus`. Only on `star-select`: the multi-select toggles options and the autocomplete would rewrite the typed text."
+      },
+      {
+        "name": "checkmark",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "description": "Draws a check icon next to the selected option (default `true`). With `false` the option is marked only by the selected fill: no icon, and no space is kept for it; the option still has `aria-selected=\"true\"`. PrimeNG `checkmark`. Set it for the app with `provideStarSelectDefaults({ checkmark: false })`. Only on `star-select`: the multi-select and the listbox mark their options with checkboxes."
       },
       {
         "name": "pt",
@@ -26234,6 +26365,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "date-picker/basic": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"delivery\"\n    locale=\"en-GB\"\n    [firstDayOfWeek]=\"1\"\n    ariaLabel=\"Delivery date\"\n    showButtonBar\n  />\n  <p class=\"docs-output\" role=\"status\">Delivery: {{ iso(delivery()) }}</p>\n</div>",
   "date-picker/data-type": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"issuedOn\"\n    locale=\"en-GB\"\n    dataType=\"string\"\n    ariaLabel=\"Invoice issued on\"\n  />\n  <star-date-range-picker\n    [(value)]=\"billingPeriod\"\n    locale=\"en-GB\"\n    dataType=\"string\"\n    ariaLabel=\"Billing period\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Issued: {{ issuedOn() ?? 'none' }}. Period: {{ billingPeriod()?.start ?? 'none' }} to\n    {{ billingPeriod()?.end ?? 'none' }}\n  </p>\n</div>",
   "date-picker/date-pattern": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"dispatchAt\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    dataType=\"string\"\n    showTime\n    ariaLabel=\"Dispatch time\"\n  />\n  <star-date-range-picker\n    [(value)]=\"projectPhase\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    ariaLabel=\"Project phase\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Dispatch: {{ dispatchAt() ?? 'none' }}. Phase:\n    {{ iso(projectPhase()?.start ?? null) }} to {{ iso(projectPhase()?.end ?? null) }}\n  </p>\n</div>",
+  "date-picker/default-date": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"plannedDate\"\n    [defaultDate]=\"plannedMonth\"\n    locale=\"en-GB\"\n    ariaLabel=\"Planned date\"\n    showClear\n  />\n  <star-date-range-picker\n    [(value)]=\"plannedRange\"\n    [defaultDate]=\"plannedMonth\"\n    [maxDate]=\"periodEnd\"\n    locale=\"en-GB\"\n    ariaLabel=\"Planned period\"\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Planned: {{ iso(plannedDate()) }}. Period: {{ iso(plannedRange()?.start) }} to\n    {{ iso(plannedRange()?.end) }}\n  </p>\n</div>",
   "date-picker/display-input-format": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"dueDate\"\n    locale=\"en-GB\"\n    [displayFormat]=\"displayLong\"\n    [inputFormat]=\"inputNumeric\"\n    keepInvalid\n    ariaLabel=\"Invoice due date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Due: {{ iso(dueDate()) }}</p>\n</div>",
   "date-picker/events": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"eventsDate\"\n    locale=\"en-GB\"\n    showButtonBar\n    showClear\n    (todayClick)=\"lastEvent.set('Today')\"\n    (clearClick)=\"lastEvent.set('Clear')\"\n    (monthChange)=\"lastEvent.set('Month ' + $event.month + '/' + $event.year)\"\n    ariaLabel=\"Invoice review date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Last event: {{ lastEvent() }}</p>\n</div>",
   "date-picker/form": "<div class=\"docs-stack\">\n  <star-field label=\"Delivery date\" for=\"date-form-delivery\" [state]=\"order.deliveryDate()\">\n    <star-date-picker\n      inputId=\"date-form-delivery\"\n      [formField]=\"order.deliveryDate\"\n      locale=\"en-GB\"\n      [minDate]=\"minDate\"\n      ariaLabel=\"Required delivery date\"\n    />\n  </star-field>\n  <p class=\"docs-output\" role=\"status\">Valid: {{ order().valid() }}</p>\n</div>",
@@ -26241,6 +26373,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "date-picker/limits": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"slot\"\n    [minDate]=\"minDate\"\n    [maxDate]=\"maxDate\"\n    [disabledDays]=\"weekend\"\n    [disabledDates]=\"closedDays\"\n    [dateDisabled]=\"isMonthStart\"\n    locale=\"en-GB\"\n    ariaLabel=\"Pick-up date\"\n  />\n  <p class=\"docs-output\" role=\"status\">Pick-up: {{ iso(slot()) }}</p>\n</div>",
   "date-picker/locale": "<div class=\"docs-stack\">\n  <star-date-picker\n    [value]=\"germanDate\"\n    locale=\"de-DE\"\n    [firstDayOfWeek]=\"1\"\n    showWeek\n    ariaLabel=\"Lieferdatum\"\n  />\n  <star-date-picker\n    [value]=\"americanDate\"\n    locale=\"en-US\"\n    [firstDayOfWeek]=\"0\"\n    [numberOfMonths]=\"2\"\n    ariaLabel=\"Delivery date (US)\"\n  />\n</div>",
   "date-picker/multiple": "<div class=\"docs-stack\">\n  <star-multi-date-picker\n    [(value)]=\"visits\"\n    [maxDates]=\"4\"\n    locale=\"en-GB\"\n    ariaLabel=\"Visit days\"\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">Days: {{ visits().length }}</p>\n</div>",
+  "date-picker/no-button": "<div class=\"docs-stack\">\n  <star-date-picker\n    [(value)]=\"plainDate\"\n    [showButton]=\"false\"\n    openOnClick\n    locale=\"en-GB\"\n    ariaLabel=\"Order date, opens on click\"\n  />\n  <div class=\"docs-row\">\n    <star-date-picker\n      #keyedPicker\n      [(value)]=\"keyedDate\"\n      [showButton]=\"false\"\n      locale=\"en-GB\"\n      ariaLabel=\"Order date, keyboard only\"\n    />\n    <button\n      type=\"button\"\n      class=\"star-btn star-btn--secondary\"\n      (click)=\"keyedPicker.openPanel()\"\n    >\n      Open calendar\n    </button>\n  </div>\n  <p class=\"docs-output\" role=\"status\">\n    On click: {{ iso(plainDate()) }}. Keyboard: {{ iso(keyedDate()) }}\n  </p>\n</div>",
   "date-picker/partial": "<div class=\"docs-stack\">\n  <star-partial-date-picker\n    [(value)]=\"firstNoticed\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    showButtonBar\n    showClear\n    ariaLabel=\"First noticed\"\n  />\n  <star-partial-date-picker\n    [(value)]=\"servicePeriod\"\n    locale=\"en-GB\"\n    [precisions]=\"['month', 'year']\"\n    ariaLabel=\"Service month or year\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    First noticed: {{ json(firstNoticed()) }}. Service: {{ json(servicePeriod()) }}\n  </p>\n</div>",
   "date-picker/partial-compare": "<div class=\"docs-stack\">\n  <star-field label=\"Start\" for=\"partial-start\" [state]=\"period.start()\">\n    <star-partial-date-picker\n      inputId=\"partial-start\"\n      [formField]=\"period.start\"\n      locale=\"en-US\"\n      datePattern=\"dd-MMM-yyyy\"\n    />\n  </star-field>\n  <star-field label=\"Stop\" for=\"partial-stop\" [state]=\"period.stop()\">\n    <star-partial-date-picker\n      inputId=\"partial-stop\"\n      [formField]=\"period.stop\"\n      locale=\"en-US\"\n      datePattern=\"dd-MMM-yyyy\"\n    />\n  </star-field>\n  <p class=\"docs-output\" role=\"status\">Valid: {{ period().valid() }}</p>\n</div>",
   "date-picker/partial-shortcuts": "<div class=\"docs-stack\">\n  <star-partial-date-picker\n    [(value)]=\"shortcutPartial\"\n    locale=\"en-US\"\n    datePattern=\"dd-MMM-yyyy\"\n    showClear\n    ariaLabel=\"Partial date with shortcuts\"\n  />\n  <star-partial-date-picker\n    [(value)]=\"shortcutPartialMonth\"\n    locale=\"en-GB\"\n    [precisions]=\"['month', 'year']\"\n    ariaLabel=\"Partial month or year with shortcuts\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Full date: {{ json(shortcutPartial()) }}. Month or year:\n    {{ json(shortcutPartialMonth()) }}.\n  </p>\n</div>",
@@ -26540,6 +26673,7 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "select-button/toggle": "<star-toggle-button\n  [(checked)]=\"pinned\"\n  onLabel=\"Pinned\"\n  offLabel=\"Pin\"\n  onIcon=\"ph-fill ph-push-pin\"\n  offIcon=\"ph-bold ph-push-pin\"\n/>\n<star-toggle-button [checked]=\"true\" disabled onLabel=\"Locked\" offLabel=\"Lock\" />",
   "select-button/toggle-icons": "<div class=\"docs-row\">\n  <star-toggle-button [(checked)]=\"pinToggle\" onLabel=\"Pinned\" offLabel=\"Pin\" iconPos=\"end\">\n    <ng-template starIcon=\"on\"><i class=\"ph-fill ph-push-pin\"></i></ng-template>\n    <ng-template starIcon=\"off\"><i class=\"ph-bold ph-push-pin\"></i></ng-template>\n  </star-toggle-button>\n  <star-toggle-button [(checked)]=\"muted\">\n    <ng-template starToggleButtonContent let-checked>\n      <i [class]=\"checked ? 'ph-bold ph-speaker-x' : 'ph-bold ph-speaker-high'\"></i>\n      {{ checked ? 'Muted' : 'Sound on' }}\n    </ng-template>\n  </star-toggle-button>\n</div>",
   "select/basic": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"countries\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"country\"\n    placeholder=\"Select a country\"\n    ariaLabel=\"Country\"\n  />\n  <p class=\"docs-output\" role=\"status\">Country: {{ country() ?? 'none' }}</p>\n</div>",
+  "select/checkmark": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"countries\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"unmarked\"\n    [checkmark]=\"false\"\n    placeholder=\"Select a country\"\n    ariaLabel=\"Country without check mark\"\n    filter\n  />\n  <p class=\"docs-output\" role=\"status\">Country: {{ unmarked() ?? 'none' }}</p>\n</div>",
   "select/disabled-options": "<star-select\n  [options]=\"countries\"\n  optionLabel=\"name\"\n  optionValue=\"code\"\n  optionDisabled=\"closed\"\n  [(value)]=\"open\"\n  placeholder=\"Offices (one is closed)\"\n  ariaLabel=\"Office\"\n/>",
   "select/editable": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"cities\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"editedCity\"\n    editable\n    allowCustomValue\n    showClear\n    placeholder=\"Type or choose a city\"\n    ariaLabel=\"City, editable\"\n    (customValue)=\"lastCustom.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Value: {{ editedCity() ?? 'none' }}. Last custom text: {{ lastCustom() ?? 'none' }}\n  </p>\n</div>",
   "select/filter": "<div class=\"docs-stack\">\n  <star-select\n    [options]=\"countries\"\n    optionLabel=\"name\"\n    optionValue=\"code\"\n    [(value)]=\"filtered\"\n    placeholder=\"Search a country\"\n    ariaLabel=\"Country with filter\"\n    filter\n    showClear\n  />\n  <p class=\"docs-output\" role=\"status\">Filtered: {{ filtered() ?? 'none' }}</p>\n</div>",
