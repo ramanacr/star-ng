@@ -23,6 +23,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 - `StarUiText` has the new editor keys of #290, #291 and #292 above, with English, German and Spanish texts. An app that implements the whole `StarUiText` interface itself (not with `provideStarUiText`, which takes a partial object) adds these keys.
 - Docs: the editor page has the examples "Insert from outside and close panels", "Literal colors for e-mail" and "HTML from another editor", and the examples "Fonts", "Menu bar" and "Special characters, anchors, date, show blocks and preview".
 
+### Fixed
+
+- Theme factory: the primary focus ring (`--star-focus-ring-primary`) of every theme made by `starCreateTheme`, and of the shipped glass theme, is now opaque: a 2px keyline in the surface color and a 3px ring in the primary color (`0 0 0 2px var(--star-surface), 0 0 0 5px var(--star-primary)`). The old ring was the primary color at 20% (light) or 30% (dark) opacity, about 1.3:1 (light) and 1.8:1 (dark) against the surface, below the 3:1 of WCAG 1.4.11. The new ring is at least 4.7:1 (light) and 7.9:1 (dark) for every hue. It is 1px wider than before. It shows on the checkbox, radio, knob, gauge, slider, stepper, file upload and select button.
+
 ## [1.0.0-rc.2] - 2026-12-13
 
 This section is the third 1.0 release candidate (`1.0.0-rc.2`, dist-tag `next`). It adds `prompt()` and `alert()` to `StarConfirmService`, transition presets for dialogs and state signals on `StarDialogRef`. It also fixes the description of the confirm dialog for screen readers: with a header, VoiceOver read only the header, not the question. In Safari, an inline menu no longer pulls VoiceOver into it when the page loads. NVDA, VoiceOver and Orca now run in CI ([#36](https://github.com/ramanacr/star-ng/issues/36)). These are additions to the 1.0 contract, so an app that runs on 1.0.0-rc.1 runs unchanged. The one exception is an app that implements the whole `StarUiText` interface itself: it adds the new key `alertAccept`. There is nothing to migrate.
