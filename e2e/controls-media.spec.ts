@@ -378,11 +378,7 @@ test.describe('editor', () => {
     await page.keyboard.press('ArrowRight');
     await expect(live.getByRole('combobox', { name: 'Font size' })).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expect(live.getByRole('combobox', { name: 'Font', exact: true })).toBeFocused();
-    // At the width of this example, the groups after the three selects are in the More actions
-    // panel, so the next stop is its button.
-    await page.keyboard.press('ArrowRight');
-    await expect(live.getByRole('button', { name: 'More actions' })).toBeFocused();
+    await expect(live.getByRole('button', { name: 'Bold' })).toBeFocused();
   });
 
   test('maxLength stops typing and the counter describes the area', async ({ page }) => {
