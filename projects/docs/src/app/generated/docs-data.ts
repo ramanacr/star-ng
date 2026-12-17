@@ -8367,6 +8367,20 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "How text colors and highlights go into the value. `'token'` (default): palette colors are theme tokens such as `var(--star-accent)`, which follow the theme where the StarNG CSS is loaded. `'literal'`: every token is written as the color that it has when the change is made (`#rrggbb`, `rgb(…)` or `rgba(…)`), so the value has no `var(`; colors that come in with the value change at the first edit. Use `'literal'` for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel shows the theme swatches either way. PrimeNG has no equivalent."
       },
       {
+        "name": "fontFamilies",
+        "type": "readonly StarEditorFontFamily[]",
+        "default": "STAR_EDITOR_FONT_FAMILIES",
+        "required": false,
+        "description": "The fonts of the font select (`fontFamily` in `toolbar`): a name and a CSS `font-family` list each. The select also has \"Default font\", which removes the font, and shows the font at the caret. The font goes into the value as `style=\"font-family: …\"` on a span, in lower case, as the sanitizer writes styles; a list that the sanitizer would not keep is not applied. Default `STAR_EDITOR_FONT_FAMILIES`: the system font, sans serif, serif, monospace and common web-safe fonts. PrimeNG has no equivalent (Quill `font` format)."
+      },
+      {
+        "name": "menubar",
+        "type": "boolean | readonly StarEditorMenu[]",
+        "default": "false",
+        "required": false,
+        "description": "A menu bar above the toolbar. `true` shows the default menus: Edit (undo, redo, find and replace), View (source, show blocks, preview, full screen), Insert (link, image, embed, line, special character, anchor, date and time), Format (the inline formats, text style, font and size, colors, alignment, lists, indentation, quote, clear formatting), Table (insert, or the properties and the cell commands of the table at the caret) and Tools (accessibility check, shortcuts). A list of `StarEditorMenu` sets the menus and their commands (as in `toolbar`; unknown names are left out, empty menus too). Every item runs a command of the editor and shows its shortcut. It is a WAI-ARIA menu bar (`star-menubar`): F10 or Alt+F9 in the area moves the focus to it, the arrow keys move between the menus and items, Escape goes back to the text. Default `false`: no menu bar. PrimeNG has no equivalent."
+      },
+      {
         "name": "ariaDescribedBy",
         "type": "string | null",
         "default": "null",
@@ -8429,6 +8443,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "toolButton",
       "toolIcon",
       "swatchButton",
+      "menuPanel",
       "customPanel",
       "toolbarPanel",
       "separator",
@@ -8475,7 +8490,156 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "shortcutHeader",
       "keyText",
       "shortcutCell",
-      "shortcutsButton"
+      "shortcutsButton",
+      "previewPanel",
+      "previewTitleText",
+      "previewText",
+      "previewButton"
+    ]
+  },
+  "StarEditorAnchor": {
+    "kind": "component",
+    "selector": "star-editor-anchor",
+    "entry": "@star-ng/ui/editor",
+    "description": "The anchor panel of `star-editor` (internal): the anchor name, and Apply, Remove (for an existing anchor) and Cancel. The name follows `STAR_EDITOR_ANCHOR_NAME` and must not be the name of another anchor of the content. Escape cancels.",
+    "inputs": [
+      {
+        "name": "initial",
+        "type": "string",
+        "default": "''",
+        "required": false,
+        "description": "The name of the anchor at the caret, `''` for a new anchor."
+      },
+      {
+        "name": "editing",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "description": "True when the caret is at an anchor: the Remove button shows."
+      },
+      {
+        "name": "taken",
+        "type": "readonly string[]",
+        "default": "[]",
+        "required": false,
+        "description": "The names of the other anchors of the content."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [],
+    "outputs": [
+      {
+        "name": "apply",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "remove",
+        "type": "void",
+        "default": null,
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dismissed",
+        "type": "void",
+        "default": null,
+        "required": false,
+        "description": ""
+      }
+    ],
+    "parts": [
+      "root",
+      "formPanel",
+      "anchorLabel",
+      "input",
+      "errorText",
+      "actionList",
+      "applyButton",
+      "removeButton",
+      "cancelButton"
+    ]
+  },
+  "StarEditorCharmap": {
+    "kind": "component",
+    "selector": "star-editor-charmap",
+    "entry": "@star-ng/ui/editor",
+    "description": "The special character panel of `star-editor` (internal): a search field, the group select, the recent characters and the characters of the group (or the search results) as buttons. The arrow keys, Home and End move between the characters (one tab stop per list); Enter or a click inserts one. Escape closes the panel and the editor gives the focus back to the text.",
+    "inputs": [
+      {
+        "name": "recent",
+        "type": "readonly string[]",
+        "default": "[]",
+        "required": false,
+        "description": "The characters that the user inserted last, the newest first."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [],
+    "outputs": [
+      {
+        "name": "pick",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dismissed",
+        "type": "void",
+        "default": null,
+        "required": false,
+        "description": ""
+      }
+    ],
+    "parts": [
+      "root",
+      "formPanel",
+      "fieldLabel",
+      "searchLabel",
+      "input",
+      "groupLabel",
+      "groupInput",
+      "selectOption",
+      "recentLabel",
+      "recentList",
+      "charButton",
+      "charList",
+      "statusText",
+      "actionList",
+      "cancelButton"
     ]
   },
   "StarEditorColor": {
@@ -8540,6 +8704,67 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "customColorLabel",
       "customColorInput",
       "colorButton"
+    ]
+  },
+  "StarEditorDateTime": {
+    "kind": "component",
+    "selector": "star-editor-date-time",
+    "entry": "@star-ng/ui/editor",
+    "description": "The date and time panel of `star-editor` (internal): the date and the time of now in the formats of the locale, each a button that inserts it as text. Escape closes the panel.",
+    "inputs": [
+      {
+        "name": "date",
+        "type": "Date",
+        "default": null,
+        "required": true,
+        "description": "The moment to show, set when the panel opens."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "'en-US'",
+        "required": false,
+        "description": "The locale of the formats (`LOCALE_ID` of the app)."
+      },
+      {
+        "name": "pt",
+        "type": "StarPassThrough | null",
+        "default": "null",
+        "required": false,
+        "description": "Classes, styles and attributes per part of the control (PrimeNG `pt`), for example `{ root: { class: 'w-full' }, panel: { class: 'shadow-lg' } }`. Merges over the global `provideStarNg({ pt })`. The parts are listed in the API section of each control.",
+        "inheritedFrom": "StarStyled"
+      },
+      {
+        "name": "unstyled",
+        "type": "boolean | undefined",
+        "default": "undefined",
+        "required": false,
+        "description": "`true` removes the visual styles of the control (colors, borders, radius, shadows, fonts and token spacing) and keeps the layout that it needs to work. Unset: `provideStarNg({ unstyled })`.",
+        "inheritedFrom": "StarStyled"
+      }
+    ],
+    "models": [],
+    "outputs": [
+      {
+        "name": "pick",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "dismissed",
+        "type": "void",
+        "default": null,
+        "required": false,
+        "description": ""
+      }
+    ],
+    "parts": [
+      "root",
+      "actionList",
+      "optionButton",
+      "cancelButton"
     ]
   },
   "StarEditorEmbed": {
@@ -8686,7 +8911,7 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
     "kind": "component",
     "selector": "star-editor-link",
     "entry": "@star-ng/ui/editor",
-    "description": "The link popover of `star-editor` (internal): an address field, \"Open in a new tab\", and the buttons Apply, Remove (for an existing link) and Cancel. Escape cancels. It is not modal: it sits under the toolbar, and the editor gives the focus back to the text.",
+    "description": "The link popover of `star-editor` (internal): an address field (it suggests the anchors of the content as `#name`), \"Open in a new tab\", and the buttons Apply, Remove (for an existing link) and Cancel. Escape cancels. It is not modal: it sits under the toolbar, and the editor gives the focus back to the text.",
     "inputs": [
       {
         "name": "initialUrl",
@@ -8708,6 +8933,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "default": "false",
         "required": false,
         "description": "True when the caret is in a link: the Remove button shows."
+      },
+      {
+        "name": "anchors",
+        "type": "readonly string[]",
+        "default": "[]",
+        "required": false,
+        "description": "The names of the anchors of the content: the address field suggests them as `#name`."
       },
       {
         "name": "pt",
@@ -8755,6 +8987,8 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
       "formPanel",
       "linkLabel",
       "input",
+      "anchorList",
+      "anchorOption",
       "errorText",
       "newTabLabel",
       "linkCheckInput",
@@ -26541,12 +26775,15 @@ export const DOCS_EXAMPLES: Readonly<Record<string, string>> = {
   "editor/allow-list": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"strict\"\n    [sanitize]=\"strictRules\"\n    ariaLabel=\"Strict announcement\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the strict editor\">{{\n    strict()\n  }}</pre>\n</div>",
   "editor/basic": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"note\"\n    ariaLabel=\"Delivery note\"\n    placeholder=\"Write the delivery note\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the editor\">{{ note() }}</pre>\n</div>",
   "editor/events": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"eventsNote\"\n    ariaLabel=\"Order note\"\n    (textChange)=\"lastText.set($event.text)\"\n    (selectionChange)=\"selection.set($event)\"\n  />\n  <p class=\"docs-output\" role=\"status\">\n    Text: {{ lastText() || '(no change yet)' }}. Selection:\n    {{\n      selection()\n        ? 'from ' + selection()!.index + ', ' + selection()!.length + ' characters'\n        : 'outside the editor'\n    }}.\n  </p>\n</div>",
+  "editor/fonts": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"fonts\"\n    [toolbar]=\"fontToolbar\"\n    [fontFamilies]=\"fontList\"\n    ariaLabel=\"Newsletter heading\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value with fonts\">{{ fonts() }}</pre>\n</div>",
   "editor/full-toolbar": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"report\"\n    [toolbar]=\"fullToolbar\"\n    ariaLabel=\"Product announcement\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the full editor\">{{\n    report()\n  }}</pre>\n</div>",
   "editor/insert": "<div class=\"docs-stack\">\n  <div class=\"docs-row\">\n    @for (field of mailFields; track field) {\n      <star-button variant=\"secondary\" (pressed)=\"mailEditor.insertText(field)\">{{\n        field\n      }}</star-button>\n    }\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.insertHtml(signature)\"\n      >Signature</star-button\n    >\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.focus()\"\n      >Back to the text</star-button\n    >\n    <star-button variant=\"secondary\" (pressed)=\"mailEditor.closePanels()\"\n      >Close panels</star-button\n    >\n  </div>\n  <star-editor\n    #mailEditor\n    [(value)]=\"mail\"\n    [toolbar]=\"mailToolbar\"\n    ariaLabel=\"Order confirmation e-mail\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the e-mail editor\">{{\n    mail()\n  }}</pre>\n</div>",
+  "editor/insert-tools": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"guide\" [toolbar]=\"insertToolbar\" ariaLabel=\"Help page\" />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the help page\">{{\n    guide()\n  }}</pre>\n</div>",
   "editor/legacy": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"legacy\" ariaLabel=\"Imported page\" />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value of the imported page\">{{\n    legacy()\n  }}</pre>\n</div>",
   "editor/lists": "<div class=\"docs-stack\">\n  <star-editor [(value)]=\"plan\" [toolbar]=\"listToolbar\" ariaLabel=\"Launch plan\" />\n</div>",
   "editor/literal-colors": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"newsletter\"\n    [toolbar]=\"colorToolbar\"\n    colorOutput=\"literal\"\n    ariaLabel=\"Newsletter text\"\n  />\n  <pre class=\"docs-output\" role=\"group\" aria-label=\"Value with literal colors\">{{\n    newsletter()\n  }}</pre>\n</div>",
   "editor/media": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"media\"\n    [toolbar]=\"mediaToolbar\"\n    [upload]=\"upload\"\n    [sanitize]=\"embedRules\"\n    ariaLabel=\"Release with images\"\n  />\n</div>",
+  "editor/menubar": "<div class=\"docs-stack\">\n  <star-editor\n    [(value)]=\"manual\"\n    [toolbar]=\"menubarToolbar\"\n    menubar\n    ariaLabel=\"User guide\"\n  />\n</div>",
   "editor/own-toolbar": "<div class=\"docs-stack\">\n  <star-editor [toolbar]=\"shortToolbar\" ariaLabel=\"Short comment\" minHeight=\"4rem\" />\n</div>",
   "editor/paste": "<div class=\"docs-stack\">\n  <star-editor ariaLabel=\"Pasted with formats\" minHeight=\"4rem\" />\n  <star-editor pasteAsText ariaLabel=\"Pasted as plain text\" minHeight=\"4rem\" />\n</div>",
   "editor/productivity": "a quote, - or * a bulleted list, 1. a numbered list, [] a checklist, and **text** bold text.\"\n     >\n       <div class=\"docs-stack\">\n         <star-editor\n           [(value)]=\"notes\"\n           [toolbar]=\"productivityToolbar\"\n           showCount\n           markdownShortcuts\n           ariaLabel=\"Release notes\"\n         />\n       </div>",

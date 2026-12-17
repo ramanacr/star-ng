@@ -453,6 +453,36 @@ export interface StarUiText {
   readonly editorIssueContrast: (ratio: number) => string;
   readonly editorGoTo: string;
   readonly editorFix: string;
+  /** Name of the font select of the editor. */
+  readonly editorFontFamily: string;
+  /** Option of the font select that removes the font. */
+  readonly editorFontDefault: string;
+  /** Name of the menu bar of the editor; `label` is the name of the editor. */
+  readonly editorMenubar: (label: string) => string;
+  readonly editorMenuEdit: string;
+  readonly editorMenuView: string;
+  readonly editorMenuInsert: string;
+  readonly editorMenuFormat: string;
+  readonly editorMenuTools: string;
+  readonly editorSpecialCharacter: string;
+  readonly editorCharacterSearch: string;
+  readonly editorCharacterGroup: string;
+  readonly editorCharsRecent: string;
+  readonly editorCharsPunctuation: string;
+  readonly editorCharsCurrency: string;
+  readonly editorCharsMath: string;
+  readonly editorCharsArrows: string;
+  readonly editorCharsLatin: string;
+  readonly editorCharsGreek: string;
+  readonly editorAnchor: string;
+  readonly editorAnchorName: string;
+  /** Error of the anchor name: the rule of the name. */
+  readonly editorAnchorInvalid: string;
+  readonly editorAnchorTaken: string;
+  readonly editorAnchorRemove: string;
+  readonly editorDateTime: string;
+  readonly editorShowBlocks: string;
+  readonly editorPreview: string;
   readonly chartPoints: (title: string) => string;
   readonly chartPointsHint: string;
   readonly chartPointLabel: (series: string, label: string, value: string) => string;
@@ -1377,6 +1407,32 @@ export const STAR_UI_TEXT_DEFAULTS: StarUiText = {
     `A text color has low contrast (${ratio}:1, at least 4.5:1 is needed).`,
   editorGoTo: 'Go to',
   editorFix: 'Fix',
+  editorFontFamily: 'Font',
+  editorFontDefault: 'Default font',
+  editorMenubar: (label) => `${label} menu`,
+  editorMenuEdit: 'Edit',
+  editorMenuView: 'View',
+  editorMenuInsert: 'Insert',
+  editorMenuFormat: 'Format',
+  editorMenuTools: 'Tools',
+  editorSpecialCharacter: 'Special character',
+  editorCharacterSearch: 'Search characters',
+  editorCharacterGroup: 'Character group',
+  editorCharsRecent: 'Recent',
+  editorCharsPunctuation: 'Punctuation',
+  editorCharsCurrency: 'Currency',
+  editorCharsMath: 'Math',
+  editorCharsArrows: 'Arrows',
+  editorCharsLatin: 'Latin accents',
+  editorCharsGreek: 'Greek',
+  editorAnchor: 'Anchor',
+  editorAnchorName: 'Anchor name',
+  editorAnchorInvalid: 'Start with a letter; then use letters, digits, - or _ (up to 64).',
+  editorAnchorTaken: 'Another anchor has this name.',
+  editorAnchorRemove: 'Remove anchor',
+  editorDateTime: 'Date and time',
+  editorShowBlocks: 'Show blocks',
+  editorPreview: 'Preview',
   chartPoints: (title) => `${title}: data points`,
   chartPointsHint: 'Arrow keys move between the points and the series. Enter selects a point.',
   chartPointLabel: (series, label, value) => `${series}, ${label}: ${value}`,

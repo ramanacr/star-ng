@@ -51,7 +51,8 @@ export function starEditorSetLink(anchor: HTMLAnchorElement, value: StarEditorLi
 }
 
 /**
- * The link popover of `star-editor` (internal): an address field, "Open in a new tab", and the
+ * The link popover of `star-editor` (internal): an address field (it suggests the anchors of the
+ * content as `#name`), "Open in a new tab", and the
  * buttons Apply, Remove (for an existing link) and Cancel. Escape cancels. It is not modal: it
  * sits under the toolbar, and the editor gives the focus back to the text.
  */
@@ -89,8 +90,17 @@ export function starEditorSetLink(anchor: HTMLAnchorElement, value: StarEditorLi
         [value]="url()"
         [attr.aria-invalid]="error() ? 'true' : null"
         [attr.aria-describedby]="error() ? errorId : null"
+        [attr.list]="anchors().length ? listId : null"
         (input)="url.set(address.value); error.set(false)"
       />
+      @if (anchors().length) {
+        <!-- The anchors of the content, as #name addresses that the field suggests. -->
+        <datalist data-star-part="anchorList" [id]="listId">
+          @for (name of anchors(); track name) {
+            <option data-star-part="anchorOption" [value]="'#' + name"></option>
+          }
+        </datalist>
+      }
       @if (error()) {
         <span data-star-part="errorText" class="star-editor__link-error" [id]="errorId">{{
           text.editorLinkInvalid
@@ -141,12 +151,15 @@ export class StarEditorLink {
   private readonly ids = inject(_IdGenerator);
   protected readonly inputId = this.ids.getId('star-editor-link-');
   protected readonly errorId = this.ids.getId('star-editor-link-error-');
+  protected readonly listId = this.ids.getId('star-editor-link-anchors-');
 
   /** The address of the link at the caret, `''` for a new link. */
   readonly initialUrl = input('');
   readonly initialNewTab = input(false);
   /** True when the caret is in a link: the Remove button shows. */
   readonly editing = input(false);
+  /** The names of the anchors of the content: the address field suggests them as `#name`. */
+  readonly anchors = input<readonly string[]>([]);
 
   readonly apply = output<StarEditorLinkValue>();
   readonly remove = output<void>();

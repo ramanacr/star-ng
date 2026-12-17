@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
 import { StarButton } from '@star-ng/ui/button';
 import {
+  STAR_EDITOR_FONT_FAMILIES,
   STAR_EDITOR_FULL_TOOLBAR,
   STAR_EDITOR_SANITIZE_DEFAULTS,
   StarEditor,
+  StarEditorFontFamily,
   StarEditorSanitizeConfig,
   StarEditorSelectionChange,
   StarEditorToolbarItem,
@@ -68,7 +70,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Full toolbar"
         source="editor/full-toolbar"
         [script]="fullScript"
-        note="toolbar lists the commands in order; '|' starts a new group. STAR_EDITOR_FULL_TOOLBAR has every command: undo and redo, text style (paragraph, heading 1 to 3) and font size, bold, italic, underline, strikethrough, subscript, superscript, inline code, text color and highlight (palette colors from the theme tokens, no color, or a custom color), bulleted, numbered and checklist lists, decrease and increase indent, quote, alignment to the start, the center and the end and justify (logical: the start is on the right in right-to-left), link, horizontal line and clear formatting. Groups that do not fit in the width go into the More actions panel at the end of the toolbar."
+        note="toolbar lists the commands in order; '|' starts a new group. STAR_EDITOR_FULL_TOOLBAR has every command: undo and redo, text style (paragraph, heading 1 to 3), font size and font, bold, italic, underline, strikethrough, subscript, superscript, inline code, text color and highlight (palette colors from the theme tokens, no color, or a custom color), bulleted, numbered and checklist lists, decrease and increase indent, quote, alignment to the start, the center and the end and justify (logical: the start is on the right in right-to-left), link, image, embed, table, horizontal line, special character, anchor, date and time, clear formatting, find and replace, HTML source, show blocks, preview, full screen, shortcuts and the accessibility check. Groups that do not fit in the width go into the More actions panel at the end of the toolbar."
       >
         <div class="docs-stack">
           <star-editor
@@ -357,6 +359,53 @@ import { DOCS, DocsRow } from '../shared/docs';
       </docs-example>
 
       <docs-example
+        heading="Fonts"
+        source="editor/fonts"
+        [script]="fontsScript"
+        note='fontFamily in toolbar adds the font select (it is in STAR_EDITOR_FULL_TOOLBAR, after the font size). It lists Default font, which removes the font, and the fontFamilies: a label and a CSS font-family list each (default STAR_EDITOR_FONT_FAMILIES: the system font, sans serif, serif, monospace and common web-safe fonts). Select text and pick a font, or pick one at the caret for the next text you type. The select shows the font at the caret, also a font of the value that is not in the list. The font goes into the value as style="font-family: …" on a span, in lower case. Like the text style select, it is one stop of the toolbar: the arrow keys move to it, Arrow Up and Arrow Down choose a font.'
+      >
+        <div class="docs-stack">
+          <star-editor
+            [(value)]="fonts"
+            [toolbar]="fontToolbar"
+            [fontFamilies]="fontList"
+            ariaLabel="Newsletter heading"
+          />
+          <pre class="docs-output" role="group" aria-label="Value with fonts">{{ fonts() }}</pre>
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Menu bar"
+        source="editor/menubar"
+        [script]="menubarScript"
+        note="menubar shows a menu bar above the toolbar (default false). true gives the menus Edit, View, Insert, Format, Table and Tools, with every command of the editor, also those that are not in the toolbar, and the shortcut of each command; a list of StarEditorMenu sets your own menus. Text style, font and font size are submenus of their options; the Table menu has the cell commands of the table at the caret. Commands that cannot run now are off. It is a WAI-ARIA menu bar: press F10 or Alt+F9 in the area to move to it, the arrow keys to move between the menus and the items, and Escape to go back to the text."
+      >
+        <div class="docs-stack">
+          <star-editor
+            [(value)]="manual"
+            [toolbar]="menubarToolbar"
+            menubar
+            ariaLabel="User guide"
+          />
+        </div>
+      </docs-example>
+
+      <docs-example
+        heading="Special characters, anchors, date, show blocks and preview"
+        source="editor/insert-tools"
+        [script]="insertToolsScript"
+        note="charmap opens a panel of special characters: search by a character, an English word (euro, e acute) or a code point (20AC), or pick a group (punctuation, currency, math, arrows, Latin accents, Greek); the arrow keys move between the characters and the recent ones show first. anchor inserts a named anchor (an a element with an id) at the caret or around the selected text, and edits or removes the anchor at the caret; the link form then suggests #name addresses. insertDateTime offers the date and the time of now in the formats of the locale (LOCALE_ID), inserted as text. showBlocks outlines the blocks of the area with their tag names; it is a view state, not in the value. preview shows the sanitized value in a dialog, without the editing area. Each panel closes with Escape, and closePanels() closes them too."
+      >
+        <div class="docs-stack">
+          <star-editor [(value)]="guide" [toolbar]="insertToolbar" ariaLabel="Help page" />
+          <pre class="docs-output" role="group" aria-label="Value of the help page">{{
+            guide()
+          }}</pre>
+        </div>
+      </docs-example>
+
+      <docs-example
         heading="HTML from another editor"
         source="editor/legacy"
         [script]="legacyScript"
@@ -401,12 +450,14 @@ import { DOCS, DocsRow } from '../shared/docs';
           elements and attributes and sets the result as the <code>innerHTML</code> of the area.
           Script, style, iframe, object, SVG and form elements go with their content; unknown
           elements are unwrapped (their text stays); event handler attributes such as
-          <code>onclick</code>, <code>id</code> and <code>name</code> go; a link or image address
-          needs an allowed protocol (<code>javascript:</code>, <code>vbscript:</code> and
-          <code>data:</code> never pass, except a <code>data:</code> image); only known style
-          properties with safe values stay (see the list below). Legacy <code>&lt;font&gt;</code>,
-          <code>&lt;center&gt;</code>, <code>&lt;strike&gt;</code> and <code>align</code> become
-          current markup. A link that opens a new tab gets <code>rel="noopener noreferrer"</code>.
+          <code>onclick</code> go, and so do <code>id</code> and <code>name</code>, except a plain
+          anchor name on a link (a letter, then letters, digits, <code>-</code> and <code>_</code>,
+          not starting with <code>star-</code>); a link or image address needs an allowed protocol
+          (<code>javascript:</code>, <code>vbscript:</code> and <code>data:</code> never pass,
+          except a <code>data:</code> image); only known style properties with safe values stay (see
+          the list below). Legacy <code>&lt;font&gt;</code>, <code>&lt;center&gt;</code>,
+          <code>&lt;strike&gt;</code> and <code>align</code> become current markup. A link that
+          opens a new tab gets <code>rel="noopener noreferrer"</code>.
         </li>
         <li>
           <strong>Area to value.</strong> After each edit (typing, a toolbar command, or a paste)
@@ -666,6 +717,61 @@ readonly mailToolbar: readonly StarEditorToolbarItem[] = [
   protected readonly literalScript = `readonly newsletter = signal('<p>The spring sale starts on Monday: every plan costs less for a week.</p>');
 readonly colorToolbar: readonly StarEditorToolbarItem[] = ['bold', '|', 'textColor', 'highlight'];
 // <star-editor [(value)]="newsletter" [toolbar]="colorToolbar" colorOutput="literal" />`;
+  protected readonly fonts = signal(
+    '<p><span style="font-family: georgia, serif">Spring catalog</span> for every store.</p>',
+  );
+  protected readonly fontToolbar: readonly StarEditorToolbarItem[] = [
+    'bold',
+    'italic',
+    '|',
+    'fontSize',
+    'fontFamily',
+  ];
+  protected readonly fontList: readonly StarEditorFontFamily[] = [
+    ...STAR_EDITOR_FONT_FAMILIES,
+    { label: 'Rounded', value: "'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif" },
+  ];
+  protected readonly fontsScript = `readonly fontToolbar: readonly StarEditorToolbarItem[] = ['bold', 'italic', '|', 'fontSize', 'fontFamily'];
+readonly fontList: readonly StarEditorFontFamily[] = [
+  ...STAR_EDITOR_FONT_FAMILIES,
+  { label: 'Rounded', value: "'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif" },
+];
+// <star-editor [(value)]="fonts" [toolbar]="fontToolbar" [fontFamilies]="fontList" />`;
+  protected readonly manual = signal(
+    '<h2>Getting started</h2><p>Create a project, then invite the team.</p><table class="star-editor-table"><tbody><tr><td>Plan</td><td>Seats</td></tr><tr><td>Basic</td><td>5</td></tr></tbody></table>',
+  );
+  protected readonly menubarToolbar: readonly StarEditorToolbarItem[] = [
+    'undo',
+    'redo',
+    '|',
+    'bold',
+    'italic',
+    'link',
+  ];
+  protected readonly menubarScript = `readonly menubarToolbar: readonly StarEditorToolbarItem[] = ['undo', 'redo', '|', 'bold', 'italic', 'link'];
+// <star-editor [(value)]="manual" [toolbar]="menubarToolbar" menubar />
+// Own menus:
+readonly menus: readonly StarEditorMenu[] = [
+  { label: 'Insert', items: ['link', 'image', '|', 'charmap', 'insertDateTime'] },
+];
+// <star-editor [menubar]="menus" />`;
+  protected readonly guide = signal(
+    '<h2>Returns</h2><p>Send the parcel back within 30 days.</p><h2>Terms</h2><p>Prices include tax.</p>',
+  );
+  protected readonly insertToolbar: readonly StarEditorToolbarItem[] = [
+    'bold',
+    'link',
+    '|',
+    'charmap',
+    'anchor',
+    'insertDateTime',
+    '|',
+    'showBlocks',
+    'preview',
+  ];
+  protected readonly insertToolsScript = `readonly insertToolbar: readonly StarEditorToolbarItem[] = [
+  'bold', 'link', '|', 'charmap', 'anchor', 'insertDateTime', '|', 'showBlocks', 'preview',
+];`;
   protected readonly legacy = signal(
     '<p style="font-family: Georgia, serif; font-size: 14pt; line-height: 1.5;">Invoice <span style="color: #c0392b; background-color: #ffffff;">INV-204</span> is <span style="color: #1a1a1a; background-color: #fbeeb8;">due on Friday</span>.</p><table style="border-collapse: collapse; width: 100%;" border="1"><tbody><tr><td style="width: 50%; border: 1px solid #999999;">City</td><td style="border: 1px solid #999999;">Total</td></tr><tr><td style="border: 1px solid #999999;">Lisbon</td><td style="border: 1px solid #999999;">1 200</td></tr></tbody></table>',
   );
@@ -714,7 +820,8 @@ readonly legacy = signal(
     },
     {
       name: 'Escape',
-      description: 'In the link form: closes it, and the focus goes back to the text.',
+      description:
+        'In a panel (link, colors, image, table, special character, anchor, date and time): closes it, and the focus goes back to the text.',
     },
     {
       name: 'Enter / Space',
@@ -757,6 +864,16 @@ readonly legacy = signal(
         'In the area: opens find, or find and replace. In the find field, Enter and Shift+Enter go to the next and the previous match; Escape closes and selects the match.',
     },
     { name: 'Escape in full screen', description: 'Leaves full screen.' },
+    {
+      name: 'F10 / Alt+F9',
+      description:
+        'In the area, with menubar: moves the focus to the menu bar. Arrow keys move between the menus and the items, Escape goes back to the text.',
+    },
+    {
+      name: 'Arrow keys / Home / End in the special character panel',
+      description:
+        'Move between the characters (one tab stop per list). Enter inserts the character; Escape closes the panel.',
+    },
     { name: 'Ctrl+Shift+V', description: 'In the area: pastes the clipboard as plain text.' },
     {
       name: 'Escape',

@@ -35,6 +35,8 @@ const SAME_AS_ENGLISH: Record<string, readonly Name[]> = {
     'timer',
     // "OK" is the usual German button text of a message.
     'alertAccept',
+    // "Format" is the usual German name of the format menu.
+    'editorMenuFormat',
   ],
   // "Color", "Editor" and "Total" are the Spanish words too. "X" and "Y" are axis names in every
   // language. "No" is the Spanish answer too. A rule summary and a data point only join their

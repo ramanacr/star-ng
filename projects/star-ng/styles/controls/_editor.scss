@@ -625,4 +625,160 @@
     font: var(--star-type-body);
     color: var(--star-text);
   }
+
+  // Menu bar above the toolbar (`menubar`). Two classes: the menu partial comes later.
+  .star-editor > .star-editor__menubar {
+    padding: 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--star-border);
+    border-radius: 0;
+    background: var(--star-surface);
+  }
+  // Special character panel.
+  .star-editor__chars-label {
+    flex-basis: 100%;
+    font: var(--star-type-label);
+    color: var(--star-text-muted);
+  }
+  // Scroll areas are containing blocks (see the list in _base.scss).
+  .star-editor__chars {
+    position: relative;
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    max-height: 12rem;
+    overflow: auto;
+  }
+  .star-editor__char {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-sm);
+    background: var(--star-surface);
+    color: var(--star-text);
+    font: var(--star-type-body-lg);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--star-surface-muted);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--star-accent);
+      outline-offset: 1px;
+    }
+  }
+  // Anchors: an empty anchor shows a mark in the area (not in the value).
+  .star-editor__area :is(a[id], a[name]):not([href]) {
+    color: inherit;
+  }
+  .star-editor__area :is(a[id], a[name]):not([href]):empty::before {
+    content: '#';
+    padding: 0 0.125rem;
+    border: 1px dashed var(--star-border-strong);
+    border-radius: var(--star-radius-sm);
+    color: var(--star-text-muted);
+    font: var(--star-type-code);
+  }
+  // Show blocks: outlines and tag names of the blocks of the area (a view state of the host).
+  .star-editor--show-blocks .star-editor__area {
+    :is(p, h1, h2, h3, h4, h5, h6, blockquote, pre, div, ul, ol, table, figure) {
+      position: relative;
+      padding-top: 0.875rem;
+      outline: 1px dashed var(--star-border-strong);
+      outline-offset: 2px;
+
+      &::after {
+        position: absolute;
+        top: 0;
+        inset-inline-start: 0.125rem;
+        color: var(--star-text-muted);
+        font: var(--star-type-body-sm);
+        line-height: 1;
+        pointer-events: none;
+      }
+    }
+    p::after {
+      content: 'p';
+    }
+    h1::after {
+      content: 'h1';
+    }
+    h2::after {
+      content: 'h2';
+    }
+    h3::after {
+      content: 'h3';
+    }
+    h4::after {
+      content: 'h4';
+    }
+    h5::after {
+      content: 'h5';
+    }
+    h6::after {
+      content: 'h6';
+    }
+    blockquote::after {
+      content: 'blockquote';
+    }
+    pre::after {
+      content: 'pre';
+    }
+    div::after {
+      content: 'div';
+    }
+    ul::after {
+      content: 'ul';
+    }
+    ol::after {
+      content: 'ol';
+    }
+    table::after {
+      content: 'table';
+    }
+    figure::after {
+      content: 'figure';
+    }
+  }
+  // Preview: the sanitized value in a dialog, as it will be read.
+  .star-editor__preview {
+    width: min(48rem, calc(100vw - 2rem));
+    max-width: none;
+  }
+  .star-editor__preview-body {
+    position: relative;
+    max-height: 60vh;
+    margin-bottom: 1rem;
+    overflow: auto;
+    font: var(--star-type-body-lg);
+    color: var(--star-text);
+
+    h1 {
+      font: var(--star-type-title-lg);
+    }
+    h2 {
+      font: var(--star-type-title);
+    }
+    h3 {
+      font: var(--star-type-title-sm);
+    }
+    a {
+      color: var(--star-accent);
+    }
+    blockquote {
+      margin: 0.5rem 0;
+      padding-inline-start: 0.875rem;
+      border-inline-start: 3px solid var(--star-border-strong);
+      color: var(--star-text-muted);
+    }
+    hr {
+      margin: 0.75rem 0;
+      border: 0;
+      border-top: 1px solid var(--star-border-strong);
+    }
+  }
 }

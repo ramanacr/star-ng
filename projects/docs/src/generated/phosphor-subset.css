@@ -4,7 +4,7 @@
  * Rules and fonts: @phosphor-icons/web (MIT licence, see THIRD_PARTY_NOTICES.md).
  */
 
-/* bold: 219 of 1530 icons */
+/* bold: 221 of 1530 icons */
 @font-face {
   font-family: "Phosphor-Bold";
   src: url("../../../../node_modules/@phosphor-icons/web/src/bold/Phosphor-Bold.woff2") format("woff2");
@@ -43,6 +43,9 @@
 }
 .ph-bold.ph-airplane:before {
   content: "\e002";
+}
+.ph-bold.ph-anchor-simple:before {
+  content: "\e5d8";
 }
 .ph-bold.ph-angle:before {
   content: "\e7bc";
@@ -550,6 +553,9 @@
 }
 .ph-bold.ph-sidebar-simple:before {
   content: "\ec24";
+}
+.ph-bold.ph-sigma:before {
+  content: "\eab8";
 }
 .ph-bold.ph-sign-out:before {
   content: "\e42a";

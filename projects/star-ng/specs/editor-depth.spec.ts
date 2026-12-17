@@ -57,6 +57,7 @@ describe('StarEditor toolbar', () => {
       'Redo',
       'Text style',
       'Font size',
+      'Font',
       'Bold',
       'Italic',
       'Underline',
@@ -81,9 +82,14 @@ describe('StarEditor toolbar', () => {
       'Embed',
       'Table',
       'Horizontal line',
+      'Special character',
+      'Anchor',
+      'Date and time',
       'Clear formatting',
       'Find and replace',
       'HTML source',
+      'Show blocks',
+      'Preview',
       'Full screen',
       'Keyboard shortcuts',
       'Accessibility check',
@@ -97,10 +103,11 @@ describe('StarEditor toolbar', () => {
       'Heading 3',
     ]);
     // Toggle buttons have aria-pressed; actions do not. Undo has nothing to undo yet.
-    expect(controls[4].getAttribute('aria-pressed')).toBe('false');
+    expect(controls[5].getAttribute('aria-pressed')).toBe('false');
     expect(controls[0].hasAttribute('aria-pressed')).toBe(false);
     expect(controls[0].getAttribute('aria-disabled')).toBe('true');
     expect(controls[3].tagName).toBe('SELECT');
+    expect(controls[4].tagName).toBe('SELECT');
   });
 
   it('moves the focus with the arrow keys, Home and End, and keeps one tab stop', async () => {

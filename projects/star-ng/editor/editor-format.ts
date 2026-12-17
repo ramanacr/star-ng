@@ -15,7 +15,53 @@ import {
 } from './editor-dom';
 
 /** A style that the toolbar sets on a span. */
-export type StarEditorInlineStyle = 'color' | 'background-color' | 'font-size';
+export type StarEditorInlineStyle = 'color' | 'background-color' | 'font-size' | 'font-family';
+
+/** A font of the font select of `star-editor` (see `fontFamilies`). */
+export interface StarEditorFontFamily {
+  /** The name in the select, for example `'Serif'`. */
+  readonly label: string;
+  /**
+   * The CSS `font-family` list, for example `"Georgia, 'Times New Roman', serif"`: names of
+   * letters, digits, spaces, `-` and `_`, plain or in quotes, separated by commas.
+   */
+  readonly value: string;
+}
+
+/**
+ * The default fonts of the font select: the system font, generic serif and monospace stacks, and
+ * common web-safe fonts, each with a generic family at the end.
+ */
+export const STAR_EDITOR_FONT_FAMILIES: readonly StarEditorFontFamily[] = [
+  { label: 'System', value: 'system-ui, sans-serif' },
+  { label: 'Sans serif', value: 'Arial, Helvetica, sans-serif' },
+  { label: 'Serif', value: "Georgia, 'Times New Roman', serif" },
+  { label: 'Monospace', value: "'Courier New', Courier, monospace" },
+  { label: 'Arial', value: 'Arial, sans-serif' },
+  { label: 'Georgia', value: 'Georgia, serif' },
+  { label: 'Tahoma', value: 'Tahoma, Verdana, sans-serif' },
+  { label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+  { label: 'Trebuchet MS', value: "'Trebuchet MS', sans-serif" },
+  { label: 'Verdana', value: 'Verdana, sans-serif' },
+];
+
+/**
+ * A `font-family` list in one form, to compare two lists: lower case, without quotes, with
+ * `', '` between the names.
+ */
+export function starEditorFontKey(value: string): string {
+  return value
+    .split(',')
+    .map((name) =>
+      name
+        .trim()
+        .replace(/^(['"])(.*)\1$/, '$2')
+        .replace(/\s+/g, ' ')
+        .toLowerCase(),
+    )
+    .filter(Boolean)
+    .join(', ');
+}
 
 /** Font size steps of the toolbar, as CSS values (`normal` has none). */
 export const STAR_EDITOR_FONT_SIZES = {
@@ -153,7 +199,9 @@ function holdCaret(range: Range, wrapper: HTMLElement): void {
 
 /**
  * Sets a style of the selected text (`value`), or removes it (`null` or `''`). Spans that carry
- * the style are split at the ends of the selection, so text outside keeps its style.
+ * the style are split at the ends of the selection, so text outside keeps its style. At a caret,
+ * the next typed text gets the style; with `font-family`, a removal at a caret splits the span
+ * that has the font there, so the next typed text has the default font.
  */
 export function starEditorSetStyle(
   area: HTMLElement,
@@ -163,7 +211,10 @@ export function starEditorSetStyle(
 ): void {
   const doc = area.ownerDocument;
   if (range.collapsed) {
-    if (!value) return;
+    if (!value) {
+      if (property === 'font-family') leaveStyle(area, range, property);
+      return;
+    }
     const span = doc.createElement('span');
     span.style.setProperty(property, value);
     holdCaret(range, span);
@@ -191,6 +242,31 @@ export function starEditorSetStyle(
     }
   }
   if (nodes.length) selectNodes(range, nodes[0], nodes.at(-1)!);
+}
+
+/** Takes a caret out of the span with `property`: the span is split at the caret. */
+function leaveStyle(area: HTMLElement, range: Range, property: StarEditorInlineStyle): void {
+  const spans = inlineAncestors(range.startContainer, area).filter(
+    (element) => element.tagName === 'SPAN' && element.style.getPropertyValue(property),
+  );
+  if (
+    range.startContainer.nodeType === 1 &&
+    (range.startContainer as HTMLElement).tagName === 'SPAN'
+  )
+    spans.unshift(range.startContainer as HTMLElement);
+  const styled = spans.filter((span) => span.style.getPropertyValue(property));
+  if (!styled.length) return;
+  const holder = area.ownerDocument.createTextNode('\u200b');
+  range.insertNode(holder);
+  for (const span of styled) {
+    starEditorIsolate(holder, span);
+    span.style.removeProperty(property);
+    if (!span.getAttribute('style')) span.removeAttribute('style');
+    if (!span.attributes.length) starEditorUnwrap(span);
+  }
+  range.setStart(holder, 1);
+  range.collapse(true);
+  starEditorRestore(range);
 }
 
 /** The value of `property` at `node` (the nearest span with it), or `''`. */

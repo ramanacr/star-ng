@@ -69,6 +69,8 @@ export function starEditorAudit(area: HTMLElement): StarEditorIssue[] {
       issues.push({ kind: 'alt', element, detail: [], fix: () => element.setAttribute('alt', '') });
     } else if (
       tag === 'A' &&
+      // An anchor without an address (`<a id>`) is a link target, not a link.
+      element.hasAttribute('href') &&
       !element.textContent?.trim() &&
       !element.querySelector('img[alt]:not([alt=""])')
     ) {

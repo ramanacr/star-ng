@@ -18,6 +18,7 @@
       "STAR_DIALOG_DEFAULTS": "const",
       "STAR_DOCUMENT_RENDERER": "const",
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
+      "STAR_EDITOR_FONT_FAMILIES": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
       "STAR_EDITOR_SANITIZE_DEFAULTS": "const",
       "STAR_EDITOR_STYLES": "const",
@@ -323,7 +324,9 @@
       "StarEditorBlockFormat": "type",
       "StarEditorButtonInfo": "interface",
       "StarEditorCommand": "type",
+      "StarEditorFontFamily": "interface",
       "StarEditorLinkValue": "interface",
+      "StarEditorMenu": "interface",
       "StarEditorSanitizeConfig": "interface",
       "StarEditorSelectionChange": "interface",
       "StarEditorTextChange": "interface",
@@ -7269,6 +7272,7 @@
   "@star-ng/ui/editor": {
     "exports": {
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
+      "STAR_EDITOR_FONT_FAMILIES": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
       "STAR_EDITOR_SANITIZE_DEFAULTS": "const",
       "STAR_EDITOR_STYLES": "const",
@@ -7276,7 +7280,9 @@
       "StarEditorBlockFormat": "type",
       "StarEditorButtonInfo": "interface",
       "StarEditorCommand": "type",
+      "StarEditorFontFamily": "interface",
       "StarEditorLinkValue": "interface",
+      "StarEditorMenu": "interface",
       "StarEditorSanitizeConfig": "interface",
       "StarEditorSelectionChange": "interface",
       "StarEditorTextChange": "interface",
@@ -7353,6 +7359,14 @@
           {
             "name": "colorOutput",
             "type": "'token' | 'literal'"
+          },
+          {
+            "name": "fontFamilies",
+            "type": "readonly StarEditorFontFamily[]"
+          },
+          {
+            "name": "menubar",
+            "type": "boolean | readonly StarEditorMenu[]"
           },
           {
             "name": "ariaDescribedBy",

@@ -91,7 +91,7 @@ export const STAR_EDITOR_SANITIZE_DEFAULTS: StarEditorSanitizeConfig = {
   ],
   attributes: {
     '*': ['class', 'title', 'dir', 'lang', 'style'],
-    a: ['href', 'target', 'rel'],
+    a: ['href', 'target', 'rel', 'id', 'name'],
     img: ['src', 'alt', 'width', 'height'],
     ol: ['start', 'reversed', 'type'],
     li: ['value', 'data-checked'],
@@ -160,6 +160,13 @@ const NEVER_PROTOCOLS = new Set(['javascript:', 'vbscript:', 'data:', 'file:', '
 /** `data:` images that an `img` may show (no SVG: it can carry script in other contexts). */
 const DATA_IMAGE = /^data:image\/(png|jpe?g|gif|webp|avif|bmp);base64,[a-z0-9+/=]+$/i;
 
+/**
+ * The name of an anchor (`id` or `name` of an `a`): a letter, then up to 63 letters, digits, `-`
+ * and `_`. Names that start with `star-` are left out, so the content cannot take the ids of the
+ * editor's own elements (the area, its panels and their labels).
+ */
+export const STAR_EDITOR_ANCHOR_NAME = /^(?!star-)[a-z][a-z0-9_-]{0,63}$/i;
+
 /** Values of attributes that are not free text. */
 const ATTRIBUTE_VALUES: Readonly<Record<string, RegExp>> = {
   width: /^\d{1,4}$/,
@@ -176,6 +183,8 @@ const ATTRIBUTE_VALUES: Readonly<Record<string, RegExp>> = {
   reversed: /^(|reversed)$/,
   allowfullscreen: /^(|allowfullscreen|true)$/,
   border: /^\d{1,2}$/,
+  id: STAR_EDITOR_ANCHOR_NAME,
+  name: STAR_EDITOR_ANCHOR_NAME,
 };
 
 const LENGTH = (max: Readonly<Record<string, number>>) => (value: string) => {
