@@ -50,14 +50,13 @@ describe('StarEditor toolbar', () => {
     const toolbar = el.querySelector('[role=toolbar]')!;
     expect(toolbar.getAttribute('aria-label')).toBe('Note formatting');
     expect(toolbar.getAttribute('aria-controls')).toBe(area.id);
-    expect(el.querySelectorAll('[role=separator]').length).toBe(7);
+    expect(el.querySelectorAll('[role=separator]').length).toBe(8);
     const controls = [...el.querySelectorAll<HTMLElement>('[data-editor-control]')];
     expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
       'Undo',
       'Redo',
       'Text style',
       'Font size',
-      'Font',
       'Bold',
       'Italic',
       'Underline',
@@ -67,6 +66,7 @@ describe('StarEditor toolbar', () => {
       'Code',
       'Text color',
       'Highlight color',
+      'Font',
       'Bulleted list',
       'Numbered list',
       'Checklist',
@@ -103,11 +103,11 @@ describe('StarEditor toolbar', () => {
       'Heading 3',
     ]);
     // Toggle buttons have aria-pressed; actions do not. Undo has nothing to undo yet.
-    expect(controls[5].getAttribute('aria-pressed')).toBe('false');
+    expect(controls[4].getAttribute('aria-pressed')).toBe('false');
     expect(controls[0].hasAttribute('aria-pressed')).toBe(false);
     expect(controls[0].getAttribute('aria-disabled')).toBe('true');
     expect(controls[3].tagName).toBe('SELECT');
-    expect(controls[4].tagName).toBe('SELECT');
+    expect(controls[13].tagName).toBe('SELECT');
   });
 
   it('moves the focus with the arrow keys, Home and End, and keeps one tab stop', async () => {
