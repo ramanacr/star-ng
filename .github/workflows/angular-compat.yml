@@ -1,0 +1,184 @@
+# Angular compatibility. See "Supported Angular versions" in README.md.
+#
+# - `supported` (pull requests that touch the package or its build, pushes to main, nightly,
+#   manual): builds the library once, packs it, and builds and prerenders the consumer fixture
+#   (tools/fixtures/consumer) with the tarball against every Angular version that the peer
+#   ranges promise: the floor of each major's range and its latest release
+#   (tools/angular-compat.mjs). It also fails when a peer range breaks the policy.
+# - `next` (nightly and manual only): the same check against Angular's `next` prerelease. It
+#   never blocks a merge or a release. When it fails, it opens an issue with the label
+#   `angular-next` (or comments on the open one); when it passes again, it closes that issue.
+#
+# Third-party actions are pinned to full commit SHAs (version in the trailing comment).
+name: Angular compatibility
+
+on:
+  pull_request:
+    paths:
+      - package.json
+      - pnpm-lock.yaml
+      - projects/star-ng/**
+      - tools/smoke-consumer.mjs
+      - tools/angular-compat.mjs
+      - tools/build-styles.mjs
+      - tools/fixtures/consumer/**
+      - .github/workflows/angular-compat.yml
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - pnpm-lock.yaml
+      - projects/star-ng/**
+      - tools/smoke-consumer.mjs
+      - tools/angular-compat.mjs
+      - tools/build-styles.mjs
+      - tools/fixtures/consumer/**
+      - .github/workflows/angular-compat.yml
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+    inputs:
+      next:
+        description: Also test Angular `next`
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: angular-compat-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    name: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the library
+        run: pnpm build:lib
+
+      - name: Pack
+        run: |
+          mkdir -p pack
+          (cd dist/star-ng && npm pack --ignore-scripts --pack-destination ../../pack)
+          ls -l pack
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: star-ng-tarball
+          path: pack/*.tgz
+          retention-days: 3
+
+  supported:
+    name: supported
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The smoke script takes the versions of rxjs, tslib and the icons from the workspace.
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: star-ng-tarball
+          path: pack
+
+      - name: Supported Angular versions
+        run: node tools/angular-compat.mjs pack/*.tgz
+
+  next:
+    name: next
+    needs: pack
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.next)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: star-ng-tarball
+          path: pack
+
+      - name: Angular next
+        id: check
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node tools/angular-compat.mjs --next pack/*.tgz 2>&1 | tee next.log
+
+      - name: Open, update or close the tracking issue
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          repo="$GITHUB_REPOSITORY"
+          number=$(gh api "repos/$repo/issues?state=open&labels=angular-next&per_page=1" --jq '.[0].number // empty')
+          resolved=$(grep -oE 'Angular for "next": core [^,]+' next.log | head -1 | sed 's/.*core //')
+          footer=$'\n\n---\n_Posted by the Angular compatibility workflow._'
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$number" ]; then
+              gh api -X POST "repos/$repo/issues/$number/comments" -f body="Angular \`next\` (${resolved:-unknown}) passes again: $RUN_URL${footer}" > /dev/null
+              gh api -X PATCH "repos/$repo/issues/$number" -f state=closed -f state_reason=completed > /dev/null
+            fi
+            exit 0
+          fi
+          tail=$(tail -n 60 next.log)
+          body="The nightly compatibility check fails with Angular \`next\` (${resolved:-unknown}). It does not block merges or releases; fix it before the Angular release so that the new major can be added in a minor release (see \"Supported Angular versions\" in README.md).
+
+          Run: $RUN_URL
+
+          \`\`\`
+          $tail
+          \`\`\`${footer}"
+          if [ -n "$number" ]; then
+            gh api -X POST "repos/$repo/issues/$number/comments" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/$repo/labels" -f name=angular-next -f color=d93f0b -f description="Nightly check against Angular next" > /dev/null 2>&1 || true
+            gh api -X POST "repos/$repo/issues" -f title="Angular next: compatibility check fails" -f body="$body" -f 'labels[]=angular-next' > /dev/null
+          fi

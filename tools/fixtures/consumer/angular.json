@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
-  "cli": { "analytics": false },
+  "cli": {
+    "analytics": false
+  },
   "projects": {
     "consumer": {
       "projectType": "application",
@@ -13,6 +15,8 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "outputMode": "static",
             "tsConfig": "tsconfig.app.json",
             "index": "src/index.html",
             "assets": [
@@ -29,7 +33,9 @@
             ]
           },
           "configurations": {
-            "production": { "outputHashing": "all" }
+            "production": {
+              "outputHashing": "all"
+            }
           },
           "defaultConfiguration": "production"
         }
