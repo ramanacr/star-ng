@@ -28,8 +28,9 @@ import type { StarUiText } from '@star-ng/ui/core';
  * the formats of the locale; `showBlocks` outlines the blocks of the area and names their tags
  * (view only, not in the value); `preview` shows the sanitized value in a dialog, as it will be
  * read. Alignment is stored as the classes `star-text-center`, `star-text-end` and
- * `star-text-justify`, so the HTML needs the StarNG CSS where it is shown. `undo` and `redo` use
- * the history of the editor, which has every change.
+ * `star-text-justify`, so the HTML needs the StarNG CSS where it is shown, or with
+ * `alignOutput="style"` of the editor as an inline `text-align`, which needs no StarNG CSS.
+ * `undo` and `redo` use the history of the editor, which has every change.
  */
 export type StarEditorCommand =
   | 'bold'

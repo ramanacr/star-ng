@@ -27,10 +27,11 @@ export interface StarEditorSanitizeConfig {
    */
   readonly classes?: readonly string[];
   /**
-   * Style properties that stay in `style` attributes, from the ones the sanitizer knows (see
-   * `STAR_EDITOR_STYLES`, the default). Every value is checked: a length needs a unit and a
-   * maximum, a color is a hex, `rgb()`, `hsl()`, named or `var(--star-…)` color, a font family is
-   * a list of names. Other properties go.
+   * Style properties that stay in `style` attributes, from the ones the sanitizer knows
+   * (`STAR_EDITOR_STYLES`). Default `STAR_EDITOR_DEFAULT_STYLES`; layout properties such as
+   * `padding`, `margin` and `font-weight` stay only when this list names them. Every value is
+   * checked: a length needs a unit and a maximum, a color is a hex, `rgb()`, `hsl()`, named or
+   * `var(--star-…)` color, a font family is a list of names. Other properties go.
    */
   readonly styles?: readonly string[];
 }
@@ -220,6 +221,13 @@ const SIDES = (check: (part: string) => boolean) => (value: string) => {
   return parts.length <= 4 && parts.every(check);
 };
 
+/** A length of a box side (padding, margin): `0`, or a length with a unit up to a maximum. */
+const BOX_LENGTH = (value: string) =>
+  value === '0' || LENGTH({ px: 500, pt: 375, em: 50, rem: 50, '%': 100 })(value);
+
+/** A margin side: a box length or `auto`. */
+const MARGIN = (value: string) => value === 'auto' || BOX_LENGTH(value);
+
 /** Style properties that stay, with a check of the value. */
 const STYLES: Readonly<Record<string, (value: string) => boolean>> = {
   color: (value) => COLOR.test(value),
@@ -245,6 +253,24 @@ const STYLES: Readonly<Record<string, (value: string) => boolean>> = {
   'border-style': SIDES((part) => BORDER_STYLE.test(part)),
   'border-width': SIDES(BORDER_WIDTH),
   'border-collapse': (value) => /^(collapse|separate)$/.test(value),
+  // Opt-in (not in STAR_EDITOR_DEFAULT_STYLES): layout of e-mail and document HTML.
+  padding: SIDES(BOX_LENGTH),
+  'padding-top': BOX_LENGTH,
+  'padding-right': BOX_LENGTH,
+  'padding-bottom': BOX_LENGTH,
+  'padding-left': BOX_LENGTH,
+  margin: SIDES(MARGIN),
+  'margin-top': MARGIN,
+  'margin-right': MARGIN,
+  'margin-bottom': MARGIN,
+  'margin-left': MARGIN,
+  'font-weight': (value) => /^(normal|bold|bolder|lighter|[1-9]00)$/.test(value),
+  'font-style': (value) => /^(normal|italic|oblique)$/.test(value),
+  'vertical-align': (value) =>
+    /^(baseline|top|middle|bottom|text-top|text-bottom|sub|super)$/.test(value),
+  display: (value) => /^(block|inline|inline-block|table|table-row|table-cell)$/.test(value),
+  'max-width': (value) =>
+    value === 'none' || LENGTH({ px: 4000, pt: 3000, '%': 100, em: 200, rem: 200 })(value),
 };
 
 /** Elements that may have a `width` and `height` style. */
@@ -261,12 +287,41 @@ const TABLE_STYLES = new Set([
 const TABLE_TAGS = new Set(['table', 'td', 'th']);
 
 /**
- * The style properties that the sanitizer knows, each with a check of its value: `color`,
- * `background-color`, `font-family`, `font-size`, `line-height`, `text-align`,
+ * The style properties that the sanitizer keeps by default, each with a check of its value:
+ * `color`, `background-color`, `font-family`, `font-size`, `line-height`, `text-align`,
  * `text-decoration`, `margin-inline-start`, `width` and `height` (images, tables, cells, columns
  * and embeds), and `border`, `border-color`, `border-style`, `border-width` and
  * `border-collapse` (tables and cells). This is the default of the `styles` list of
  * `StarEditorSanitizeConfig`.
+ */
+export const STAR_EDITOR_DEFAULT_STYLES: readonly string[] = [
+  'color',
+  'background-color',
+  'font-family',
+  'font-size',
+  'line-height',
+  'text-align',
+  'text-decoration',
+  'margin-inline-start',
+  'width',
+  'height',
+  'border',
+  'border-color',
+  'border-style',
+  'border-width',
+  'border-collapse',
+];
+
+/**
+ * Every style property that the sanitizer knows, the list that the `styles` of
+ * `StarEditorSanitizeConfig` chooses from: `STAR_EDITOR_DEFAULT_STYLES`, and these, which stay
+ * only when `styles` names them: `padding` and `margin` (one to four lengths with a unit, or
+ * `0`; `auto` for a margin) and their sides (`padding-top` … `margin-left`), `font-weight`
+ * (`normal`, `bold`, `bolder`, `lighter`, `100` to `900`), `font-style` (`normal`, `italic`,
+ * `oblique`), `vertical-align` (`baseline`, `top`, `middle`, `bottom`, `text-top`, `text-bottom`,
+ * `sub`, `super`), `display` (`block`, `inline`, `inline-block`, `table`, `table-row`,
+ * `table-cell`; not `none`, which would hide content from the user) and `max-width` (a length or
+ * `none`).
  */
 export const STAR_EDITOR_STYLES: readonly string[] = Object.keys(STYLES);
 
@@ -291,14 +346,15 @@ export const STAR_EDITOR_CONTENT_CLASSES: ReadonlySet<string> = new Set([
 const URL_ATTRIBUTES = new Set(['cite', 'poster', 'background', 'action', 'data', 'longdesc']);
 
 /**
- * The declarations of a `style` attribute that the editor keeps (see `STAR_EDITOR_STYLES`), as
- * `name: value` in lower case, joined by `'; '`. `!important` goes, and a `background` that is
- * only a color becomes `background-color`. `allowed` limits the properties further.
+ * The declarations of a `style` attribute that the editor keeps, as `name: value` in lower case,
+ * joined by `'; '`. `!important` goes, and a `background` that is only a color becomes
+ * `background-color`. `allowed` (default `STAR_EDITOR_DEFAULT_STYLES`) chooses the properties
+ * from `STAR_EDITOR_STYLES`.
  */
 export function starEditorSafeStyle(
   style: string,
   tag?: string,
-  allowed: readonly string[] = STAR_EDITOR_STYLES,
+  allowed: readonly string[] = STAR_EDITOR_DEFAULT_STYLES,
 ): string {
   const sized = !tag || SIZED.has(tag);
   const table = !tag || TABLE_TAGS.has(tag);
@@ -542,8 +598,8 @@ function once(html: string, doc: Document, config: StarEditorSanitizeConfig): st
  * normalisations apply:
  * - a `style` attribute is written as `name: value` pairs in lower case, joined by `'; '`, without
  *   a final `;` and without `!important`; a value that fails its check goes, and so does a
- *   property that is not in `styles` (for example `margin`, `padding`, `font-weight` and the
- *   `mso-` properties of Word);
+ *   property that is not in `styles` (by default for example `margin`, `padding`, `font-weight`,
+ *   and always the `mso-` properties of Word);
  * - a `background` that is only a color becomes `background-color`;
  * - `<font>` becomes a `<span>` with `color` and `font-size`, `<center>` a centered `<div>`,
  *   `<strike>` an `<s>`, and an `align` attribute an alignment class;
