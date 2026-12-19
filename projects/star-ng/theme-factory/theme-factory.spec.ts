@@ -187,6 +187,37 @@ describe('starCreateTheme', () => {
     }
   });
 
+  it('gives --star-primary-text the minimum contrast on the soft fill and the surfaces', () => {
+    const settings: { hue: number; tint?: number; opacity?: number; blur?: number }[] = [
+      { hue: 128, opacity: 0.55, blur: 20, tint: 0.3 }, // Smoke + Radium Green
+      { hue: 62.5, tint: 0 }, // the worst hue of the old primary on its soft fill
+    ];
+    for (let hue = 0; hue < 360; hue += 15)
+      for (const tint of [0, 0.3, 1]) settings.push({ hue, tint });
+    for (const s of settings) {
+      for (const minContrast of [4.5, 7]) {
+        const theme = starCreateTheme({ name: 'x', ...s, minContrast });
+        for (const scheme of STAR_THEME_SCHEMES) {
+          for (const variant of STAR_THEME_VARIANTS) {
+            const t = theme.tokens[variant][scheme];
+            const text = parse(t['--star-primary-text']);
+            const label = `${JSON.stringify(s)} ${minContrast} ${scheme} ${variant}`;
+            for (const bg of ['--star-primary-soft', '--star-surface', '--star-surface-muted']) {
+              expect(contrastRatio(text, parse(t[bg])), `${label} ${bg}`).toBeGreaterThanOrEqual(
+                minContrast,
+              );
+            }
+            const primary = parse(t['--star-primary']);
+            const passes = ['--star-primary-soft', '--star-surface', '--star-surface-muted'].every(
+              (bg) => contrastRatio(primary, parse(t[bg])) >= minContrast,
+            );
+            if (passes) expect(t['--star-primary-text'], label).toBe(t['--star-primary']);
+          }
+        }
+      }
+    }
+  });
+
   it('scales the radius', () => {
     expect(starCreateTheme({ name: 'x', radius: 0 }).shared['--star-radius-lg']).toBe('0px');
     expect(starCreateTheme({ name: 'x', radius: 2 }).shared['--star-radius-lg']).toBe('24px');

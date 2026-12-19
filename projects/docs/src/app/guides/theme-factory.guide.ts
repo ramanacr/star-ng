@@ -374,6 +374,13 @@ const THEME_PRESETS = [
           Only when no text color can pass does the factory raise the surface opacity. At a low
           opacity the muted text gets close to the body text: the contrast comes first.
         </li>
+        <li>
+          <code>--star-primary-text</code> is the primary color for text on the soft fill and the
+          surfaces (selected items, pressed buttons). It meets <code>minContrast</code> on
+          <code>--star-primary-soft</code>, <code>--star-surface</code> and
+          <code>--star-surface-muted</code>. It equals <code>--star-primary</code> where that
+          passes, and is the same hue, darker (light) or lighter (dark), where it does not.
+        </li>
       </ul>
 
       <h2>Accessibility and fallbacks</h2>

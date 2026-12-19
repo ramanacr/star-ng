@@ -30,6 +30,7 @@
     --star-glass-duration: 0.35s;
     --star-glass-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
     --star-primary: #3968e8;
+    --star-primary-text: #315fdd;
     --star-primary-hover: #2955d3;
     --star-primary-soft: #e2ebff;
     --star-surface: #fdfdff;
@@ -89,6 +90,7 @@
   [data-theme='dark'][data-star-theme='glass'],
   [data-theme='dark'] [data-star-theme='glass'] {
     --star-primary: #81a8ff;
+    --star-primary-text: #81a8ff;
     --star-primary-hover: #9ebdff;
     --star-primary-soft: #1f2d4c;
     --star-surface: #101319;
