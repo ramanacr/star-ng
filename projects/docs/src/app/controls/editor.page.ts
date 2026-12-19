@@ -343,7 +343,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="Literal colors for e-mail"
         source="editor/literal-colors"
         [script]="literalScript"
-        note="By default, a palette color goes into the value as a theme token, for example var(--star-accent), so it follows the theme where the StarNG CSS is loaded. With colorOutput set to 'literal', the editor writes the color that the token has at that moment (#rrggbb, rgb() or rgba()), and the value has no var(. Use 'literal' for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel still shows the theme swatches. Select a word and pick a text color or a highlight."
+        note="By default, a palette color goes into the value as a theme token, for example var(--star-accent), so it follows the theme where the StarNG CSS is loaded. With colorOutput set to 'literal', the editor writes the color that the token has at that moment (#rrggbb, rgb() or rgba()), and the value has no var(. Use 'literal' for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel still shows the theme swatches. Alignment works the same way: by default it is stored as the classes star-text-center, star-text-end and star-text-justify, which need the StarNG CSS; with alignOutput set to 'style', the editor writes an inline text-align on the block (the end is right, or left in right-to-left text) and the value has no star-text- class. For e-mail or exported HTML, use both: colorOutput set to 'literal' and alignOutput set to 'style'. Select a word and pick a text color or a highlight."
       >
         <div class="docs-stack">
           <star-editor

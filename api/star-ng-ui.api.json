@@ -7363,6 +7363,10 @@
             "type": "'token' | 'literal'"
           },
           {
+            "name": "alignOutput",
+            "type": "'class' | 'style'"
+          },
+          {
             "name": "fontFamilies",
             "type": "readonly StarEditorFontFamily[]"
           },
