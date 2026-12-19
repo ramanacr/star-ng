@@ -12,6 +12,8 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Internal
 
 - The package is built with Angular 22.3 (framework 22.3.4, CLI and build 22.3.2, ng-packagr 22.3.0; TypeScript stays on 6.0, which Angular 22.3 requires). The peer range stays `^22.0.0`: the partial compilation output asks for an Angular linker of 22.0.0 or later at most, so apps on 22.0 to 22.2 keep working.
+- CI: the workflow "Angular compatibility" builds the package once, packs it, and builds and prerenders a test app with the tarball against every Angular version that the peer ranges promise (the floor of each major's range and its latest release, `tools/angular-compat.mjs`). It runs on pull requests that touch the package, on main and nightly; a nightly job does the same against Angular `next`, does not block merges, and opens an issue labeled `angular-next` when it fails. A test (`tools/angular-compat.test.mjs`) fails when an `@angular/*` peer range is open (such as `>=22`) or differs from the others. The consumer smoke test of the release (`tools/smoke-consumer.mjs`) now also prerenders its page with `@angular/ssr` and renders `star-select` and `star-date-picker`, and takes `SMOKE_ANGULAR=<spec>` to test another Angular version.
+- Dependabot (`.github/dependabot.yml`): one weekly pull request for the Angular packages (minor and patch versions only; a new Angular major is a planned StarNG minor release), one for the other dev tools, TypeScript held to the range of the Angular compiler, and monthly GitHub Actions updates.
 
 ## [1.0.0-rc.3] - 2026-12-17
 
