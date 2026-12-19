@@ -40,6 +40,18 @@ test.describe('Content Security Policy of the docs application', () => {
     await expect(page.locator('head script[src="star-theme-first-paint.js"]')).toHaveCount(1);
   });
 
+  test('the build under test has no analytics script and sends nothing to plausible.io', async ({
+    page,
+  }) => {
+    // Only the published Pages build has the script (tools/analytics.mjs); e2e, visual and a11y
+    // runs use the plain build or the dev server.
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.goto('/controls/button');
+    await expect(page.locator('script[src*="plausible"]')).toHaveCount(0);
+    expect(requests.filter((url) => url.includes('plausible.io'))).toEqual([]);
+  });
+
   test('the policy of a prerendered page has the hash of each inline script', async ({ page }) => {
     test.skip(!process.env['E2E_STATIC_DIR'], 'needs the production build (prerender)');
     await page.goto('/controls/gantt');

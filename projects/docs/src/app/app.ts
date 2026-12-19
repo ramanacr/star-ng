@@ -120,6 +120,11 @@ function countItems(items: readonly StarPageOutlineItem[]): number {
           they do not endorse it. The docs name these products only to show which StarNG API does
           the same job.
         </p>
+        <p>
+          The published docs count page views with
+          <a href="https://plausible.io/data-policy" rel="noopener">Plausible</a>: no cookies, no
+          personal data, only aggregate page counts.
+        </p>
       </footer>
     </div>
     <star-toast />

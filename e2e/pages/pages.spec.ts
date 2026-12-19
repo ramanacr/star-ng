@@ -34,12 +34,41 @@ const heading = (page: Page, name: string | RegExp) =>
   page.getByRole('heading', { level: 1, name });
 
 test.describe('docs site under /star-ng/', () => {
+  // The published build has the Plausible script (tools/analytics.mjs). A test never sends a real
+  // page view: the request is answered with an empty script.
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://plausible.io/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
+    );
+  });
+
   test('the home page loads without console error or CSP violation', async ({ page }) => {
     const problems = await trackProblems(page);
     const response = await page.goto(BASE);
     expect(response?.status()).toBe(200);
     await expect(heading(page, 'StarNG')).toBeVisible();
     await expect(page.locator('base')).toHaveAttribute('href', BASE);
+    expect(await problems()).toEqual([]);
+  });
+
+  test('the published page loads Plausible from an external script that the policy allows', async ({
+    page,
+  }) => {
+    const problems = await trackProblems(page);
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.goto(BASE);
+    const script = page.locator('head script[src="https://plausible.io/js/script.js"]');
+    await expect(script).toHaveAttribute('data-domain', /^[a-z0-9.-]+$/);
+    await expect(script).toHaveAttribute('async', '');
+    const policy = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    expect(policy).toMatch(/script-src [^;]*https:\/\/plausible\.io/);
+    expect(policy).toMatch(/connect-src [^;]*https:\/\/plausible\.io/);
+    expect(requests.filter((url) => url.startsWith('https://plausible.io/'))).toEqual([
+      'https://plausible.io/js/script.js',
+    ]);
     expect(await problems()).toEqual([]);
   });
 
