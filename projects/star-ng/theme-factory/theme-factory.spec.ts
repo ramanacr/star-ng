@@ -187,23 +187,32 @@ describe('starCreateTheme', () => {
     }
   });
 
-  it('keeps 3:1 for the primary on its soft fill (non-text use), for any hue and both schemes', () => {
-    const settings = [
+  it('gives --star-primary-text the minimum contrast on the soft fill and the surfaces', () => {
+    const settings: { hue: number; tint?: number; opacity?: number; blur?: number }[] = [
       { hue: 128, opacity: 0.55, blur: 20, tint: 0.3 }, // Smoke + Radium Green
-      { hue: 265 },
-      { hue: 128, tint: 1, minContrast: 7 },
+      { hue: 62.5, tint: 0 }, // the worst hue of the old primary on its soft fill
     ];
     for (let hue = 0; hue < 360; hue += 15)
-      settings.push({ hue, opacity: 0.55, blur: 20, tint: 0.3 });
+      for (const tint of [0, 0.3, 1]) settings.push({ hue, tint });
     for (const s of settings) {
-      const theme = starCreateTheme({ name: 'x', ...s });
-      for (const scheme of STAR_THEME_SCHEMES) {
-        for (const variant of STAR_THEME_VARIANTS) {
-          const tokens = theme.tokens[variant][scheme];
-          expect(
-            contrastRatio(parse(tokens['--star-primary']), parse(tokens['--star-primary-soft'])),
-            `${JSON.stringify(s)} ${scheme} ${variant}`,
-          ).toBeGreaterThanOrEqual(3);
+      for (const minContrast of [4.5, 7]) {
+        const theme = starCreateTheme({ name: 'x', ...s, minContrast });
+        for (const scheme of STAR_THEME_SCHEMES) {
+          for (const variant of STAR_THEME_VARIANTS) {
+            const t = theme.tokens[variant][scheme];
+            const text = parse(t['--star-primary-text']);
+            const label = `${JSON.stringify(s)} ${minContrast} ${scheme} ${variant}`;
+            for (const bg of ['--star-primary-soft', '--star-surface', '--star-surface-muted']) {
+              expect(contrastRatio(text, parse(t[bg])), `${label} ${bg}`).toBeGreaterThanOrEqual(
+                minContrast,
+              );
+            }
+            const primary = parse(t['--star-primary']);
+            const passes = ['--star-primary-soft', '--star-surface', '--star-surface-muted'].every(
+              (bg) => contrastRatio(primary, parse(t[bg])) >= minContrast,
+            );
+            if (passes) expect(t['--star-primary-text'], label).toBe(t['--star-primary']);
+          }
         }
       }
     }

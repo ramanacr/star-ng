@@ -375,10 +375,11 @@ const THEME_PRESETS = [
           opacity the muted text gets close to the body text: the contrast comes first.
         </li>
         <li>
-          The primary on its soft fill (<code>--star-primary</code> on
-          <code>--star-primary-soft</code>) is for non-text use only: icons, borders and strokes.
-          The factory keeps at least 3:1 for that pair in both schemes, not 4.5:1. Put text on a
-          soft fill in a darker mix of the tone, as the tag and the chip do.
+          <code>--star-primary-text</code> is the primary color for text on the soft fill and the
+          surfaces (selected items, pressed buttons). It meets <code>minContrast</code> on
+          <code>--star-primary-soft</code>, <code>--star-surface</code> and
+          <code>--star-surface-muted</code>. It equals <code>--star-primary</code> where that
+          passes, and is the same hue, darker (light) or lighter (dark), where it does not.
         </li>
       </ul>
 
