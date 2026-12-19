@@ -14,10 +14,13 @@ import { DOCS } from '../shared/docs';
       <h2>Requirements</h2>
       <ul>
         <li>
-          Angular 22 or later (<code>&#64;angular/core</code>, <code>common</code>,
-          <code>forms</code>).
+          Angular 22 (<code>&#64;angular/core</code>, <code>common</code>, <code>forms</code>,
+          <code>router</code>). See "Supported Angular versions" below.
         </li>
-        <li><code>&#64;angular/cdk</code> 22 or later (overlays, menus, focus management).</li>
+        <li>
+          <code>&#64;angular/cdk</code> of the same major as
+          <code>&#64;angular/core</code> (overlays, menus, focus management).
+        </li>
         <li>
           <code>&#64;phosphor-icons/web</code> 2.1 or later, optional (the default icons that the
           controls draw; without it, load your own CSS for the <code>ph-*</code> classes).
@@ -50,6 +53,40 @@ import { DOCS } from '../shared/docs';
         <star-button leadingIcon="ph-bold ph-plus">New order</star-button>
       </docs-example>
 
+      <h2>Supported Angular versions</h2>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <caption>
+            Supported Angular versions
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">StarNG</th>
+              <th scope="col">Angular</th>
+              <th scope="col">Status</th>
+              <th scope="col">Support for the Angular major ends</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1.x</td>
+              <td>22</td>
+              <td>Active</td>
+              <td>With Angular's own long-term support for 22, about December 2027</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        StarNG supports an Angular major for as long as Angular supports it (about 18 months). A new
+        Angular major is added in a StarNG minor release, usually within two weeks of its release,
+        once the compatibility check passes; a major is dropped only in a StarNG major release,
+        after Angular's long-term support for it has ended. The package is built with the lowest
+        supported major and tested against every supported one, and the previous StarNG major gets
+        critical and security fixes for six months. To update, update Angular first, then StarNG:
+      </p>
+      <docs-code [code]="update" label="Update commands" />
+
       <h2>Next steps</h2>
       <ul>
         <li><strong>Theming and tokens</strong>: set your own colors, radius and fonts.</li>
@@ -64,6 +101,9 @@ export class GettingStartedGuide {
   protected readonly install = `pnpm add @star-ng/ui @angular/cdk @phosphor-icons/web
 # or
 npm install @star-ng/ui @angular/cdk @phosphor-icons/web`;
+
+  protected readonly update = `ng update @angular/core@23 @angular/cli@23 @angular/cdk@23
+ng update @star-ng/ui`;
 
   protected readonly angularJson = `"styles": [
   "@phosphor-icons/web/bold/style.css",
