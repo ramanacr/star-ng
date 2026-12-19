@@ -519,6 +519,14 @@ docs-nav {
     max-width: 60rem;
     margin: 0;
   }
+
+  p + p {
+    margin-block-start: var(--star-space-2);
+  }
+
+  a {
+    color: inherit;
+  }
 }
 
 // ---------- Page outline ----------
