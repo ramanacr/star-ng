@@ -374,6 +374,12 @@ const THEME_PRESETS = [
           Only when no text color can pass does the factory raise the surface opacity. At a low
           opacity the muted text gets close to the body text: the contrast comes first.
         </li>
+        <li>
+          The primary on its soft fill (<code>--star-primary</code> on
+          <code>--star-primary-soft</code>) is for non-text use only: icons, borders and strokes.
+          The factory keeps at least 3:1 for that pair in both schemes, not 4.5:1. Put text on a
+          soft fill in a darker mix of the tone, as the tag and the chip do.
+        </li>
       </ul>
 
       <h2>Accessibility and fallbacks</h2>

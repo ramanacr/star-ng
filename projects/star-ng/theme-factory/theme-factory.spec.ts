@@ -187,6 +187,28 @@ describe('starCreateTheme', () => {
     }
   });
 
+  it('keeps 3:1 for the primary on its soft fill (non-text use), for any hue and both schemes', () => {
+    const settings = [
+      { hue: 128, opacity: 0.55, blur: 20, tint: 0.3 }, // Smoke + Radium Green
+      { hue: 265 },
+      { hue: 128, tint: 1, minContrast: 7 },
+    ];
+    for (let hue = 0; hue < 360; hue += 15)
+      settings.push({ hue, opacity: 0.55, blur: 20, tint: 0.3 });
+    for (const s of settings) {
+      const theme = starCreateTheme({ name: 'x', ...s });
+      for (const scheme of STAR_THEME_SCHEMES) {
+        for (const variant of STAR_THEME_VARIANTS) {
+          const tokens = theme.tokens[variant][scheme];
+          expect(
+            contrastRatio(parse(tokens['--star-primary']), parse(tokens['--star-primary-soft'])),
+            `${JSON.stringify(s)} ${scheme} ${variant}`,
+          ).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
   it('scales the radius', () => {
     expect(starCreateTheme({ name: 'x', radius: 0 }).shared['--star-radius-lg']).toBe('0px');
     expect(starCreateTheme({ name: 'x', radius: 2 }).shared['--star-radius-lg']).toBe('24px');

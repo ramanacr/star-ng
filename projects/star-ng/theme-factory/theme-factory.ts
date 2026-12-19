@@ -205,12 +205,17 @@ function palette(scheme: StarThemeScheme, o: StarThemeFactoryResolvedOptions): P
   if (scheme === 'light') {
     const surfaceMuted = oklch(0.975, 0.008 + 0.012 * t, h);
     const chroma = 0.2;
-    // White text on the primary fill, and the primary as text on the muted surface.
+    const primarySoft = oklch(0.94, 0.045, h);
+    // White text on the primary fill, and the primary as text on the muted surface. The primary
+    // also keeps `NON_TEXT_CONTRAST` on its soft fill (icons and borders, not text).
     const primary = searchLightness(
       0.56,
       -0.01,
       (l) => oklch(l, chroma, h),
-      (c) => pass(WHITE, c) && pass(c, surfaceMuted),
+      (c) =>
+        pass(WHITE, c) &&
+        pass(c, surfaceMuted) &&
+        contrastRatio(c, primarySoft) >= NON_TEXT_CONTRAST,
     );
     const muted = searchLightness(
       0.52,
@@ -221,7 +226,7 @@ function palette(scheme: StarThemeScheme, o: StarThemeFactoryResolvedOptions): P
     return {
       primary: primary.color,
       primaryHover: oklch(primary.l - 0.06, chroma, h),
-      primarySoft: oklch(0.94, 0.045, h),
+      primarySoft,
       surface: oklch(0.995, 0.006 * t, h),
       surfaceMuted,
       border: oklch(0.925, 0.012 + 0.012 * t, h),
@@ -236,12 +241,17 @@ function palette(scheme: StarThemeScheme, o: StarThemeFactoryResolvedOptions): P
   const surface = oklch(0.185, 0.01 + 0.012 * t, h);
   const surfaceMuted = oklch(0.225, 0.012 + 0.014 * t, h);
   const chroma = 0.15;
-  // The dark theme puts dark text (the surface color) on the primary fill.
+  const primarySoft = oklch(0.3, 0.06, h);
+  // The dark theme puts dark text (the surface color) on the primary fill. The primary also keeps
+  // `NON_TEXT_CONTRAST` on its soft fill (icons and borders, not text).
   const primary = searchLightness(
     0.74,
     0.01,
     (l) => oklch(l, chroma, h),
-    (c) => pass(c, surfaceMuted) && pass(surface, c),
+    (c) =>
+      pass(c, surfaceMuted) &&
+      pass(surface, c) &&
+      contrastRatio(c, primarySoft) >= NON_TEXT_CONTRAST,
   );
   const muted = searchLightness(
     0.74,
@@ -252,7 +262,7 @@ function palette(scheme: StarThemeScheme, o: StarThemeFactoryResolvedOptions): P
   return {
     primary: primary.color,
     primaryHover: oklch(primary.l + 0.06, chroma, h),
-    primarySoft: oklch(0.3, 0.06, h),
+    primarySoft,
     surface,
     surfaceMuted,
     border: oklch(0.32, 0.016 + 0.012 * t, h),
@@ -266,6 +276,9 @@ function palette(scheme: StarThemeScheme, o: StarThemeFactoryResolvedOptions): P
 }
 
 const TEXT_CHROMA = 0.035;
+
+/** Least contrast of UI parts and icons (WCAG 1.4.11). */
+const NON_TEXT_CONTRAST = 3;
 
 /** Variant settings: the inputs scaled per variant, before the contrast check. */
 function variantSettings(
@@ -397,6 +410,11 @@ const rgba = (color: StarRgb, a: number) => cssColor(withAlpha(color, a));
  * backdrop pixels (and mixes neighbors), so every color under the surface is still a backdrop
  * color, inside the checked range. The map moves them only in bands along the edges; the middle,
  * where the text is, is not displaced.
+ *
+ * `--star-primary` on `--star-primary-soft` is for non-text use only (icons, borders, strokes, such
+ * as the pinned toggle of the table): the factory keeps at least 3:1 for that pair in both
+ * schemes, not 4.5:1. Text on a soft fill uses a mix toward the strong text color, as the tag and
+ * the chip do.
  *
  * ```ts
  * const theme = starCreateTheme({ name: 'ocean', hue: 220, tint: 0.4 });
