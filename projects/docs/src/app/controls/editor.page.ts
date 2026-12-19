@@ -409,7 +409,7 @@ import { DOCS, DocsRow } from '../shared/docs';
         heading="HTML from another editor"
         source="editor/legacy"
         [script]="legacyScript"
-        note="HTML that another editor wrote (TinyMCE, CKEditor, Word) keeps its inline styles when the user edits it: font-family, font-size (with its unit: px, pt, em, rem or %), line-height, text-align, text-decoration, color, background-color, and on tables and cells width, height, border, border-color, border-style, border-width and border-collapse. Each value is checked, and the sanitize option can limit the list (styles, default STAR_EDITOR_STYLES). The font size select maps a size to the editor steps only when the user picks one. Type in the area: the value keeps the styles, written in the normalised form that the section What the editor does with HTML lists."
+        note="HTML that another editor wrote (TinyMCE, CKEditor, Word) keeps its inline styles when the user edits it: font-family, font-size (with its unit: px, pt, em, rem or %), line-height, text-align, text-decoration, color, background-color, and on tables and cells width, height, border, border-color, border-style, border-width and border-collapse. Each value is checked, and the styles list of the sanitize option chooses the properties (default STAR_EDITOR_DEFAULT_STYLES, from the known STAR_EDITOR_STYLES, which also has padding, margin, font-weight and other layout properties to opt in). The font size select maps a size to the editor steps only when the user picks one. Type in the area: the value keeps the styles, written in the normalised form that the section What the editor does with HTML lists."
       >
         <div class="docs-stack">
           <star-editor [(value)]="legacy" ariaLabel="Imported page" />
@@ -468,9 +468,9 @@ import { DOCS, DocsRow } from '../shared/docs';
         </li>
       </ol>
       <p>
-        The style properties that stay (<code>STAR_EDITOR_STYLES</code>, limited by the
-        <code>styles</code> list of <code>sanitize</code>), each with a check of its value:
-        <code>color</code> and <code>background-color</code> (hex, <code>rgb()</code>,
+        The style properties that stay by default (<code>STAR_EDITOR_DEFAULT_STYLES</code>, the
+        default of the <code>styles</code> list of <code>sanitize</code>), each with a check of its
+        value: <code>color</code> and <code>background-color</code> (hex, <code>rgb()</code>,
         <code>hsl()</code>, a color name or a <code>var(--star-…)</code> token),
         <code>font-family</code> (a list of plain or quoted names), <code>font-size</code> (a size
         name, or px, pt, em, rem or % up to a maximum, in its own unit),
@@ -482,14 +482,34 @@ import { DOCS, DocsRow } from '../shared/docs';
         <code>border-collapse</code> (tables and cells). A table may keep its
         <code>border</code> attribute.
       </p>
+      <p>
+        The sanitizer also knows these properties, which stay only when the
+        <code>styles</code> list names them (all known properties are in
+        <code>STAR_EDITOR_STYLES</code>), for example HTML of e-mail templates:
+        <code>padding</code> and <code>margin</code> (one to four lengths with a unit: px, pt, em,
+        rem or %, up to a maximum, or <code>0</code>; <code>auto</code> for a margin) and their
+        sides <code>padding-top</code>, <code>padding-right</code>, <code>padding-bottom</code>,
+        <code>padding-left</code>, <code>margin-top</code>, <code>margin-right</code>,
+        <code>margin-bottom</code> and <code>margin-left</code>; <code>font-weight</code> (normal,
+        bold, bolder, lighter, 100 to 900); <code>font-style</code> (normal, italic, oblique);
+        <code>vertical-align</code> (baseline, top, middle, bottom, text-top, text-bottom, sub,
+        super); <code>display</code> (block, inline, inline-block, table, table-row, table-cell; not
+        none, which would hide text from the user); and <code>max-width</code> (a length or none).
+        For example
+        <code
+          >sanitize = &#123; ...STAR_EDITOR_SANITIZE_DEFAULTS, styles:
+          [...STAR_EDITOR_DEFAULT_STYLES, 'padding', 'margin', 'font-weight'] &#125;</code
+        >.
+      </p>
       <p>The sanitizer normalises HTML from another editor in these ways:</p>
       <ul>
         <li>
           A <code>style</code> attribute is written as <code>name: value</code> pairs in lower case,
           joined by <code>; </code>, without a final <code>;</code> and without
-          <code>!important</code>. A value that fails its check goes, and so does every other
-          property (for example <code>margin</code>, <code>padding</code>,
-          <code>font-weight</code> and the <code>mso-</code> properties of Word).
+          <code>!important</code>. A value that fails its check goes, and so does every property
+          that is not in the <code>styles</code> list (by default for example <code>margin</code>,
+          <code>padding</code> and <code>font-weight</code>, and always the <code>mso-</code>
+          properties of Word).
         </li>
         <li>
           A <code>background</code> that is only a color becomes <code>background-color</code>.

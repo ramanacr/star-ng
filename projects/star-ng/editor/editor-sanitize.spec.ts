@@ -1,5 +1,7 @@
 import {
+  STAR_EDITOR_DEFAULT_STYLES,
   STAR_EDITOR_SANITIZE_DEFAULTS,
+  STAR_EDITOR_STYLES,
   starEditorMigrateLegacy,
   starEditorSafeStyle,
   starEditorSanitize,
@@ -270,5 +272,131 @@ describe('starEditorSanitize: content classes only', () => {
       'star-editor-table--end',
     ])
       expect(clean(`<div class="${name}">a</div>`), name).toBe(`<div class="${name}">a</div>`);
+  });
+});
+
+describe('starEditorSanitize: opt-in layout styles (#312)', () => {
+  const LAYOUT = [
+    'padding',
+    'padding-top',
+    'padding-right',
+    'padding-bottom',
+    'padding-left',
+    'margin',
+    'margin-top',
+    'margin-right',
+    'margin-bottom',
+    'margin-left',
+    'font-weight',
+    'font-style',
+    'vertical-align',
+    'display',
+    'max-width',
+  ];
+  const config = {
+    ...STAR_EDITOR_SANITIZE_DEFAULTS,
+    styles: [...STAR_EDITOR_DEFAULT_STYLES, ...LAYOUT],
+  };
+  const layout = (html: string) => starEditorSanitize(html, document, config);
+  const safe = (style: string) => starEditorSafeStyle(style, 'p', config.styles);
+
+  it('knows the layout properties, and keeps the default list as it was', () => {
+    for (const name of LAYOUT) {
+      expect(STAR_EDITOR_STYLES).toContain(name);
+      expect(STAR_EDITOR_DEFAULT_STYLES).not.toContain(name);
+    }
+    expect(STAR_EDITOR_DEFAULT_STYLES).toEqual([
+      'color',
+      'background-color',
+      'font-family',
+      'font-size',
+      'line-height',
+      'text-align',
+      'text-decoration',
+      'margin-inline-start',
+      'width',
+      'height',
+      'border',
+      'border-color',
+      'border-style',
+      'border-width',
+      'border-collapse',
+    ]);
+  });
+
+  it('removes the layout properties with the default config', () => {
+    const html =
+      '<p style="padding: 8px 12px; margin: 0 0 12px; font-weight: 700; color: red">a</p>';
+    expect(clean(html)).toBe('<p style="color: red">a</p>');
+    expect(starEditorSafeStyle('display: block; max-width: 600px; font-style: italic')).toBe('');
+  });
+
+  it('keeps them unchanged when the styles list names them', () => {
+    const html = '<p style="padding: 8px 12px; margin: 0 0 12px; font-weight: 700">a</p>';
+    expect(layout(html)).toBe(html);
+    expect(layout(layout(html))).toBe(html);
+    expect(
+      safe(
+        'padding-top: 0; padding-right: 1em; padding-bottom: 2.5rem; padding-left: 10%; margin: 0 auto; margin-top: 4pt; margin-left: auto',
+      ),
+    ).toBe(
+      'padding-top: 0; padding-right: 1em; padding-bottom: 2.5rem; padding-left: 10%; margin: 0 auto; margin-top: 4pt; margin-left: auto',
+    );
+    expect(safe('padding: 1px 2px 3px 4px')).toBe('padding: 1px 2px 3px 4px');
+    for (const weight of ['normal', 'bold', 'bolder', 'lighter', '100', '400', '900'])
+      expect(safe(`font-weight: ${weight}`)).toBe(`font-weight: ${weight}`);
+    for (const style of ['normal', 'italic', 'oblique'])
+      expect(safe(`font-style: ${style}`)).toBe(`font-style: ${style}`);
+    for (const align of [
+      'baseline',
+      'top',
+      'middle',
+      'bottom',
+      'text-top',
+      'text-bottom',
+      'sub',
+      'super',
+    ])
+      expect(safe(`vertical-align: ${align}`)).toBe(`vertical-align: ${align}`);
+    for (const display of ['block', 'inline', 'inline-block', 'table', 'table-row', 'table-cell'])
+      expect(safe(`display: ${display}`)).toBe(`display: ${display}`);
+    expect(safe('max-width: 600px')).toBe('max-width: 600px');
+    expect(safe('max-width: none')).toBe('max-width: none');
+    expect(safe('FONT-WEIGHT: BOLD !important')).toBe('font-weight: bold');
+  });
+
+  it('removes invalid values', () => {
+    for (const style of [
+      'padding: expression(alert(1))',
+      'padding: 8',
+      'padding: 8px 12',
+      'padding: 1px 2px 3px 4px 5px',
+      'padding: -4px',
+      'padding: auto',
+      'padding: 9999px',
+      'padding: 8vw',
+      'padding-top: url(x)',
+      'margin: url(https://example.com/x.png)',
+      'margin: 0 0 12',
+      'margin: 12',
+      'margin-left: 1000em',
+      'margin: calc(1px + 2px)',
+      'font-weight: 750',
+      'font-weight: 1000',
+      'font-weight: heavy',
+      'font-style: oblique 10deg',
+      'vertical-align: 4px',
+      'vertical-align: expression(1)',
+      'display: none',
+      'display: flex',
+      'display: contents',
+      'max-width: 600',
+      'max-width: 99999px',
+      'max-width: url(x)',
+    ])
+      expect(safe(style), style).toBe('');
+    expect(layout('<p style="padding: expression(alert(1)); margin: 0">a</p>')).toBe(
+      '<p style="margin: 0">a</p>',
+    );
   });
 });
