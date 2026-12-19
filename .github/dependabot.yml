@@ -1,0 +1,77 @@
+# Dependency updates. See "Supported Angular versions" in README.md for the policy.
+#
+# - Angular (framework, CDK, CLI and build tools, ng-packagr, angular-eslint) comes in one
+#   weekly pull request, so the versions that must match move together. Minor and patch
+#   versions only: a new Angular major is a planned StarNG minor release (peer range widened,
+#   compatibility matrix extended), not an automatic update.
+# - TypeScript is held to the range that the Angular compiler accepts (6.0 for Angular 22.3):
+#   Dependabot proposes only patch versions of it.
+# - Other dev dependencies come grouped, weekly. Runtime peers of the library are not changed
+#   here: projects/star-ng/package.json keeps its ranges by hand.
+# - GitHub Actions stay pinned to commit SHAs; Dependabot updates the SHA and the version comment.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:17'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+    versioning-strategy: increase
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - 'ng-packagr'
+          - 'angular-eslint'
+          - '@angular-eslint/*'
+        update-types: [minor, patch]
+      dev-tools:
+        dependency-type: development
+        patterns: ['*']
+        exclude-patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@angular-eslint/*'
+          - 'angular-eslint'
+          - 'ng-packagr'
+          - 'typescript'
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'ng-packagr'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'angular-eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-eslint/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'rxjs'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: '05:17'
+      timezone: Etc/UTC
+    commit-message:
+      prefix: ci
+    labels:
+      - dependencies
+    groups:
+      actions:
+        patterns: ['*']

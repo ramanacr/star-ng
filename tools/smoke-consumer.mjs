@@ -5,9 +5,17 @@
 // and includes `@star-ng/ui/styles/star-ng.css` and the first-paint script through angular.json.
 // A failure means that an entry point, a typing, a peer dependency range or a style export does
 // not resolve for a consumer, which no test inside this repository can show.
+// The build also prerenders the page (`outputMode: static`), so a control that touches the DOM or
+// `window` outside the render hooks fails here as it would in an app with SSR.
 // Usage: node tools/smoke-consumer.mjs [path to star-ng-ui-<version>.tgz]
 //   Without an argument the script packs dist/star-ng itself (run `pnpm build:lib` first).
 //   SMOKE_KEEP=1 keeps the temp folder. SMOKE_DIR=<path> chooses its parent folder.
+//   SMOKE_ANGULAR=<spec> installs the Angular packages of that npm version spec instead of the
+//   versions of this workspace: a major (`22`), an exact version (`22.0.0`) or a dist-tag
+//   (`next`). Each package gets the highest version that matches, and TypeScript the range that
+//   that `@angular/compiler-cli` accepts. The compatibility workflow runs it for every supported
+//   Angular major and, nightly, for `next`. With a prerelease, peer range warnings about
+//   `@angular/*` are printed but do not fail the run (the peer ranges never include prereleases).
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -84,10 +92,46 @@ cpSync(fixture, app, {
   filter: (file) => !file.endsWith('package.template.json'),
 });
 
-// The workspace's own Angular versions (exact), so the install is fast and the test is the same
-// on every machine. The versions come from node_modules, not from the ranges in package.json.
+// Without SMOKE_ANGULAR: the workspace's own versions (exact), so the install is fast and the test
+// is the same on every machine. The versions come from node_modules, not from the ranges in
+// package.json. With SMOKE_ANGULAR: the highest version of each Angular package for that spec.
 const installed = (name) =>
   JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8')).version;
+const angularSpec = process.env['SMOKE_ANGULAR']?.trim() || '';
+const npmView = (spec, field) => {
+  const json = execFileSync(npmCommand, ['view', spec, field, '--json'], {
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  }).trim();
+  if (!json) die(`npm has no version for ${spec}.`);
+  const value = JSON.parse(json);
+  return Array.isArray(value) ? value.at(-1) : value;
+};
+const angularPackages = new Set([
+  '@angular/build',
+  '@angular/cdk',
+  '@angular/cli',
+  '@angular/common',
+  '@angular/compiler',
+  '@angular/compiler-cli',
+  '@angular/core',
+  '@angular/forms',
+  '@angular/platform-browser',
+  '@angular/platform-server',
+  '@angular/router',
+  '@angular/ssr',
+]);
+const version = (name) => {
+  if (!angularSpec) return installed(name);
+  if (angularPackages.has(name)) return npmView(`${name}@${angularSpec}`, 'version');
+  if (name === 'typescript') {
+    const compiler = npmView(`@angular/compiler-cli@${angularSpec}`, 'version');
+    const range = npmView(`@angular/compiler-cli@${compiler}`, 'peerDependencies.typescript');
+    if (!range) die(`@angular/compiler-cli@${compiler} names no TypeScript range.`);
+    return range;
+  }
+  return installed(name);
+};
 const dependencies = {};
 for (const name of [
   '@angular/cdk',
@@ -96,17 +140,27 @@ for (const name of [
   '@angular/core',
   '@angular/forms',
   '@angular/platform-browser',
+  '@angular/platform-server',
   '@angular/router',
+  '@angular/ssr',
   '@phosphor-icons/web',
   'rxjs',
   'tslib',
 ]) {
-  dependencies[name] = installed(name);
+  dependencies[name] = version(name);
 }
 const devDependencies = {};
 for (const name of ['@angular/build', '@angular/cli', '@angular/compiler-cli', 'typescript']) {
-  devDependencies[name] = installed(name);
+  devDependencies[name] = version(name);
 }
+const prerelease = [...angularPackages].some((name) =>
+  (dependencies[name] ?? devDependencies[name] ?? '').includes('-'),
+);
+step(
+  `Angular ${angularSpec ? `for "${angularSpec}"` : 'of the workspace'}: ` +
+    `core ${dependencies['@angular/core']}, cdk ${dependencies['@angular/cdk']}, ` +
+    `cli ${devDependencies['@angular/cli']}, typescript ${devDependencies['typescript']}`,
+);
 writeFileSync(
   join(app, 'package.json'),
   JSON.stringify(
@@ -132,15 +186,25 @@ try {
   step(`Installing @star-ng/ui from ${tarball} into ${app}`);
   const install = pnpm(['install', '--no-frozen-lockfile', '--prefer-offline'], app);
   if (install.status !== 0) die(`pnpm install failed:\n${install.output.slice(-3000)}`);
+  // Only the peers of the package matter here: optional native bindings of the build tools
+  // (wasm fallbacks and the like) report their own unmet peers, which say nothing about StarNG.
   const peerIssue = install.output
     .split('\n')
-    .filter((line) => /peer/i.test(line) && /(unmet|missing|invalid|incompatible)/i.test(line));
-  if (peerIssue.length) die(`peer dependency problem reported by pnpm:\n${peerIssue.join('\n')}`);
+    .filter((line) => /peer/i.test(line) && /(unmet|missing|invalid|incompatible)/i.test(line))
+    .filter((line) => /@angular\/|@star-ng\/|rxjs|tslib|@phosphor-icons\//.test(line));
+  const tolerated = prerelease ? peerIssue.filter((line) => /@angular\//.test(line)) : [];
+  if (tolerated.length) {
+    console.log(
+      `Peer range warnings for an Angular prerelease (not a failure):\n${tolerated.join('\n')}`,
+    );
+  }
+  const blocking = peerIssue.filter((line) => !tolerated.includes(line));
+  if (blocking.length) die(`peer dependency problem reported by pnpm:\n${blocking.join('\n')}`);
   const consumerStarNg = join(app, 'node_modules/@star-ng/ui/package.json');
   if (!existsSync(consumerStarNg)) die('@star-ng/ui is not in the temp project node_modules.');
 
-  // 4. Production build with strict templates and full library type checking.
-  step('Building the consumer application (production)');
+  // 4. Production build with strict templates and full library type checking, and the prerender.
+  step('Building and prerendering the consumer application (production)');
   const build = pnpm(['exec', 'ng', 'build', '--configuration', 'production'], app);
   console.log(build.output.split('\n').slice(-25).join('\n'));
   if (build.status !== 0) die('ng build failed.');
@@ -155,8 +219,18 @@ try {
   if (!cssText.includes('--star-')) die('the built CSS has no --star- token.');
   if (!files.includes('star-theme-first-paint.js'))
     die('star-theme-first-paint.js is not in the build output.');
-  if (!readFileSync(join(out, 'index.html'), 'utf8').includes('star-theme-first-paint.js')) {
+  const html = readFileSync(join(out, 'index.html'), 'utf8');
+  if (!html.includes('star-theme-first-paint.js')) {
     die('index.html does not load the first-paint script.');
+  }
+  // The prerendered page holds the rendered controls, not only <app-root>.
+  for (const [needle, what] of [
+    ['Saved 0 times', 'the button text'],
+    ['star-select', 'the select'],
+    ['Schweiz', 'the selected option of the select'],
+    ['star-date-picker', 'the date picker'],
+  ]) {
+    if (!html.includes(needle)) die(`the prerendered index.html has no ${what} ("${needle}").`);
   }
   const jsText = files
     .filter((file) => file.endsWith('.js') && file !== 'star-theme-first-paint.js')
@@ -164,7 +238,9 @@ try {
     .join('\n');
   if (!jsText.includes('Schlie')) die('the German texts (STAR_UI_TEXT_DE) are not in the bundle.');
   if (!jsText.includes('star-button')) die('the star-button component is not in the bundle.');
-  console.log('Output: styles, first-paint script, German texts and star-button are present.');
+  console.log(
+    'Output: styles, first-paint script, German texts, star-button and the prerendered controls are present.',
+  );
 } finally {
   if (process.env['SMOKE_KEEP'] === '1') console.log(`\nKept: ${app}`);
   else rmSync(app, { recursive: true, force: true });
