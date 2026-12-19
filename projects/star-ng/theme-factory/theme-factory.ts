@@ -236,7 +236,6 @@ function palette(scheme: StarThemeScheme, o: StarThemeFactoryResolvedOptions): P
       primaryHover: oklch(primary.l - 0.06, chroma, h),
       primarySoft,
       surface,
-
       surfaceMuted,
       border: oklch(0.925, 0.012 + 0.012 * t, h),
       borderStrong: oklch(0.86, 0.018 + 0.014 * t, h),
@@ -427,6 +426,8 @@ const rgba = (color: StarRgb, a: number) => cssColor(withAlpha(color, a));
  * `minContrast` on `--star-primary-soft`, `--star-surface` and `--star-surface-muted`: it equals
  * `--star-primary` where that already passes and is the same hue, darker (light) or lighter
  * (dark), where it does not. `--star-primary` itself, the fills and the borders are not changed.
+ * The dark scheme reaches `minContrast` up to about 13:1; above that the text clamps to white and
+ * falls short.
  *
  * ```ts
  * const theme = starCreateTheme({ name: 'ocean', hue: 220, tint: 0.4 });
