@@ -60,7 +60,7 @@ test.describe('docs site under /star-ng/', () => {
     await page.goto(BASE);
     const script = page.locator('head script[src="https://plausible.io/js/script.js"]');
     await expect(script).toHaveAttribute('data-domain', /^[a-z0-9.-]+$/);
-    await expect(script).toHaveAttribute('defer', '');
+    await expect(script).toHaveAttribute('async', '');
     const policy = await page
       .locator('meta[http-equiv="Content-Security-Policy"]')
       .getAttribute('content');

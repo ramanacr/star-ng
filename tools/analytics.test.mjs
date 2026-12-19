@@ -23,11 +23,11 @@ test('addToDirective appends the origin once', () => {
   assert.throws(() => addToDirective("default-src 'self'", 'script-src', 'x'), /no script-src/);
 });
 
-test('addAnalytics adds an external deferred script and the two CSP sources', () => {
+test('addAnalytics adds an external async script and the two CSP sources', () => {
   const html = addAnalytics(page, 'example.org');
   assert.ok(
     html.includes(
-      `<script defer data-domain="example.org" src="${ANALYTICS_SCRIPT}"></script></head>`,
+      `<script async data-domain="example.org" src="${ANALYTICS_SCRIPT}"></script></head>`,
     ),
   );
   assert.match(html, /script-src 'self' 'sha256-x=' https:\/\/plausible\.io;/);

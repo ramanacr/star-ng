@@ -9,7 +9,8 @@
 // application is one page view. It sends the address of the page without its query string
 // (Plausible keeps only the `utm_*` and `ref` parameters). Docs: https://plausible.io/data-policy.
 //
-// The step adds one external `<script defer data-domain src>` to the `<head>` of every HTML file,
+// async, not defer: a deferred script runs before the module script of the app and could delay
+// the bootstrap. The step adds one external `<script async data-domain src>` to the `<head>` of every HTML file,
 // and `https://plausible.io` to `script-src` and `connect-src` of the Content Security Policy
 // `<meta>` of that file. There is no inline script, so `csp-hashes.mjs` does not change.
 //
@@ -49,7 +50,7 @@ export function addAnalytics(html, domain) {
   if (html.includes(ANALYTICS_SCRIPT)) return html;
   const meta = META.exec(html);
   if (!meta) throw new Error('analytics: an HTML file has no CSP <meta>');
-  const tag = `<script defer data-domain="${domain}" src="${ANALYTICS_SCRIPT}"></script>`;
+  const tag = `<script async data-domain="${domain}" src="${ANALYTICS_SCRIPT}"></script>`;
   if (!html.includes('</head>')) throw new Error('analytics: an HTML file has no </head>');
   return html
     .replace(META, (_, start, policy, end) => {
