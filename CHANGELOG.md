@@ -4,6 +4,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- `star-button` with `appearance="outlined"`, `"text"` or `"link"`, and with `raised`, showed no keyboard focus ring: the rule that removes the shadow of an appearance (and the shadow of `raised`) had the same weight as the focus rule and came later, so `box-shadow` was `none` when focused and only the transparent forced-colors outline was left (WCAG 2.4.7). The focus ring (`--star-focus-ring`) now takes precedence, as on the filled buttons ([#326](https://github.com/ramanacr/star-ng/issues/326)).
+
 ## [1.0.0-rc.4] - 2026-12-19
 
 This section is the fifth 1.0 release candidate (`1.0.0-rc.4`, dist-tag `next`). It adds portable HTML output to the editor (`alignOutput` and opt-in layout styles), makes the default focus rings opaque and two-tone, gives generated themes a `--star-primary-text` that meets the contrast target on the soft primary fill, builds the package with Angular 22.3 (the peer range stays `^22.0.0`) and states the supported Angular versions. These are additions to the 1.0 contract, so an app that runs on 1.0.0-rc.3 runs unchanged, and there is nothing to migrate. Three changes are visible or need a look: every focused control shows the new ring; selected text in light generated themes can be slightly darker; and an app that passes `STAR_EDITOR_STYLES` itself as `sanitize.styles` now also keeps the new layout properties (pass `STAR_EDITOR_DEFAULT_STYLES` to keep the old set). A rule that writes `inset var(--star-focus-ring)` makes only the first of the two ring shadows inset: write the inset ring out instead (see Changed).
