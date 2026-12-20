@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AbstractControl, Validators } from '@angular/forms';
 import { StarEditor } from './editor';
 import { starEditorHasContent } from './editor-dom';
 import {
@@ -21,21 +22,37 @@ const EMBED =
 
 @Component({
   imports: [StarEditor],
-  template: `<star-editor [(value)]="html" [sanitize]="config" ariaLabel="Notes" />`,
+  template: `<star-editor
+    [(value)]="html"
+    [sanitize]="config"
+    [format]="format()"
+    ariaLabel="Notes"
+  />`,
 })
 class Host {
   readonly html = signal('');
+  readonly format = signal<'html' | 'text'>('html');
   readonly config = { ...STAR_EDITOR_SANITIZE_DEFAULTS, embedHosts: ['player.vimeo.com'] };
 }
 
 /** Sets the model, lets the user edit (an input event), and returns the model afterwards. */
-async function edit(source: string): Promise<string> {
+async function edit(
+  source: string,
+  options: { format?: 'html' | 'text'; hosts?: string[]; dom?: string } = {},
+): Promise<string> {
   const fixture = TestBed.createComponent(Host);
+  if (options.format) fixture.componentInstance.format.set(options.format);
+  if (options.hosts)
+    (fixture.componentInstance as { config: unknown }).config = {
+      ...STAR_EDITOR_SANITIZE_DEFAULTS,
+      embedHosts: options.hosts,
+    };
   fixture.componentInstance.html.set(source);
   await fixture.whenStable();
   const area = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
     '.star-editor__area',
   )!;
+  if (options.dom !== undefined) area.innerHTML = options.dom;
   area.dispatchEvent(new Event('input'));
   await fixture.whenStable();
   return fixture.componentInstance.html();
@@ -64,6 +81,22 @@ describe('StarEditor commit: bodies without text (#329)', () => {
     expect(await edit('<p><br></p>')).toBe('');
     expect(await edit('<p>\u200b\u200b</p>')).toBe('');
     expect(await edit('<p>  </p>')).toBe('');
+  });
+
+  it('gives an empty string when the sanitizer drops the only media (disallowed embed host)', async () => {
+    expect(await edit(EMBED, { hosts: ['example.org'] })).toBe('');
+  });
+
+  it('gives an empty string in text mode for a table or hr without text', async () => {
+    expect(await edit('', { format: 'text', dom: TABLE })).toBe('');
+    expect(await edit('', { format: 'text', dom: RULE })).toBe('');
+    expect(await edit('', { format: 'text', dom: '<p>a</p>' })).toBe('a');
+  });
+
+  it('passes required for a media-only body and fails it for an empty body', async () => {
+    const required = (value: string) => Validators.required({ value } as AbstractControl);
+    expect(required(await edit(IMAGE))).toBeNull();
+    expect(required(await edit('<p><br></p>'))).toEqual({ required: true });
   });
 
   it('keeps a body with text', async () => {

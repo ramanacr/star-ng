@@ -21,7 +21,7 @@ const MEDIA_CONTENT = 'img,table,iframe,hr';
  * True when the area has content: text (zero-width spaces and blanks do not count) or an image,
  * table, rule or embed. A body of only a `br` or zero-width spaces has none.
  */
-export function starEditorHasContent(area: Element): boolean {
+export function starEditorHasContent(area: Element | DocumentFragment): boolean {
   const text = (area.textContent ?? '').split(ZWSP).join('');
   return text.trim() !== '' || area.querySelector(MEDIA_CONTENT) !== null;
 }
