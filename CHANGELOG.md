@@ -18,6 +18,7 @@ This section is the sixth 1.0 release candidate (`1.0.0-rc.5`, dist-tag `next`).
 ### Internal
 
 - CI: the new job `e2e-pages` (part of `ci-gate`) builds the docs for GitHub Pages and runs the Pages tests (`pnpm e2e:pages`, `e2e/pages`) against the build under `/star-ng/`; before, they ran only by hand, and three of them had been failing since the docs shell changed (the "Page not found" page replaced the redirect to the home page, and the logo became an SVG). The tests now check the not-found page and its link to the home page, and the icon font through the GitHub icon of the header. A change to `tools/build-pages.mjs`, `tools/pages-fallback.mjs` or the Pages tests runs the e2e jobs.
+- Dependabot no longer proposes major versions of `@types/node`: the types follow the Node major in `.nvmrc` and move by hand with it.
 
 ## [1.0.0-rc.4] - 2026-12-19
 

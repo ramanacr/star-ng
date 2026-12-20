@@ -8,6 +8,9 @@
 #   Dependabot proposes only patch versions of it.
 # - Other dev dependencies come grouped, weekly. Runtime peers of the library are not changed
 #   here: projects/star-ng/package.json keeps its ranges by hand.
+# - @types/node follows the Node major in .nvmrc (the runtime of CI and the docs build): its
+#   major moves by hand with that file, never ahead of it (newer types would allow APIs the
+#   runtime does not have).
 # - GitHub Actions stay pinned to commit SHAs; Dependabot updates the SHA and the version comment.
 version: 2
 updates:
@@ -61,6 +64,8 @@ updates:
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'rxjs'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
