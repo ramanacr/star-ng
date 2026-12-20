@@ -6,7 +6,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ### Fixed
 
-- `star-button` with `appearance="outlined"`, `"text"` or `"link"`, and with `raised`, showed no keyboard focus ring: the rule that removes the shadow of an appearance (and the shadow of `raised`) had the same weight as the focus rule and came later, so `box-shadow` was `none` when focused and only the transparent forced-colors outline was left (WCAG 2.4.7). The focus ring (`--star-focus-ring`) now takes precedence, as on the filled buttons ([#326](https://github.com/ramanacr/star-ng/issues/326)).
+- `star-button` with `appearance="outlined"`, `"text"` or `"link"`, and with `raised`, showed no keyboard focus ring: the rule that removes the shadow of an appearance (and the shadow of `raised`) had the same weight as the focus rule and came later, so `box-shadow` was `none` when focused and only the transparent forced-colors outline was left (WCAG 2.4.7). The focus ring (`--star-focus-ring`) now takes precedence, as on the filled buttons, and a hovered secondary button keeps the ring too ([#326](https://github.com/ramanacr/star-ng/issues/326)).
 
 ## [1.0.0-rc.4] - 2026-12-19
 
