@@ -32,6 +32,11 @@ export interface StarEditorSanitizeConfig {
    * `padding`, `margin` and `font-weight` stay only when this list names them. Every value is
    * checked: a length needs a unit and a maximum, a color is a hex, `rgb()`, `hsl()`, named or
    * `var(--star-…)` color, a font family is a list of names. Other properties go.
+   *
+   * A name in this list also needs a built-in validator, else its declarations still go. The
+   * names that have one are `STAR_EDITOR_STYLES`: the defaults, `padding`, `margin` and their
+   * sides, `font-weight`, `font-style`, `vertical-align`, `display`, `max-width`,
+   * `list-style-type` and `float`. Any other name has no effect.
    */
   readonly styles?: readonly string[];
 }
@@ -168,9 +173,21 @@ const DATA_IMAGE = /^data:image\/(png|jpe?g|gif|webp|avif|bmp);base64,[a-z0-9+/=
  */
 export const STAR_EDITOR_ANCHOR_NAME = /^(?!star-)[a-z][a-z0-9_-]{0,63}$/i;
 
-/** Values of attributes that are not free text. */
+/** `width` of `img` (and every other tag that is not listed below): pixels. */
+const WIDTH_PIXELS = /^\d{1,4}$/;
+
+/** `width` of tables, cells and columns: pixels, or a percentage up to 100. */
+const WIDTH_PIXELS_OR_PERCENT = /^(?:\d{1,4}|(?:100|\d{1,2})%)$/;
+const PERCENT_WIDTH_TAGS = new Set(['table', 'td', 'th', 'col']);
+
+/** The rule for the value of attribute `name` on `tag`, or `undefined` (free text). */
+function attributeRule(tag: string, name: string): RegExp | undefined {
+  if (name === 'width') return PERCENT_WIDTH_TAGS.has(tag) ? WIDTH_PIXELS_OR_PERCENT : WIDTH_PIXELS;
+  return Object.hasOwn(ATTRIBUTE_VALUES, name) ? ATTRIBUTE_VALUES[name] : undefined;
+}
+
+/** Values of attributes that are not free text (`width` depends on the tag: `attributeRule`). */
 const ATTRIBUTE_VALUES: Readonly<Record<string, RegExp>> = {
-  width: /^\d{1,4}$/,
   height: /^\d{1,4}$/,
   colspan: /^\d{1,3}$/,
   rowspan: /^\d{1,3}$/,
@@ -271,6 +288,11 @@ const STYLES: Readonly<Record<string, (value: string) => boolean>> = {
   display: (value) => /^(block|inline|inline-block|table|table-row|table-cell)$/.test(value),
   'max-width': (value) =>
     value === 'none' || LENGTH({ px: 4000, pt: 3000, '%': 100, em: 200, rem: 200 })(value),
+  'list-style-type': (value) =>
+    /^(disc|circle|square|decimal|decimal-leading-zero|lower-alpha|upper-alpha|lower-roman|upper-roman|lower-greek|none)$/.test(
+      value,
+    ),
+  float: (value) => /^(left|right|none)$/.test(value),
 };
 
 /** Elements that may have a `width` and `height` style. */
@@ -321,7 +343,9 @@ export const STAR_EDITOR_DEFAULT_STYLES: readonly string[] = [
  * `oblique`), `vertical-align` (`baseline`, `top`, `middle`, `bottom`, `text-top`, `text-bottom`,
  * `sub`, `super`), `display` (`block`, `inline`, `inline-block`, `table`, `table-row`,
  * `table-cell`; not `none`, which would hide content from the user) and `max-width` (a length or
- * `none`).
+ * `none`), `list-style-type` (`disc`, `circle`, `square`, `decimal`, `decimal-leading-zero`,
+ * `lower-alpha`, `upper-alpha`, `lower-roman`, `upper-roman`, `lower-greek`, `none`) and `float`
+ * (`left`, `right`, `none`).
  */
 export const STAR_EDITOR_STYLES: readonly string[] = Object.keys(STYLES);
 
@@ -507,7 +531,8 @@ function cleanAttributes(element: Element, tag: string, config: StarEditorSaniti
       lower !== 'srcdoc' &&
       lower !== 'formaction' &&
       lower !== 'ping';
-    if (keep && lower in ATTRIBUTE_VALUES) keep = ATTRIBUTE_VALUES[lower].test(value.trim());
+    const rule = keep ? attributeRule(tag, lower) : undefined;
+    if (rule) keep = rule.test(value.trim());
     if (keep && (lower === 'href' || lower === 'src'))
       keep = starEditorUrlAllowed(value, config.protocols, lower === 'src' && tag === 'img');
     if (keep && URL_ATTRIBUTES.has(lower))

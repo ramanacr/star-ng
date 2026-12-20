@@ -51,6 +51,7 @@ import {
   starEditorAlignmentAt,
   starEditorBlocks,
   starEditorClosest,
+  starEditorHasContent,
   starEditorPath,
   starEditorPlainLength,
   starEditorRange,
@@ -836,7 +837,7 @@ export class StarEditor implements FormValueControl<string> {
     if (this.alignOutput() === 'style') starEditorStyleAlignment(element);
     const length = starEditorPlainLength(element);
     let value = '';
-    if (length && element.textContent?.trim()) {
+    if (starEditorHasContent(element)) {
       value = this.format() === 'text' ? starEditorText(element) : this.clean(element.innerHTML);
     }
     this.lastWritten = value;

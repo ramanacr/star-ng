@@ -11,6 +11,21 @@ export function starEditorPlainLength(area: Node): number {
   return (area.textContent ?? '').split(ZWSP).join('').length;
 }
 
+/**
+ * Elements that are content without text. They are the ones the sanitizer can keep: `video`,
+ * `audio`, `object` and `embed` are dropped with their content, so they are not listed.
+ */
+const MEDIA_CONTENT = 'img,table,iframe,hr';
+
+/**
+ * True when the area has content: text (zero-width spaces and blanks do not count) or an image,
+ * table, rule or embed. A body of only a `br` or zero-width spaces has none.
+ */
+export function starEditorHasContent(area: Element): boolean {
+  const text = (area.textContent ?? '').split(ZWSP).join('');
+  return text.trim() !== '' || area.querySelector(MEDIA_CONTENT) !== null;
+}
+
 /** Block elements that the toolbar formats or aligns. */
 const BLOCKS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'DIV', 'PRE']);
 

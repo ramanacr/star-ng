@@ -7,6 +7,9 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Fixed
 
 - `star-button` with `appearance="outlined"`, `"text"` or `"link"`, and with `raised`, showed no keyboard focus ring: the rule that removes the shadow of an appearance (and the shadow of `raised`) had the same weight as the focus rule and came later, so `box-shadow` was `none` when focused and only the transparent forced-colors outline was left (WCAG 2.4.7). The focus ring (`--star-focus-ring`) now takes precedence, as on the filled buttons, and a hovered secondary button keeps the ring too ([#326](https://github.com/ramanacr/star-ng/issues/326)).
+- `star-editor` no longer loses a body that has no text: an image, table, horizontal rule or embed on its own now stays in the value instead of giving `""` (the empty check of `commit` looked at text only). A body of only a line break or zero-width spaces is still `""` ([#329](https://github.com/ramanacr/star-ng/issues/329)).
+- The editor sanitizer keeps `width="100%"` (a percentage up to 100) on `table`, `td`, `th` and `col` when `width` is allowed; `150%`, `100em` and `abc` are still dropped, and `img` keeps its pixel-only `width` ([#330](https://github.com/ramanacr/star-ng/issues/330)).
+- The editor sanitizer has validators for `list-style-type` and `float`, so allow-listing them in `sanitize.styles` now keeps their values (before, the names had no effect). They are not in `STAR_EDITOR_DEFAULT_STYLES`; an app that passes `STAR_EDITOR_STYLES` itself as `styles` now keeps them too ([#331](https://github.com/ramanacr/star-ng/issues/331)).
 
 ## [1.0.0-rc.4] - 2026-12-19
 

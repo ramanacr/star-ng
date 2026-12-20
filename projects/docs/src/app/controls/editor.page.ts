@@ -494,8 +494,12 @@ import { DOCS, DocsRow } from '../shared/docs';
         bold, bolder, lighter, 100 to 900); <code>font-style</code> (normal, italic, oblique);
         <code>vertical-align</code> (baseline, top, middle, bottom, text-top, text-bottom, sub,
         super); <code>display</code> (block, inline, inline-block, table, table-row, table-cell; not
-        none, which would hide text from the user); and <code>max-width</code> (a length or none).
-        For example
+        none, which would hide text from the user); <code>max-width</code> (a length or none);
+        <code>list-style-type</code> (disc, circle, square, decimal, decimal-leading-zero,
+        lower-alpha, upper-alpha, lower-roman, upper-roman, lower-greek, none); and
+        <code>float</code> (left, right, none). Every name in the <code>styles</code> list needs a
+        built-in validator: a name that is not in <code>STAR_EDITOR_STYLES</code> has no effect. For
+        example
         <code
           >sanitize = &#123; ...STAR_EDITOR_SANITIZE_DEFAULTS, styles:
           [...STAR_EDITOR_DEFAULT_STYLES, 'padding', 'margin', 'font-weight'] &#125;</code
