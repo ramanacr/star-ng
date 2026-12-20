@@ -41,3 +41,31 @@ for (const item of CASES) {
     await expect.poll(() => target.evaluate((node) => getComputedStyle(node).boxShadow)).toBe(ring);
   });
 }
+
+test('button: a hovered secondary button keeps the focus ring on keyboard focus', async ({
+  page,
+}) => {
+  await openPage(page, '/controls/button', 'Button');
+  const target = page
+    .locator(
+      '#main .docs-example__live .star-btn--secondary:not(.star-btn--outlined, .star-btn--text, .star-btn--link, .star-btn--raised, [disabled], [aria-disabled="true"])',
+    )
+    .first();
+  await target.scrollIntoViewIfNeeded();
+  // The hover rule of `secondary` (`box-shadow`) must not replace the ring while the pointer stays.
+  await target.hover();
+  await page.keyboard.press('Shift');
+  await target.focus();
+  expect(await target.evaluate((node) => node.matches(':hover'))).toBe(true);
+  expect(await target.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
+  const ring = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.boxShadow = 'var(--star-focus-ring)';
+    document.body.append(probe);
+    const value = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    return value;
+  });
+  expect(ring).not.toBe('none');
+  await expect.poll(() => target.evaluate((node) => getComputedStyle(node).boxShadow)).toBe(ring);
+});

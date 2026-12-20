@@ -98,6 +98,11 @@
       border-color: var(--star-border-strong);
       box-shadow: var(--star-shadow-md);
     }
+    // The hover rule above has three classes and comes after `.star-btn:focus-visible`, so it would
+    // replace the ring of a focused button while the pointer is over it (WCAG 2.4.7).
+    &.star-btn:focus-visible {
+      @include star-focus-shadow(var(--star-focus-ring));
+    }
   }
   .star-btn--ghost {
     background: transparent;
