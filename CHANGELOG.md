@@ -4,6 +4,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.0-rc.5] - 2026-12-20
+
+This section is the sixth 1.0 release candidate (`1.0.0-rc.5`, dist-tag `next`). It is a fix-only release: the outlined, text, link and raised buttons get their keyboard focus ring back, `star-editor` keeps a body that holds only an image, table, rule or embed, and the editor sanitizer keeps percentage table widths and can allow `list-style-type` and `float`. There are no API removals and no changes to defaults.
+
 ### Fixed
 
 - `star-button` with `appearance="outlined"`, `"text"` or `"link"`, and with `raised`, showed no keyboard focus ring: the rule that removes the shadow of an appearance (and the shadow of `raised`) had the same weight as the focus rule and came later, so `box-shadow` was `none` when focused and only the transparent forced-colors outline was left (WCAG 2.4.7). The focus ring (`--star-focus-ring`) now takes precedence, as on the filled buttons, and a hovered secondary button keeps the ring too ([#326](https://github.com/ramanacr/star-ng/issues/326)).
