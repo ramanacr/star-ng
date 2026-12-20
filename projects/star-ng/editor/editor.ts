@@ -51,6 +51,7 @@ import {
   starEditorAlignmentAt,
   starEditorBlocks,
   starEditorClosest,
+  starEditorHasContent,
   starEditorPath,
   starEditorPlainLength,
   starEditorRange,
@@ -755,6 +756,13 @@ export class StarEditor implements FormValueControl<string> {
   }
 
   /** The allow-list sanitizer, with the link target rules. */
+  /** True when sanitized `html` has text or media (see `starEditorHasContent`). */
+  private hasContent(html: string): boolean {
+    const template = this.area().nativeElement.ownerDocument.createElement('template');
+    template.innerHTML = html;
+    return starEditorHasContent(template.content);
+  }
+
   private clean(html: string): string {
     return starEditorSanitize(html, this.area().nativeElement.ownerDocument, this.sanitize());
   }
@@ -836,8 +844,14 @@ export class StarEditor implements FormValueControl<string> {
     if (this.alignOutput() === 'style') starEditorStyleAlignment(element);
     const length = starEditorPlainLength(element);
     let value = '';
-    if (length && element.textContent?.trim()) {
-      value = this.format() === 'text' ? starEditorText(element) : this.clean(element.innerHTML);
+    if (starEditorHasContent(element)) {
+      // Decide on the sanitized HTML: media that the sanitizer drops (an embed of a host that is
+      // no longer allowed, an image without a safe address) is no content.
+      const html = this.clean(element.innerHTML);
+      if (this.hasContent(html)) {
+        value = this.format() === 'text' ? starEditorText(element) : html;
+        if (this.format() === 'text' && !value.trim()) value = '';
+      }
     }
     this.lastWritten = value;
     const changed = value !== this.value();
