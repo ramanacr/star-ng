@@ -337,6 +337,56 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # The GitHub Pages build of the docs (`pnpm build:pages`, served under the sub-path `/star-ng/`
+  # with `404.html` as the answer for an unknown address) and the tests of that build
+  # (e2e/pages, `pnpm e2e:pages`). The `docs-dist` artifact is a build for base `/`, so this job
+  # builds its own. It runs with the other e2e jobs.
+  e2e-pages:
+    name: e2e-pages
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read Playwright version
+        id: pw
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Install Playwright Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+
+      - name: Build for GitHub Pages and test it
+        run: pnpm e2e:pages
+
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results-e2e-pages
+          path: test-results-pages/
+          retention-days: 7
+
   # Focus and overlay behaviour in Firefox and WebKit: the tests tagged @cross-browser (menus,
   # menubar, nested and context menus, the table and tree-table context menus, select, popover,
   # dialog service, tooltip, leave motion). The other jobs run Chromium only. The Playwright
@@ -583,7 +633,19 @@ jobs:
     if: >-
       always() && (github.event.action != 'labeled' && github.event.action != 'unlabeled'
       || github.event.label.name == 'ci:full')
-    needs: [changes, light, build-test, docs-build, e2e, e2e-dev, a11y, visual, e2e-cross-browser]
+    needs:
+      [
+        changes,
+        light,
+        build-test,
+        docs-build,
+        e2e,
+        e2e-dev,
+        e2e-pages,
+        a11y,
+        visual,
+        e2e-cross-browser,
+      ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

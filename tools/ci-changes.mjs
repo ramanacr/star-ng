@@ -38,6 +38,7 @@ export const JOBS = [
   { job: 'docs-build', output: 'docs_build', title: 'docs-build (production build of the docs)' },
   { job: 'e2e', output: 'e2e', title: 'e2e (2 shards)' },
   { job: 'e2e-dev', output: 'e2e', title: 'e2e-dev (tests that need ng serve)' },
+  { job: 'e2e-pages', output: 'e2e', title: 'e2e-pages (the GitHub Pages build under /star-ng/)' },
   { job: 'a11y', output: 'a11y', title: 'a11y (2 shards)' },
   { job: 'visual', output: 'visual', title: 'visual (screenshots)' },
   {
@@ -139,7 +140,7 @@ export const RULES = [
   },
   {
     name: 'build tools',
-    test: /^tools\/(agent-data|build-pages|build-styles|check-names|check-package|gen-docs-data|pages-fallback|release-notes|release-version|smoke-consumer|smoke-mcp|visual-update)(\.test)?\.mjs$/,
+    test: /^tools\/(agent-data|build-styles|check-names|check-package|gen-docs-data|release-notes|release-version|smoke-consumer|smoke-mcp|visual-update)(\.test)?\.mjs$/,
     needs: BUILD,
     why: 'a changed generator output shows as a change in projects/docs (a full run); the rest do not touch the docs build',
   },
@@ -150,10 +151,10 @@ export const RULES = [
     why: 'the MCP server is tested in build-test (pnpm test:mcp); no page uses it',
   },
   {
-    name: 'pages tests',
-    test: /^(e2e\/pages\/|playwright\.pages\.config\.ts$)/,
-    needs: BUILD,
-    why: 'CI runs no Pages test (the Pages workflow publishes the site)',
+    name: 'pages tests and build',
+    test: /^(e2e\/pages\/|playwright\.pages\.config\.ts$|tools\/(build-pages|pages-fallback)(\.test)?\.mjs$)/,
+    needs: E2E,
+    why: 'the e2e-pages job builds the site for GitHub Pages and runs these tests against it',
   },
   {
     name: 'lint config',
