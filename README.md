@@ -37,7 +37,7 @@ StarNG is a library of accessible Angular controls, built on signals, Signal For
 - [Language packs](#language-packs) · [Right-to-left](#right-to-left)
 - [Browser support](#browser-support) · [Accessibility](#accessibility)
 - [Use with AI coding agents](#use-with-ai-coding-agents)
-- [Versioning and stability](#versioning-and-stability) · [Known limits](#known-limits) · [Community](#community)
+- [Versioning and stability](#versioning-and-stability) · [Supported Angular versions](#supported-angular-versions) · [Known limits](#known-limits) · [Community](#community)
 
 ## What is in the package
 
@@ -62,14 +62,14 @@ The docs navigation has the full, current list.
 
 ## Requirements
 
-| Package                                              | Version                                        |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| `@angular/core`, `@angular/common`, `@angular/forms` | 22 or later                                    |
-| `@angular/cdk`                                       | 22 or later                                    |
-| `@angular/router`                                    | 22 or later                                    |
-| `@phosphor-icons/web`                                | 2.1 or later, optional (default icons)         |
-| `rxjs`                                               | 7.8 or later                                   |
-| `@jsverse/transloco`                                 | 8 or later, optional (`@star-ng/ui/transloco`) |
+| Package                                              | Version                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------ |
+| `@angular/core`, `@angular/common`, `@angular/forms` | 22 (see [Supported Angular versions](#supported-angular-versions)) |
+| `@angular/cdk`                                       | 22, the same major as `@angular/core`                              |
+| `@angular/router`                                    | 22, the same major as `@angular/core`                              |
+| `@phosphor-icons/web`                                | 2.1 or later, optional (default icons)                             |
+| `rxjs`                                               | 7.8 or later                                                       |
+| `@jsverse/transloco`                                 | 8 or later, optional (`@star-ng/ui/transloco`)                     |
 
 ### Change detection
 
@@ -253,6 +253,41 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 - In `0.x` versions, the API can change between minor versions.
 - During the 1.0 release candidates (`1.0.0-rc.N`, dist-tag `next`) the API is frozen: a new candidate brings fixes and additions only. A breaking change is made only when a release-candidate finding needs one, and the changelog then says so.
 - Updating from `0.12`: run `ng update @star-ng/ui`. It makes the automatic changes and lists what needs a manual change. Then read "Migrating to 1.0" in the [changelog](CHANGELOG.md).
+
+## Supported Angular versions
+
+| StarNG | Angular | Status | Support for the Angular major ends                               |
+| ------ | ------- | ------ | ---------------------------------------------------------------- |
+| 1.x    | 22      | Active | With Angular's own long-term support for 22, about December 2027 |
+
+StarNG supports an Angular major for as long as Angular supports it (active and long-term support, about 18 months from its release). The peer ranges in `package.json` list exactly the majors that the CI tests; there is no open range such as `>=22`.
+
+- **A new Angular major** is added in a StarNG minor release, usually within two weeks of the Angular release, once the compatibility check passes on it. The peer range then widens, for example to `^22.0.0 || ^23.0.0`. Nothing changes for apps that stay on the older major.
+- **An Angular major is dropped** only in a StarNG major release, and only after Angular's long-term support for it has ended. The changelog announces it in the minor release before.
+- **The package is built with the lowest supported Angular major** and published in partial compilation mode, which later Angular versions can link. The CI installs the packed package into a test app and builds and prerenders it with every supported major. A nightly run does the same with Angular's `next` prerelease; it does not block releases and opens an issue when it fails.
+- **The previous StarNG major** gets critical and security fixes for six months after the next major is released, from a `1.x` branch.
+- **Experimental Angular APIs** are not used in the package, so an Angular minor that changes them cannot break it. The watch list below names the ones StarNG will adopt when they are stable.
+
+### Update Angular and StarNG
+
+Update Angular first, then StarNG, one major at a time:
+
+```bash
+ng update @angular/core@23 @angular/cli@23 @angular/cdk@23
+ng update @star-ng/ui
+```
+
+`ng update @star-ng/ui` runs the migrations of the StarNG release, if it has any, and lists what needs a manual change. Read the [changelog](CHANGELOG.md) of every StarNG version you skip. When StarNG has no release yet for a new Angular major, stay on the current Angular major: `ng update` refuses the peer conflict, and `--force` installs a combination that the CI has not tested.
+
+### Angular API watch list
+
+| Angular API                                     | Status in Angular 22.3   | What StarNG does with it when it is stable                                                                                                                                                  |
+| ----------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `debounced()`                                   | Experimental (22.0)      | Replaces the timers of the table `filterDelay`, the autocomplete `delay`, the editor source text and the virtual scroller `delay` ([#127](https://github.com/ramanacr/star-ng/issues/127)). |
+| WebMCP tools (`provideExperimentalWebMcpTools`) | Experimental (22.0)      | Used by the docs site only; the package keeps the `@star-ng/mcp` server for coding agents.                                                                                                  |
+| Router resources (`withRouterResources`)        | Developer preview (22.2) | Not applicable to the package: routing belongs to the app.                                                                                                                                  |
+
+The docs page "Angular features" lists every Angular 17 to 22 feature and where the package uses it.
 
 ## Known limits
 

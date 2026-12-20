@@ -34,12 +34,41 @@ const heading = (page: Page, name: string | RegExp) =>
   page.getByRole('heading', { level: 1, name });
 
 test.describe('docs site under /star-ng/', () => {
+  // The published build has the Plausible script (tools/analytics.mjs). A test never sends a real
+  // page view: the request is answered with an empty script.
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://plausible.io/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
+    );
+  });
+
   test('the home page loads without console error or CSP violation', async ({ page }) => {
     const problems = await trackProblems(page);
     const response = await page.goto(BASE);
     expect(response?.status()).toBe(200);
     await expect(heading(page, 'StarNG')).toBeVisible();
     await expect(page.locator('base')).toHaveAttribute('href', BASE);
+    expect(await problems()).toEqual([]);
+  });
+
+  test('the published page loads Plausible from an external script that the policy allows', async ({
+    page,
+  }) => {
+    const problems = await trackProblems(page);
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.goto(BASE);
+    const script = page.locator('head script[src="https://plausible.io/js/script.js"]');
+    await expect(script).toHaveAttribute('data-domain', /^[a-z0-9.-]+$/);
+    await expect(script).toHaveAttribute('async', '');
+    const policy = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    expect(policy).toMatch(/script-src [^;]*https:\/\/plausible\.io/);
+    expect(policy).toMatch(/connect-src [^;]*https:\/\/plausible\.io/);
+    expect(requests.filter((url) => url.startsWith('https://plausible.io/'))).toEqual([
+      'https://plausible.io/js/script.js',
+    ]);
     expect(await problems()).toEqual([]);
   });
 
@@ -91,11 +120,13 @@ test.describe('docs site under /star-ng/', () => {
     const html = await response.text();
     expect(html).toContain('<docs-root></docs-root>');
     expect(html).not.toContain('<h1');
-    // The shell still starts the application: the router sends an unknown address home.
+    // The shell still starts the application: the router shows the "Page not found" page, which
+    // names the address (see `not-found.page.ts`).
     const problems = await trackProblems(page, `${BASE}no/such/page`);
     const shown = await page.goto(`${BASE}no/such/page`);
     expect(shown?.status()).toBe(404);
-    await expect(heading(page, 'StarNG')).toBeVisible();
+    await expect(heading(page, 'Page not found')).toBeVisible();
+    await expect(page.locator('.docs-not-found code')).toHaveText('/no/such/page');
     expect(await problems()).toEqual([]);
   });
 
@@ -107,8 +138,13 @@ test.describe('docs site under /star-ng/', () => {
     await expect(page).toHaveURL(new RegExp(`${BASE}controls/button$`));
   });
 
-  test('an unknown route redirects to the home page', async ({ page }) => {
+  test('an unknown route shows the not-found page, whose link leads to the home page', async ({
+    page,
+  }) => {
     await page.goto(`${BASE}no/such/page`);
+    await expect(heading(page, 'Page not found')).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${BASE}no/such/page$`));
+    await page.getByRole('link', { name: 'Go to the home page' }).click();
     await expect(heading(page, 'StarNG')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${BASE}$`));
   });
@@ -147,7 +183,8 @@ test.describe('docs site under /star-ng/', () => {
     });
     await page.goto(BASE);
     await expect(heading(page, 'StarNG')).toBeVisible();
-    const icon = page.locator('.docs-header i.ph-fill.ph-star');
+    // The logo is an inline SVG; the GitHub link of the header is the icon of the font.
+    const icon = page.locator('.docs-header i.ph-bold.ph-github-logo');
     await expect(icon).toBeAttached();
     await page.evaluate(() => document.fonts.ready);
     await expect

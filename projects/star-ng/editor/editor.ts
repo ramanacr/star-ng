@@ -51,10 +51,12 @@ import {
   starEditorAlignmentAt,
   starEditorBlocks,
   starEditorClosest,
+  starEditorHasContent,
   starEditorPath,
   starEditorPlainLength,
   starEditorRange,
   starEditorRestore,
+  starEditorStyleAlignment,
   starEditorText,
   starEditorTextToHtml,
   starEditorToggleCode,
@@ -402,6 +404,18 @@ export class StarEditor implements FormValueControl<string> {
    */
   readonly colorOutput = input<'token' | 'literal'>('token');
   /**
+   * How alignment goes into the value. `'class'` (default): the classes `star-text-center`,
+   * `star-text-end` and `star-text-justify`, which need the StarNG CSS where the HTML is shown.
+   * `'style'`: an inline `text-align` on the block (`center`, `justify`, and for the end `right`
+   * in a left-to-right block or `left` in a right-to-left one, from the direction of the block when
+   * the alignment is set; the start has none), so the value has no `star-text-` class; alignment
+   * classes that come in with the value change at the first edit. The toolbar shows the alignment
+   * of both forms. Use `'style'` together with `colorOutput="literal"` for HTML that leaves the
+   * app, such as e-mail or exported HTML. A `sanitize` config must keep `text-align` in its
+   * `styles`. PrimeNG has no equivalent.
+   */
+  readonly alignOutput = input<'class' | 'style'>('class');
+  /**
    * The fonts of the font select (`fontFamily` in `toolbar`): a name and a CSS `font-family` list
    * each. The select also has "Default font", which removes the font, and shows the font at the
    * caret. The font goes into the value as `style="font-family: …"` on a span, in lower case, as
@@ -742,6 +756,13 @@ export class StarEditor implements FormValueControl<string> {
   }
 
   /** The allow-list sanitizer, with the link target rules. */
+  /** True when sanitized `html` has text or media (see `starEditorHasContent`). */
+  private hasContent(html: string): boolean {
+    const template = this.area().nativeElement.ownerDocument.createElement('template');
+    template.innerHTML = html;
+    return starEditorHasContent(template.content);
+  }
+
   private clean(html: string): string {
     return starEditorSanitize(html, this.area().nativeElement.ownerDocument, this.sanitize());
   }
@@ -820,10 +841,17 @@ export class StarEditor implements FormValueControl<string> {
     const element = this.area().nativeElement;
     starEditorProtectEmbeds(element);
     if (this.colorOutput() === 'literal') starEditorLiteralColors(element, this.host.nativeElement);
+    if (this.alignOutput() === 'style') starEditorStyleAlignment(element);
     const length = starEditorPlainLength(element);
     let value = '';
-    if (length && element.textContent?.trim()) {
-      value = this.format() === 'text' ? starEditorText(element) : this.clean(element.innerHTML);
+    if (starEditorHasContent(element)) {
+      // Decide on the sanitized HTML: media that the sanitizer drops (an embed of a host that is
+      // no longer allowed, an image without a safe address) is no content.
+      const html = this.clean(element.innerHTML);
+      if (this.hasContent(html)) {
+        value = this.format() === 'text' ? starEditorText(element) : html;
+        if (this.format() === 'text' && !value.trim()) value = '';
+      }
     }
     this.lastWritten = value;
     const changed = value !== this.value();
@@ -1087,8 +1115,9 @@ export class StarEditor implements FormValueControl<string> {
    * read-only.
    *
    * Alignment is stored as the classes `star-text-center`, `star-text-end` and
-   * `star-text-justify` (where the HTML is shown later, the StarNG CSS must be loaded). Colors,
-   * sizes and indentation are inline styles that the sanitizer keeps.
+   * `star-text-justify` (where the HTML is shown later, the StarNG CSS must be loaded), or with
+   * `alignOutput="style"` as an inline `text-align`. Colors, sizes and indentation are inline
+   * styles that the sanitizer keeps.
    */
   exec(command: StarEditorCommand, value?: string): void {
     if (this.locked()) return;
@@ -1250,7 +1279,7 @@ export class StarEditor implements FormValueControl<string> {
                 : command === 'justifyRight'
                   ? 'end'
                   : 'justify';
-          starEditorAlign(area, range, alignment);
+          starEditorAlign(area, range, alignment, this.alignOutput());
         }
         break;
       default:

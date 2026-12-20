@@ -5,6 +5,8 @@
  * A header row is a `thead` row of `th scope="col"` cells.
  */
 
+import { starEditorHasContent } from './editor-dom';
+
 /** Class of a table that the editor made. Border and alignment classes go with it. */
 export const STAR_EDITOR_TABLE_CLASS = 'star-editor-table';
 
@@ -219,8 +221,8 @@ export function starEditorDeleteColumn(cell: HTMLTableCellElement): boolean {
 
 /** Moves the content of `from` to the end of `into` (empty content is left out). */
 function moveContent(from: HTMLTableCellElement, into: HTMLTableCellElement): void {
-  if (!from.textContent?.trim() && !from.querySelector('img,table,iframe')) return;
-  if (!into.textContent?.trim() && !into.querySelector('img,table,iframe')) into.replaceChildren();
+  if (!starEditorHasContent(from)) return;
+  if (!starEditorHasContent(into)) into.replaceChildren();
   else into.appendChild(into.ownerDocument.createElement('br'));
   while (from.firstChild) into.appendChild(from.firstChild);
 }

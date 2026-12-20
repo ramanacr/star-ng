@@ -8367,6 +8367,13 @@ export const DOCS_API: Readonly<Record<string, DocsApiEntry>> = {
         "description": "How text colors and highlights go into the value. `'token'` (default): palette colors are theme tokens such as `var(--star-accent)`, which follow the theme where the StarNG CSS is loaded. `'literal'`: every token is written as the color that it has when the change is made (`#rrggbb`, `rgb(…)` or `rgba(…)`), so the value has no `var(`; colors that come in with the value change at the first edit. Use `'literal'` for HTML that leaves the app, such as e-mail (e-mail clients do not support CSS variables) or exported HTML. The color panel shows the theme swatches either way. PrimeNG has no equivalent."
       },
       {
+        "name": "alignOutput",
+        "type": "'class' | 'style'",
+        "default": "'class'",
+        "required": false,
+        "description": "How alignment goes into the value. `'class'` (default): the classes `star-text-center`, `star-text-end` and `star-text-justify`, which need the StarNG CSS where the HTML is shown. `'style'`: an inline `text-align` on the block (`center`, `justify`, and for the end `right` in a left-to-right block or `left` in a right-to-left one, from the direction of the block when the alignment is set; the start has none), so the value has no `star-text-` class; alignment classes that come in with the value change at the first edit. The toolbar shows the alignment of both forms. Use `'style'` together with `colorOutput=\"literal\"` for HTML that leaves the app, such as e-mail or exported HTML. A `sanitize` config must keep `text-align` in its `styles`. PrimeNG has no equivalent."
+      },
+      {
         "name": "fontFamilies",
         "type": "readonly StarEditorFontFamily[]",
         "default": "STAR_EDITOR_FONT_FAMILIES",

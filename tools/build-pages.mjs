@@ -22,6 +22,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { writeAgentData } from './agent-data.mjs';
+import { addAnalyticsToFolder } from './analytics.mjs';
 import { checkPrerender } from './check-prerender.mjs';
 import { addScriptHashes } from './csp-hashes.mjs';
 import { writeFallback } from './pages-fallback.mjs';
@@ -43,6 +44,7 @@ if (build.status !== 0) process.exit(build.status ?? 1);
 const output = new URL('../dist/docs/browser/', import.meta.url);
 addScriptHashes(fileURLToPath(output));
 const pages = checkPrerender(fileURLToPath(output));
+const analytics = addAnalyticsToFolder(fileURLToPath(output));
 writeFallback(fileURLToPath(output));
 const site = process.env.PAGES_SITE_URL
   ? `${process.env.PAGES_SITE_URL.replace(/\/+$/, '')}/`
@@ -51,6 +53,7 @@ const agentData = writeAgentData(fileURLToPath(output), site ? { site } : {});
 console.log(
   `build-pages: wrote llms.txt, llms-full.txt and mcp/components.json for ${agentData.site}`,
 );
+console.log(`build-pages: Plausible analytics script in ${analytics} HTML files`);
 console.log(
   `build-pages: built for ${base}, ${pages} pages prerendered, wrote 404.html in ${fileURLToPath(output)}`,
 );

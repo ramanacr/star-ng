@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { StarEditor, StarEditorTextChange } from './editor';
 import { STAR_EDITOR_FULL_TOOLBAR } from './editor-toolbar';
 
-// The public methods and options of #289 (insertHtml, insertText), #293 (colorOutput) and #295
-// (closePanels).
+// The public methods and options of #289 (insertHtml, insertText), #293 (colorOutput), #295
+// (closePanels) and #311 (alignOutput).
 
 @Component({
   imports: [StarEditor],
@@ -17,6 +17,7 @@ import { STAR_EDITOR_FULL_TOOLBAR } from './editor-toolbar';
       [readonly]="readonly()"
       [maxLength]="maxLength()"
       [colorOutput]="colorOutput()"
+      [alignOutput]="alignOutput()"
       ariaLabel="Message"
       (textChange)="texts.push($event)"
     />
@@ -29,6 +30,7 @@ class ApiHost {
   readonly readonly = signal(false);
   readonly maxLength = signal<number | undefined>(undefined);
   readonly colorOutput = signal<'token' | 'literal'>('token');
+  readonly alignOutput = signal<'class' | 'style'>('class');
   readonly texts: StarEditorTextChange[] = [];
   readonly editor = viewChild.required(StarEditor);
 }
@@ -216,6 +218,75 @@ describe('StarEditor colorOutput', () => {
     await fixture.whenStable();
     expect(host.html()).not.toContain('var(');
     expect(host.html()).toContain('background-color: rgba(51, 102, 204, 0.25)');
+  });
+});
+
+describe('StarEditor alignOutput', () => {
+  afterEach(() => document.getSelection()?.removeAllRanges());
+
+  const pressed = (el: HTMLElement) =>
+    ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].filter(
+      (key) =>
+        el.querySelector(`[data-editor-key=${key}]`)?.getAttribute('aria-pressed') === 'true',
+    );
+
+  it('writes alignment classes by default', async () => {
+    const { area, host, editor, fixture } = await setup('<p>Ship the order</p>');
+    select(area, area.querySelector('p')!.firstChild!, 0, 4);
+    editor.exec('justifyCenter');
+    await fixture.whenStable();
+    expect(host.html()).toBe('<p class="star-text-center">Ship the order</p>');
+  });
+
+  it("writes text-align with 'style', and the toolbar shows it", async () => {
+    const { el, area, host, editor, fixture } = await setup('<p>Ship the order</p>');
+    host.alignOutput.set('style');
+    await fixture.whenStable();
+    select(area, area.querySelector('p')!.firstChild!, 0, 4);
+    editor.exec('justifyRight');
+    await fixture.whenStable();
+    expect(host.html()).toBe('<p style="text-align: right">Ship the order</p>');
+    expect(pressed(el)).toEqual(['justifyRight']);
+    editor.exec('justifyFull');
+    await fixture.whenStable();
+    expect(host.html()).toBe('<p style="text-align: justify">Ship the order</p>');
+    editor.exec('justifyLeft');
+    await fixture.whenStable();
+    expect(host.html()).toBe('<p>Ship the order</p>');
+    expect(pressed(el)).toEqual(['justifyLeft']);
+  });
+
+  it('shows the alignment of a loaded inline text-align, and clears it', async () => {
+    const { el, area, host, editor, fixture } = await setup(
+      '<p style="text-align: center">Ship</p><p style="text-align: right">Paid</p>',
+    );
+    const paragraphs = area.querySelectorAll('p');
+    select(area, paragraphs[0].firstChild!, 1);
+    await fixture.whenStable();
+    expect(pressed(el)).toEqual(['justifyCenter']);
+    select(area, paragraphs[1].firstChild!, 1);
+    await fixture.whenStable();
+    expect(pressed(el)).toEqual(['justifyRight']);
+    select(area, paragraphs[1].firstChild!, 0, 4);
+    editor.exec('removeFormat');
+    await fixture.whenStable();
+    expect(host.html()).toBe('<p style="text-align: center">Ship</p><p>Paid</p>');
+  });
+
+  it('converts the alignment classes of the value at the first edit', async () => {
+    const { area, host, editor, fixture } = await setup(
+      '<p class="star-text-end">Ship</p><p class="star-text-justify">Paid</p><p align="center">Done</p>',
+    );
+    host.alignOutput.set('style');
+    await fixture.whenStable();
+    select(area, area.querySelectorAll('p')[2].firstChild!, 4);
+    editor.insertText('!');
+    await fixture.whenStable();
+    expect(host.html()).not.toContain('star-text-');
+    expect(host.html()).toBe(
+      '<p style="text-align: right">Ship</p><p style="text-align: justify">Paid</p>' +
+        '<p style="text-align: center">Done!</p>',
+    );
   });
 });
 

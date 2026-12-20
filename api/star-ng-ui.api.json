@@ -17,6 +17,7 @@
       "STAR_DIALOG_DATA": "const",
       "STAR_DIALOG_DEFAULTS": "const",
       "STAR_DOCUMENT_RENDERER": "const",
+      "STAR_EDITOR_DEFAULT_STYLES": "const",
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
       "STAR_EDITOR_FONT_FAMILIES": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
@@ -7271,6 +7272,7 @@
   },
   "@star-ng/ui/editor": {
     "exports": {
+      "STAR_EDITOR_DEFAULT_STYLES": "const",
       "STAR_EDITOR_DEFAULT_TOOLBAR": "const",
       "STAR_EDITOR_FONT_FAMILIES": "const",
       "STAR_EDITOR_FULL_TOOLBAR": "const",
@@ -7359,6 +7361,10 @@
           {
             "name": "colorOutput",
             "type": "'token' | 'literal'"
+          },
+          {
+            "name": "alignOutput",
+            "type": "'class' | 'style'"
           },
           {
             "name": "fontFamilies",

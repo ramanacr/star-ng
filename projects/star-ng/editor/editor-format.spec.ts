@@ -1,3 +1,4 @@
+import { starEditorAlign, starEditorAlignmentAt, starEditorStyleAlignment } from './editor-dom';
 import {
   starEditorClearFormat,
   starEditorFontSizeAt,
@@ -128,6 +129,83 @@ describe('starEditorClearFormat', () => {
     range.selectNodeContents(p);
     starEditorClearFormat(el, range);
     expect(el.innerHTML).toBe('<p>Bold <a href="/a">link</a> red</p>');
+  });
+
+  it('removes an inline text-align as well as an alignment class', () => {
+    const el = area('<p style="text-align: right">One</p><p class="star-text-justify">Two</p>');
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    starEditorClearFormat(el, range);
+    expect(el.innerHTML).toBe('<p>One</p><p>Two</p>');
+  });
+});
+
+describe('starEditorAlign with alignOutput (#311)', () => {
+  const all = (el: HTMLElement) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range;
+  };
+
+  it('writes classes by default', () => {
+    const el = area('<p style="text-align: right">a</p>');
+    starEditorAlign(el, all(el), 'center');
+    expect(el.innerHTML).toBe('<p class="star-text-center">a</p>');
+  });
+
+  it("writes text-align with 'style', and no star-text- class", () => {
+    const el = area('<p class="star-text-center">a</p>');
+    starEditorAlign(el, all(el), 'justify', 'style');
+    expect(el.innerHTML).toBe('<p style="text-align: justify;">a</p>');
+    starEditorAlign(el, all(el), 'center', 'style');
+    expect(el.innerHTML).toBe('<p style="text-align: center;">a</p>');
+    starEditorAlign(el, all(el), 'end', 'style');
+    expect(el.innerHTML).toBe('<p style="text-align: right;">a</p>');
+    starEditorAlign(el, all(el), 'start', 'style');
+    expect(el.innerHTML).toBe('<p>a</p>');
+  });
+
+  it('resolves the end to left in a right-to-left block', () => {
+    const el = area('<p>a</p>');
+    el.setAttribute('dir', 'rtl');
+    starEditorAlign(el, all(el), 'end', 'style');
+    expect(el.innerHTML).toBe('<p style="text-align: left;">a</p>');
+    expect(starEditorAlignmentAt(el.querySelector('p')!.firstChild, el)).toBe('end');
+  });
+
+  it('reads the alignment of an inline text-align by the direction', () => {
+    const el = area(
+      '<p style="text-align: center">a</p><p style="text-align: justify">b</p>' +
+        '<p style="text-align: right">c</p><p style="text-align: left">d</p>' +
+        '<p dir="rtl" style="text-align: right">e</p><p dir="rtl" style="text-align: left">f</p>' +
+        '<p style="text-align: end">g</p><p class="star-text-end">h</p><p>i</p>',
+    );
+    const at = (index: number) =>
+      starEditorAlignmentAt(el.querySelectorAll('p')[index].firstChild, el);
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(at)).toEqual([
+      'center',
+      'justify',
+      'end',
+      'start',
+      'start',
+      'end',
+      'end',
+      'end',
+      'start',
+    ]);
+  });
+
+  it('converts alignment classes to text-align', () => {
+    const el = area(
+      '<p class="star-text-center">a</p><div class="star-text-end note">b</div>' +
+        '<div dir="rtl"><p class="star-text-end">c</p></div><p class="star-text-justify">d</p>',
+    );
+    starEditorStyleAlignment(el);
+    expect(el.innerHTML).toBe(
+      '<p style="text-align: center;">a</p><div class="note" style="text-align: right;">b</div>' +
+        '<div dir="rtl"><p style="text-align: left;">c</p></div><p style="text-align: justify;">d</p>',
+    );
+    expect(el.innerHTML).not.toContain('star-text-');
   });
 });
 

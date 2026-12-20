@@ -119,7 +119,17 @@ for (const [name, input, ok] of CASES) {
 test('the gate checks every job of the table', () => {
   assert.deepEqual(
     JOBS.map((entry) => entry.job),
-    ['light', 'build-test', 'docs-build', 'e2e', 'e2e-dev', 'a11y', 'visual', 'e2e-cross-browser'],
+    [
+      'light',
+      'build-test',
+      'docs-build',
+      'e2e',
+      'e2e-dev',
+      'e2e-pages',
+      'a11y',
+      'visual',
+      'e2e-cross-browser',
+    ],
   );
 });
 
@@ -142,9 +152,12 @@ test('command line: exit code and messages', () => {
 
 test('ci.yml: every job of the table exists, uses its output, and is in the needs of the gate', () => {
   const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  const gate = /\n {2}ci-gate:[\s\S]*?\n {4}needs: \[([^\]]*)\]/.exec(text);
+  const gate = /\n {2}ci-gate:[\s\S]*?\n {4}needs:\s*\[([^\]]*)\]/.exec(text);
   assert.ok(gate, 'the ci-gate job has a needs list');
-  const gateNeeds = gate[1].split(',').map((name) => name.trim());
+  const gateNeeds = gate[1]
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
   assert.ok(gateNeeds.includes('changes'));
   for (const { job, output } of JOBS) {
     assert.match(text, new RegExp(`\n {2}${job}:\n`), `job ${job} exists`);

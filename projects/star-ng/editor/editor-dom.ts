@@ -11,6 +11,21 @@ export function starEditorPlainLength(area: Node): number {
   return (area.textContent ?? '').split(ZWSP).join('').length;
 }
 
+/**
+ * Elements that are content without text. They are the ones the sanitizer can keep: `video`,
+ * `audio`, `object` and `embed` are dropped with their content, so they are not listed.
+ */
+const MEDIA_CONTENT = 'img,table,iframe,hr';
+
+/**
+ * True when the area has content: text (zero-width spaces and blanks do not count) or an image,
+ * table, rule or embed. A body of only a `br` or zero-width spaces has none.
+ */
+export function starEditorHasContent(area: Element | DocumentFragment): boolean {
+  const text = (area.textContent ?? '').split(ZWSP).join('');
+  return text.trim() !== '' || area.querySelector(MEDIA_CONTENT) !== null;
+}
+
 /** Block elements that the toolbar formats or aligns. */
 const BLOCKS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'DIV', 'PRE']);
 
@@ -102,28 +117,86 @@ export function starEditorBlocks(area: HTMLElement, range: Range): HTMLElement[]
   );
 }
 
-/** Sets the logical alignment of the blocks of the range, with a class (kept by the sanitizer). */
+/** True when `element` is laid out right to left. */
+function isRtl(element: HTMLElement): boolean {
+  const view = element.ownerDocument.defaultView;
+  if (view?.getComputedStyle(element).direction === 'rtl') return true;
+  return element.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl';
+}
+
+/**
+ * The `text-align` value of a logical alignment for `block` (`alignOutput="style"`): `end` is
+ * `right` in a left-to-right block and `left` in a right-to-left one, from the direction that the
+ * block has now. `start` has none.
+ */
+function textAlignOf(block: HTMLElement, alignment: StarEditorAlignment): string {
+  if (alignment === 'end') return isRtl(block) ? 'left' : 'right';
+  return alignment === 'start' ? '' : alignment;
+}
+
+/** Removes the alignment classes and the `text-align` style of `block`. */
+function clearAlignment(block: HTMLElement): void {
+  block.classList.remove(...Object.values(STAR_EDITOR_ALIGN_CLASSES));
+  block.style?.removeProperty('text-align');
+  if (block.getAttribute('style') === '') block.removeAttribute('style');
+  if (!block.classList.length) block.removeAttribute('class');
+}
+
+/** Gives `block` the alignment, as a class (`'class'`) or as a `text-align` style (`'style'`). */
+function setAlignment(
+  block: HTMLElement,
+  alignment: StarEditorAlignment,
+  output: 'class' | 'style',
+): void {
+  // Read the direction before the change: the alignment classes do not change it.
+  const textAlign = output === 'style' ? textAlignOf(block, alignment) : '';
+  clearAlignment(block);
+  if (output === 'style') {
+    if (textAlign) block.style.setProperty('text-align', textAlign);
+  } else if (alignment !== 'start') block.classList.add(STAR_EDITOR_ALIGN_CLASSES[alignment]);
+}
+
+/**
+ * Sets the logical alignment of the blocks of the range: with `output` `'class'` (default) as a
+ * class, with `'style'` as an inline `text-align` (both kept by the sanitizer). A pasted or
+ * migrated alignment of the other form gives way.
+ */
 export function starEditorAlign(
   area: HTMLElement,
   range: Range,
   alignment: StarEditorAlignment,
+  output: 'class' | 'style' = 'class',
 ): void {
-  for (const block of starEditorBlocks(area, range)) {
-    block.classList.remove(...Object.values(STAR_EDITOR_ALIGN_CLASSES));
-    // A pasted or migrated style alignment gives way to the class.
-    block.style?.removeProperty('text-align');
-    if (block.getAttribute('style') === '') block.removeAttribute('style');
-    if (alignment !== 'start') block.classList.add(STAR_EDITOR_ALIGN_CLASSES[alignment]);
-    if (!block.classList.length) block.removeAttribute('class');
+  for (const block of starEditorBlocks(area, range)) setAlignment(block, alignment, output);
+}
+
+/**
+ * Turns the alignment classes in `root` into inline `text-align` styles (`alignOutput="style"`),
+ * in place, so the HTML keeps its alignment without the StarNG CSS.
+ */
+export function starEditorStyleAlignment(root: HTMLElement): void {
+  const classes = Object.entries(STAR_EDITOR_ALIGN_CLASSES) as [StarEditorAlignment, string][];
+  const selector = classes.map(([, name]) => `.${name}`).join(',');
+  for (const element of root.querySelectorAll<HTMLElement>(selector)) {
+    const alignment = classes.find(([, name]) => element.classList.contains(name))![0];
+    setAlignment(element, alignment, 'style');
   }
 }
 
-/** The alignment of the block at `node`. */
+/**
+ * The alignment of the block at `node`: from an alignment class, or from an inline `text-align`
+ * (`left` and `right` are the start or the end by the direction of the block).
+ */
 export function starEditorAlignmentAt(node: Node | null, area: HTMLElement): StarEditorAlignment {
   const block = starEditorClosest(node, area, [...BLOCKS]);
-  if (block?.classList.contains(STAR_EDITOR_ALIGN_CLASSES.center)) return 'center';
-  if (block?.classList.contains(STAR_EDITOR_ALIGN_CLASSES.end)) return 'end';
-  if (block?.classList.contains(STAR_EDITOR_ALIGN_CLASSES.justify)) return 'justify';
+  if (!block) return 'start';
+  if (block.classList.contains(STAR_EDITOR_ALIGN_CLASSES.center)) return 'center';
+  if (block.classList.contains(STAR_EDITOR_ALIGN_CLASSES.end)) return 'end';
+  if (block.classList.contains(STAR_EDITOR_ALIGN_CLASSES.justify)) return 'justify';
+  const textAlign = block.style?.getPropertyValue('text-align').trim().toLowerCase();
+  if (textAlign === 'center' || textAlign === 'justify' || textAlign === 'end') return textAlign;
+  if (textAlign === 'left' || textAlign === 'right')
+    return (textAlign === 'right') !== isRtl(block) ? 'end' : 'start';
   return 'start';
 }
 
