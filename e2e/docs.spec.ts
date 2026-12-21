@@ -19,6 +19,13 @@ test.describe('docs application', () => {
     await expect(nav.getByRole('link', { name: 'Button', exact: true })).toBeVisible();
   });
 
+  test('links to GitHub Sponsors from the home page', async ({ page }) => {
+    await openPage(page, '/', 'StarNG');
+    const link = page.getByRole('link', { name: 'Sponsor' });
+    await expect(link).toHaveAttribute('href', 'https://github.com/sponsors/ramanacr');
+    await expect(link).toHaveAttribute('target', '_blank');
+  });
+
   test('filters the navigation with the search field', async ({ page }) => {
     await openPage(page, '/', 'StarNG');
     const nav = page.getByRole('navigation', { name: 'Pages' });

@@ -51,6 +51,15 @@ const pageCount = (test: (label: string) => boolean): number =>
             <i class="ph-bold ph-arrow-right star-icon-mirror" aria-hidden="true"></i>
           </a>
           <a class="docs-cta" [routerLink]="'/' + firstControl">Browse the controls</a>
+          <a
+            class="docs-cta"
+            href="https://github.com/sponsors/ramanacr"
+            target="_blank"
+            rel="noopener"
+          >
+            <i class="ph-bold ph-heart" aria-hidden="true"></i>
+            Sponsor
+          </a>
         </div>
         <docs-code [code]="install" label="Install command" />
         <ul class="docs-hero__facts">
@@ -63,6 +72,10 @@ const pageCount = (test: (label: string) => boolean): number =>
           <li><strong>Light and dark</strong> themes</li>
           <li><strong>Right-to-left</strong> layout</li>
         </ul>
+        <p class="docs-hero__support">
+          StarNG is free and MIT licensed. If it helps your team, consider sponsoring its
+          development.
+        </p>
       </section>
 
       <ul class="docs-features">

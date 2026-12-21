@@ -11,6 +11,7 @@
 [![CI](https://github.com/ramanacr/star-ng/actions/workflows/ci.yml/badge.svg)](https://github.com/ramanacr/star-ng/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-ramanacr.github.io%2Fstar--ng-blue)](https://ramanacr.github.io/star-ng/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/ramanacr)](https://github.com/sponsors/ramanacr)
 [![Socket Badge](https://badge.socket.dev/npm/package/@star-ng/ui)](https://socket.dev/npm/package/@star-ng/ui)
 
 StarNG is a library of accessible Angular controls, built on signals, Signal Forms and the Angular CDK. The npm package is `@star-ng/ui`. Each control group is its own entry point, for example `@star-ng/ui/button`, so an application bundles only what it imports. The library does not depend on Angular Material or another UI kit.
@@ -316,7 +317,7 @@ Contributions are welcome and appreciated.
 - A manual pass with JAWS or a mobile screen reader is welcome too: follow [`docs/screen-reader-test-script.md`](docs/screen-reader-test-script.md) and open an issue with the results.
 - Ask questions and share ideas in [GitHub Discussions](https://github.com/ramanacr/star-ng/discussions).
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before you start.
-- To support the project, use the Sponsor button on the repository page when it is shown.
+- To support the project, [sponsor it on GitHub](https://github.com/sponsors/ramanacr).
 
 ## Trademarks
 
