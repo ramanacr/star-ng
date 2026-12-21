@@ -15,7 +15,7 @@
 
 StarNG is a library of accessible Angular controls, built on signals, Signal Forms and the Angular CDK. The npm package is `@star-ng/ui`. Each control group is its own entry point, for example `@star-ng/ui/button`, so an application bundles only what it imports. The library does not depend on Angular Material or another UI kit.
 
-> **Status:** 1.0 release candidate. The public API is frozen for 1.0 (see [`api/REVIEW-1.0.md`](api/REVIEW-1.0.md)). Try it with `npm install @star-ng/ui@next` and report problems before 1.0.0. `latest` stays on `0.x` until 1.0.0 is out. The checks still open before 1.0.0 are listed in [Known limits](#known-limits). See [Versioning and stability](#versioning-and-stability).
+> **Status:** stable. 1.0 is the first stable release; the public API follows semantic versioning (see [Versioning and stability](#versioning-and-stability)). Updating from 0.12: run `ng update @star-ng/ui` and read "Migrating from 0.12" in the [changelog](CHANGELOG.md).
 
 **[Documentation and live examples](https://ramanacr.github.io/star-ng/)** · [Getting started](https://ramanacr.github.io/star-ng/guides/getting-started) · [Changelog](CHANGELOG.md)
 
@@ -251,8 +251,7 @@ The package follows semantic versioning. Read the [changelog](CHANGELOG.md) befo
 - From 1.0, a breaking change of the public API comes only in a major version: removing or renaming an export, an input, a model or an output, narrowing a type, or adding a required input. Before a removal, a minor version marks the name `@deprecated` and the changelog names the replacement.
 - Names with the `ɵ` prefix, files that an entry point does not export, the DOM structure and the class names of the controls are not public API. Style through the `--star-*` tokens, `pt` and the `data-star-part` hooks (see [Styling hooks](#styling-hooks)).
 - In `0.x` versions, the API can change between minor versions.
-- During the 1.0 release candidates (`1.0.0-rc.N`, dist-tag `next`) the API is frozen: a new candidate brings fixes and additions only. A breaking change is made only when a release-candidate finding needs one, and the changelog then says so.
-- Updating from `0.12`: run `ng update @star-ng/ui`. It makes the automatic changes and lists what needs a manual change. Then read "Migrating to 1.0" in the [changelog](CHANGELOG.md).
+- Updating from `0.12`: run `ng update @star-ng/ui`. It makes the automatic changes and lists what needs a manual change. Then read "Migrating from 0.12" in the [changelog](CHANGELOG.md).
 
 ## Supported Angular versions
 

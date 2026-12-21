@@ -4,6 +4,43 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+The first stable release of `@star-ng/ui`. The public API in `api/star-ng-ui.api.json` is the 1.0 contract, and it follows semantic versioning from now on: a breaking change comes only in 2.0, after a minor version marks the old name `@deprecated`. The API is the API of 1.0.0-rc.5, with no changes to the package since then. The changes from 0.12 are in the sections 1.0.0-rc.0 to 1.0.0-rc.5 below.
+
+Accessibility: every docs page and 189 opened states are scanned with axe. Real screen readers run in CI: NVDA, VoiceOver on macOS and Orca. Firefox and WebKit run the full end-to-end suite every night. The README "Known limits" section lists what is not covered.
+
+### Migrating from 0.12
+
+Run `ng update @star-ng/ui`. It makes items 1 and 4 for you and lists the files that need items 2, 3 and 5. To run it again later: `ng update @star-ng/ui --migrate-only --from=0.12.0`. If you already use a 1.0 release candidate, there is nothing to migrate.
+
+1. Replace `formatFileSize(bytes, locale)` with `starFormatFileSize(bytes, locale)` from `@star-ng/ui/core`, or use the `starFileSize` pipe. The new helper also formats terabytes and petabytes, and returns `''` for `null`, `undefined` and `NaN` (the old one wrote "NaN byte").
+2. Remove imports of the table print and export helpers. Call `exportCsv()`, `exportExcel()` or `print()` on the `star-table` instance.
+3. Remove imports of `compareValues`, `matchesFilter`, `optionText` and `readOption` from `@star-ng/ui/core`, and copy the few lines you need into your application. The `ɵ` names can change in any version.
+4. Optional now, required in 2.0: rename `ariaLabelledby` to `ariaLabelledBy` on `star-dialog`, `star-drawer` and `star-popover`.
+5. Doughnut and pie charts look different, with no change to your code ([#260](https://github.com/ramanacr/star-ng/issues/260)). `ng update` lists the charts to check.
+   - The plot is a square, as wide as the chart up to `--star-chart-round-size` (default `16rem`). In 0.12 it was a wide, low box.
+   - The legend has a row per slice with the value, the share and a bar, at the end of the plot. In a narrow card the rows wrap under the plot. A chart in a card about 300px wide is about twice as high: 309px to 581px for the card in #260.
+   - The legend rows are buttons now (hover and focus highlight a slice), so their text has the color `--star-text`. The 0.12 legend was a static list in `--star-text-muted`.
+   - Cards of a fixed height can overflow. To keep the 0.12 size, use a one-line legend on top and a smaller round size, for the whole app:
+
+     ```ts
+     provideStarCharts({
+       types: {
+         doughnut: { legend: { position: 'top', display: 'label' } },
+         pie: { legend: { position: 'top', display: 'label' } },
+       },
+     });
+     ```
+
+     ```css
+     .star-chart {
+       --star-chart-round-size: 8rem;
+     }
+     ```
+
+     Or on one chart: `[legend]="{ position: 'top', display: 'label' }"` and `style="--star-chart-round-size: 8rem"`. The chart page of the docs has this as an example.
+
 ## [1.0.0-rc.5] - 2026-12-20
 
 This section is the sixth 1.0 release candidate (`1.0.0-rc.5`, dist-tag `next`). It is a fix-only release: the outlined, text, link and raised buttons get their keyboard focus ring back, `star-editor` keeps a body that holds only an image, table, rule or embed, and the editor sanitizer keeps percentage table widths and can allow `list-style-type` and `float`. There are no API removals and no changes to defaults.
