@@ -359,7 +359,9 @@ describe('tab list styles', () => {
         r instanceof CSSStyleRule && r.selectorText === '.star-tabs__tab::after',
     )!;
     // A bottom of `-1px` put the line 1px under the box of the list.
-    expect(rule.style.getPropertyValue('inset')).toBe('auto 0.5rem 0');
+    // jsdom 31 serializes a zero length as `0px`: read a bare `0` and `0px` as the same length.
+    const zero = (value: string) => value.replace(/(^|\s)0px(?=\s|$)/g, '$10');
+    expect(zero(rule.style.getPropertyValue('inset'))).toBe('auto 0.5rem 0');
     expect(rule.style.getPropertyValue('height')).toBe('2px');
   });
 

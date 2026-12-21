@@ -163,9 +163,12 @@ describe('ɵstarLeaveWithClass', () => {
       ];
       const animationComplete = vi.fn();
       ɵstarLeaveWithClass('x--leaving')({ target: panel, animationComplete });
+      // jsdom 31 can put a rendering frame (1000/60 ms) on the faked setTimeout after a DOM change:
+      // step one frame (far from the 4000 ms wait) so the count is the wait timer only.
+      vi.advanceTimersByTime(17);
       expect(vi.getTimerCount()).toBe(1);
       pane.append(document.createElement('div'));
-      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(17);
       expect(animationComplete).toHaveBeenCalledTimes(1);
       expect(vi.getTimerCount()).toBe(0);
       pane.remove();

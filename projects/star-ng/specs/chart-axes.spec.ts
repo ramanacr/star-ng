@@ -201,7 +201,8 @@ describe('StarChart axes', () => {
         parseFloat((n as HTMLElement).style.left),
       );
     const [a, b, c] = dots();
-    expect((c - b) / (b - a)).toBeCloseTo(28, 5);
+    // jsdom 31 rounds `style.left` to 6 significant digits: 2 decimals still tell 28 days from 27 or 29.
+    expect((c - b) / (b - a)).toBeCloseTo(28, 2);
     // Bars keep equal room.
     await update(() => host.type.set('bar'));
     expect(categoryText()).toEqual(['1 Jan', '2 Jan', '30 Jan']);

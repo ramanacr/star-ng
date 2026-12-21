@@ -450,7 +450,8 @@ describe('StarPageOutline', () => {
       window.dispatchEvent(new Event('scroll'));
       await wait(40);
       await fixture.whenStable();
-      expect(host.active()).toBe('install');
+      // jsdom 31 starts a 1000/60 ms timer per animation frame: the frame can come after 40 ms.
+      await vi.waitFor(() => expect(host.active()).toBe('install'));
     });
   });
 

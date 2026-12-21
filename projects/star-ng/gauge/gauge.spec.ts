@@ -75,6 +75,9 @@ function key(target: Element, name: string): void {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
 }
 
+// jsdom 31 serializes `translate(x, 0px)` as `translate(x)`: put the omitted 0px y back to compare.
+const translate = (value: string) => value.replace(/translate\(([^,()]+)\)/g, 'translate($1, 0px)');
+
 describe('StarLinearGauge and StarRadialGauge', () => {
   it('are read-only meters with the value, the range and a formatted value text', async () => {
     const { linear, radial } = await setup();
@@ -141,12 +144,12 @@ describe('StarLinearGauge and StarRadialGauge', () => {
     host.pointer.set('marker');
     await fixture.whenStable();
     const marker = linear.querySelector<SVGElement>('.star-gauge__marker')!;
-    expect(marker.style.transform).toBe('translate(88px, 0px)');
+    expect(translate(marker.style.transform)).toBe('translate(88px, 0px)');
     host.pointer.set('needle');
     host.value.set(0);
     await fixture.whenStable();
     const needle = linear.querySelector<SVGElement>('.star-gauge__needle')!;
-    expect(needle.style.transform).toBe('translate(16px, 0px)');
+    expect(translate(needle.style.transform)).toBe('translate(16px, 0px)');
   });
 
   it('runs vertically from the bottom', async () => {
@@ -169,9 +172,9 @@ describe('StarLinearGauge and StarRadialGauge', () => {
       host.pointer.set('marker');
       host.value.set(0);
       await fixture.whenStable();
-      expect(linear.querySelector<SVGElement>('.star-gauge__marker')!.style.transform).toBe(
-        'translate(304px, 0px)',
-      );
+      expect(
+        translate(linear.querySelector<SVGElement>('.star-gauge__marker')!.style.transform),
+      ).toBe('translate(304px, 0px)');
     } finally {
       document.documentElement.dir = '';
     }

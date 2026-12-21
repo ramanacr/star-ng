@@ -13,6 +13,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 - README and getting-started guide: the global stylesheet `styles/star-ng.css` is about 460 kB raw (about 57 kB gzipped) and exceeds the default initial budget of a new Angular application (500 kB warning, 1 MB error); both now show the `angular.json` budget change (`maximumWarning: "2MB"`, `maximumError: "3MB"`) ([#340](https://github.com/ramanacr/star-ng/issues/340)).
 
+### Internal
+
+- The unit tests run on jsdom 31 (was 30). Where jsdom 31 serializes CSS differently, rounds CSS numbers, checks pointer capture ids or runs animation frames on `setTimeout`, the tests compare the same values in the new form; the library is unchanged.
+
 ## [1.0.0] - 2026-12-21
 
 The first stable release of `@star-ng/ui`. The public API in `api/star-ng-ui.api.json` is the 1.0 contract, and it follows semantic versioning from now on: a breaking change comes only in 2.0, after a minor version marks the old name `@deprecated`. The API is the API of 1.0.0-rc.5, with no changes to the package since then. The changes from 0.12 are in the sections 1.0.0-rc.0 to 1.0.0-rc.5 below.

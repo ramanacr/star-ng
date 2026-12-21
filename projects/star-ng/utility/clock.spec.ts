@@ -104,12 +104,18 @@ describe('clock', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     try {
       vi.setSystemTime(INSTANT);
-      const { el } = await setup((h) => h.time.set(null));
+      // jsdom 31 runs requestAnimationFrame on the faked setTimeout: step one frame so whenStable settles.
+      const ready = setup((h) => h.time.set(null));
+      await vi.advanceTimersByTimeAsync(17);
+      const { el } = await ready;
       expect(text(el, 'time')).toBe('14:05:30');
       vi.advanceTimersByTime(1010);
       TestBed.tick();
       expect(text(el, 'time')).toBe('14:05:31');
     } finally {
+      // A frame left on the faked setTimeout stops jsdom 31's frames for the next spec files too.
+      TestBed.resetTestingModule();
+      await vi.runAllTimersAsync();
       vi.useRealTimers();
     }
   });

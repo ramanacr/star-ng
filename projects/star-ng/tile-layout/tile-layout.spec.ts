@@ -214,9 +214,10 @@ describe('StarTileLayout', () => {
     Object.defineProperty(b, 'offsetHeight', { value: 100 });
     b.getBoundingClientRect = () => ({ width: 300, height: 100 }) as DOMRect;
     const handle = b.querySelector('.star-tile__resize')!;
+    // jsdom 31 checks `setPointerCapture()` ids: send a PointerEvent from its one mouse (pointerId 1).
     const press = (type: string, x: number, y: number) =>
       handle.dispatchEvent(
-        new MouseEvent(type, { button: 0, clientX: x, clientY: y, bubbles: true }),
+        new PointerEvent(type, { pointerId: 1, button: 0, clientX: x, clientY: y, bubbles: true }),
       );
     press('pointerdown', 300, 100);
     press('pointermove', 300, 210);

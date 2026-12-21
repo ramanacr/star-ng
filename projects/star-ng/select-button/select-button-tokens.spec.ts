@@ -56,7 +56,9 @@ describe('select button tokens', () => {
   afterAll(() => style.remove());
 
   /** jsdom writes the custom properties without a space after the commas. */
-  const norm = (text: string) => text.replace(/,\s+/g, ',');
+  // jsdom 31 keeps the line breaks of a custom property value: drop space after `(` and before `)` too.
+  const norm = (text: string) =>
+    text.replace(/,\s+/g, ',').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
   const rule = (selector: string) =>
     rules.find((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText === selector)!;
   const SEGMENTED = '.star-segmented:where(:not(.star-select-button--pills))';
