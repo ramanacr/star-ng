@@ -9,6 +9,13 @@ import {
   starThemeFirstPaintScript,
 } from './first-paint';
 
+// jsdom 31 has a real `matchMedia`, and the spec files share one window: put it back after the
+// stubs below (which match every query, also `prefers-reduced-motion`).
+const realMatchMedia = window.matchMedia;
+afterEach(() => {
+  window.matchMedia = realMatchMedia;
+});
+
 describe('starThemeFirstPaintScript', () => {
   const run = (script: string) => new Function(script)();
   const theme = () => document.documentElement.getAttribute('data-theme');

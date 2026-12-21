@@ -189,7 +189,8 @@ describe('StarVirtualScroller', () => {
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve, 20));
     await fixture.whenStable();
-    expect(host.ranges.length).toBeGreaterThan(before);
+    // jsdom 31 starts a 1000/60 ms timer per animation frame: a two-frame scroll can pass 20 ms.
+    await vi.waitFor(() => expect(host.ranges.length).toBeGreaterThan(before));
     expect(host.ranges.every((r) => r.last > r.first)).toBe(true);
     expect(host.ranges.at(-1)!.first).toBeGreaterThan(1_000);
   });

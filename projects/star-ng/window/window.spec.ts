@@ -18,9 +18,17 @@ function key(target: Element, key: string, init: KeyboardEventInit = {}): Keyboa
   return event;
 }
 
+// jsdom 31 checks `setPointerCapture()` ids: send a PointerEvent from its one mouse (pointerId 1).
 function pointer(target: Element, type: string, x: number, y: number): void {
   target.dispatchEvent(
-    new MouseEvent(type, { button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true }),
+    new PointerEvent(type, {
+      pointerId: 1,
+      button: 0,
+      clientX: x,
+      clientY: y,
+      bubbles: true,
+      cancelable: true,
+    }),
   );
 }
 

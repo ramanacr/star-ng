@@ -59,7 +59,9 @@ describe('button size and icon tokens', () => {
   it('gives the appearances and raised two classes, so they beat a variant', () => {
     const appearance = rules.find((r) => r.selectorText.includes('.star-btn.star-btn--outlined'))!;
     expect(appearance.selectorText).toContain('.star-btn.star-btn--text');
-    expect(appearance.style.getPropertyValue('background')).toBe('transparent');
+    // jsdom 31 serializes the `background: transparent` shorthand as `none`: read its longhands.
+    expect(appearance.style.getPropertyValue('background-color')).toBe('transparent');
+    expect(appearance.style.getPropertyValue('background-image')).toBe('none');
     expect(rule('.star-btn.star-btn--raised')).toBeDefined();
     for (const variant of ['primary', 'danger', 'contrast']) {
       expect(classes(rule(`.star-btn--${variant}`).selectorText)).toBe(1);
