@@ -38,6 +38,14 @@ import { DOCS } from '../shared/docs';
       </p>
       <docs-code [code]="angularJson" label="angular.json styles" />
       <p>
+        The global stylesheet <code>styles/star-ng.css</code> has every control and is about 460 kB
+        raw (about 57 kB gzipped). That is more than the default budget of the initial bundle of a
+        new Angular application (500 kB warning, 1 MB error), so <code>ng build</code> can warn or
+        fail. Raise the <code>initial</code> budget in the production configuration of
+        <code>angular.json</code>:
+      </p>
+      <docs-code [code]="budgets" label="angular.json budgets" />
+      <p>
         If your application uses Sass, you can use the SCSS entry instead. You then compile the
         styles with your own build and can include only the tokens:
       </p>
@@ -110,6 +118,10 @@ ng update @star-ng/ui`;
   "@phosphor-icons/web/fill/style.css",
   "@star-ng/ui/styles/star-ng.css",
   "src/styles.scss"
+]`;
+
+  protected readonly budgets = `"budgets": [
+  { "type": "initial", "maximumWarning": "2MB", "maximumError": "3MB" }
 ]`;
 
   protected readonly scss = `// src/styles.scss

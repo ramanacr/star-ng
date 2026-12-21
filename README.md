@@ -98,6 +98,14 @@ Add the compiled CSS and two Phosphor icon weights to the `styles` of your build
 ]
 ```
 
+The global stylesheet `styles/star-ng.css` has every control and is about 460 kB raw (about 57 kB gzipped). The initial bundle of a new Angular application has a budget of 500 kB (warning) and 1 MB (error), so `ng build` can warn or fail after you add it. Raise the `initial` budget in the production configuration of `angular.json`:
+
+```json
+"budgets": [
+  { "type": "initial", "maximumWarning": "2MB", "maximumError": "3MB" }
+]
+```
+
 With Sass, you can use the SCSS entry instead: `@use '@star-ng/ui/styles/star-ng';`.
 
 If you import single style partials instead of the whole entry, also import `base`: the reduced-motion rules of all controls are in it.

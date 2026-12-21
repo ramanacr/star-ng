@@ -4,6 +4,15 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- `ng update @star-ng/ui`: the messages of the 1.0 migration name the changelog heading that exists, "Migrating from 0.12" (they said "Migrating to 1.0"). The notice about doughnut and pie charts is printed only for an app that comes from 0.x (or when the version before the update is not known); an app that comes from a 1.0 release candidate gets none. The migration reads that version from `--from` of `ng update --migrate-only` or from the `package.json` of the last commit, because the Angular CLI passes none ([#341](https://github.com/ramanacr/star-ng/issues/341)).
+- `ng update @star-ng/ui`: the migration changes only the text it needs (the import specifier and the identifier, found with the TypeScript AST) with an update recorder, and no longer leaves a blank line where it removed an import; the rest of a file stays byte for byte as it was ([#341](https://github.com/ramanacr/star-ng/issues/341)).
+
+### Documentation
+
+- README and getting-started guide: the global stylesheet `styles/star-ng.css` is about 460 kB raw (about 57 kB gzipped) and exceeds the default initial budget of a new Angular application (500 kB warning, 1 MB error); both now show the `angular.json` budget change (`maximumWarning: "2MB"`, `maximumError: "3MB"`) ([#340](https://github.com/ramanacr/star-ng/issues/340)).
+
 ## [1.0.0] - 2026-12-21
 
 The first stable release of `@star-ng/ui`. The public API in `api/star-ng-ui.api.json` is the 1.0 contract, and it follows semantic versioning from now on: a breaking change comes only in 2.0, after a minor version marks the old name `@deprecated`. The API is the API of 1.0.0-rc.5, with no changes to the package since then. The changes from 0.12 are in the sections 1.0.0-rc.0 to 1.0.0-rc.5 below.
