@@ -1,3 +1,4 @@
+import { useRealTimers } from '../specs/real-timers';
 import { ɵstarAfterExit, ɵstarCloseDialog, ɵstarLeaveWithClass } from './motion';
 
 /** A fake animation whose `finished` promise the test settles. */
@@ -21,8 +22,8 @@ function elementWith(animations: Animation[]): HTMLElement {
 
 describe('ɵstarAfterExit', () => {
   beforeEach(() => document.documentElement.removeAttribute('data-star-motion'));
-  afterEach(() => {
-    vi.useRealTimers();
+  afterEach(async () => {
+    await useRealTimers();
     // The specs share one window: leave no reduced-motion setting to the next file.
     document.documentElement.removeAttribute('data-star-motion');
   });
@@ -82,7 +83,7 @@ describe('ɵstarAfterExit', () => {
 });
 
 describe('ɵstarAfterExit cancel', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => useRealTimers());
 
   it('clears the timer and does not run done after a cancel', () => {
     vi.useFakeTimers();
@@ -173,7 +174,7 @@ describe('ɵstarLeaveWithClass', () => {
       expect(vi.getTimerCount()).toBe(0);
       pane.remove();
     } finally {
-      vi.useRealTimers();
+      await useRealTimers();
     }
   });
 });

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideStarNg, starPrefersReducedMotion } from '@star-ng/ui/core';
 import { StarCarousel, StarCarouselItem } from '@star-ng/ui/media';
 import { StarRipple, StarScrollTop } from '@star-ng/ui/utility';
+import { useRealTimers } from './real-timers';
 
 const root = () => document.documentElement;
 
@@ -19,10 +20,10 @@ beforeEach(() => {
       : realMatchMedia.call(view, query)) as typeof view.matchMedia;
 });
 
-afterEach(() => {
+afterEach(async () => {
   document.defaultView!.matchMedia = realMatchMedia;
   root().removeAttribute('data-star-motion');
-  vi.useRealTimers();
+  await useRealTimers();
 });
 
 describe('starPrefersReducedMotion', () => {

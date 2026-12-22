@@ -17,6 +17,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Internal
 
 - The unit tests run on jsdom 31 (was 30). Where jsdom 31 serializes CSS differently, rounds CSS numbers, checks pointer capture ids or runs animation frames on `setTimeout`, the tests compare the same values in the new form; the library is unchanged.
+- Unit tests no longer fail at random in CI: the specs with fake timers run the pending timers before they put the real ones back (`specs/real-timers.ts`), because jsdom 31 runs all animation frames on one shared timer and dropping it with the fake clock stopped every later frame in the same Vitest worker; the map specs restore their frame stubs also after a failed test, and the theme, theme switch, table and app sidebar specs put `matchMedia` back (a leftover stub turned on reduced motion for later spec files).
 
 ## [1.0.0] - 2026-12-21
 

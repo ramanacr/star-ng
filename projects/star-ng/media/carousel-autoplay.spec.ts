@@ -1,5 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { useRealTimers } from '../specs/real-timers';
 import {
   StarCarousel,
   StarCarouselIndicator,
@@ -110,10 +111,10 @@ describe('StarCarousel autoplay, controls and fade', () => {
     reduceMotion(false);
     vi.useFakeTimers();
   });
-  afterEach(() => {
-    vi.useRealTimers();
+  afterEach(async () => {
     document.defaultView!.matchMedia = realMatchMedia;
     root().removeAttribute('data-star-motion');
+    await useRealTimers();
   });
 
   it('turns the pages, and pause() / play() stop and start it; playing() follows', () => {

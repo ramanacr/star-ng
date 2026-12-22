@@ -56,6 +56,24 @@ module.exports = defineConfig([
       ],
     },
   },
+  // Spec files may also use the shared test helper in `specs/` (not part of the package).
+  {
+    files: ['projects/star-ng/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\.\./(?!specs/real-timers$)',
+              message:
+                'Import another entry point by its package name, for example @star-ng/ui/core.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // The docs application starts on a prerendered page: `Router.url` is `/` and the route snapshot
   // is empty until the first navigation ends, and the router reuses a page component for the next
   // address of the same route. A value read from them once (in a field initializer or in the

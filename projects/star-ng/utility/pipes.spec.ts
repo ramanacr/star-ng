@@ -16,6 +16,7 @@ import {
   StarInitialsPipe,
   StarRelativeTimePipe,
 } from '@star-ng/ui/utility';
+import { useRealTimers } from '../specs/real-timers';
 
 const NOW = new Date('2026-03-10T12:00:00Z').getTime();
 const MINUTE = 60_000;
@@ -69,7 +70,7 @@ describe('starRelativeTime', () => {
 });
 
 describe('StarClock', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => useRealTimers());
 
   it('moves on every tick in the browser', () => {
     vi.useFakeTimers();

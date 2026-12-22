@@ -1,6 +1,7 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestBed } from '@angular/core/testing';
 import { STAR_ANNOUNCER_DEDUPE_MS, StarAnnouncer } from '@star-ng/ui/core';
+import { useRealTimers } from '../specs/real-timers';
 
 describe('StarAnnouncer', () => {
   let calls: [string, string | undefined][];
@@ -24,7 +25,7 @@ describe('StarAnnouncer', () => {
     vi.useFakeTimers();
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => useRealTimers());
 
   it('announces through the CDK LiveAnnouncer, polite by default', async () => {
     const announcer = TestBed.inject(StarAnnouncer);

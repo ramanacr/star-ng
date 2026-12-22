@@ -10,6 +10,7 @@ import {
   StarMenuPosition,
   StarMenuTrigger,
 } from '@star-ng/ui/menu';
+import { useRealTimers } from './real-timers';
 
 /**
  * `starMenuPosition` of the menu trigger and the `header` item of `star-menu`. jsdom has no
@@ -207,7 +208,7 @@ describe('StarMenu header item', () => {
       key(menu, 'r');
       vi.advanceTimersByTime(250);
     } finally {
-      vi.useRealTimers();
+      await useRealTimers({ destroy: false });
     }
     expect(document.activeElement).toBe(items[1]);
   });

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { useRealTimers } from '../specs/real-timers';
 import { StarToast, StarToastCloseEvent, StarToastService } from './toast';
 
 @Component({
@@ -39,12 +40,12 @@ describe('star-toast duplicates, breakpoints and closed', () => {
   };
   const initialWidth = window.innerWidth;
 
-  afterEach(() => {
+  afterEach(async () => {
     const toasts = TestBed.inject(StarToastService);
     toasts.preventDuplicates = true;
     toasts.clear();
     resize(initialWidth);
-    vi.useRealTimers();
+    await useRealTimers();
   });
 
   it('preventOpenDuplicates keeps one visible copy when the service allows copies', async () => {

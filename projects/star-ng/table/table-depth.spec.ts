@@ -3,6 +3,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarClipboard } from '@star-ng/ui/core';
 import type { StarQueryGroup } from '@star-ng/ui/query-builder';
+import { useRealTimers } from '../specs/real-timers';
 import { StarColumn, StarColumnFilters, StarTable } from './table';
 import type { StarRowPinEvent, StarRowPins } from './table-row-pins';
 import {
@@ -407,7 +408,7 @@ describe('StarTable depth (N1)', () => {
   });
 
   describe('filterDelay', () => {
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => useRealTimers());
 
     /** Types filter text through the delayed path of the filter row and the filter menu. */
     const typeFilter = (table: StarTable<Order>, field: string, text: string) =>

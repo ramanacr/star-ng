@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarRadio, StarRadioGroup } from '@star-ng/ui/radio';
+import { useRealTimers } from '../specs/real-timers';
 import { StarField, StarFieldLabelEnd, StarFieldLabelSuffix, StarInput } from './field';
 
 @Component({
@@ -126,7 +127,7 @@ describe('StarField label suffix', () => {
       fixture.detectChanges();
       expect(document.querySelector('.star-tooltip')).toBeNull();
     } finally {
-      vi.useRealTimers();
+      await useRealTimers();
     }
   });
 

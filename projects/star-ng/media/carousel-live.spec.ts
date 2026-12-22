@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { useRealTimers } from '../specs/real-timers';
 import { StarCarousel, StarCarouselItem } from './media';
 
 // The live region and the timing of autoplay, with the inputs the carousel always had: these
@@ -60,9 +61,9 @@ describe('StarCarousel autoplay: live region and timing', () => {
     reduceMotion(false);
     vi.useFakeTimers();
   });
-  afterEach(() => {
-    vi.useRealTimers();
+  afterEach(async () => {
     document.defaultView!.matchMedia = realMatchMedia;
+    await useRealTimers();
   });
 
   it('the live region is polite while the keyboard focus is inside (the user moves the pages)', () => {

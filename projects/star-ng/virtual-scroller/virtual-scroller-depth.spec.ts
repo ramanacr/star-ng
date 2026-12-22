@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { useRealTimers } from '../specs/real-timers';
 import {
   StarVirtualContentTemplate,
   StarVirtualItemTemplate,
@@ -136,7 +137,7 @@ describe('StarVirtualScroller depth', () => {
       expect(fixture.componentInstance.ranges.length).toBe(1);
       expect(fixture.componentInstance.ranges[0].first).toBe(0);
     } finally {
-      vi.useRealTimers();
+      await useRealTimers();
     }
   });
 });
