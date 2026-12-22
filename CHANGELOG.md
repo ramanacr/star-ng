@@ -7,6 +7,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Internal
 
 - Unit tests no longer fail at random in CI: the specs with fake timers run the pending timers before they put the real ones back (`specs/real-timers.ts`), because jsdom 31 runs all animation frames on one shared timer and dropping it with the fake clock stopped every later frame in the same Vitest worker; the map specs restore their frame stubs also after a failed test, and the theme, theme switch, table and app sidebar specs put `matchMedia` back (a leftover stub turned on reduced motion for later spec files).
+- A test setup for `ng test star-ng` (`specs/fake-timer-guard.ts`) fails a test that used fake timers and then left them on or left jsdom without animation frames, in that test, with a pointer to `useRealTimers()`; before, the leak showed only as a timeout in a later, unrelated spec file.
 
 ## [1.0.1] - 2026-12-22
 
