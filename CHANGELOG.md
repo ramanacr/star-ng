@@ -4,6 +4,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+A patch release. The components and the public API are unchanged from 1.0.0. The `ng update` migration gives accurate messages and changes only the text it needs, and the README shows the `angular.json` budget change for the global stylesheet.
+
 ### Fixed
 
 - `ng update @star-ng/ui`: the messages of the 1.0 migration name the changelog heading that exists, "Migrating from 0.12" (they said "Migrating to 1.0"). The notice about doughnut and pie charts is printed only for an app that comes from 0.x (or when the version before the update is not known); an app that comes from a 1.0 release candidate gets none. The migration reads that version from `--from` of `ng update --migrate-only` or from the `package.json` of the last commit, because the Angular CLI passes none ([#341](https://github.com/ramanacr/star-ng/issues/341)).
