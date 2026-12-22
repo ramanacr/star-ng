@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { useRealTimers } from '../specs/real-timers';
 import { StarMessage } from './message';
 
 @Component({
@@ -18,7 +19,7 @@ class Host {
 
 describe('StarMessage life', () => {
   beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => useRealTimers());
 
   function setup() {
     const fixture = TestBed.createComponent(Host);

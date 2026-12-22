@@ -161,7 +161,12 @@ async function setup(init: (host: Host) => void = () => undefined, motion = fals
   };
 }
 
-afterEach(() => document.documentElement.removeAttribute('data-star-motion'));
+afterEach(() => {
+  document.documentElement.removeAttribute('data-star-motion');
+  // Also after a failed test: a frame stub left on would swallow every later animation frame of
+  // the spec files in the same worker.
+  vi.restoreAllMocks();
+});
 
 describe('StarMap', () => {
   it('draws shapes with holes, markers and bubbles with names and values', async () => {
@@ -517,7 +522,6 @@ describe('StarMap', () => {
     await stable();
     // The animation did not finish over the pan.
     expect(host.zoom()).toBe(panned);
-    vi.restoreAllMocks();
   });
 
   it('animates a button zoom only when motion is allowed', async () => {
@@ -553,7 +557,6 @@ describe('StarMap', () => {
     run(2000);
     await stable();
     expect(host.zoom()).toBeCloseTo(fitted + 1, 3);
-    vi.restoreAllMocks();
   });
 
   it('renders on the server without tiles', async () => {

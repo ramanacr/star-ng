@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarFooterTemplate, StarHeaderTemplate, StarIconTemplate } from '@star-ng/ui/core';
+import { useRealTimers } from '../specs/real-timers';
 import {
   StarGalleria,
   StarGalleriaResponsiveOption,
@@ -109,9 +110,9 @@ describe('StarGalleria depth', () => {
         ? ({ matches: false } as MediaQueryList)
         : realMatchMedia.call(view, query)) as typeof view.matchMedia;
   });
-  afterEach(() => {
+  afterEach(async () => {
     document.defaultView!.matchMedia = realMatchMedia;
-    vi.useRealTimers();
+    await useRealTimers();
   });
 
   it('stops at the ends without circular and hides the item navigators', async () => {

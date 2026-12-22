@@ -2,6 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { StarThemeService } from './theme.service';
 
 describe('StarThemeService', () => {
+  // The spec files share one window: put jsdom's own matchMedia back after the stubs below (the
+  // last one matches every query once `systemDark` is set, also `prefers-reduced-motion`).
+  const realMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = realMatchMedia;
+  });
   let listener: ((event: { matches: boolean }) => void) | null;
   let systemDark: boolean;
 

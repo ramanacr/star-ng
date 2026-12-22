@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { StarConfirmHost, StarConfirmService, StarDialog } from '@star-ng/ui/dialog';
 import { StarDrawer } from '@star-ng/ui/drawer';
 import { StarToast, StarToastService } from '@star-ng/ui/toast';
+import { useRealTimers } from './real-timers';
 
 // jsdom has no HTMLDialogElement methods. Minimal stand-ins (real browsers implement these).
 const dialogProto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
@@ -89,7 +90,7 @@ describe('StarConfirmService', () => {
 });
 
 describe('StarToastService', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => useRealTimers());
 
   it('adds, de-duplicates and auto-removes messages', () => {
     vi.useFakeTimers();

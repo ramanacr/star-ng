@@ -9,6 +9,7 @@ import {
   StarImageOutputFormat,
   StarImageRect,
 } from '@star-ng/ui/image-editor';
+import { useRealTimers } from '../specs/real-timers';
 import { starImageRender } from './image-editor-render';
 
 const PNG = 'data:image/png;base64,AAA';
@@ -264,7 +265,7 @@ describe('StarImageEditor', () => {
       expect(fixture.componentInstance.value()).toBe('');
       vi.advanceTimersByTime(500);
     } finally {
-      vi.useRealTimers();
+      await useRealTimers({ destroy: false });
     }
     await vi.waitFor(() =>
       expect(fixture.componentInstance.value()).toBe('data:image/png;base64,eA=='),
@@ -809,7 +810,7 @@ describe('StarImageEditor crop mode', () => {
       expect(toBlob).not.toHaveBeenCalled();
       vi.advanceTimersByTime(500);
     } finally {
-      vi.useRealTimers();
+      await useRealTimers({ destroy: false });
     }
     await vi.waitFor(() => expect(toBlob).toHaveBeenCalledTimes(1));
     expect(host.crops.length).toBe(6);

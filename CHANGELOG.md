@@ -4,6 +4,10 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Internal
+
+- Unit tests no longer fail at random in CI: the specs with fake timers run the pending timers before they put the real ones back (`specs/real-timers.ts`), because jsdom 31 runs all animation frames on one shared timer and dropping it with the fake clock stopped every later frame in the same Vitest worker; the map specs restore their frame stubs also after a failed test, and the theme, theme switch, table and app sidebar specs put `matchMedia` back (a leftover stub turned on reduced motion for later spec files).
+
 ## [1.0.1] - 2026-12-22
 
 A patch release. The components and the public API are unchanged from 1.0.0. The `ng update` migration gives accurate messages and changes only the text it needs, and the README shows the `angular.json` budget change for the global stylesheet.

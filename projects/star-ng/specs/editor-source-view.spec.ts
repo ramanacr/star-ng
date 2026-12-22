@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarEditor, StarEditorToolbarItem } from '@star-ng/ui/editor';
+import { useRealTimers } from './real-timers';
 
 @Component({
   imports: [StarEditor],
@@ -12,7 +13,7 @@ class Host {
 }
 
 describe('StarEditor HTML source view', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => useRealTimers());
 
   it('shows the indented source, reads edits back sanitized, and returns to the area', async () => {
     const fixture = TestBed.createComponent(Host);
@@ -36,7 +37,7 @@ describe('StarEditor HTML source view', () => {
     source().dispatchEvent(new Event('input'));
     expect(fixture.componentInstance.html()).toContain('dashboard');
     vi.advanceTimersByTime(300);
-    vi.useRealTimers();
+    await useRealTimers({ destroy: false });
     await fixture.whenStable();
     expect(fixture.componentInstance.html()).toBe(
       '<h2>Release</h2><div class="star-text-center">Now</div><p>Text<b>bold</b></p>',

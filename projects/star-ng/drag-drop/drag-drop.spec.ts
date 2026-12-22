@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StarAnnouncer } from '@star-ng/ui/core';
+import { useRealTimers } from '../specs/real-timers';
 import {
   StarDragEndEvent,
   StarDragEvent,
@@ -283,7 +284,7 @@ describe('starDraggable and starDroppable', () => {
   });
 
   describe('touch', () => {
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => useRealTimers());
     const fakeTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
     function pointer(type: string, target: EventTarget, x: number, y: number): Event {

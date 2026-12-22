@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { useRealTimers } from '../specs/real-timers';
 import { StarClockDisplay, StarClockFace } from './clock';
 
 // 16 November 2026, 14:05:30 UTC.
@@ -113,10 +114,7 @@ describe('clock', () => {
       TestBed.tick();
       expect(text(el, 'time')).toBe('14:05:31');
     } finally {
-      // A frame left on the faked setTimeout stops jsdom 31's frames for the next spec files too.
-      TestBed.resetTestingModule();
-      await vi.runAllTimersAsync();
-      vi.useRealTimers();
+      await useRealTimers();
     }
   });
 });

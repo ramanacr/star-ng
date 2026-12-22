@@ -92,8 +92,11 @@ async function setup(url = '/orders') {
 }
 
 describe('StarAppSidebar', () => {
+  // The spec files share one window, and jsdom 31's matchMedia is an own property of it: put it
+  // back after the stubs below (deleting it took matchMedia away from the later spec files).
+  const realMatchMedia = window.matchMedia;
   afterEach(() => {
-    delete (window as { matchMedia?: unknown }).matchMedia;
+    window.matchMedia = realMatchMedia;
   });
 
   it('is a nav landmark with header, sections and footer', async () => {

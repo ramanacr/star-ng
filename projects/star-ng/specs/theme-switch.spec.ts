@@ -3,6 +3,11 @@ import { StarThemeService } from '@star-ng/ui/theme';
 import { StarThemeSwitch } from '@star-ng/ui/theme-switch';
 
 describe('StarThemeSwitch', () => {
+  // The spec files share one window: put jsdom's own matchMedia back after the stubs below.
+  const realMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = realMatchMedia;
+  });
   beforeEach(() => {
     localStorage.clear();
     window.matchMedia = (() => ({

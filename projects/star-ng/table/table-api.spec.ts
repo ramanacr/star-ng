@@ -57,7 +57,10 @@ class PagedHost {
 }
 
 describe('StarTable keyboard and scroll API', () => {
+  // The spec files share one window: put jsdom's own matchMedia back after the stub below.
+  const realMatchMedia = window.matchMedia;
   afterEach(() => {
+    window.matchMedia = realMatchMedia;
     document.body.replaceChildren();
     document.documentElement.removeAttribute('data-star-motion');
   });
