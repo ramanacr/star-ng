@@ -30,6 +30,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/star-ng/tsconfig.spec.json",
+            "setupFiles": ["projects/star-ng/specs/fake-timer-guard.ts"],
             "coverageReporters": ["text-summary", "html", "lcov"]
           }
         },
