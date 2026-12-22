@@ -12,6 +12,7 @@ All notable changes to `@star-ng/ui` are in this file. The format follows [Keep 
 ### Documentation
 
 - README and getting-started guide: the global stylesheet `styles/star-ng.css` is about 460 kB raw (about 57 kB gzipped) and exceeds the default initial budget of a new Angular application (500 kB warning, 1 MB error); both now show the `angular.json` budget change (`maximumWarning: "2MB"`, `maximumError: "3MB"`) ([#340](https://github.com/ramanacr/star-ng/issues/340)).
+- The README and the docs home page link to GitHub Sponsors.
 
 ### Internal
 

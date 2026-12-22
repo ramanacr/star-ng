@@ -1305,6 +1305,12 @@ docs-nav {
   line-height: 1.6;
   color: var(--docs-text-muted);
 }
+.docs-page .docs-hero__support {
+  max-width: 38rem;
+  margin: var(--star-space-4) 0 0;
+  font-size: 0.9375rem;
+  color: var(--docs-text-muted);
+}
 .docs-hero__actions {
   display: flex;
   flex-wrap: wrap;
